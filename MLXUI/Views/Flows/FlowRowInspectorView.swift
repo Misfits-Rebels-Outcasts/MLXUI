@@ -717,23 +717,24 @@ struct FlowRowInspectorView: View {
     // MARK: - R9-1 settings fields
 
     private func settingsSection(_ row: Row) -> some View {
-        // RT-4: `orderedPairs` (source order), not the test-only `testKeys.sorted()` — a
-        // `Set`'s iteration order isn't source order, and driving production UI off a
-        // `test`-prefixed accessor was never the point of that accessor's existing.
-        let pairs = FlowSettings(row.settings).orderedPairs
+        // AS-1: the row's keys in source order (RT-4), merged with this selection's pending and cleared fields, in places that
+        // don't move while the row is selected.
+        let keys = model.settingFieldKeys(for: row.id)
         return VStack(alignment: .leading, spacing: 6) {
             Text("Settings")
                 .font(.subheadline.weight(.semibold))
-            ForEach(pairs, id: \.key) { pair in
-                settingField(key: pair.key, row: row)
+            ForEach(keys, id: \.self) { key in
+                settingField(key: key, row: row)
             }
-            if pairs.isEmpty {
+            if keys.isEmpty {
                 Text("No settings on this row yet.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             addSettingMenu(row: row)
         }
+        // AS-1: another row gets new fields, so a field can never report its text to a row it wasn't drawn for.
+        .id(row.id)
     }
 
     /// RT-4 — the per-key control shape: a prose key gets a short multi-line field, a
@@ -750,11 +751,10 @@ struct FlowRowInspectorView: View {
                     .frame(width: 90, alignment: .trailing)
                 if Self.proseSettingKeys.contains(key) {
                     TextField("value", text: Binding(
-                        // FIX-7: write the value even when empty — clearing to nil deletes
-                        // the key, so select-all-and-retype would make the field vanish
-                        // mid-edit.
+                        // FIX-7 / AS-1: select-all-and-retype must not make the field vanish
+                        // mid-edit — a cleared token is removed (SP-2), the model keeps the field.
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.setSetting(key: key, value: TypographicQuotes.straightened($0), for: rowID) }   // R8
+                        set: { model.editSettingField(key, text: TypographicQuotes.straightened($0), for: row.id) }   // R8
                     ), axis: .vertical)
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .lineLimit(1...4)
@@ -763,13 +763,30 @@ struct FlowRowInspectorView: View {
                 } else {
                     TextField("value", text: Binding(
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.setSetting(key: key, value: TypographicQuotes.straightened($0), for: rowID) }   // R8
+                        set: { model.editSettingField(key, text: TypographicQuotes.straightened($0), for: row.id) }   // R8
                     ))
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .textFieldStyle(.roundedBorder)
                     .font(.caption)
                 }
+                removeSettingButton(key: key, row: row)
             }
+        }
+    }
+
+    /// AS-1 (AS-R1) // SPEC-Q262 — only the fields where clearing writes `key=""` need a way to take the setting off the row.
+    @ViewBuilder
+    private func removeSettingButton(key: String, row: Row) -> some View {
+        if FlowSettingsEditor.keepsEmptyValue(task: row.task, key: key) {
+            Button {
+                model.removeSettingField(key, for: row.id)
+            } label: {
+                Image(systemName: "minus.circle")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .help("Remove the \(key) setting")
+            .accessibilityLabel("Remove the \(key) setting")
         }
     }
 
@@ -794,11 +811,12 @@ struct FlowRowInspectorView: View {
                     .frame(width: 90, alignment: .trailing)
                 TextField("value", text: Binding(
                     get: { Self.escapedForDisplay(settings.value(for: "separator") ?? "") },
-                    set: { model.setSetting(key: "separator", value: Self.unescapedFromDisplay($0), for: rowID) }
+                    set: { model.editSettingField("separator", text: Self.unescapedFromDisplay($0), for: row.id) }
                 ))
                 .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                 .textFieldStyle(.roundedBorder)
                 .font(.caption.monospaced())
+                removeSettingButton(key: "separator", row: row)
             }
             Text("Shown escaped — \\n is a newline, \\t is a tab.")
                 .font(.caption2)
@@ -823,7 +841,7 @@ struct FlowRowInspectorView: View {
         let known = Self.knownSettingKeys(for: row.task ?? "")
         return Menu {
             ForEach(known, id: \.self) { key in
-                Button(key) { model.setSetting(key: key, value: "", for: rowID) }
+                Button(key) { model.chooseSetting(key, for: row.id) }
             }
         } label: {
             Label("Add a setting…", systemImage: "plus")
@@ -863,6 +881,11 @@ struct FlowRowInspectorView: View {
         case "Save Images": return ["naming"]                 // SaveImageTools.swift:95
         case "Web Fetch", "HTTP Get", "Fetch Feed", "Download File":
             return ["url"]                                    // NetTools.swift:220 (resolveURL)
+        // AS-1 (AS-R3) — each from its reader's own ordered key set. All four refuse any other key.
+        case "Replace": return ReplaceSettings.knownKeys      // EdgeRowTools.swift:98 (ReplaceSettings.parse)
+        case "Redact": return RedactRowSettings.keys          // RedactRowSettings.swift:23-26 (parse)
+        case "Align": return AlignRowRequest.acceptedSettings // AlignRow.swift:19-29 (languageCode)
+        case "Make PDF": return MakePdfSettings.keys          // MakePDFTool.swift:36-43 (MakePdfSettings.parse)
         // FV-3 — `Translate` reads `{settings.to}` (its frame's only substitution besides
         // `{asset}`); the Add menu never offered it before this.
         case "Translate": return ["to"]

@@ -10,6 +10,8 @@ nonisolated struct RedactSettingsError: Error, Equatable {
 }
 
 nonisolated enum RedactRowSettings {
+    /// AS-1: ordered, the *Add a setting…* menu offers exactly these. `parse` refuses any other key (:23) and reads `only` (:26).
+    static let keys = ["only"]
     private static let list = "person, email, phone, url, address, date, account and secret"
 
     /// The categories `only=` selects, in the canonical order; `nil` = all eight.
@@ -18,7 +20,7 @@ nonisolated enum RedactRowSettings {
         if let word = s.firstBare() {
             throw RedactSettingsError(detail: "takes only `only=` (a comma-separated subset of \(list)); remove `\(word)`")
         }
-        for key in s.orderedKeys where key != "only" {
+        for key in s.orderedKeys where !keys.contains(key) {
             throw RedactSettingsError(detail: "takes only `only=` (a comma-separated subset of \(list)); remove `\(key)=`")
         }
         guard let value = s.value(for: "only") else { return nil }

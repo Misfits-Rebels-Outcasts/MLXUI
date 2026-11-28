@@ -83,7 +83,9 @@ nonisolated struct ReplaceSettingsError: Error, Equatable {
 nonisolated enum ReplaceSettings {  // SPEC-Q254
     /// `NAMED_PATTERN_DEFAULTS` — the `with=` default of a named pattern.
     static let namedDefaults: [String: String] = ["emails": "<EMAIL>", "dates": "<DATE>", "urls": "<URL>"]
-    static let knownKeys: Set<String> = ["find", "pattern", "with"]
+    /// AS-1: ordered, the Step tab's *Add a setting…* menu offers exactly these. `parse` below refuses any other key
+    /// (EdgeRowTools.swift:98) and reads `find` (:109), `pattern` (:118) and `with` (:116, :124, :130).
+    static let knownKeys = ["find", "pattern", "with"]
 
     /// The compiled expression and the **literal** replacement. Python: `parse_replace`.
     /// The named patterns are `ExtractTool.presets` itself — never a copy — so `Replace` and

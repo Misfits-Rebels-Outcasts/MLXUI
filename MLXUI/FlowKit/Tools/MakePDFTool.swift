@@ -23,7 +23,9 @@ nonisolated struct MakePdfSettingsError: Error, Equatable {
 }
 
 nonisolated enum MakePdfSettings {  // SPEC-Q255
-    static let keys: Set<String> = ["page", "title"]
+    /// AS-1: ordered, the Step tab's *Add a setting…* menu offers exactly these. `parse` below refuses any other key
+    /// (MakePDFTool.swift:36) and reads `page` (:39) and `title` (:43).
+    static let keys = ["page", "title"]
 
     /// `parse_make_pdf` — `(page, title)`, page lower-cased (`a4` | `letter`).
     static func parse(_ raw: String?) throws -> (page: String, title: String?) {
