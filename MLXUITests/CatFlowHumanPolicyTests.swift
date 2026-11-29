@@ -206,8 +206,8 @@ struct CatFlowHumanPolicyTests {
     // MARK: - HU-3: the repair path
 
     @Test func knownSettingKeysOffersWaitTimeoutDefaultForBothHumanTasks() {
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Ask Human") == ["wait", "timeout", "default"])
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Human Input") == ["wait", "timeout", "default"])
+        #expect(FlowRowInspectorView.knownSettingKeys(for: Row(task: "Ask Human"), catalog: []) == ["wait", "timeout", "default"])
+        #expect(FlowRowInspectorView.knownSettingKeys(for: Row(task: "Human Input"), catalog: []) == ["wait", "timeout", "default"])
     }
 
     // MARK: - HU-2/HU-3: the App Store read-only line never assumes wait=forever

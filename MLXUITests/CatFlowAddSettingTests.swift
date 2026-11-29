@@ -389,10 +389,17 @@ struct CatFlowAddSettingTests {
     // MARK: - The four rows added to the menu
 
     @Test func theFourRowsOfferExactlyWhatTheirReadersAccept() throws {
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Replace") == ["find", "pattern", "with"])
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Redact") == ["only"])
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Align") == ["lang"])
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Make PDF") == ["page", "title"])
+        // AS-3 (AS-R3): Redact and Align are model rows, so their keys come with the model.
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("MLXUI/Resources/browser.json"))
+        let catalog = try JSONDecoder().decode(BrowserData.self, from: data).domains.flatMap { $0.allModels }
+        func menu(_ task: String, _ model: String? = nil) -> [String] {
+            FlowRowInspectorView.knownSettingKeys(for: Row(task: task, model: model), catalog: catalog)
+        }
+        #expect(menu("Replace") == ["find", "pattern", "with"])
+        #expect(menu("Redact", "Privacy Filter") == ["only"])
+        #expect(menu("Align", "Qwen3 Aligner 0.6B") == ["lang"])
+        #expect(menu("Make PDF") == ["page", "title"])
 
         // No offered key is refused by its own row.
         _ = try ReplaceSettings.parse("find=Müller; with=\"\"")

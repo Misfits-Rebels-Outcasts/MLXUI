@@ -1186,7 +1186,7 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// row's `max_tokens=` setting (or the manifest's own default) reaches the request body,
     /// never a hardcoded number. Falls back to `512` (the reference's own default) only when
     /// the manifest declares no `max_tokens` setting at all.
-    private static func providerMaxTokens(_ ref: ProviderModelRef, row: Row, path: String) throws -> Int {
+    static func providerMaxTokens(_ ref: ProviderModelRef, row: Row, path: String) throws -> Int {
         let resolved = try ref.manifest.resolveEngineSettings(row.settings, rowLabel: path)
         return resolved["max_tokens"].flatMap(Int.init) ?? 512
     }
@@ -1592,4 +1592,25 @@ nonisolated struct RealExecutor: FlowExecutor {
 /// is the sentence ("Row 3 failed: FLUX.2 Klein 4B can't use a negative prompt in this build; remove the negative setting.").
 nonisolated struct FlowSettingRefusal: Error, CustomStringConvertible, Equatable {
     let description: String
+}
+
+// MARK: - AS-3: the keys each model path reads, in *Add a setting…* menu order (read through `RowSettingKeys`)
+
+nonisolated extension RealExecutor {
+    /// `Speak` in `stageConfig`: `voice` RealExecutor.swift:1337, `speed` :1338, `trim_silence` :1352, `seed` :1343.
+    static let speakSettingKeys = ["voice", "speed", "trim_silence", "seed"]
+    /// `Transcribe` in `stageConfig`: `lang` RealExecutor.swift:1364. No curated manifest declares it.
+    static let transcribeSettingKeys = ["lang"]
+    /// Every `engines.diffusion.*` row in `stageConfig`: `seed` RealExecutor.swift:1436, `width` :1437, `height` :1438,
+    /// `steps` :1439, `scale` :1404.
+    static let diffusionSettingKeys = ["seed", "width", "height", "steps", "scale"]
+    /// `quantize` is read for a FLUX.2 Klein row only (RealExecutor.swift:1433).
+    static let kleinSettingKeys = ["quantize"]
+    /// `Rerank` in `stageConfig`: `query` RealExecutor.swift:1449, `top_k` :1465. Read from the row, not from a manifest.
+    static let rerankSettingKeys = ["query", "top_k"]
+    /// The engine argument names (a manifest setting's `maps_to`) `llmRunConfig` reads: `max_tokens`
+    /// RealExecutor.swift:1512, `temp` :1515.
+    static let llmRunConfigReads = ["max_tokens", "temp"]
+    /// The engine argument name `providerMaxTokens` reads: RealExecutor.swift:1191.
+    static let providerMaxTokensReads = ["max_tokens"]
 }

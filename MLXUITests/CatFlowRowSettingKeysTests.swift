@@ -68,7 +68,9 @@ struct CatFlowRowSettingKeysTests {
         "Detect Pose", "Extract Audio", "Mux", "Join Video",
     ]
 
-    private func menu(_ task: String) -> [String] { FlowRowInspectorView.knownSettingKeys(for: task) }
+    private func menu(_ task: String) -> [String] {
+        FlowRowInspectorView.knownSettingKeys(for: Row(task: task), catalog: [])
+    }
 
     // MARK: - The menu per row
 

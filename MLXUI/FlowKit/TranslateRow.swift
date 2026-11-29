@@ -77,7 +77,7 @@ nonisolated enum TranslateRowRequest {
     /// row's `max_tokens=`/`temp=` still applies and an unknown key is still refused by the manifest.
     static func engineSettings(_ settings: String?) -> String? {
         let parsed = FlowSettings(settings)
-        let kept = parsed.orderedPairs.filter { $0.key != "to" }
+        let kept = parsed.orderedPairs.filter { !settingKeys.contains($0.key) }
         guard !kept.isEmpty else { return nil }
         return kept.map { pair in
             let escaped = pair.value
@@ -102,4 +102,11 @@ nonisolated enum TranslateRowRequest {
                                                        text: text.isEmpty ? "⟨the text to translate⟩" : text)
         return Preview(rendered: rendered, sourceCode: source, targetCode: target, sourceWasDetected: detected != nil)
     }
+}
+
+// MARK: - AS-3: the keys *Add a setting…* offers, read through `RowSettingKeys`
+
+nonisolated extension TranslateRowRequest {
+    /// `targetCode` reads `to` (TranslateRow.swift:43); `engineSettings` strips the same list before the manifest check.
+    static let settingKeys = ["to"]
 }

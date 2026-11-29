@@ -237,7 +237,7 @@ struct CatFlowWebSearchTests {
     // MARK: - WS-1: settings surface reachable from Properties
 
     @Test func webSearchKnownSettingKeysMatchTheReferenceSurface() {
-        let keys = Set(FlowRowInspectorView.knownSettingKeys(for: "Web Search"))
+        let keys = Set(FlowRowInspectorView.knownSettingKeys(for: Row(task: "Web Search"), catalog: []))
         #expect(keys == ["query", "top_k", "site", "recency", "timeout", "provider"])
     }
 

@@ -31,7 +31,9 @@ final class FlowEditorModel {
     /// Where Save writes — injectable so tests never touch real user data.
     var workspace: FlowWorkspace
     /// The immutable document — replaced wholesale on every edit.
-    private(set) var document: FlowDocument
+    private(set) var document: FlowDocument {
+        didSet { dropPendingFieldsNoLongerOffered(before: oldValue) }
+    }
     /// Undo/redo as whole-state value snapshots (answer `c11`): document + selection +
     /// tombstones, so a no-op edit is not an undo unit (CFM-R8-FIX-8).
     private(set) var undoStack: [Snapshot] = []
@@ -933,10 +935,11 @@ final class FlowEditorModel {
             updateSettingsFields(for: rowID) { _ in }
             writeKeepingEmpty(key: key, value: text, for: rowID)
         } else {
-            updateSettingsFields(for: rowID) { $0.hold(key) }
-            // Empty text on a row with no such token is not an edit (`replace` would turn nil settings into "").
+            // Empty text on a row with no such token is not an edit (`replace` would turn nil settings into ""). Nor does
+            // it hold the field: one dropped by a model change can still report as it is torn down (AS-3).
             if text.trimmingCharacters(in: .whitespaces).isEmpty,
                !FlowSettingsEditor.hasToken(key: key, in: row.settings) { return }
+            updateSettingsFields(for: rowID) { $0.hold(key) }
             setSetting(key: key, value: text, for: rowID)
         }
     }
@@ -951,6 +954,20 @@ final class FlowEditorModel {
                 }
             }
         }
+    }
+
+    /// AS-3: when the selected row's model (or task) changes — a pick, an undo, a redo — a field with nothing written
+    /// that the row no longer offers goes. Settings already on the row stay.
+    private func dropPendingFieldsNoLongerOffered(before: FlowDocument) {
+        guard var session = settingsFields, let row = row(withID: session.rowID),
+              let old = Self.findRow(session.rowID, in: before.rows),
+              old.model != row.model || old.task != row.task else { return }
+        let offered = Set(RowSettingKeys.menu(for: row, catalog: modelCatalog))
+        for key in session.held
+        where !offered.contains(key) && !FlowSettingsEditor.hasToken(key: key, in: row.settings) {
+            session.forget(key)
+        }
+        if session != settingsFields { settingsFields = session }
     }
 
     private func writeKeepingEmpty(key: String, value: String, for rowID: UUID) {

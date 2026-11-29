@@ -837,45 +837,31 @@ struct FlowRowInspectorView: View {
         FlowSettings.unquote("\"\(text)\"")
     }
 
+    @ViewBuilder
     private func addSettingMenu(row: Row) -> some View {
-        let known = Self.knownSettingKeys(for: row.task ?? "")
-        return Menu {
-            ForEach(known, id: \.self) { key in
-                Button(key) { model.chooseSetting(key, for: row.id) }
-            }
-        } label: {
-            Label("Add a setting…", systemImage: "plus")
+        if RowSettingKeys.needsModelChoice(for: row) {
+            // AS-3: the keys come from the model, so there is no menu until one is chosen.
+            Text(RowSettingKeys.chooseModelMessage)
                 .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            let known = Self.knownSettingKeys(for: row, catalog: catalog)
+            Menu {
+                ForEach(known, id: \.self) { key in
+                    Button(key) { model.chooseSetting(key, for: row.id) }
+                }
+            } label: {
+                Label("Add a setting…", systemImage: "plus")
+                    .font(.caption)
+            }
+            .disabled(known.isEmpty)
         }
-        .disabled(known.isEmpty)
     }
 
-    /// The keys *Add a setting…* offers for a task, in menu order. Tool, human, Improvise and
-    /// trigger rows come from their readers' own sets through `RowSettingKeys` (AS-2, AS-R3); the
-    /// model rows below keep their hand cases until AS-3.
-    nonisolated static func knownSettingKeys(for task: String) -> [String] {
-        switch task {
-        case "Transcribe": return ["lang", "timestamps"]
-        case "Speak": return ["voice", "lang", "speed"]
-        case "Rerank": return ["query", "top_k"]
-        // RT-4 (§4 Tier 2)
-        case "Text to Table": return ["expected"]             // TextToTableStage.swift:26
-        // AS-1 (AS-R3) — each from its reader's own ordered key set. Both refuse any other key.
-        case "Redact": return RedactRowSettings.keys          // RedactRowSettings.swift:23-26 (parse)
-        case "Align": return AlignRowRequest.acceptedSettings // AlignRow.swift:19-29 (languageCode)
-        // FV-3 — `Translate` reads `{settings.to}` (its frame's only substitution besides
-        // `{asset}`); the Add menu never offered it before this.
-        case "Translate": return ["to"]
-        default:
-            // The diffusion four — every `engines.diffusion.*` task shares
-            // `RealExecutor.stageConfig`'s one `seed`/`width`/`height`/`steps` reader
-            // (`RealExecutor.swift:1436-1439`), so this is keyed on the refName prefix rather
-            // than naming each of the dozen-plus diffusion tasks by hand.
-            if TaskCatalog.get(task)?.refName.hasPrefix("engines.diffusion.") == true {
-                return ["seed", "width", "height", "steps"]
-            }
-            return RowSettingKeys.keys(for: task)
-        }
+    /// The keys *Add a setting…* offers for a row, in menu order: `RowSettingKeys` (AS-R3), which takes
+    /// them from the code that reads them.
+    nonisolated static func knownSettingKeys(for row: Row, catalog: [ModelEntry]) -> [String] {
+        RowSettingKeys.menu(for: row, catalog: catalog)
     }
 
     // MARK: - FILE-2: the File section (an in-flow list, a panel only for something new)
