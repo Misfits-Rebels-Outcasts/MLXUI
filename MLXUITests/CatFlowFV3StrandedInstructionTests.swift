@@ -54,8 +54,13 @@ struct CatFlowFV3StrandedInstructionTests {
 
     // MARK: - Translate's Add-menu fix
 
-    @Test func translateOffersToInTheAddSettingMenu() {
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Translate") == ["to"])
+    /// AS-3 (AS-R3): the menu depends on the row's model, so the row names one.
+    @Test func translateOffersToInTheAddSettingMenu() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("MLXUI/Resources/browser.json"))
+        let catalog = try JSONDecoder().decode(BrowserData.self, from: data).domains.flatMap { $0.allModels }
+        let row = Row(task: "Translate", model: "TranslateGemma 4B")
+        #expect(FlowRowInspectorView.knownSettingKeys(for: row, catalog: catalog).first == "to")
     }
 
     // MARK: - Exit criterion: an Answer row carrying quoted text says so, in the pane

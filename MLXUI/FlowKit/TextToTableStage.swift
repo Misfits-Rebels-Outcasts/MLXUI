@@ -82,3 +82,10 @@ nonisolated enum TextToTableStage {
                                                      in: blobDirectory)])
     }
 }
+
+// MARK: - AS-3: the keys *Add a setting…* offers, read through `RowSettingKeys`
+
+nonisolated extension TextToTableStage {
+    /// `parseExpected` reads `expected` (TextToTableStage.swift:26).
+    static let settingKeys = ["expected"]
+}

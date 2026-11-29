@@ -31,7 +31,9 @@ final class FlowEditorModel {
     /// Where Save writes — injectable so tests never touch real user data.
     var workspace: FlowWorkspace
     /// The immutable document — replaced wholesale on every edit.
-    private(set) var document: FlowDocument
+    private(set) var document: FlowDocument {
+        didSet { dropPendingFieldsNoLongerOffered(before: oldValue) }
+    }
     /// Undo/redo as whole-state value snapshots (answer `c11`): document + selection +
     /// tombstones, so a no-op edit is not an undo unit (CFM-R8-FIX-8).
     private(set) var undoStack: [Snapshot] = []
@@ -52,7 +54,13 @@ final class FlowEditorModel {
     /// `document.rows` again) is just an unreferenced UUID, not a correctness issue.
     private var unsetSlotIDs: Set<UUID> = []
     /// The row the step picker and Add-below target; nil = append at the end.
-    var selectedRowID: UUID?
+    var selectedRowID: UUID? {
+        // AS-1: pending settings fields last exactly as long as the selection, whether or not the Step tab is on screen.
+        didSet { if selectedRowID != oldValue { settingsFields = nil } }
+    }
+    /// AS-1 — the Step tab's settings fields for the selected row (order, plus fields with no token yet). Like
+    /// `rawSettingsDraft`: model-held, keyed to its row, not part of the document or of `Snapshot`.
+    private(set) var settingsFields: SettingsFieldSession?
     /// The URL the flow was last saved to, nil until the first save.
     private(set) var savedURL: URL?
     /// Whether this flow's folder may hold sibling flow files that this editor did not open —
@@ -886,11 +894,118 @@ final class FlowEditorModel {
     /// Edit one `key=value` setting, splicing only that token (the QR9 round-trip: the rest
     /// of the settings string is byte-identical).
     func setSetting(key: String, value: String?, for rowID: UUID) {
+        updateSettingsFields(for: rowID) { _ in }          // AS-1: note the fields' places before a token moves
         commitChange {
             replaceRow(id: rowID) { row in
                 row.settings = FlowSettingsEditor.replace(key: key, value: value, in: row.settings)
             }
         }
+    }
+
+    // MARK: - AS-1: the Step tab's settings fields
+
+    /// The keys the Step tab draws a field for on this row, in display order.
+    func settingFieldKeys(for rowID: UUID) -> [String] {
+        let onRow = FlowSettings(row(withID: rowID)?.settings).orderedKeys
+        guard let session = settingsFields, session.rowID == rowID else { return onRow }
+        return session.keys(onRow: onRow)
+    }
+
+    /// *Add a setting…* (AS-R2): show an empty field and write nothing — except for a key whose empty value is real (AS-R1,
+    /// // SPEC-Q262), which is written as `key=""` at once. A key that already has a field is left alone.
+    func chooseSetting(_ key: String, for rowID: UUID) {
+        guard rowID == selectedRowID, let row = row(withID: rowID),
+              !settingFieldKeys(for: rowID).contains(key) else { return }
+        if FlowSettingsEditor.keepsEmptyValue(task: row.task, key: key) {
+            // Not held: this field exists exactly as long as its token, so undo removes both.
+            updateSettingsFields(for: rowID) { $0.remember(onRow: [key]) }
+            writeKeepingEmpty(key: key, value: "", for: rowID)
+        } else {
+            updateSettingsFields(for: rowID) { $0.hold(key) }
+        }
+    }
+
+    /// What a settings field's keystroke calls: typographic quotes are straightened (R8) except where this row keeps them (AS-R10).
+    func typeSettingField(_ key: String, text: String, for rowID: UUID) {
+        guard let row = row(withID: rowID) else { return }
+        editSettingField(key, text: TypographicQuotes.forSettingField(text, task: row.task, key: key), for: rowID)
+    }
+
+    /// One edit of a settings field. A normal field cleared removes its token (SP-2) and stays on screen; an exception field
+    /// (AS-R1, // SPEC-Q262) writes what was typed, `key=""` when empty.
+    func editSettingField(_ key: String, text: String, for rowID: UUID) {
+        guard let row = row(withID: rowID) else { return }
+        if FlowSettingsEditor.keepsEmptyValue(task: row.task, key: key) {
+            // A field being torn down (removed, undone) can still report its text; that must not bring the setting back.
+            guard FlowSettingsEditor.hasToken(key: key, in: row.settings) else { return }
+            updateSettingsFields(for: rowID) { _ in }
+            writeKeepingEmpty(key: key, value: text, for: rowID)
+        } else {
+            // Empty text on a row with no such token is not an edit (`replace` would turn nil settings into ""). Nor does
+            // it hold the field: one dropped by a model change can still report as it is torn down (AS-3).
+            if text.trimmingCharacters(in: .whitespaces).isEmpty,
+               !FlowSettingsEditor.hasToken(key: key, in: row.settings) { return }
+            updateSettingsFields(for: rowID) { $0.hold(key) }
+            if FlowSettingsEditor.quotesAnyWhitespace(task: row.task, key: key) {   // AS-R10
+                writeQuotingAnyWhitespace(key: key, value: text, for: rowID)
+            } else {
+                setSetting(key: key, value: text, for: rowID)
+            }
+        }
+    }
+
+    /// The exception fields' remove control: the setting and its field both go, in one undo step.
+    func removeSettingField(_ key: String, for rowID: UUID) {
+        updateSettingsFields(for: rowID) { $0.forget(key) }
+        commitChange {
+            replaceRow(id: rowID) { row in
+                while FlowSettingsEditor.hasToken(key: key, in: row.settings) {   // a hand-written row may repeat a key
+                    row.settings = FlowSettingsEditor.replace(key: key, value: nil, in: row.settings)
+                }
+            }
+        }
+    }
+
+    /// AS-3: when the selected row's model (or task) changes — a pick, an undo, a redo — a field with nothing written
+    /// that the row no longer offers goes. Settings already on the row stay.
+    private func dropPendingFieldsNoLongerOffered(before: FlowDocument) {
+        guard var session = settingsFields, let row = row(withID: session.rowID),
+              let old = Self.findRow(session.rowID, in: before.rows),
+              old.model != row.model || old.task != row.task else { return }
+        let offered = Set(RowSettingKeys.menu(for: row, catalog: modelCatalog))
+        for key in session.held
+        where !offered.contains(key) && !FlowSettingsEditor.hasToken(key: key, in: row.settings) {
+            session.forget(key)
+        }
+        if session != settingsFields { settingsFields = session }
+    }
+
+    private func writeKeepingEmpty(key: String, value: String, for rowID: UUID) {
+        commitChange {
+            replaceRow(id: rowID) { row in
+                row.settings = FlowSettingsEditor.replaceKeepingEmpty(key: key, value: value, in: row.settings)
+            }
+        }
+    }
+
+    /// `setSetting` for a key whose spaces must survive (AS-R10).
+    private func writeQuotingAnyWhitespace(key: String, value: String, for rowID: UUID) {
+        updateSettingsFields(for: rowID) { _ in }          // AS-1: note the fields' places before a token moves
+        commitChange {
+            replaceRow(id: rowID) { row in
+                row.settings = FlowSettingsEditor.replaceQuotingAnyWhitespace(key: key, value: value, in: row.settings)
+            }
+        }
+    }
+
+    /// Record the selected row's current field places, then apply `change`. A row that isn't selected has no session: a late
+    /// write from its field still reaches that row, but never disturbs the selected row's fields.
+    private func updateSettingsFields(for rowID: UUID, _ change: (inout SettingsFieldSession) -> Void) {
+        guard rowID == selectedRowID else { return }
+        var session = settingsFields.flatMap { $0.rowID == rowID ? $0 : nil } ?? SettingsFieldSession(rowID: rowID)
+        session.remember(onRow: settingFieldKeys(for: rowID))
+        change(&session)
+        if session != settingsFields { settingsFields = session }
     }
 
     /// HU-2 — a human row's waiting policy (check 6, E501): either park until answered

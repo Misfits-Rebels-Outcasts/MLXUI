@@ -157,3 +157,12 @@ nonisolated struct WebSearchTool {
         return raw
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension WebSearchTool {
+    /// `query` WebSearchTool.swift:154, `top_k` :100, `site` :101, `recency` :102, `timeout` :103, `provider` :105.
+    /// WS-1: ported verbatim from `net.py:318-330` so a `.cat` moves between runtimes unchanged; `provider` is WS-2's
+    /// own addition (an explicit override of the Tavily-first selection).
+    static let settingKeys = ["query", "top_k", "site", "recency", "timeout", "provider"]
+}

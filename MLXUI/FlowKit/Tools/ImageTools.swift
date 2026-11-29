@@ -321,3 +321,35 @@ private nonisolated extension ImageTools {
         return path
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension ResizeTool {
+    /// `max` ImageTools.swift:78, `format` :86.
+    static let settingKeys = ["max", "format"]
+}
+
+nonisolated extension CropTool {
+    /// `box` ImageTools.swift:107.
+    static let settingKeys = ["box"]
+}
+
+nonisolated extension ConvertTool {
+    /// `format` ImageTools.swift:140.
+    static let settingKeys = ["format"]
+}
+
+nonisolated extension WatermarkTool {
+    /// `asset` ImageTools.swift:166, `position` :171.
+    static let settingKeys = ["asset", "position"]
+}
+
+nonisolated extension OverlayTextTool {
+    /// `text` ImageTools.swift:222, `position` :226.
+    static let settingKeys = ["text", "position"]
+}
+
+nonisolated extension ContactSheetTool {
+    /// `cols` ImageTools.swift:271, `size` :272.
+    static let settingKeys = ["cols", "size"]
+}

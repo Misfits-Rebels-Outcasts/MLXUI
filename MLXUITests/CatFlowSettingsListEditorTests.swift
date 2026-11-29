@@ -70,24 +70,37 @@ struct CatFlowSettingsListEditorTests {
 
     // MARK: - `knownSettingKeys` widened, each cited at the line that reads it
 
+    private func menu(_ task: String, model: String? = nil, catalog: [ModelEntry] = []) -> [String] {
+        FlowRowInspectorView.knownSettingKeys(for: Row(task: task, model: model), catalog: catalog)
+    }
+
     @Test func knownSettingKeysCoversEveryTier2Addition() {
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Filter").contains("contains"))
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Join Text") == ["separator"])
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Text to Table") == ["expected"])
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Save Images") == ["naming"])
+        #expect(menu("Filter").contains("contains"))
+        #expect(menu("Join Text") == ["separator"])
+        #expect(menu("Text to Table") == ["expected"])
+        // AS-2 (AS-R4): these rows now offer every key their reader reads, not only the first.
+        #expect(menu("Save Images") == ["folder", "naming"])
         for task in ["Web Fetch", "HTTP Get", "Fetch Feed", "Download File"] {
-            #expect(FlowRowInspectorView.knownSettingKeys(for: task) == ["url"], "\(task) should offer url=")
+            #expect(menu(task).first == "url", "\(task) should offer url=")
         }
     }
 
-    @Test func knownSettingKeysCoversEveryDiffusionTaskByRefNamePrefix() {
+    /// AS-3 (AS-R3, AS-R4): a diffusion row's keys are the model's, not one list for every diffusion task. This pinned
+    /// `seed`/`width`/`height`/`steps` on all five tasks, which offered Generate Sound two keys ACE-Step refuses.
+    @Test func diffusionRowsOfferWhatTheirModelDeclares() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("MLXUI/Resources/browser.json"))
+        let catalog = try JSONDecoder().decode(BrowserData.self, from: data).domains.flatMap { $0.allModels }
+
+        #expect(menu("Generate Image", model: "FLUX.2 Klein 4B", catalog: catalog)
+                == ["seed", "width", "height", "steps", "quantize"])
+        #expect(menu("Generate Sound", model: "ACE-Step 1.5", catalog: catalog) == ["seed", "steps"])
+        #expect(menu("Upscale", model: "SeedVR2 3B", catalog: catalog) == ["seed", "scale"])
         for task in ["Generate Image", "Generate Sound", "Generate Video", "Edit Image", "Upscale"] {
-            let keys = FlowRowInspectorView.knownSettingKeys(for: task)
-            #expect(Set(["seed", "width", "height", "steps"]).isSubset(of: Set(keys)),
-                    "\(task) should offer seed/width/height/steps")
+            #expect(menu(task) == [], "\(task) has no model, so it offers nothing")
         }
         // A non-diffusion task must not pick this up by accident.
-        #expect(!FlowRowInspectorView.knownSettingKeys(for: "Summarize").contains("seed"))
+        #expect(!menu("Summarize", model: "Qwen3 8B", catalog: catalog).contains("seed"))
     }
 
     // MARK: - Key/bare shadowing warning (fact 23)
@@ -122,10 +135,9 @@ struct CatFlowSettingsListEditorTests {
     /// (`RetrieveTool.run` takes the query as its bound **vector** input) — confirmed by
     /// reading `Tools/IndexStoreTools.swift` directly, not assumed from the backlog text.
     /// `shadowingWarning` is scoped to `Web Search`/`Rerank` only; this pins that scoping.
-    @Test func retrieveNeverReadsAQuerySettingDespiteKnownSettingKeysOfferingOne() throws {
-        // knownSettingKeys still offers "query" (pre-existing, untouched by RT-4) — the point
-        // of this test is that RetrieveTool itself ignores it entirely.
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Retrieve").contains("query"))
+    @Test func retrieveNeverReadsAQuerySettingAndTheMenuDoesNotOfferOne() throws {
+        // AS-2 (AS-R4): the menu offered "query" until now; RetrieveTool ignores it entirely.
+        #expect(!menu("Retrieve").contains("query"))
 
         let src = row("Read Index", settings: "library.index")
         let embed = row("Embed", settings: "BGE-M3")

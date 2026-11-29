@@ -183,7 +183,7 @@ struct FlowRowInspectorView: View {
                             }
                             settingsSection(row)
                         }
-                        if let task = row.task, hasPathSetting(task) {
+                        if let task = row.task, Self.hasPathSetting(task) {
                             chooseFileButton(task: task)
                         }
                         decisionsSection(row)
@@ -717,23 +717,24 @@ struct FlowRowInspectorView: View {
     // MARK: - R9-1 settings fields
 
     private func settingsSection(_ row: Row) -> some View {
-        // RT-4: `orderedPairs` (source order), not the test-only `testKeys.sorted()` — a
-        // `Set`'s iteration order isn't source order, and driving production UI off a
-        // `test`-prefixed accessor was never the point of that accessor's existing.
-        let pairs = FlowSettings(row.settings).orderedPairs
+        // AS-1: the row's keys in source order (RT-4), merged with this selection's pending and cleared fields, in places that
+        // don't move while the row is selected.
+        let keys = model.settingFieldKeys(for: row.id)
         return VStack(alignment: .leading, spacing: 6) {
             Text("Settings")
                 .font(.subheadline.weight(.semibold))
-            ForEach(pairs, id: \.key) { pair in
-                settingField(key: pair.key, row: row)
+            ForEach(keys, id: \.self) { key in
+                settingField(key: key, row: row)
             }
-            if pairs.isEmpty {
+            if keys.isEmpty {
                 Text("No settings on this row yet.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             addSettingMenu(row: row)
         }
+        // AS-1: another row gets new fields, so a field can never report its text to a row it wasn't drawn for.
+        .id(row.id)
     }
 
     /// RT-4 — the per-key control shape: a prose key gets a short multi-line field, a
@@ -750,11 +751,10 @@ struct FlowRowInspectorView: View {
                     .frame(width: 90, alignment: .trailing)
                 if Self.proseSettingKeys.contains(key) {
                     TextField("value", text: Binding(
-                        // FIX-7: write the value even when empty — clearing to nil deletes
-                        // the key, so select-all-and-retype would make the field vanish
-                        // mid-edit.
+                        // FIX-7 / AS-1: select-all-and-retype must not make the field vanish
+                        // mid-edit — a cleared token is removed (SP-2), the model keeps the field.
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.setSetting(key: key, value: TypographicQuotes.straightened($0), for: rowID) }   // R8
+                        set: { model.typeSettingField(key, text: $0, for: row.id) }   // R8, AS-R10
                     ), axis: .vertical)
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .lineLimit(1...4)
@@ -763,13 +763,30 @@ struct FlowRowInspectorView: View {
                 } else {
                     TextField("value", text: Binding(
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.setSetting(key: key, value: TypographicQuotes.straightened($0), for: rowID) }   // R8
+                        set: { model.typeSettingField(key, text: $0, for: row.id) }   // R8, AS-R10
                     ))
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .textFieldStyle(.roundedBorder)
                     .font(.caption)
                 }
+                removeSettingButton(key: key, row: row)
             }
+        }
+    }
+
+    /// AS-1 (AS-R1) // SPEC-Q262 — only the fields where clearing writes `key=""` need a way to take the setting off the row.
+    @ViewBuilder
+    private func removeSettingButton(key: String, row: Row) -> some View {
+        if FlowSettingsEditor.keepsEmptyValue(task: row.task, key: key) {
+            Button {
+                model.removeSettingField(key, for: row.id)
+            } label: {
+                Image(systemName: "minus.circle")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .help("Remove the \(key) setting")
+            .accessibilityLabel("Remove the \(key) setting")
         }
     }
 
@@ -794,11 +811,12 @@ struct FlowRowInspectorView: View {
                     .frame(width: 90, alignment: .trailing)
                 TextField("value", text: Binding(
                     get: { Self.escapedForDisplay(settings.value(for: "separator") ?? "") },
-                    set: { model.setSetting(key: "separator", value: Self.unescapedFromDisplay($0), for: rowID) }
+                    set: { model.editSettingField("separator", text: Self.unescapedFromDisplay($0), for: row.id) }
                 ))
                 .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                 .textFieldStyle(.roundedBorder)
                 .font(.caption.monospaced())
+                removeSettingButton(key: "separator", row: row)
             }
             Text("Shown escaped — \\n is a newline, \\t is a tab.")
                 .font(.caption2)
@@ -819,69 +837,37 @@ struct FlowRowInspectorView: View {
         FlowSettings.unquote("\"\(text)\"")
     }
 
+    @ViewBuilder
     private func addSettingMenu(row: Row) -> some View {
-        let known = Self.knownSettingKeys(for: row.task ?? "")
-        return Menu {
-            ForEach(known, id: \.self) { key in
-                Button(key) { model.setSetting(key: key, value: "", for: rowID) }
-            }
-        } label: {
-            Label("Add a setting…", systemImage: "plus")
+        if RowSettingKeys.needsModelChoice(for: row) {
+            // AS-3: the keys come from the model, so there is no menu until one is chosen.
+            Text(RowSettingKeys.chooseModelMessage)
                 .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            let known = Self.knownSettingKeys(for: row, catalog: catalog)
+            Menu {
+                ForEach(known, id: \.self) { key in
+                    Button(key) { model.chooseSetting(key, for: row.id) }
+                }
+            } label: {
+                Label("Add a setting…", systemImage: "plus")
+                    .font(.caption)
+            }
+            .disabled(known.isEmpty)
         }
-        .disabled(known.isEmpty)
     }
 
-    /// The common per-task settings keys (the engines' own parsed keys — there is no
-    /// machine-readable catalog for them, so this is a small curated table).
-    nonisolated static func knownSettingKeys(for task: String) -> [String] {
-        switch task {
-        // HU-3: lets the generic "Add a setting…" menu repair an imported flow that already
-        // carries `timeout=`/`default=` (or add `wait=forever` by hand), on either edition —
-        // the dedicated picker above is Direct-only, but this fallback text editor isn't.
-        case "Ask Human", "Human Input": return ["wait", "timeout", "default"]
-        case "Transcribe": return ["lang", "timestamps"]
-        case "Split": return ["by", "chunk_size", "overlap"]
-        case "Speak": return ["voice", "lang", "speed"]
-        case "Retrieve": return ["query", "top_k"]
-        case "Rerank": return ["query", "top_k"]
-        // WS-1: ported verbatim from `net.py:318-330` so a `.cat` moves between runtimes
-        // unchanged; `provider` is WS-2's own addition (an explicit override of the
-        // Tavily-first selection), not part of the reference's settings surface.
-        case "Web Search": return ["query", "top_k", "site", "recency", "timeout", "provider"]
-        case "Filter": return ["by", "contains"]              // TextTools.swift:169
-        case "Sort": return ["by", "reverse"]
-        case "Dedupe": return ["by"]
-        case "Extract": return ["by"]
-        case "Count": return ["group_by"]
-        case "Compare": return ["mode"]
-        case "Template": return []
-        // RT-4 (§4 Tier 2) — the rest of the keys the executors already read that
-        // `knownSettingKeys` never offered, each cited at the line that reads it.
-        case "Join Text": return ["separator"]                // TextTools.swift:418
-        case "Text to Table": return ["expected"]             // TextToTableStage.swift:26
-        case "Save Images": return ["naming"]                 // SaveImageTools.swift:95
-        case "Web Fetch", "HTTP Get", "Fetch Feed", "Download File":
-            return ["url"]                                    // NetTools.swift:220 (resolveURL)
-        // FV-3 — `Translate` reads `{settings.to}` (its frame's only substitution besides
-        // `{asset}`); the Add menu never offered it before this.
-        case "Translate": return ["to"]
-        default:
-            // The diffusion four — every `engines.diffusion.*` task shares
-            // `RealExecutor.stageConfig`'s one `seed`/`width`/`height`/`steps` reader
-            // (`RealExecutor.swift:918-921`), so this is keyed on the refName prefix rather
-            // than naming each of the dozen-plus diffusion tasks by hand.
-            if TaskCatalog.get(task)?.refName.hasPrefix("engines.diffusion.") == true {
-                return ["seed", "width", "height", "steps"]
-            }
-            return []
-        }
+    /// The keys *Add a setting…* offers for a row, in menu order: `RowSettingKeys` (AS-R3), which takes
+    /// them from the code that reads them.
+    nonisolated static func knownSettingKeys(for row: Row, catalog: [ModelEntry]) -> [String] {
+        RowSettingKeys.menu(for: row, catalog: catalog)
     }
 
     // MARK: - FILE-2: the File section (an in-flow list, a panel only for something new)
 
     /// Whether this row's task takes a path (a `Read *`/`Save *` of a file or folder).
-    private func hasPathSetting(_ task: String) -> Bool {
+    nonisolated static func hasPathSetting(_ task: String) -> Bool {
         guard let desc = TaskCatalog.get(task) else { return false }
         switch desc.accepts {
         case .single(.file), .single(.folder): return true
@@ -1862,11 +1848,10 @@ struct FlowRowInspectorView: View {
     /// silently wins and the pane said nothing. Same amber `Label` shape `strandedPromptWarning`
     /// uses. Copy from §8, not invented here.
     ///
-    /// Fact 23 names `Retrieve` too, but `RetrieveTool.run` (`Tools/IndexStoreTools.swift:285`)
+    /// Fact 23 names `Retrieve` too, but `RetrieveTool.run` (`Tools/IndexStoreTools.swift:288`)
     /// never reads a `query` setting at all — its query is the bound **vector** input, not
-    /// text. `knownSettingKeys("Retrieve")` already (pre-RT-4) offers `query` in the Add menu
-    /// regardless; that's a separate, pre-existing loose end this phase doesn't touch. Scoped
-    /// here to the two tasks actually verified to read it this way.
+    /// text, and since AS-2 the Add menu doesn't offer `query` there either. Scoped here to
+    /// the two tasks actually verified to read it this way.
     private func shadowingWarning(_ row: Row) -> String? {
         guard let task = row.task, task == "Web Search" || task == "Rerank"
         else { return nil }

@@ -236,3 +236,10 @@ nonisolated struct DetectPoseTool: AssetStage {
         return (CGFloat(p.x), CGFloat(p.y))
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension DetectEdgesTool {
+    /// `method` VisionTools.swift:28, `low` :29, `high` :30.
+    static let settingKeys = ["method", "low", "high"]
+}

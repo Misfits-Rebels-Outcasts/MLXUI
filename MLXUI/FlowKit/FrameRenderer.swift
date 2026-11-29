@@ -120,3 +120,13 @@ private extension NSRegularExpression {
         return output
     }
 }
+
+// MARK: - AS-3: the keys a published frame reads from the row
+
+nonisolated extension FrameRenderer {
+    /// The `{settings.KEY}` names in `refName`'s frame, which `render` fills from the row (FrameRenderer.swift:64). Only
+    /// `Translate.frame.txt` has one (`{settings.to}`); a test holds this to the bundled frame files.
+    static func settingKeys(forFrame refName: String) -> [String] {
+        refName == "frames/Translate.frame.txt" ? TranslateRowRequest.settingKeys : []
+    }
+}
