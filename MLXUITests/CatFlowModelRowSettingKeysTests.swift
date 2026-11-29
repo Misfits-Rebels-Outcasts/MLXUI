@@ -18,7 +18,7 @@ nonisolated private struct AS3Stub: PipelineStage {
 @MainActor
 struct CatFlowModelRowSettingKeysTests {
 
-    private static let apple = "apple-foundation @ system"
+    static let apple = "apple-foundation @ system"
     private static let deciders: Set<String> = ["Decide", "Classify", "Gate", "Score", "Judge", "Think"]
     private static let framed: Set<String> = ["Summarize", "Translate", "Answer", "Rewrite", "Draft", "Ask", "Title",
                                               "Critique", "Verify", "Revise", "Merge"]
@@ -58,7 +58,7 @@ struct CatFlowModelRowSettingKeysTests {
 
     /// Puts Apple's system slot in the pool, as on a Mac with Apple Intelligence. The override is process-global, so
     /// only synchronous tests use it: on the main actor nothing runs between the set and the reset.
-    private func withAppleReady<T>(_ body: () throws -> T) rethrows -> T {
+    func withAppleReady<T>(_ body: () throws -> T) rethrows -> T {
         let before = AppleFoundationAvailability.checkerOverride
         AppleFoundationAvailability.checkerOverride = ReadyChecker(readiness: .ready)
         defer { AppleFoundationAvailability.checkerOverride = before }
@@ -67,7 +67,7 @@ struct CatFlowModelRowSettingKeysTests {
 
     // MARK: - Fixtures
 
-    private static func catalog() throws -> [ModelEntry] {
+    static func catalog() throws -> [ModelEntry] {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let data = try Data(contentsOf: root.appendingPathComponent("MLXUI/Resources/browser.json"))
         return try JSONDecoder().decode(BrowserData.self, from: data).domains.flatMap { $0.allModels }
@@ -84,11 +84,11 @@ struct CatFlowModelRowSettingKeysTests {
         return Set(catalog.filter { registry.bestModule(for: $0) != nil }.map(\.id))
     }
 
-    private struct Pair: Hashable { let display: String; let task: String }
+    struct Pair: Hashable { let display: String; let task: String }
 
     /// Every (model, task) a row can name: each bridge entry and provider/system manifest with each task its manifest
     /// serves, plus everything the Model menu offers.
-    private static func pairs(_ catalog: [ModelEntry]) -> [Pair] {
+    static func pairs(_ catalog: [ModelEntry]) -> [Pair] {
         var pairs: Set<Pair> = []
         func add(_ display: String, _ tasks: [String]) {
             for task in TaskCatalog.expandTaskNames(tasks) where TaskCatalog.get(task)?.taskClass == .model {
@@ -217,7 +217,7 @@ struct CatFlowModelRowSettingKeysTests {
 
     // MARK: - SM-AS-3, SM-AS-4, SM-AS-6 at model level
 
-    private func editor(_ catalog: [ModelEntry]) throws -> FlowEditorModel {
+    func editor(_ catalog: [ModelEntry]) throws -> FlowEditorModel {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("catflow-as3-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let model = FlowEditorModel(name: "AS3", document: FlowDocument(version: "0.8", rows: []),
@@ -318,7 +318,7 @@ struct CatFlowModelRowSettingKeysTests {
     // MARK: - No offered key is refused by its own row
 
     /// A legal value, taken from the manifest's enum or range where it has one.
-    private func legalValue(_ key: String, _ display: String, _ task: String) throws -> String {
+    func legalValue(_ key: String, _ display: String, _ task: String) throws -> String {
         let samples = ["seed": "7", "width": "512", "height": "512", "steps": "4", "scale": "2", "quantize": "8",
                        "top_k": "3", "max_tokens": "256", "temperature": "0.3", "speed": "1.2", "trim_silence": "true",
                        "query": "\"Rechnung\"", "expected": "\"Name, Datum\"", "to": "fr", "only": "email", "lang": "de",
@@ -348,7 +348,7 @@ struct CatFlowModelRowSettingKeysTests {
             + [tokens.joined(separator: "; ")]
     }
 
-    private func inputs(for desc: TaskDescriptor, in dir: URL) throws -> [Asset] {
+    func inputs(for desc: TaskDescriptor, in dir: URL) throws -> [Asset] {
         func text(_ values: [String]) -> Asset {
             Asset(items: values.map { Item(kind: .text, value: $0, path: nil, sourceText: nil) })
         }
