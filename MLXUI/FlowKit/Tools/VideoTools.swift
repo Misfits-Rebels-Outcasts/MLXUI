@@ -318,3 +318,15 @@ nonisolated struct JoinVideoTool {
         return Asset(items: [Item(kind: .video, value: nil, path: out, sourceText: nil)])
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension ExtractFrameTool {
+    /// `at` VideoTools.swift:82.
+    static let settingKeys = ["at"]
+}
+
+nonisolated extension TrimTool {
+    /// `in` and `out` VideoTools.swift:150.
+    static let settingKeys = ["in", "out"]
+}

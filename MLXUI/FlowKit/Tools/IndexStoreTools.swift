@@ -460,3 +460,20 @@ nonisolated extension StoreIndexTool {
         return embedder
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension StoreIndexTool {
+    /// `name` IndexStoreTools.swift:226, `embedder` :239, `normalization` :240.
+    static let settingKeys = ["name", "embedder", "normalization"]
+}
+
+nonisolated extension RetrieveTool {
+    /// `top_k` IndexStoreTools.swift:319, `min_score` :328. The query is the bound vector input.
+    static let settingKeys = ["top_k", "min_score"]
+}
+
+nonisolated extension KeywordSearchTool {
+    /// `top_k` IndexStoreTools.swift:388.
+    static let settingKeys = ["top_k"]
+}

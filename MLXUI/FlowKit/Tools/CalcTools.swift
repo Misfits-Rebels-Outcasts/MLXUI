@@ -536,3 +536,15 @@ nonisolated struct ChartTool: AssetStage {
         return image
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension RangeTool {
+    /// `step` CalcTools.swift:329. The bounds are a bare `a..b`.
+    static let settingKeys = ["step"]
+}
+
+nonisolated extension ChartTool {
+    /// `kind` CalcTools.swift:423, `x` :424, `y` :425.
+    static let settingKeys = ["kind", "x", "y"]
+}

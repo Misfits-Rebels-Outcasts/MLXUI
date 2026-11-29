@@ -74,9 +74,10 @@ struct CatFlowSettingsListEditorTests {
         #expect(FlowRowInspectorView.knownSettingKeys(for: "Filter").contains("contains"))
         #expect(FlowRowInspectorView.knownSettingKeys(for: "Join Text") == ["separator"])
         #expect(FlowRowInspectorView.knownSettingKeys(for: "Text to Table") == ["expected"])
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Save Images") == ["naming"])
+        // AS-2 (AS-R4): these rows now offer every key their reader reads, not only the first.
+        #expect(FlowRowInspectorView.knownSettingKeys(for: "Save Images") == ["folder", "naming"])
         for task in ["Web Fetch", "HTTP Get", "Fetch Feed", "Download File"] {
-            #expect(FlowRowInspectorView.knownSettingKeys(for: task) == ["url"], "\(task) should offer url=")
+            #expect(FlowRowInspectorView.knownSettingKeys(for: task).first == "url", "\(task) should offer url=")
         }
     }
 
@@ -122,10 +123,9 @@ struct CatFlowSettingsListEditorTests {
     /// (`RetrieveTool.run` takes the query as its bound **vector** input) — confirmed by
     /// reading `Tools/IndexStoreTools.swift` directly, not assumed from the backlog text.
     /// `shadowingWarning` is scoped to `Web Search`/`Rerank` only; this pins that scoping.
-    @Test func retrieveNeverReadsAQuerySettingDespiteKnownSettingKeysOfferingOne() throws {
-        // knownSettingKeys still offers "query" (pre-existing, untouched by RT-4) — the point
-        // of this test is that RetrieveTool itself ignores it entirely.
-        #expect(FlowRowInspectorView.knownSettingKeys(for: "Retrieve").contains("query"))
+    @Test func retrieveNeverReadsAQuerySettingAndTheMenuDoesNotOfferOne() throws {
+        // AS-2 (AS-R4): the menu offered "query" until now; RetrieveTool ignores it entirely.
+        #expect(!FlowRowInspectorView.knownSettingKeys(for: "Retrieve").contains("query"))
 
         let src = row("Read Index", settings: "library.index")
         let embed = row("Embed", settings: "BGE-M3")

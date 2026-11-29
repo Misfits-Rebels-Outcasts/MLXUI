@@ -276,3 +276,15 @@ nonisolated struct ReadPDFTool: AssetStage {
                                   path: nil, sourceText: nil)])
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension ReadImagesTool {
+    /// `pattern` ReadTools.swift:170. `path` is edited by the File section.
+    static let settingKeys = ["pattern"]
+}
+
+nonisolated extension ReadFilesTool {
+    /// `pattern` ReadTools.swift:215, `recursive` :216. `path` is edited by the File section.
+    static let settingKeys = ["pattern", "recursive"]
+}

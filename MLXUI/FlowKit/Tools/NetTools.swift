@@ -463,3 +463,25 @@ nonisolated enum FeedParser {
         return child?.stringValue ?? ""
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension WebFetchTool {
+    /// `url` NetTools.swift:225 (`resolveURL`), `as` :122, `timeout` :127.
+    static let settingKeys = ["url", "as", "timeout"]
+}
+
+nonisolated extension HTTPGetTool {
+    /// `url` NetTools.swift:225, `headers` :146, `timeout` :147.
+    static let settingKeys = ["url", "headers", "timeout"]
+}
+
+nonisolated extension FetchFeedTool {
+    /// `url` NetTools.swift:225, `max_items` :201, `timeout` :202.
+    static let settingKeys = ["url", "max_items", "timeout"]
+}
+
+nonisolated extension DownloadFileTool {
+    /// `url` NetTools.swift:225, `path` :164 (the destination; no File section on this row), `timeout` :170.
+    static let settingKeys = ["url", "path", "timeout"]
+}

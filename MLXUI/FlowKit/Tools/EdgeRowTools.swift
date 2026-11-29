@@ -21,7 +21,7 @@ nonisolated enum SaveFileSettings {  // SPEC-Q253
             throw SaveFileSettingsError(detail: "doesn't take the bare value `\(bare)` -- name the destination: `to=\"\(bare)\"`")
         }
         // Source order, so the first offending key is the same one the Python names.
-        for key in s.orderedKeys where key != "to" {
+        for key in s.orderedKeys where !keys.contains(key) {
             throw SaveFileSettingsError(detail: "doesn't know `\(key)=` -- its only setting is `to=`; remove `\(key)=`")
         }
         guard let to = s.value(for: "to") else {
@@ -160,4 +160,11 @@ nonisolated struct ReplaceTool: AssetStage {  // SPEC-Q254
         progress(1.0)
         return Asset(items: [Item(kind: .text, value: out, path: nil, sourceText: nil)])
     }
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension SaveFileSettings {
+    /// `parseTo` refuses any other key (EdgeRowTools.swift:24) and reads `to` (:27).
+    static let keys = ["to"]
 }

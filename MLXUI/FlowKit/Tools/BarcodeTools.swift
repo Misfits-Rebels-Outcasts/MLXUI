@@ -39,7 +39,7 @@ nonisolated enum BarcodeSettings {  // SPEC-Q256 / SPEC-Q257
         if let bare = s.firstBare() {
             throw ReadBarcodeSettingsError(detail: "doesn't take the bare value `\(bare)` -- its settings are \(listing)")
         }
-        for key in s.orderedKeys where key != "type" {
+        for key in s.orderedKeys where !readKeys.contains(key) {
             throw ReadBarcodeSettingsError(detail: "doesn't know `\(key)=` -- its settings are \(listing); remove `\(key)=`")
         }
         let given = s.value(for: "type")
@@ -57,7 +57,7 @@ nonisolated enum BarcodeSettings {  // SPEC-Q256 / SPEC-Q257
         if let bare = s.firstBare() {
             throw MakeBarcodeSettingsError(detail: "doesn't take the bare value `\(bare)` -- its settings are \(listing)")
         }
-        for key in s.orderedKeys where key != "type" && key != "scale" {
+        for key in s.orderedKeys where !makeKeys.contains(key) {
             throw MakeBarcodeSettingsError(detail: "doesn't know `\(key)=` -- its settings are \(listing); remove `\(key)=`")
         }
         let given = s.value(for: "type")
@@ -300,4 +300,13 @@ nonisolated enum MakeBarcodeTool {  // SPEC-Q257
         try data.write(to: url)
         return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
     }
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension BarcodeSettings {
+    /// `parseRead` refuses any other key (BarcodeTools.swift:42) and reads `type` (:45); `parseMake` refuses
+    /// any other key (:60) and reads `type` (:63) and `scale` (:71).
+    static let readKeys = ["type"]
+    static let makeKeys = ["type", "scale"]
 }

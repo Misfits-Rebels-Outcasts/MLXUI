@@ -146,3 +146,10 @@ nonisolated func normalizedSavePath(_ raw: String) -> String {
     while s.hasSuffix("/") { s.removeLast() }
     return s
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension SaveImagesTool {
+    /// `folder` SaveImageTools.swift:110, `naming` :111.
+    static let settingKeys = ["folder", "naming"]
+}

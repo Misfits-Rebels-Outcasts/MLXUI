@@ -373,3 +373,15 @@ final class FlowArmSession {
         return name.range(of: regex, options: .regularExpression) != nil
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension FlowArmSession {
+    /// On File: `path`, the watched folder, FlowArmSession.swift:231 (this row has no File section or File name box),
+    /// `pattern` :262, `settle` :261.
+    /// On Schedule: `at` :299. Not offered: `every` (:328), which only words the header sentence — the timer
+    /// (:306) repeats daily whatever it says.
+    /// On Flow reads only a bare flow name, so it has no set here; a `status=` on it is not read.
+    static let onFileSettingKeys = ["path", "pattern", "settle"]
+    static let onScheduleSettingKeys = ["at"]
+}

@@ -380,3 +380,13 @@ private extension NSRegularExpression {
         return firstMatch(in: text, range: ns)?.range == ns
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension StoreTool {
+    /// One set per function. `path` StoreTools.swift:29 and `table` :37 (all three); `filter` :154 (query);
+    /// `mode` :195 and `key` :199 (write).
+    static let storeReadKeys = ["path", "table"]
+    static let storeQueryKeys = ["path", "table", "filter"]
+    static let storeWriteKeys = ["path", "table", "mode", "key"]
+}

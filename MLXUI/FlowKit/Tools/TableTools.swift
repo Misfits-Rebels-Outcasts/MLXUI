@@ -489,3 +489,16 @@ nonisolated enum TableTool {
         url.deletingLastPathComponent().appendingPathComponent(".table-scratch", isDirectory: true)
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension TableTool {
+    /// One set per function. `delimiter` TableTools.swift:156; `at` :211; Query Table `filter` :251, `group` :255,
+    /// `columns` :260 and :308, `sort` :297, `direction` :301; `format` :447; `key` :388. `setField` (:332) and
+    /// `appendRow` (:360) read every `column=value` pair, so they have no fixed set and offer nothing.
+    static let readCSVKeys = ["delimiter"]
+    static let readJSONKeys = ["at"]
+    static let queryTableKeys = ["filter", "group", "columns", "sort", "direction"]
+    static let tableToTextKeys = ["format"]
+    static let mergeRecordKeys = ["key"]
+}

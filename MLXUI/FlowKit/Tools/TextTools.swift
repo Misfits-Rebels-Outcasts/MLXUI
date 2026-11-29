@@ -553,3 +553,41 @@ nonisolated struct DiffTool {
         return Asset(items: [Item(kind: .text, value: out, path: nil, sourceText: nil)])
     }
 }
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension SplitTool {
+    /// `by` TextTools.swift:53, `chunk_size` :64, `overlap` :76.
+    static let settingKeys = ["by", "chunk_size", "overlap"]
+}
+
+nonisolated extension FilterTool {
+    /// `contains` TextTools.swift:169, `regex` :173. Not offered: `length`, which is no `key=value` setting but a bare
+    /// expression (`length > 80`) that `parseLength` (:201) matches by regex over the whole settings string.
+    static let settingKeys = ["contains", "regex"]
+}
+
+nonisolated extension DedupeTool {
+    /// `by` TextTools.swift:238, `direction` :239.
+    static let settingKeys = ["by", "direction"]
+}
+
+nonisolated extension SortTool {
+    /// `by` TextTools.swift:316, `direction` :317.
+    static let settingKeys = ["by", "direction"]
+}
+
+nonisolated extension ExtractTool {
+    /// `regex` TextTools.swift:356.
+    static let settingKeys = ["regex"]
+}
+
+nonisolated extension JoinTextTool {
+    /// `separator` TextTools.swift:419.
+    static let settingKeys = ["separator"]
+}
+
+nonisolated extension DiffTool {
+    /// `format` TextTools.swift:544.
+    static let settingKeys = ["format"]
+}
