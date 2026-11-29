@@ -754,7 +754,7 @@ struct FlowRowInspectorView: View {
                         // FIX-7 / AS-1: select-all-and-retype must not make the field vanish
                         // mid-edit — a cleared token is removed (SP-2), the model keeps the field.
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.editSettingField(key, text: TypographicQuotes.straightened($0), for: row.id) }   // R8
+                        set: { model.typeSettingField(key, text: $0, for: row.id) }   // R8, AS-R10
                     ), axis: .vertical)
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .lineLimit(1...4)
@@ -763,7 +763,7 @@ struct FlowRowInspectorView: View {
                 } else {
                     TextField("value", text: Binding(
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.editSettingField(key, text: TypographicQuotes.straightened($0), for: row.id) }   // R8
+                        set: { model.typeSettingField(key, text: $0, for: row.id) }   // R8, AS-R10
                     ))
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .textFieldStyle(.roundedBorder)

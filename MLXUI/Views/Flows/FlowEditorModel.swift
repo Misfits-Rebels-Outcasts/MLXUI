@@ -925,6 +925,12 @@ final class FlowEditorModel {
         }
     }
 
+    /// What a settings field's keystroke calls: typographic quotes are straightened (R8) except where this row keeps them (AS-R10).
+    func typeSettingField(_ key: String, text: String, for rowID: UUID) {
+        guard let row = row(withID: rowID) else { return }
+        editSettingField(key, text: TypographicQuotes.forSettingField(text, task: row.task, key: key), for: rowID)
+    }
+
     /// One edit of a settings field. A normal field cleared removes its token (SP-2) and stays on screen; an exception field
     /// (AS-R1, // SPEC-Q262) writes what was typed, `key=""` when empty.
     func editSettingField(_ key: String, text: String, for rowID: UUID) {
@@ -940,7 +946,11 @@ final class FlowEditorModel {
             if text.trimmingCharacters(in: .whitespaces).isEmpty,
                !FlowSettingsEditor.hasToken(key: key, in: row.settings) { return }
             updateSettingsFields(for: rowID) { $0.hold(key) }
-            setSetting(key: key, value: text, for: rowID)
+            if FlowSettingsEditor.quotesAnyWhitespace(task: row.task, key: key) {   // AS-R10
+                writeQuotingAnyWhitespace(key: key, value: text, for: rowID)
+            } else {
+                setSetting(key: key, value: text, for: rowID)
+            }
         }
     }
 
@@ -974,6 +984,16 @@ final class FlowEditorModel {
         commitChange {
             replaceRow(id: rowID) { row in
                 row.settings = FlowSettingsEditor.replaceKeepingEmpty(key: key, value: value, in: row.settings)
+            }
+        }
+    }
+
+    /// `setSetting` for a key whose spaces must survive (AS-R10).
+    private func writeQuotingAnyWhitespace(key: String, value: String, for rowID: UUID) {
+        updateSettingsFields(for: rowID) { _ in }          // AS-1: note the fields' places before a token moves
+        commitChange {
+            replaceRow(id: rowID) { row in
+                row.settings = FlowSettingsEditor.replaceQuotingAnyWhitespace(key: key, value: value, in: row.settings)
             }
         }
     }

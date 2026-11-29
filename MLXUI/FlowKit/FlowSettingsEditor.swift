@@ -135,6 +135,36 @@ nonisolated enum FlowSettingsEditor {
         return "\(text); \(key)=\(newValue)"
     }
 
+    // MARK: - AS-R10: a key that keeps every kind of space as typed
+
+    /// AS-5, for AS-R10 (owner ruling, Boo, 2026-11-29: "Replace's `find` and `with` fields keep exactly what is typed").
+    /// `needsQuoting` doesn't list every character the tokenizer splits on (a no-break space), so `find` would be written
+    /// bare and read back cut short. `find` is read at EdgeRowTools.swift:109; `with` already goes through
+    /// `replaceKeepingEmpty`, which quotes any whitespace.
+    static func quotesAnyWhitespace(task: String?, key: String) -> Bool {
+        switch (task, key) {
+        case ("Replace", "find"): return true
+        default: return false
+        }
+    }
+
+    /// AS-R10 — `replace`, except that a value with whitespace `needsQuoting` doesn't list is written quoted. Every other
+    /// value (nil, whitespace-only, no whitespace, already needing quotes) goes to `replace`, so SP-2 holds and no
+    /// valueless `key=` is ever written. A quoted value reads the same in both runtimes.
+    static func replaceQuotingAnyWhitespace(key: String, value: String?, in raw: String?) -> String? {
+        guard let value, !value.trimmingCharacters(in: .whitespaces).isEmpty,
+              value.contains(where: \.isWhitespace), !needsQuoting(value) else {
+            return replace(key: key, value: value, in: raw)
+        }
+        let text = raw ?? ""
+        let token = "\(key)=\(quote(value))"
+        if let target = tokensAndRanges(text).last(where: { $0.token.hasPrefix("\(key)=") }) {
+            return text.replacingCharacters(in: target.range, with: token)
+        }
+        if text.isEmpty { return token }
+        return "\(text); \(token)"
+    }
+
     /// Set the row's instruction — the first quoted token (the "What should it do?" box,
     /// answer `a5`). `nil` clears it. Spliced in place; the rest of the settings survive.
     /// Reads and writes the **same** token (FIX-6): the first quoted span.
