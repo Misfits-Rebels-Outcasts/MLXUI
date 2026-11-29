@@ -97,6 +97,50 @@ install in the catalog are the same models your workflows use — no separate se
 <!-- Items marked *(hidden in-app)* are built but switched off behind an in-app flag right
      now — pruning candidates if you don't want to announce them before they're switched on. -->
 
+### Redact and Align — two new models, each with a Run screen and a workflow row
+
+- **Redact (OpenAI Privacy Filter).** Paste or open text and get it back with personal data
+  replaced by placeholders such as `<PRIVATE_PERSON>`. It finds eight kinds: person, email,
+  phone, URL, address, date, account number and secret. The Run screen shows the original and the
+  redacted text side by side, with a checkbox per kind, and copy, save and export. In AI Workflows,
+  the **Redact** row does the same (text → redacted text); `only=email,phone` limits it to the kinds
+  you name. It's a from-scratch Swift/MLX port of `openai/privacy-filter` (Apache-2.0, 2.8 GB
+  download), handles inputs up to 128,000 tokens, and is mainly English. Treat it as a redaction
+  aid, not an anonymisation or compliance guarantee.
+- **Align (Qwen3-ForcedAligner 0.6B).** Give it audio and the transcript you already have, and it
+  tells you when each word is said. The Run screen exports CSV, SRT and WebVTT, so it doubles as a
+  subtitle maker. In AI Workflows, the **Align** row takes audio and text and gives a table with
+  `text, start, end` (seconds). `lang=` picks the language: `en` (default), `de`, `fr`, `es`,
+  `it`, `pt`, `ru`, `ja`, `ko`, `zh` or `yue`. Up to about five minutes per clip; runs on
+  `mlx-community/Qwen3-ForcedAligner-0.6B-8bit` (1.3 GB download) through mlx-audio-swift.
+
+### AI Workflows — eight new rows for where work arrives and leaves
+
+| Row | What it does |
+|---|---|
+| **Replace** | Exact find-and-replace: `find=` for literal text or `pattern=` for a regex (or `emails`, `dates`, `urls`), with `with=` |
+| **Save File** | Saves a file where `to=` says, inside the flow's folder |
+| **Make PDF** | Text, a table or images → a PDF (`page=a4` or `letter`, `title=`) |
+| **Read Barcode** | Every barcode or QR code in an image, one per line |
+| **Make Barcode** | Text → a QR code or Code 128 PNG (`type=`, `scale=`) |
+| **Stage Print** | Queues a PDF or image for printing; nothing prints until you approve it in the outbox |
+| **Identify Speakers** | Audio → a table of who spoke when (Sortformer) |
+| **Clean Audio** | Removes background noise from speech (DeepFilterNet 3) |
+
+### AI Workflows — "Add a setting…" now works on every row
+
+In the Step tab, **Add a setting…** shows a field for the setting you pick straight away, and offers
+exactly the settings that row reads: Replace's `find`/`pattern`/`with`, Redact's `only`, Align's
+`lang`, HTTP Get's `url`/`headers`/`timeout`, and so on. A model row offers its model's own
+settings, and asks you to choose a model first. An empty `with=""` on Replace (delete the match)
+is kept, and Replace's fields keep typographic quotes like „Müller“ as typed. Tests now fail if the
+menu and the rows drift apart.
+
+### AI Workflows — two more Basic flows (20 in all)
+
+**Shipping Label** (Template → Make Barcode → Make PDF → Stage Print) and **Redact a Document**
+(Read Text → Redact → Save Text).
+
 ### Chat is now Home — and chat can use your other models
 
 - **Chat is the front door.** Home opens on the Chat page: a capability grid shows what you can ask
@@ -501,6 +545,8 @@ Prism ML's [Ternary-Bonsai-27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2
   - Translation (TranslateGemma) → From/To pickers with auto-detect + translated text
   - Sound isolation (SAM-Audio) → audio + a description of the sound → two tracks
   - Depth (Depth Anything V2) → photo in, depth map out
+  - Redaction (OpenAI Privacy Filter) → text in, personal data replaced, side by side
+  - Alignment (Qwen3-ForcedAligner) → audio + transcript → word timings, CSV/SRT/VTT export
 - **Pipeline runner** — chain models together (transcribe → summarize → speak) in a
   single workflow
 - **Command palette (⌘K)** — find and run any model instantly
@@ -528,11 +574,13 @@ Every model listed here is downloadable and has a working Run UI.
 | **Audio** | **LFM2.5-Audio 1.5B** (voice), **DeepFilterNet 3** (cleanup), **Sortformer 4spk v2.1** (diarization), **SAM-Audio Base** (sound isolation) | — |
 | **Translation** (1) | **TranslateGemma 4B** | 4B |
 | **Depth** (1) | **Depth Anything V2 Small** | small |
+| **Redaction** (1) | **OpenAI Privacy Filter** (PII redaction, 8 categories) | 1.5B |
+| **Alignment** (1) | **Qwen3-ForcedAligner 0.6B** (word timestamps) | 0.6B |
 | **Video** | **RIFE 4.25** (frame interpolation) | small |
 | **Music Generation** (2) | **ACE-Step 1.5** (default, 48 kHz stereo), MusicGen-small (non-commercial) | 6.3 GB / ~2.5 GB download |
 | **Decision** (3) | **Laya 0.4B**, **CLM 8B**, **Clef Flash** | 0.4B – 9B |
 
-The bundled `browser.json` catalog currently lists **59 models**. New models
+The bundled `browser.json` catalog currently lists **61 models**. New models
 and Run UIs are added with every release.
 
 ### Engine coverage
@@ -562,6 +610,8 @@ and Run UIs are added with every release.
 | Text | Translation (TranslateGemma 4B) | ✅ | ✅ | ✅ | MLXLLM |
 | Audio | Sound isolation (SAM-Audio Base) | ✅ | ✅ | ✅ | Native MLX + T5-base encoder |
 | Image | Depth estimation (Depth Anything V2 Small) | ✅ | ✅ | ✅ | Native MLX (DINOv2 + DPT) |
+| Text | PII redaction (OpenAI Privacy Filter) | ✅ | ✅ | ✅ | Native MLX (MoE token classifier + Viterbi decoder) |
+| Speech | Forced alignment (Qwen3-ForcedAligner 0.6B) | ✅ | ✅ | ✅ | mlx-audio-swift |
 
 ✅ = built &emsp; ⬜ = available for contribution
 
@@ -687,7 +737,7 @@ In short:
 ## Roadmap
 
 ### Done
-- [x] Browse, filter, and compare 59 models
+- [x] Browse, filter, and compare 61 models
 - [x] Hardware-aware RAM/bandwidth filtering
 - [x] One-click install from Hugging Face with progress tracking
 - [x] Gated-repo auth flow (Hugging Face token via Keychain)
@@ -739,6 +789,9 @@ In short:
       music), Apple Intelligence routing and Save as workflow
 - [x] Five more Basic gallery flows (18 in all); corrected catalog sizes with guard tests
 - [x] ACE-Step 1.5 (default music generation) and Qwen3-VL Embedding 2B (text + image embeddings)
+- [x] OpenAI Privacy Filter (Redact screen + Redact row) and Qwen3-ForcedAligner 0.6B (Align screen + Align row)
+- [x] Eight edge rows: Replace, Save File, Make PDF, Read/Make Barcode, Stage Print, Identify Speakers, Clean Audio
+- [x] "Add a setting…" offers each row's own settings; two more Basic flows (20 in all)
 
 ### In progress
 - [ ] Local Server: MCP and served flows, then embeddings/audio endpoints and LAN access
