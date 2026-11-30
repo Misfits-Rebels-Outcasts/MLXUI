@@ -212,8 +212,8 @@ nonisolated struct ReadFilesTool: AssetStage {
             throw FlowError.fileReadFailed(row: "Read Files", path: folder.path)
         }
         let s = FlowSettings(settings)
-        let pattern = s.value(for: "pattern") ?? s.firstBare() ?? "*"
-        let recursive = (s.value(for: "recursive", default: "false") ?? "false")
+        let pattern = s.value(for: "pattern") ?? s.firstBare() ?? Self.defaultPattern
+        let recursive = (s.value(for: "recursive", default: Self.defaultRecursive) ?? Self.defaultRecursive)
             .lowercased() == "true"
         var files: [URL] = []
         if recursive {
@@ -287,4 +287,9 @@ nonisolated extension ReadImagesTool {
 nonisolated extension ReadFilesTool {
     /// `pattern` ReadTools.swift:215, `recursive` :216. `path` is edited by the File section.
     static let settingKeys = ["pattern", "recursive"]
+
+    /// SH-3 (SH-Q10): the pattern when the row names none, read at :215.
+    static let defaultPattern = "*"
+    /// `recursive` when it is absent, read at :216.
+    static let defaultRecursive = "false"
 }

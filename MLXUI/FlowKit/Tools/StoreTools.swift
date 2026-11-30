@@ -192,7 +192,7 @@ nonisolated enum StoreTool {
         }
         let s = FlowSettings(settings)
         let table = try tableSetting(settings: settings, rowName: "Store Write")
-        let mode = s.value(for: "mode", default: "upsert") ?? "upsert"
+        let mode = s.value(for: "mode", default: Self.defaultWriteMode) ?? Self.defaultWriteMode
         guard writeModes.contains(mode) else {
             throw FlowError.stageFailure(row: "Store Write", message: "mode='\(mode)' isn't one of \(writeModes.joined(separator: ", "))")
         }
@@ -389,4 +389,7 @@ nonisolated extension StoreTool {
     static let storeReadKeys = ["path", "table"]
     static let storeQueryKeys = ["path", "table", "filter"]
     static let storeWriteKeys = ["path", "table", "mode", "key"]
+
+    /// SH-3 (SH-Q10): `mode` when it is absent, read at :195.
+    static let defaultWriteMode = "upsert"
 }

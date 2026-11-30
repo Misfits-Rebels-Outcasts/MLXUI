@@ -326,7 +326,7 @@ nonisolated struct RangeTool: AssetStage {
             throw FlowError.invalidSettings(row: "Range", setting: "bounds",
                                             detail: "isn't `a..b` — write an inclusive integer range, e.g. `0..99`")
         }
-        let stepRaw = s.value(for: "step") ?? "1"
+        let stepRaw = s.value(for: "step") ?? Self.defaultStep
         // FIX-11: Python's `_RE_INT` refuses `+2` — the step must be plain digits (optionally
         // a leading `-`), never a sign-plus.
         let stepPattern = NSRegularExpression.compiled(#"^-?\d+$"#)
@@ -420,7 +420,7 @@ nonisolated struct ChartTool: AssetStage {
         }
         let (columns, rows) = try TableTool.readTable(from: tablePath)
         let s = FlowSettings(settings)
-        let kind = s.value(for: "kind") ?? "bar"
+        let kind = s.value(for: "kind") ?? Self.defaultKind
         let xCol = s.value(for: "x") ?? columns[0]
         let yCol = s.value(for: "y") ?? (columns.count > 1 ? columns[1] : columns[0])
         guard let xIdx = columns.firstIndex(of: xCol), let yIdx = columns.firstIndex(of: yCol) else {
@@ -542,9 +542,15 @@ nonisolated struct ChartTool: AssetStage {
 nonisolated extension RangeTool {
     /// `step` CalcTools.swift:329. The bounds are a bare `a..b`.
     static let settingKeys = ["step"]
+
+    /// SH-3 (SH-Q10): `step` when it is absent, read at :329 and at FlowValidator.swift:2140.
+    static let defaultStep = "1"
 }
 
 nonisolated extension ChartTool {
     /// `kind` CalcTools.swift:423, `x` :424, `y` :425.
     static let settingKeys = ["kind", "x", "y"]
+
+    /// SH-3 (SH-Q10): `kind` when it is absent, read at :423.
+    static let defaultKind = "bar"
 }

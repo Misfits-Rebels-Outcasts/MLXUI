@@ -1188,7 +1188,7 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// the manifest declares no `max_tokens` setting at all.
     static func providerMaxTokens(_ ref: ProviderModelRef, row: Row, path: String) throws -> Int {
         let resolved = try ref.manifest.resolveEngineSettings(row.settings, rowLabel: path)
-        return resolved["max_tokens"].flatMap(Int.init) ?? 512
+        return resolved["max_tokens"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens
     }
 
     /// A frame-backed row (Answer, Summarize, Rewrite, …) or a plain `.engine` text task
@@ -1335,7 +1335,7 @@ nonisolated struct RealExecutor: FlowExecutor {
         let settings = FlowSettings(row.settings)
         if desc.refName == "engines.tts.speak" {
             let voice = settings.value(for: "voice") ?? settings.firstBare()
-            let speed = Float(settings.value(for: "speed") ?? "") ?? 1.0
+            let speed = Float(settings.value(for: "speed") ?? "") ?? Self.defaultSpeakSpeed
             // BS-6 (owner rulings R6 + R7, 2026-11-04): `seed=` and `trim_silence=` are declared by Kokoro's curated manifest and used
             // to be dropped here. Now carried to the stage, which honours them (`KokoroEngine`); a value that cannot be read is
             // refused by name, never ignored. `seed=auto` (a stochastic row `CachingExecutor` has not made concrete yet) means unset.
@@ -1361,7 +1361,7 @@ nonisolated struct RealExecutor: FlowExecutor {
             return StageConfig(voice: voice, speed: speed, seed: seed, flowTask: "Speak", trimSilence: trimSilence)
         }
         if desc.refName == "engines.asr.transcribe" {
-            let language = settings.value(for: "lang") ?? "en"
+            let language = settings.value(for: "lang") ?? Self.defaultTranscribeLanguage
             return StageConfig(language: language, flowTask: "Transcribe")
         }
         if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" {
@@ -1613,4 +1613,15 @@ nonisolated extension RealExecutor {
     static let llmRunConfigReads = ["max_tokens", "temp"]
     /// The engine argument name `providerMaxTokens` reads: RealExecutor.swift:1191.
     static let providerMaxTokensReads = ["max_tokens"]
+}
+
+// MARK: - SH-4: the defaults a row has when it sets nothing (owner ruling SH-Q10)
+
+nonisolated extension RealExecutor {
+    /// `Speak` without a readable `speed`.
+    static let defaultSpeakSpeed: Float = 1.0
+    /// `Transcribe` without `lang`.
+    static let defaultTranscribeLanguage = "en"
+    /// A provider row whose resolved settings hold no whole-number `max_tokens`.
+    static let fallbackProviderMaxTokens = 512
 }

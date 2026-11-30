@@ -107,8 +107,8 @@ nonisolated struct SaveImagesTool: AssetStage {
 
     func run(_ input: Asset, progress: @Sendable @escaping (Double) -> Void) async throws -> Asset {
         let s = FlowSettings(settings)
-        let folderRaw = s.value(for: "folder") ?? s.firstBare() ?? "."
-        let naming = s.value(for: "naming") ?? "item_{n}{ext}"
+        let folderRaw = s.value(for: "folder") ?? s.firstBare() ?? Self.defaultFolder
+        let naming = s.value(for: "naming") ?? Self.defaultNaming
         let folder = try workspace.resolve(folderRaw, flowID: flowID)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
@@ -152,4 +152,9 @@ nonisolated func normalizedSavePath(_ raw: String) -> String {
 nonisolated extension SaveImagesTool {
     /// `folder` SaveImageTools.swift:110, `naming` :111.
     static let settingKeys = ["folder", "naming"]
+
+    /// SH-3 (SH-Q10): the folder when the row names none, read at :110.
+    static let defaultFolder = "."
+    /// The file name pattern when `naming` is absent, read at :111.
+    static let defaultNaming = "item_{n}{ext}"
 }

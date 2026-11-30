@@ -43,7 +43,7 @@ nonisolated enum BarcodeSettings {  // SPEC-Q256 / SPEC-Q257
             throw ReadBarcodeSettingsError(detail: "doesn't know `\(key)=` -- its settings are \(listing); remove `\(key)=`")
         }
         let given = s.value(for: "type")
-        let kind = (given ?? "any").lowercased()
+        let kind = (given ?? Self.defaultReadType).lowercased()
         guard readTypes.contains(kind) else {
             throw ReadBarcodeSettingsError(detail: "has `type=\(given ?? "")` -- the types are \(readTypes.joined(separator: ", ")); use one of them")
         }
@@ -61,7 +61,7 @@ nonisolated enum BarcodeSettings {  // SPEC-Q256 / SPEC-Q257
             throw MakeBarcodeSettingsError(detail: "doesn't know `\(key)=` -- its settings are \(listing); remove `\(key)=`")
         }
         let given = s.value(for: "type")
-        let kind = (given ?? "qr").lowercased()
+        let kind = (given ?? Self.defaultMakeType).lowercased()
         if ["ean13", "ean8", "upca", "upce"].contains(kind) {
             throw MakeBarcodeSettingsError(detail: "has `type=\(given ?? "")` -- EAN and UPC can be read but not made in v1; use `qr` or `code128`")
         }
@@ -309,4 +309,9 @@ nonisolated extension BarcodeSettings {
     /// any other key (:60) and reads `type` (:63) and `scale` (:71).
     static let readKeys = ["type"]
     static let makeKeys = ["type", "scale"]
+
+    /// SH-Q10: Read Barcode's `type` when absent (BarcodeTools.swift:46).
+    static let defaultReadType = "any"
+    /// SH-Q10: Make Barcode's `type` when absent (BarcodeTools.swift:64).
+    static let defaultMakeType = "qr"
 }

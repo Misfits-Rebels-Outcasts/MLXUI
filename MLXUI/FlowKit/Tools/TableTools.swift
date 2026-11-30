@@ -153,7 +153,7 @@ nonisolated enum TableTool {
     /// `read_csv` — the header row names the columns; data cells are coerced.
     static func readCSV(settings: String?, from url: URL) throws -> Asset {
         let s = FlowSettings(settings)
-        let delimiter: Character = s.value(for: "delimiter").flatMap { $0.first } ?? ","
+        let delimiter: Character = s.value(for: "delimiter").flatMap { $0.first } ?? Self.defaultCSVDelimiter
         let text = try String(contentsOf: url, encoding: .utf8)
         let raw = parseCSV(text, delimiter: delimiter)
         guard let header = raw.first else {
@@ -298,7 +298,7 @@ nonisolated enum TableTool {
                 guard let idx = columns.firstIndex(of: sortCol) else {
                     throw FlowError.stageFailure(row: "Query Table", message: "unknown column '\(sortCol)' in sort")
                 }
-                let reverse = s.value(for: "direction", default: "asc") == "desc"
+                let reverse = s.value(for: "direction", default: Self.defaultQueryDirection) == "desc"
                 rows = rows.sorted { a, b in
                     let an = number(a[idx]) ?? Double.greatestFiniteMagnitude
                     let bn = number(b[idx]) ?? Double.greatestFiniteMagnitude
@@ -444,7 +444,7 @@ nonisolated enum TableTool {
             throw FlowError.stageFailure(row: "Table to Text", message: "needs a table input")
         }
         let (columns, rows) = try readTable(from: path)
-        let fmt = FlowSettings(settings).value(for: "format", default: "markdown")
+        let fmt = FlowSettings(settings).value(for: "format", default: Self.defaultTableToTextFormat)
         let text: String
         if fmt == "csv" {
             // Python's `csv.writer` uses CRLF line endings; the trailing newline is stripped.
@@ -501,4 +501,11 @@ nonisolated extension TableTool {
     static let queryTableKeys = ["filter", "group", "columns", "sort", "direction"]
     static let tableToTextKeys = ["format"]
     static let mergeRecordKeys = ["key"]
+
+    /// SH-Q10: the delimiter when `delimiter` is absent or empty (TableTools.swift:156).
+    static let defaultCSVDelimiter: Character = ","
+    /// SH-Q10: Query Table's `direction` when absent (TableTools.swift:301).
+    static let defaultQueryDirection = "asc"
+    /// SH-Q10: Table to Text's `format` when absent (TableTools.swift:447).
+    static let defaultTableToTextFormat = "markdown"
 }

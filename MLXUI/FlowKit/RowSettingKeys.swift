@@ -168,3 +168,64 @@ nonisolated extension RowSettingKeys {
         manifest.settings.isEmpty || manifest.settings[key] != nil
     }
 }
+
+// MARK: - SH-4: the path behind a model row's menu
+
+/// The branch `menu` takes for a model row, for the help that describes it (owner ruling SH-Q5).
+nonisolated struct ModelRowReading: Sendable {
+    enum Path: Sendable, Equatable {
+        case textToTable, system, provider, align, translate, redact, frame, rerank, speak, transcribe, generate, diffusion
+    }
+
+    let path: Path
+    /// The catalog entry the row loads; nil without a model, on Apple's slot and on a provider.
+    var model: ModelEntry? = nil
+    /// The manifest the path reads the row's settings against.
+    var manifest: CuratedManifest? = nil
+    var provider: ProviderModelRef? = nil
+}
+
+nonisolated extension RowSettingKeys {
+    /// `menu`'s branches, in its order, naming the path instead of the keys; nil where no branch offers any. A test holds
+    /// the two together for every task and model.
+    static func modelReading(for row: Row, catalog: [ModelEntry]) -> ModelRowReading? {
+        let task = row.task ?? ""
+        guard let desc = TaskCatalog.get(task), desc.taskClass == .model else { return nil }
+        guard let display = row.model else {
+            return desc.refName == "engines.llm.text_to_table" ? ModelRowReading(path: .textToTable) : nil
+        }
+        guard case .runnable(let slot, _, _) = CatalogBridge.resolve(display, catalog: catalog) else { return nil }
+        let isDecider = TaskCatalog.deciderTasks[task] != nil
+        switch slot {
+        case .system:
+            return !isDecider && desc.refKind == .frame ? ModelRowReading(path: .system) : nil
+        case .provider(let ref):
+            return task != "Think" ? ModelRowReading(path: .provider, manifest: ref.manifest, provider: ref) : nil
+        case .cataloged(let model):
+            guard !isDecider, let path = localPath(desc, model: model) else { return nil }
+            return ModelRowReading(path: path, model: model, manifest: manifest(for: display))
+        }
+    }
+
+    /// `localMenu`'s branches.
+    private static func localPath(_ desc: TaskDescriptor, model: ModelEntry) -> ModelRowReading.Path? {
+        switch desc.refName {
+        case "engines.llm.text_to_table": return .textToTable
+        case "engines.llm.extract_structured", "engines.diarize.identify_speakers": return nil
+        case "engines.asr.align": return .align
+        default: break
+        }
+        if model.runnerKind == .translate { return .translate }
+        if model.runnerKind == .redact { return .redact }
+        if desc.refKind == .frame { return .frame }
+        if desc.refName.hasPrefix("engines.rerank.") { return .rerank }
+        switch desc.refName {
+        case "engines.tts.speak": return .speak
+        case "engines.asr.transcribe": return .transcribe
+        case "engines.audio_clean.clean_audio", "engines.diffusion.estimate_depth": return nil
+        case "engines.llm.generate": return .generate
+        default: break
+        }
+        return desc.refName.hasPrefix("engines.diffusion.") ? .diffusion : nil
+    }
+}

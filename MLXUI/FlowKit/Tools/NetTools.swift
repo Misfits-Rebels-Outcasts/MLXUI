@@ -119,7 +119,7 @@ nonisolated struct WebFetchTool {
     func run(inputs: [Asset]) async throws -> Asset {
         let url = try NetTools.resolveURL(inputs: inputs, settings: settings)
         let s = FlowSettings(settings)
-        let asFormat = s.value(for: "as") ?? "markdown"
+        let asFormat = s.value(for: "as") ?? Self.defaultFormat
         guard asFormat == "markdown" || asFormat == "plain" else {
             throw FlowError.invalidSettings(row: "Web Fetch", setting: "as",
                                             detail: "must be \"markdown\" or \"plain\"")
@@ -162,7 +162,7 @@ nonisolated struct DownloadFileTool {
         let url = try NetTools.resolveURL(inputs: inputs, settings: settings)
         let s = FlowSettings(settings)
         let rawPath = s.value(for: "path")
-            ?? URL(string: url)?.lastPathComponent ?? "download"
+            ?? URL(string: url)?.lastPathComponent ?? Self.fallbackFileName
         guard !rawPath.isEmpty else {
             throw FlowError.missingInlineValue(row: "Download File", kind: .file)
         }
@@ -198,7 +198,7 @@ nonisolated struct FetchFeedTool {
     func run(inputs: [Asset]) async throws -> Asset {
         let url = try NetTools.resolveURL(inputs: inputs, settings: settings)
         let s = FlowSettings(settings)
-        let maxItems = max(0, Int(s.value(for: "max_items") ?? "20") ?? 20)
+        let maxItems = max(0, Int(s.value(for: "max_items") ?? String(Self.defaultMaxItems)) ?? Self.defaultMaxItems)
         let timeout = NetTools.parseTimeout(s.value(for: "timeout"))
         let (body, _) = try await NetTools.httpGet(url, timeout: timeout)
         let text = String(data: body, encoding: .utf8) ?? String(decoding: body, as: UTF8.self)
@@ -469,6 +469,9 @@ nonisolated enum FeedParser {
 nonisolated extension WebFetchTool {
     /// `url` NetTools.swift:225 (`resolveURL`), `as` :122, `timeout` :127.
     static let settingKeys = ["url", "as", "timeout"]
+
+    /// SH-Q10 — what `as` is when the row doesn't set it (NetTools.swift:122).
+    nonisolated static let defaultFormat: String = "markdown"
 }
 
 nonisolated extension HTTPGetTool {
@@ -479,9 +482,15 @@ nonisolated extension HTTPGetTool {
 nonisolated extension FetchFeedTool {
     /// `url` NetTools.swift:225, `max_items` :201, `timeout` :202.
     static let settingKeys = ["url", "max_items", "timeout"]
+
+    /// SH-Q10 — `max_items` when the row doesn't set it, or sets something that isn't a whole number (NetTools.swift:201).
+    nonisolated static let defaultMaxItems: Int = 20
 }
 
 nonisolated extension DownloadFileTool {
     /// `url` NetTools.swift:225, `path` :164 (the destination; no File section on this row), `timeout` :170.
     static let settingKeys = ["url", "path", "timeout"]
+
+    /// SH-Q10 — the file name when `path` isn't set and the address gives no last path segment (NetTools.swift:165).
+    nonisolated static let fallbackFileName: String = "download"
 }

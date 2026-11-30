@@ -954,6 +954,25 @@ final class FlowEditorModel {
         }
     }
 
+    /// SH-1 (owner ruling SH-Q3, Boo, 2026-11-29: "each sample value has a Use button that fills the field as one undo
+    /// step") — a help popover's *Use*. `text` is what the field's own binding would pass here; it takes the field's path,
+    /// except that an exception key not yet on the row (AS-R1), which a field never writes first, is added with its value
+    /// in one step. Only the selected row.
+    func useSettingSample(_ key: String, text: String, for rowID: UUID) {
+        guard rowID == selectedRowID, let row = row(withID: rowID) else { return }
+        let isSeparator = row.task == "Join Text" && key == "separator"
+        if FlowSettingsEditor.keepsEmptyValue(task: row.task, key: key),
+           !FlowSettingsEditor.hasToken(key: key, in: row.settings) {
+            let value = isSeparator ? text : TypographicQuotes.forSettingField(text, task: row.task, key: key)
+            updateSettingsFields(for: rowID) { $0.remember(onRow: [key]) }
+            writeKeepingEmpty(key: key, value: value, for: rowID)
+        } else if isSeparator {
+            editSettingField(key, text: text, for: rowID)
+        } else {
+            typeSettingField(key, text: text, for: rowID)
+        }
+    }
+
     /// The exception fields' remove control: the setting and its field both go, in one undo step.
     func removeSettingField(_ key: String, for rowID: UUID) {
         updateSettingsFields(for: rowID) { $0.forget(key) }
