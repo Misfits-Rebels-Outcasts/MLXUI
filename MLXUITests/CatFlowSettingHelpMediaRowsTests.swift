@@ -1257,37 +1257,40 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(refused != "no error")
     }
 
+    // FX-1 (SH-F19, SH-F20): the three probes below pinned what a name that isn't a plain file name did; the row now
+    // refuses it. `CatFlowSaveImagesNamingTests` covers the refusal in full.
+
     @Test(arguments: ["/bild{n}.png", "./bild{n}.png"])
-    func aSlashAtTheStartStaysInTheFolder(naming: String) async throws {
-        #expect(try await saveImages("aus; naming=\(naming)").contains("aus/bild1.png"))
+    func aSlashAtTheStartIsRefused(naming: String) async throws {
+        let (ws, dir) = try workspace()
+        let refused = await failure { try await saveImages("aus; naming=\(naming)", in: ws) }
+        #expect(refused.contains("naming setting is malformed"), "\(refused)")
+        #expect(tree(dir).isEmpty, "\(tree(dir))")
     }
 
     /// The workspace is a temporary folder, so "outside the flow's folder" is the temporary flows folder.
     @Test(arguments: ["/../anderer-flow-{n}", "./../anderer-flow-{n}"])
-    func aNameStartingWithDotsLeavesTheFlowsFolderAndMovesWhatIsThere(naming: String) async throws {
-        let (ws, dir) = try workspace()
+    func aNameStartingWithDotsIsRefusedAndMovesNothing(naming: String) async throws {
+        let (ws, _) = try workspace()
         try put("anderer-flow-1/flow.cat", "behalten", in: ws.root)
-        try await saveImages("naming=\(naming)", in: ws)
-        let outside = ws.root.appendingPathComponent("anderer-flow-1")
-        #expect(try String(contentsOf: outside, encoding: .utf8) == "eins.png", "\(tree(ws.root))")
-        #expect(tree(ws.root).contains { $0.hasPrefix(".trash/anderer-flow-1.") && $0.hasSuffix("/flow.cat") },
-                "\(tree(ws.root))")
-        #expect(!tree(dir).contains("anderer-flow-1"))
+        let before = tree(ws.root)
+        let refused = await failure { try await saveImages("naming=\(naming)", in: ws) }
+        #expect(refused.contains("naming setting is malformed"), "\(refused)")
+        #expect(tree(ws.root) == before, "\(tree(ws.root))")
+        let outside = ws.root.appendingPathComponent("anderer-flow-1/flow.cat")
+        #expect(try String(contentsOf: outside, encoding: .utf8) == "behalten")
     }
 
-    @Test func anEmptyNameMovesTheFolderItSavesIntoToTrash() async throws {
+    @Test func anEmptyNameIsRefusedAndMovesNothing() async throws {
         let (ws, dir) = try workspace()
         try put("bilder/behalten.png", in: dir)
         try put("flow.cat", in: dir)
-        let inFolder = await failure { _ = try await saveImages("bilder; naming=\"\"", in: ws) }
-        #expect(inFolder != "no error")
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("bilder").path), "\(tree(dir))")
-        #expect(tree(dir).contains { $0.hasPrefix(".trash/bilder.") && $0.hasSuffix("/behalten.png") })
-
-        let whole = await failure { _ = try await saveImages("naming=\"\"", in: ws) }
-        #expect(whole != "no error")
-        #expect(!FileManager.default.fileExists(atPath: dir.path), "the flow's own folder is gone")
-        #expect(tree(ws.root).contains { $0.hasPrefix(".trash/f.") && $0.hasSuffix("/flow.cat") }, "\(tree(ws.root))")
+        let before = tree(ws.root)
+        for settings in ["bilder; naming=\"\"", "naming=\"\""] {
+            let refused = await failure { try await saveImages(settings, in: ws) }
+            #expect(refused.contains("naming setting is malformed"), "\(settings): \(refused)")
+            #expect(tree(ws.root) == before, "\(settings): \(tree(ws.root))")
+        }
     }
 
     // MARK: - 3: what the help claims — indexes

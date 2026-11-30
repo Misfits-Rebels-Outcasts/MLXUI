@@ -1525,24 +1525,21 @@ nonisolated private extension SettingHelpCatalog {
             summary: "The file name each saved picture gets.",
             howTheRowUsesIt: "In the name, `{n}` becomes the picture's number, starting at `1`, `{ext}` its file type "
                 + "with the dot, such as `.png`, and `{name}` the name of the file it comes from, without the type. A "
-                + "file already saved under that name is first moved to a `.trash` folder beside it.",
+                + "file already saved under that name is first moved to a `.trash` folder beside it. Before it saves "
+                + "anything, the row checks every name: if one is empty, `.` or `..`, or holds a `/`, the row refuses "
+                + "it, names it, and writes nothing.",
             format: "A plain file name with those placeholders, written in lower case, with no `/`.",
             defaultValue: .constant(text: "`\(SaveImagesTool.defaultNaming)`",
                                     symbol: "SaveImagesTool.defaultNaming"),
             examples: ["foto_{n}{ext}", "Bild-{n}{ext}"],
             knownIssues: ["Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in "
                             + "the folder; the others end up in `.trash`.",
-                          "Write a plain file name. A name that starts with `/` or `./` isn't checked the way "
-                            + "`folder` is: it can save the picture outside the flow's folder and move a file found "
-                            + "there into `.trash`.",
-                          "An empty name, `naming=\"\"` written in Raw settings, moves the whole folder the row saves "
-                            + "into, which is the flow's own folder when none is given, into a `.trash` folder, and "
-                            + "the row fails.",
                           typedEscape],
             readAt: [read(saveCopyFile, 111, "naming"),
-                     ReadSite(file: saveCopyFile, line: 125, token: "\"{n}\""),
-                     ReadSite(file: saveCopyFile, line: 128, token: "appendingPathComponent(name)"),
-                     ReadSite(file: saveCopyFile, line: 132, token: "moveToTrash(dest)"),
+                     ReadSite(file: saveCopyFile, line: 118, token: "isPlainFileName(name)"),
+                     ReadSite(file: saveCopyFile, line: 152, token: "\"{n}\""),
+                     ReadSite(file: saveCopyFile, line: 136, token: "appendingPathComponent(name)"),
+                     ReadSite(file: saveCopyFile, line: 140, token: "moveToTrash(dest)"),
                      ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
     }
 }
