@@ -496,9 +496,7 @@ struct CatFlowSettingHelpMediaRowsTests {
             _ = try help(task, key)
             #expect(!SettingHelpCatalog.todo.contains(SettingHelpTodo(task: task, key: key)), "\(task) / \(key)")
         }
-        #expect(SettingHelpCatalog.todo.count == 58)
-        #expect(SettingHelpCatalog.todo.allSatisfy { TaskCatalog.get($0.task)?.taskClass == .model
-            || $0.task == "Text to Table" })
+        #expect(SettingHelpCatalog.todo.count == 0)
     }
 
     @Test func theRowsWithAFactAboutTheWholeRowHaveANote() throws {
@@ -1834,7 +1832,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         for (pair, entry) in SettingHelpCatalog.unoffered {
             let row = Row(task: pair.task)
             #expect(SettingHelpCatalog.help(for: row, key: pair.key, catalog: catalog) == nil, "\(pair)")
-            #expect(SettingHelpCatalog.missingSentence(for: row, key: pair.key, catalog: catalog) == entry.text)
+            #expect(SettingHelpCatalog.missingSentence(for: row, key: pair.key) == entry.text)
             #expect(SettingHelpCatalog.unofferedHelp(for: row, key: pair.key) == entry)
             #expect(entry.text.hasSuffix("."), "\(pair)")
             #expect(String(SettingHelpText.markdown(entry.text).characters)

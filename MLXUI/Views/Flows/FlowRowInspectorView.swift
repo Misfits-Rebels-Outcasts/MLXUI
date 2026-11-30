@@ -832,7 +832,7 @@ struct FlowRowInspectorView: View {
                 SettingHelpPopover(help: help,
                                    onUse: editable ? { useExample($0, key: key, rowID: row.id) } : nil)
             } else {
-                SettingHelpMessagePopover(message: SettingHelpCatalog.missingSentence(for: row, key: key, catalog: catalog))
+                SettingHelpMessagePopover(message: SettingHelpCatalog.missingSentence(for: row, key: key))
             }
         }
     }
@@ -852,8 +852,8 @@ struct FlowRowInspectorView: View {
         .popover(isPresented: $showsRowHelp, arrowEdge: .bottom) {
             SettingsHelpListPopover(
                 rowNote: SettingHelpCatalog.rowNote(for: row, catalog: catalog),
-                entries: RowSettingKeys.menu(for: row, catalog: catalog).map {
-                    .init(key: $0, help: SettingHelpCatalog.help(for: row, key: $0, catalog: catalog))
+                entries: RowSettingKeys.menu(for: row, catalog: catalog).compactMap { key in
+                    SettingHelpCatalog.help(for: row, key: key, catalog: catalog).map { .init(key: key, help: $0) }
                 },
                 emptyMessage: RowSettingKeys.needsModelChoice(for: row)
                     ? RowSettingKeys.chooseModelMessage : SettingHelpText.noSettingsMessage,

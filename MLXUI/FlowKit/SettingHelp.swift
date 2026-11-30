@@ -62,13 +62,11 @@ nonisolated struct SettingHelpTodo: Hashable, Sendable {
 /// The lookup behind both popovers. Entries are built per reader, never shared by key name alone: `timeout` is seconds on
 /// the network rows and a duration with a unit on the human rows and Improvise.
 nonisolated enum SettingHelpCatalog {
-    /// Help for `key` on `row`, or nil: a key *Add a setting…* doesn't offer for the row has none, and a model row has
-    /// it only for the pairs in `writtenModelPairs`.
+    /// Help for `key` on `row`, or nil: a key *Add a setting…* doesn't offer for the row has none.
     static func help(for row: Row, key: String, catalog: [ModelEntry]) -> SettingHelp? {
-        guard let task = row.task,
-              TaskCatalog.get(task)?.taskClass != .model
-                || writtenModelPairs.contains(SettingHelpTodo(task: task, key: key)),
+        guard let task = row.task, let desc = TaskCatalog.get(task),
               RowSettingKeys.menu(for: row, catalog: catalog).contains(key) else { return nil }
+        if desc.taskClass == .model { return modelHelp(row, desc, key: key, catalog: catalog) }
         switch (task, key) {
         case ("Web Fetch", "url"):
             return netURL(summary: "The web address the row fetches.", examples: pageURLs, callLine: 120)
@@ -171,8 +169,6 @@ nonisolated enum SettingHelpCatalog {
         case ("On Schedule", "at"): return onScheduleAt
         case ("On File", "max_runs"), ("On Schedule", "max_runs"), ("On Flow", "max_runs"):
             return triggerMaxRuns(task)
-        case ("Redact", "only"): return redactOnly
-        case ("Align", "lang"): return alignLang
         default: return nil
         }
     }
@@ -221,52 +217,18 @@ nonisolated enum SettingHelpCatalog {
         "*Add a setting* doesn't offer `\(key)` for this row, so there is no help for it here."
     }
 
-    static let notWrittenSentence = "Help for this setting isn't written yet."
-
     /// Owner ruling SH-Q11 (Boo, 2026-11-30) — what a read-only pane's popovers say where *Use* would be.
     static let readOnlyLine = "Duplicate this flow to change its settings."
 
-    /// What a field's "?" says when `help(for:key:catalog:)` has nothing.
-    static func missingSentence(for row: Row, key: String, catalog: [ModelEntry]) -> String {
-        if RowSettingKeys.menu(for: row, catalog: catalog).contains(key) { return notWrittenSentence }
-        return unofferedHelp(for: row, key: key)?.text ?? notOfferedSentence(key: key)
+    /// What a field's "?" says when `help(for:key:catalog:)` has nothing: every offered key has help, so the key is one
+    /// *Add a setting…* doesn't offer for the row.
+    static func missingSentence(for row: Row, key: String) -> String {
+        unofferedHelp(for: row, key: key)?.text ?? notOfferedSentence(key: key)
     }
 
-    /// SH-2 — the model rows' (task, key) pairs with help so far; each is written only where the row's menu offers it.
-    private static let writtenModelPairs = pairs(["Redact": ["only"], "Align": ["lang"]])
-
-    /// Offered (task, key) pairs whose help isn't written yet; a model row's pair is (task, key) whatever the model. Can
-    /// only shrink: `CatFlowSettingHelpTests` pins the count and refuses an entry that has help or is offered nowhere.
-    static let todo: Set<SettingHelpTodo> = pairs([
-        // Model rows.
-        "Answer": ["max_tokens", "temperature"],
-        "Ask": ["max_tokens", "temperature"],
-        "Critique": ["max_tokens", "temperature"],
-        "Decide": ["max_tokens"],
-        "Decode Latent": ["height", "quantize", "seed", "steps", "width"],
-        "Draft": ["max_tokens", "temperature"],
-        "Encode Latent": ["height", "quantize", "seed", "steps", "width"],
-        "Generate": ["max_tokens", "temperature"],
-        "Generate Image": ["height", "quantize", "seed", "steps", "width"],
-        "Generate Sound": ["seed", "steps"],
-        "Init Latent": ["height", "quantize", "seed", "steps", "width"],
-        "Merge": ["max_tokens", "temperature"],
-        "Rerank": ["query", "top_k"],
-        "Revise": ["max_tokens", "temperature"],
-        "Rewrite": ["max_tokens", "temperature"],
-        "Speak": ["seed", "speed", "trim_silence", "voice"],
-        "Summarize": ["max_tokens", "temperature"],
-        "Text to Table": ["expected"],
-        "Title": ["max_tokens", "temperature"],
-        "Transcribe": ["lang"],
-        "Translate": ["max_tokens", "temperature", "to"],
-        "Upscale": ["scale", "seed"],
-        "Verify": ["max_tokens", "temperature"],
-    ])
-
-    private static func pairs(_ byTask: [String: [String]]) -> Set<SettingHelpTodo> {
-        Set(byTask.flatMap { task, keys in keys.map { SettingHelpTodo(task: task, key: $0) } })
-    }
+    /// Offered (task, key) pairs whose help isn't written yet: none. It stays empty: `CatFlowSettingHelpTests` fails on
+    /// an offered key that has no help.
+    static let todo: Set<SettingHelpTodo> = []
 }
 
 // MARK: - Network rows
@@ -2138,5 +2100,561 @@ nonisolated private extension SettingHelpCatalog {
                      ReadSite(file: alignFile, line: 31, token: ".lowercased()"),
                      ReadSite(file: alignFile, line: 32, token: "libraryLanguageName(for: code)"),
                      ReadSite(file: "FlowKit/RealExecutor.swift", line: 733, token: "AlignRowRequest.languageCode")])
+    }
+}
+
+// MARK: - Model rows: the lookup
+
+/// SH-4 — a model row's help follows the path `RealExecutor` takes for it (owner ruling SH-Q5, Boo, 2026-11-29). Ranges,
+/// allowed values and manifest defaults are read from the row's curated manifest; a path that never checks the manifest
+/// says what the settings file lists, and its default is the code's.
+nonisolated private extension SettingHelpCatalog {
+    static let executorFile = "FlowKit/RealExecutor.swift"
+
+    static func modelHelp(_ row: Row, _ desc: TaskDescriptor, key: String, catalog: [ModelEntry]) -> SettingHelp? {
+        guard let reading = RowSettingKeys.modelReading(for: row, catalog: catalog),
+              let help = pathHelp(row, reading, key: key) else { return nil }
+        if desc.refKind == .engine, !TaskModels.isServedByExecutor(desc.name) { return neverRuns(desc.name, help) }
+        return adding(rowFacts(row, desc, reading, catalog: catalog), to: help)
+    }
+
+    static func pathHelp(_ row: Row, _ reading: ModelRowReading, key: String) -> SettingHelp? {
+        switch (reading.path, key) {
+        case (.textToTable, "expected"): return expectedColumns(namesModel: row.model != nil)
+        case (.system, "to"), (.frame, "to"), (.provider, "to"): return framedTarget
+        case (.translate, "to"): return translateTarget
+        case (.provider, "max_tokens"): return reading.provider.map(providerReplyLimit)
+        case (.frame, "max_tokens"), (.generate, "max_tokens"): return replyLimit(reading.manifest)
+        case (.frame, "temperature"), (.generate, "temperature"): return replyTemperature(reading.manifest)
+        case (.translate, "max_tokens"): return translateReplyLimit(reading.manifest)
+        case (.translate, "temperature"): return translateTemperature(reading.manifest)
+        case (.redact, "only"): return redactOnly
+        case (.align, "lang"): return alignLang
+        case (.rerank, "query"): return rerankQuery
+        case (.rerank, "top_k"): return rerankTopK
+        case (.speak, "voice"): return speakVoice(reading.manifest)
+        case (.speak, "speed"): return speakSpeed(reading.manifest)
+        case (.speak, "trim_silence"): return speakTrimSilence(reading.manifest)
+        case (.speak, "seed"): return speakSeed(reading.model)
+        case (.transcribe, "lang"): return transcribeLanguage(reading.model)
+        case (.diffusion, "seed"): return reading.model.map(diffusionSeed)
+        case (.diffusion, "width"), (.diffusion, "height"): return pictureSize(key, reading.manifest)
+        case (.diffusion, "steps"): return reading.model.map { diffusionSteps($0, reading.manifest) }
+        case (.diffusion, "scale"): return upscaleFactor(reading.manifest)
+        case (.diffusion, "quantize"): return quantizeBits(reading.manifest)
+        default: return nil
+        }
+    }
+
+    /// What is true of every setting on this row, whatever the key.
+    static func rowFacts(_ row: Row, _ desc: TaskDescriptor, _ reading: ModelRowReading,
+                         catalog: [ModelEntry]) -> [String] {
+        var facts: [String] = []
+        let task = desc.name
+        let tunedTranslate = reading.path == .frame
+            && reading.manifest?.settings.values.contains { $0.mapsTo == "temp" } == true
+        if task == "Translate", tunedTranslate || reading.path == .provider {
+            facts.append("With this model the row can't name the target language: `to` is refused when the row runs, "
+                         + "and the prompt's `Target language:` line is left blank.")
+        }
+        if reading.path == .provider, desc.refKind == .engine, task != "Generate",
+           TaskCatalog.deciderTasks[task] == nil {
+            facts.append("With a provider model this row only sends its input text and gives back the reply as text; "
+                         + "what the `\(task)` task normally does isn't done.")
+        }
+        if let display = row.model,
+           case .runnable(.cataloged(let model), .substitute, _) = CatalogBridge.resolve(display, catalog: catalog) {
+            facts.append("The row names `\(display)`, but this app loads \(model.displayName) in its place.")
+        }
+        return facts
+    }
+
+    // Which module runs a model. Each repeats that module's `ModelSDK.claim`, which only the main actor may call; a
+    // test holds the help to `ModelRegistry.bestModule` for every catalog model.
+
+    static func isKokoro(_ model: ModelEntry) -> Bool {
+        model.runnerKind == .tts && model.family.lowercased().contains("kokoro")
+    }
+
+    static func isWhisper(_ model: ModelEntry) -> Bool {
+        model.runnerKind == .asr && model.source == .mlx && model.family.lowercased().contains("whisper")
+    }
+
+    static func isMusicGen(_ model: ModelEntry) -> Bool {
+        model.runnerKind == .music && model.source == .mlx && named(model, "musicgen")
+    }
+
+    static func isUpscaler(_ model: ModelEntry) -> Bool {
+        model.runnerKind == .upscale && named(model, "seedvr2")
+    }
+
+    static func named(_ model: ModelEntry, _ fragment: String) -> Bool {
+        "\(model.id) \(model.hfModelId)".lowercased().contains(fragment)
+    }
+
+    static func adding(_ facts: [String], to help: SettingHelp) -> SettingHelp {
+        SettingHelp(key: help.key, summary: help.summary, howTheRowUsesIt: help.howTheRowUsesIt, format: help.format,
+                    defaultValue: help.defaultValue, examples: help.examples,
+                    knownIssues: help.knownIssues + facts, readAt: help.readAt)
+    }
+
+    /// An engine task `RealExecutor` has no path for: preflight refuses the flow, whatever the setting says.
+    static func neverRuns(_ task: String, _ help: SettingHelp) -> SettingHelp {
+        SettingHelp(
+            key: help.key, summary: help.summary,
+            howTheRowUsesIt: "It doesn't: this app can't run `\(task)` rows yet. Running this flow is refused, saying "
+                + "the row is not supported, before any model is loaded.",
+            format: "Nothing runs that would check the value.",
+            defaultValue: .none("None: the row doesn't run."),
+            examples: help.examples,
+            knownIssues: [],
+            readAt: [ReadSite(file: "FlowKit/FlowPreflight.swift", line: 152, token: "isServedByExecutor(desc.name)"),
+                     ReadSite(file: "FlowKit/FlowPreflight.swift", line: 155, token: "not supported in this app yet")])
+    }
+
+    // MARK: Manifest text
+
+    static func plain(_ number: Double) -> String {
+        number == number.rounded() ? String(Int(number)) : String(number)
+    }
+
+    /// "1 to 32768", from the manifest's own bounds.
+    static func bounds(_ manifest: CuratedManifest?, _ key: String) -> String {
+        let spec = manifest?.settings[key]
+        return "\(spec?.min.map(plain) ?? "any") to \(spec?.max.map(plain) ?? "any")"
+    }
+
+    static func listedDefault(_ manifest: CuratedManifest?, _ key: String) -> String? {
+        manifest?.settings[key]?.defaultValue?.settingString
+    }
+
+    /// A default `resolveEngineSettings` fills in.
+    static func filledIn(_ manifest: CuratedManifest?, _ key: String, unit: String = "") -> SettingDefault {
+        guard let value = listedDefault(manifest, key) else { return .none("None.") }
+        return .reader(text: "\(value)\(unit), from the model's settings file.",
+                       call: "CuratedManifest.resolveEngineSettings")
+    }
+
+    static func resolveSite(_ file: String = "FlowKit/CatalogBridge.swift") -> ReadSite {
+        ReadSite(file: file, line: 775, token: "func resolveEngineSettings")
+    }
+}
+
+// MARK: - Model rows: language models
+
+nonisolated private extension SettingHelpCatalog {
+    static let chatFile = "Modules/Chat/ChatSDK.swift"
+    static let frameFile = "FlowKit/FrameRenderer.swift"
+    static let translateRowFile = "FlowKit/TranslateRow.swift"
+    static let translateEngineFile = "Modules/TranslateGemma/TranslateGemmaEngine.swift"
+    static let translateSDKFile = "Modules/TranslateGemma/TranslateGemmaSDK.swift"
+    static let tableStageFile = "FlowKit/TextToTableStage.swift"
+
+    static let replyLimitSummary = "The most tokens the model's reply may have."
+    static let temperatureSummary = "How much chance there is in the model's choice of words."
+    static let targetSummary = "The language to translate into."
+
+    static func replyLimit(_ manifest: CuratedManifest?) -> SettingHelp {
+        SettingHelp(
+            key: "max_tokens", summary: replyLimitSummary,
+            howTheRowUsesIt: "The model stops when its reply reaches this many tokens (words or pieces of words), so a "
+                + "reply that needs more is cut off.",
+            format: "A number from \(bounds(manifest, "max_tokens")). Text such as `many`, and numbers outside that "
+                + "range, are refused when the row runs; a fraction is cut to a whole number.",
+            defaultValue: filledIn(manifest, "max_tokens", unit: " tokens"),
+            examples: ["256", "1024"],
+            knownIssues: [],
+            readAt: [resolveSite(),
+                     ReadSite(file: executorFile, line: 1513, token: "config.maxTokens = Int(value)"),
+                     ReadSite(file: chatFile, line: 35, token: "maxTokens: maxTokens")])
+    }
+
+    static func replyTemperature(_ manifest: CuratedManifest?) -> SettingHelp {
+        SettingHelp(
+            key: "temperature", summary: temperatureSummary,
+            howTheRowUsesIt: "At `0` the model takes the likeliest token every time; the higher the number, the more "
+                + "the replies vary.",
+            format: "A number from \(bounds(manifest, "temperature")). Text such as `high`, and numbers outside that "
+                + "range, are refused when the row runs.",
+            defaultValue: filledIn(manifest, "temperature"),
+            examples: ["0", "0.8"],
+            knownIssues: [],
+            readAt: [resolveSite(),
+                     ReadSite(file: executorFile, line: 1516, token: "config.temperature = value"),
+                     ReadSite(file: chatFile, line: 35, token: "temperature: temperature")])
+    }
+
+    static func translateReplyLimit(_ manifest: CuratedManifest?) -> SettingHelp {
+        let most = TranslateGemmaLanguages.maxOutputTokens
+        return SettingHelp(
+            key: "max_tokens", summary: replyLimitSummary,
+            howTheRowUsesIt: "TranslateGemma ignores it: a translation may always have up to \(most) tokens.",
+            format: "A number from \(bounds(manifest, "max_tokens")). The value changes nothing, but text such as "
+                + "`many`, and numbers outside that range, are still refused when the row runs.",
+            defaultValue: .constant(text: "\(most) tokens, whatever is set.",
+                                    symbol: "TranslateGemmaLanguages.maxOutputTokens"),
+            examples: ["256", "1024"],
+            knownIssues: ["A smaller number doesn't shorten the translation."],
+            readAt: [resolveSite(),
+                     ReadSite(file: translateSDKFile, line: 31, token: "TranslateGemmaStage(modelID: model.id"),
+                     ReadSite(file: translateEngineFile, line: 120, token: "maxTokens: maxOutputTokens")])
+    }
+
+    static func translateTemperature(_ manifest: CuratedManifest?) -> SettingHelp {
+        SettingHelp(
+            key: "temperature", summary: temperatureSummary,
+            howTheRowUsesIt: "TranslateGemma ignores it: it always takes the likeliest token, as at `0`.",
+            format: "A number from \(bounds(manifest, "temperature")). The value changes nothing, but text such as "
+                + "`high`, and numbers outside that range, are still refused when the row runs.",
+            defaultValue: .none("The model always works as at `0`, whatever is set."),
+            examples: ["0", "0.8"],
+            knownIssues: ["A higher number doesn't make the translation vary."],
+            readAt: [resolveSite(),
+                     ReadSite(file: translateSDKFile, line: 31, token: "TranslateGemmaStage(modelID: model.id"),
+                     ReadSite(file: translateEngineFile, line: 120, token: "temperature: 0")])
+    }
+
+    static var framedTarget: SettingHelp {
+        SettingHelp(
+            key: "to", summary: targetSummary,
+            howTheRowUsesIt: "The value is put, as it is, into the `Target language:` line of the prompt the model gets.",
+            format: "Any text, such as a language's name or code; nothing checks it.",
+            defaultValue: .none("None: the line is left blank."),
+            examples: ["German", "fr"],
+            knownIssues: [],
+            readAt: [ReadSite(file: frameFile, line: 64, token: "for: key)")])
+    }
+
+    static var translateTarget: SettingHelp {
+        SettingHelp(
+            key: "to", summary: targetSummary,
+            howTheRowUsesIt: "TranslateGemma works out the input's own language by itself and translates into this one.",
+            format: "A language's name as the Translate screen lists it, such as `German`, in any case, or a code such "
+                + "as `fr` or `en-GB`. Anything else is refused when the row runs, and so is a bare `Chinese`: write "
+                + "`zh-Hans` or `zh-Hant`.",
+            defaultValue: .none("None: the row refuses to run without it."),
+            examples: ["German", "fr"],
+            knownIssues: [],
+            readAt: [ReadSite(file: translateRowFile, line: 43, token: "value(for: \"to\")"),
+                     ReadSite(file: translateRowFile, line: 46, token: "requestCode(for: raw)")])
+    }
+
+    static func providerReplyLimit(_ ref: ProviderModelRef) -> SettingHelp {
+        let manifest = ref.manifest
+        let fallback = RealExecutor.fallbackProviderMaxTokens
+        let defaultValue: SettingDefault = listedDefault(manifest, "max_tokens") == nil
+            ? .constant(text: "\(fallback) tokens.", symbol: "RealExecutor.fallbackProviderMaxTokens")
+            : .reader(text: "\(listedDefault(manifest, "max_tokens") ?? "") tokens, from the provider's settings file.",
+                      call: "CuratedManifest.resolveEngineSettings")
+        let destination = manifest.credentials == nil ? "to that server" : "to that provider under your own API key"
+        return SettingHelp(
+            key: "max_tokens", summary: "The most tokens the provider's reply may have.",
+            howTheRowUsesIt: "The row's request goes \(destination), with this number as the reply's token limit.",
+            format: "A whole number from \(bounds(manifest, "max_tokens")). Text such as `many`, and numbers outside "
+                + "that range, are refused when the row runs.",
+            defaultValue: defaultValue,
+            examples: ["256", "1024"],
+            knownIssues: ["A number written with a decimal point or an `e`, such as `100.5` or `1e3`, passes the check, "
+                            + "but the row then asks for \(fallback) tokens."],
+            readAt: [resolveSite(),
+                     ReadSite(file: executorFile, line: 1190, token: "ref.manifest.resolveEngineSettings"),
+                     ReadSite(file: executorFile, line: 1191, token: "fallbackProviderMaxTokens")])
+    }
+
+    static func expectedColumns(namesModel: Bool) -> SettingHelp {
+        SettingHelp(
+            key: "expected", summary: "The column names of the table the row makes.",
+            howTheRowUsesIt: namesModel
+                ? "The model reads the input text, one record at a time, and fills in these columns."
+                : "With no model, the input must already be CSV text whose first line has exactly these names, in any "
+                    + "order; the table's columns come out in the order you list them. Other text is refused: choose a "
+                    + "model for it.",
+            format: namesModel
+                ? "Names separated by `,`; spaces around a name, and empty names, are ignored."
+                : "Names separated by `,`; spaces around a name, and empty names, are ignored. The names must match "
+                    + "the input's first line exactly, capitals included.",
+            defaultValue: .none("None: the row refuses to run without it."),
+            examples: ["name, date, amount", "Datum,Betrag"],
+            knownIssues: ["A list with spaces written by hand without quotes, as in `expected=name, date`, keeps only "
+                            + "`name`: put quotes around it."],
+            readAt: [read(tableStageFile, 26, "expected"),
+                     ReadSite(file: tableStageFile, line: 33, token: "split(separator: \",\")"),
+                     ReadSite(file: executorFile, line: 686, token: "TextToTableStage.toTable")])
+    }
+}
+
+// MARK: - Model rows: speech, ranking and sound
+
+nonisolated private extension SettingHelpCatalog {
+    static let kokoroSDKFile = "Modules/Kokoro/KokoroSDK.swift"
+    static let kokoroFile = "Modules/Kokoro/KokoroEngine.swift"
+    static let whisperFile = "Modules/MLXWhisper/MLXWhisperSDK.swift"
+    static let rerankFile = "FlowKit/RerankStage.swift"
+    static let seedFile = "FlowKit/FlowSeed.swift"
+    static let cacheFile = "FlowKit/CachingExecutor.swift"
+
+    static let seedSummary = "The number that stands for the run's randomness."
+    static let derivedSeed = SettingDefault.reader(
+        text: "A number the app works out from the row's place, task and model, the same on every run.",
+        call: "FlowSeed.resolveSeedSettings")
+    static let autoSeed = "`auto` is replaced by a number worked out from the flow's text and how often the row has run "
+        + "in it."
+    static let ignored = SettingDefault.none("None that matters: the model ignores it.")
+
+    static var seedSites: [ReadSite] {
+        [ReadSite(file: seedFile, line: 53, token: "func resolveSeedSettings"),
+         ReadSite(file: cacheFile, line: 203, token: "manifest.settings[\"seed\"]")]
+    }
+
+    static func speakVoice(_ manifest: CuratedManifest?) -> SettingHelp {
+        let listed = manifest?.settings["voice"]?.values ?? []
+        return SettingHelp(
+            key: "voice", summary: "Which voice speaks.",
+            howTheRowUsesIt: "The voice of this name is loaded from the installed model. A value written without a key "
+                + "is taken as the voice too, and `voice` wins over it.",
+            format: "A voice's name. The model's settings file lists \(codeList(listed)); the row doesn't check the "
+                + "name against that list, and a name the model has no voice for makes the row fail.",
+            defaultValue: .constant(text: "`\(KokoroEngine.defaultVoice)`", symbol: "KokoroEngine.defaultVoice"),
+            examples: ["af_bella", "am_adam"],
+            knownIssues: ["A name starting with `e`, `f`, `h`, `i`, `j`, `p` or `z` is taken as a voice of another "
+                            + "language, and its first run may download pronunciation files from huggingface.co."],
+            readAt: [read(executorFile, 1337, "voice"),
+                     ReadSite(file: kokoroSDKFile, line: 19, token: "KokoroEngine.defaultVoice"),
+                     ReadSite(file: kokoroFile, line: 72, token: "voice: voice")])
+    }
+
+    static func speakSpeed(_ manifest: CuratedManifest?) -> SettingHelp {
+        SettingHelp(
+            key: "speed", summary: "How fast the voice speaks.",
+            howTheRowUsesIt: "The number is handed to the voice model: above `1` it speaks faster, below `1` slower.",
+            format: "A number. The model's settings file lists \(bounds(manifest, "speed")), which the row doesn't "
+                + "check. Text such as `fast` or `1,5` is read as the default, without a message.",
+            defaultValue: .constant(text: "\(plain(Double(RealExecutor.defaultSpeakSpeed))), normal speed",
+                                    symbol: "RealExecutor.defaultSpeakSpeed"),
+            examples: ["0.9", "1.2"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1338, "speed"),
+                     ReadSite(file: kokoroFile, line: 61, token: "model.speed = speed")])
+    }
+
+    static func speakTrimSilence(_ manifest: CuratedManifest?) -> SettingHelp {
+        let listed = listedDefault(manifest, "trim_silence") ?? "nothing"
+        return SettingHelp(
+            key: "trim_silence", summary: "Whether silence at the start and end of the audio is cut off.",
+            howTheRowUsesIt: "With `true`, near-silent audio at the start and end is removed, leaving a short margin.",
+            format: "`true` or `false`, in any case; anything else is refused when the row runs.",
+            defaultValue: .none("Off: the audio isn't trimmed, although the model's settings file says `\(listed)`."),
+            examples: ["true", "false"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1352, "trim_silence"),
+                     ReadSite(file: kokoroFile, line: 85, token: "if trimSilence == true")])
+    }
+
+    static func speakSeed(_ model: ModelEntry?) -> SettingHelp {
+        let kokoro = model.map(isKokoro) ?? false
+        return SettingHelp(
+            key: "seed", summary: seedSummary,
+            howTheRowUsesIt: (kokoro
+                ? "Kokoro draws no random numbers, so the audio is the same whatever the seed. Changing it only makes "
+                    + "the row run again instead of reusing its saved result. "
+                : "The row hands the number to the model. ") + autoSeed,
+            format: "A whole number, `0` or more, or `auto`; anything else is refused when the row runs.",
+            defaultValue: derivedSeed,
+            examples: ["42", "auto"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1343, "seed"),
+                     ReadSite(file: kokoroFile, line: 65, token: "MLXRandom.seed(seed)")] + seedSites)
+    }
+
+    static func transcribeLanguage(_ model: ModelEntry?) -> SettingHelp {
+        let whisper = model.map(isWhisper) ?? false
+        let language = RealExecutor.defaultTranscribeLanguage
+        return SettingHelp(
+            key: "lang", summary: "The language spoken in the audio.",
+            howTheRowUsesIt: whisper
+                ? "Whisper is told that the audio is in this language."
+                : "This model ignores it: of the speech-to-text models, only Whisper uses `lang`.",
+            format: whisper
+                ? "A code such as `de` or `fr`, or an English name such as `German`. The row doesn't check it, and a "
+                    + "value Whisper doesn't know gives it no language at all, without a message."
+                : "Any value; nothing checks it.",
+            defaultValue: whisper
+                ? .constant(text: "`\(language)`, English", symbol: "RealExecutor.defaultTranscribeLanguage")
+                : ignored,
+            examples: ["de", "fr"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1364, "lang"),
+                     ReadSite(file: whisperFile, line: 22, token: "let language = config.language")])
+    }
+
+    static var rerankQuery: SettingHelp {
+        SettingHelp(
+            key: "query", summary: "What the list is ranked against.",
+            howTheRowUsesIt: "Each item of the input list is scored against this text, and the list comes out with the "
+                + "best match first. The input is the list being ranked, never the query. A value written without a key "
+                + "is taken as the query too, and `query` wins over it.",
+            format: "Any text on one line; a line break in it is refused when the row runs.",
+            defaultValue: .none("None: the row refuses to run without a query."),
+            examples: ["refund policy", "Wie lange gilt die Garantie?"],
+            knownIssues: ["A query of more than one word written by hand without quotes, as in `query=refund policy`, "
+                            + "keeps only the first word."],
+            readAt: [read(executorFile, 1449, "query"),
+                     ReadSite(file: executorFile, line: 1460, token: "query.contains(\"\\n\")")])
+    }
+
+    static var rerankTopK: SettingHelp {
+        SettingHelp(
+            key: "top_k", summary: "How many of the best matches the row keeps.",
+            howTheRowUsesIt: "After ranking, only this many items are passed on.",
+            format: "A whole number, `0` or more: `0` keeps nothing, and a number larger than the list keeps all of it. "
+                + "A value that isn't a whole number also keeps all of it, without a message.",
+            defaultValue: .none("None: every item is kept."),
+            examples: ["3", "5"],
+            knownIssues: ["A number below zero closes the app when the row runs."],
+            readAt: [read(executorFile, 1465, "top_k"),
+                     ReadSite(file: rerankFile, line: 67, token: "order.prefix($0)")])
+    }
+}
+
+// MARK: - Model rows: pictures and music
+
+nonisolated private extension SettingHelpCatalog {
+    static let kleinSDKFile = "Modules/Flux2Klein/Flux2KleinSDK.swift"
+    static let kleinStageFile = "Modules/Flux2Klein/Flux2KleinStage.swift"
+    static let kleinEngineFile = "Modules/Flux2Klein/Flux2KleinEngine.swift"
+    static let aceStageFile = "Modules/AceStep/AceStepStage.swift"
+    static let musicSDKFile = "Modules/MusicGen/MusicGenSDK.swift"
+    static let musicStageFile = "Modules/MusicGen/MusicGenStage.swift"
+    static let upscaleSDKFile = "Modules/SeedVR2/SeedVR2SDK.swift"
+    static let upscaleEngineFile = "Modules/SeedVR2/SeedVR2Engine.swift"
+
+    static func diffusionSeed(_ model: ModelEntry) -> SettingHelp {
+        let how: String
+        var ignores = false
+        let site: ReadSite
+        if Flux2KleinBooking.isKlein(model) {
+            how = "The random noise the picture starts from is made from this number. " + autoSeed
+            site = ReadSite(file: kleinStageFile, line: 117, token: "settings.seed ??")
+        } else if AceStepSDK.claimsAceStep(model) {
+            how = "The random noise the music starts from is made from this number. " + autoSeed
+            site = ReadSite(file: aceStageFile, line: 37, token: "settings.seed ??")
+        } else if isMusicGen(model) {
+            how = "MusicGen ignores it: it picks its sounds at random each time it runs. Changing the seed only makes "
+                + "the row run again instead of reusing its saved result."
+            ignores = true
+            site = ReadSite(file: musicSDKFile, line: 18, token: "MusicGenStage(modelID: model.id)")
+        } else if isUpscaler(model) {
+            how = "SeedVR2 ignores it: each run takes its noise from the clock. Changing the seed only makes the row "
+                + "run again instead of reusing its saved result."
+            ignores = true
+            site = ReadSite(file: upscaleEngineFile, line: 121, token: "seed ?? UInt64(Date()")
+        } else {
+            how = "The row hands the number to the model. " + autoSeed
+            site = ReadSite(file: executorFile, line: 1436, token: "number(\"seed\")")
+        }
+        return SettingHelp(
+            key: "seed", summary: seedSummary,
+            howTheRowUsesIt: how,
+            format: ignores
+                ? "Any value; nothing checks it."
+                : "A whole number, `0` or more, or `auto`. Anything else is dropped without a message, and the model "
+                    + "picks a random seed.",
+            defaultValue: ignores ? ignored : derivedSeed,
+            examples: ["42", "auto"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1436, "seed"), site] + seedSites)
+    }
+
+    static func pictureSize(_ key: String, _ manifest: CuratedManifest?) -> SettingHelp {
+        let width = key == "width"
+        return SettingHelp(
+            key: key, summary: "The \(width ? "width" : "height") of the picture, in pixels.",
+            howTheRowUsesIt: "FLUX.2 Klein makes a picture this \(width ? "wide" : "high").",
+            format: "A multiple of 16, such as `768`. The model's settings file lists \(bounds(manifest, key)), which "
+                + "the row doesn't check. A size that isn't a positive multiple of 16, or is too big for this Mac's "
+                + "memory, is refused when the row runs; a value that isn't a whole number is dropped without a "
+                + "message.",
+            defaultValue: .constant(text: "\(Flux2KleinRunSettings.defaultSize) pixels",
+                                    symbol: "Flux2KleinRunSettings.defaultSize"),
+            examples: ["768", "1024"],
+            knownIssues: ["A size enormously beyond the listed range can close the app instead of being refused."],
+            readAt: [read(executorFile, width ? 1437 : 1438, key),
+                     ReadSite(file: kleinSDKFile, line: width ? 39 : 40, token: "config.\(key) ??"),
+                     ReadSite(file: kleinSDKFile, line: 105, token: "Int64((busiest")])
+    }
+
+    static func diffusionSteps(_ model: ModelEntry, _ manifest: CuratedManifest?) -> SettingHelp {
+        let summary = "How many steps the model takes to make its result."
+        let readSite = read(executorFile, 1439, "steps")
+        if AceStepSDK.claimsAceStep(model) {
+            let range = AceStepRunSettings.stepsRange
+            let steps = AceStepSamplerConfig().steps
+            return SettingHelp(
+                key: "steps", summary: summary,
+                howTheRowUsesIt: "The model refines the music in this many passes; more passes take longer.",
+                format: "A whole number from \(range.lowerBound) to \(range.upperBound); anything else is refused when "
+                    + "the row runs.",
+                defaultValue: .constant(text: "\(steps) steps", symbol: "AceStepSamplerConfig().steps"),
+                examples: ["8", "16"],
+                knownIssues: [],
+                readAt: [readSite, read(executorFile, 1424, "steps"),
+                         ReadSite(file: aceStageFile, line: 40, token: "request.steps = steps")])
+        }
+        if isMusicGen(model) {
+            return SettingHelp(
+                key: "steps", summary: summary,
+                howTheRowUsesIt: "MusicGen ignores it: every clip has the same fixed length, a few seconds.",
+                format: "Any value; nothing checks it.",
+                defaultValue: ignored,
+                examples: ["8", "16"],
+                knownIssues: [],
+                readAt: [readSite, ReadSite(file: musicSDKFile, line: 18, token: "MusicGenStage(modelID: model.id)"),
+                         ReadSite(file: musicStageFile, line: 43, token: "maxSteps: Int = 250")])
+        }
+        return SettingHelp(
+            key: "steps", summary: summary,
+            howTheRowUsesIt: "FLUX.2 Klein refines the picture in this many passes; more passes take longer.",
+            format: "A whole number, `1` or more. The model's settings file lists \(bounds(manifest, "steps")), whose "
+                + "upper end the row doesn't check. A number below `1` is refused when the row runs; a value that isn't "
+                + "a whole number is dropped without a message.",
+            defaultValue: .constant(text: "\(Flux2KleinRunSettings.defaultSteps) steps",
+                                    symbol: "Flux2KleinRunSettings.defaultSteps"),
+            examples: ["4", "8"],
+            knownIssues: [],
+            readAt: [readSite,
+                     ReadSite(file: kleinSDKFile, line: 41, token: "config.steps ??"),
+                     ReadSite(file: kleinEngineFile, line: 350, token: "request.steps >= 1")])
+    }
+
+    static func upscaleFactor(_ manifest: CuratedManifest?) -> SettingHelp {
+        SettingHelp(
+            key: "scale", summary: "How many times wider and higher the picture becomes.",
+            howTheRowUsesIt: "The input picture is enlarged by this factor. A result too large for this Mac's memory is "
+                + "refused, with the largest input that fits.",
+            format: "A whole number from \(bounds(manifest, "scale")); `2.0` counts as `2`. Anything else is refused "
+                + "when the row runs.",
+            defaultValue: .constant(text: "\(SeedVR2SDK.defaultScale) times", symbol: "SeedVR2SDK.defaultScale"),
+            examples: ["2", "4"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1404, "scale"),
+                     ReadSite(file: upscaleSDKFile, line: 21, token: "config.scale ?? Self.defaultScale"),
+                     ReadSite(file: upscaleEngineFile, line: 84, token: "SeedVR2Preflight.check")])
+    }
+
+    static func quantizeBits(_ manifest: CuratedManifest?) -> SettingHelp {
+        SettingHelp(
+            key: "quantize", summary: "How many bits the picture model's weights are squeezed into while it runs.",
+            howTheRowUsesIt: "The part of FLUX.2 Klein that draws the picture runs at this bit width, and `4` makes it "
+                + "smaller. From 1024 x 1024 pixels up, another step needs the most memory, so the memory the app plans "
+                + "for the run is the same with either.",
+            format: "`4` or `8`. Anything else is refused when the row runs, although the model's settings file lists "
+                + "\(bounds(manifest, "quantize")).",
+            defaultValue: .constant(text: "`\(Flux2KleinRunSettings.defaultQuantize)`",
+                                    symbol: "Flux2KleinRunSettings.defaultQuantize"),
+            examples: ["4", "8"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1433, "quantize"),
+                     ReadSite(file: kleinSDKFile, line: 73, token: "present(\"quantize\")"),
+                     ReadSite(file: kleinEngineFile, line: 171, token: "static func peaks(")])
     }
 }

@@ -147,7 +147,7 @@ struct CatFlowSettingHelpTests {
                 }
             }
         }
-        #expect(SettingHelpCatalog.todo.count == 58)
+        #expect(SettingHelpCatalog.todo.count == 0)
     }
 
     @Test func theFiveNetworkRowsAreWritten() throws {
@@ -181,16 +181,13 @@ struct CatFlowSettingHelpTests {
         #expect(SettingHelpCatalog.help(for: row("No Such Task"), key: "url", catalog: catalog) == nil)
     }
 
-    @Test func aKeyWithoutHelpGetsTheSentenceThatSaysWhy() throws {
+    @Test func aKeyThatIsNotOfferedGetsTheSentenceThatSaysSo() throws {
         let catalog = try catalog()
-        let notOffered = SettingHelpCatalog.missingSentence(for: row("HTTP Get"), key: "every", catalog: catalog)
+        let notOffered = SettingHelpCatalog.missingSentence(for: row("HTTP Get"), key: "every")
         #expect(notOffered == "*Add a setting* doesn't offer `every` for this row, so there is no help for it here.")
         #expect(String(SettingHelpText.markdown(notOffered).characters)
                 == "Add a setting doesn't offer every for this row, so there is no help for it here.")
-        let waiting = Row(task: "Generate", model: "Qwen3 8B")
-        #expect(SettingHelpCatalog.todo.contains(SettingHelpTodo(task: "Generate", key: "max_tokens")))
-        #expect(SettingHelpCatalog.missingSentence(for: waiting, key: "max_tokens", catalog: catalog)
-                == SettingHelpCatalog.notWrittenSentence)
+        #expect(SettingHelpCatalog.help(for: row("HTTP Get"), key: "every", catalog: catalog) == nil)
     }
 
     // MARK: - 4: shape

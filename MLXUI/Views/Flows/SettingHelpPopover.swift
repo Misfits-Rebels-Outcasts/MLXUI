@@ -44,7 +44,7 @@ struct SettingHelpMessagePopover: View {
 struct SettingsHelpListPopover: View {
     struct Entry: Identifiable {
         let key: String
-        let help: SettingHelp?
+        let help: SettingHelp
         var id: String { key }
     }
 
@@ -68,17 +68,15 @@ struct SettingsHelpListPopover: View {
                     Text(verbatim: entry.key)
                         .font(.caption.monospaced().weight(.semibold))
                         .textSelection(.enabled)
-                    SettingHelpLine(entry.help?.summary ?? SettingHelpCatalog.notWrittenSentence)
-                    if let help = entry.help {
-                        DisclosureGroup {
-                            SettingHelpDetail(help: help, showsSummary: false,
-                                              onUse: onUse.map { use in { use(entry.key, $0) } })
-                                .padding(.top, 4)
-                        } label: {
-                            Text("Details")
-                                .font(.caption)
-                                .accessibilityLabel("Details for \(entry.key)")
-                        }
+                    SettingHelpLine(entry.help.summary)
+                    DisclosureGroup {
+                        SettingHelpDetail(help: entry.help, showsSummary: false,
+                                          onUse: onUse.map { use in { use(entry.key, $0) } })
+                            .padding(.top, 4)
+                    } label: {
+                        Text("Details")
+                            .font(.caption)
+                            .accessibilityLabel("Details for \(entry.key)")
                     }
                 }
             }

@@ -199,17 +199,19 @@ struct CatFlowSettingHelpTextRowsTests {
             _ = try help(task, key)
             #expect(!SettingHelpCatalog.todo.contains(SettingHelpTodo(task: task, key: key)), "\(task) / \(key)")
         }
-        #expect(SettingHelpCatalog.todo.count == 58)
+        #expect(SettingHelpCatalog.todo.count == 0)
     }
 
-    @Test func onlyRedactAndAlignOfTheModelRowsHaveHelp() throws {
+    @Test func theRedactAndAlignHelpIsOnTheirOwnRowsOnly() throws {
         let catalog = try catalog()
+        let own = try [help("Redact", "only").howTheRowUsesIt, help("Align", "lang").howTheRowUsesIt]
         CatFlowModelRowSettingKeysTests().withAppleReady {
             var written: Set<String> = []
             for pair in CatFlowModelRowSettingKeysTests.pairs(catalog) {
                 let target = Row(task: pair.task, model: pair.display)
                 for key in RowSettingKeys.menu(for: target, catalog: catalog)
-                where SettingHelpCatalog.help(for: target, key: key, catalog: catalog) != nil {
+                where SettingHelpCatalog.help(for: target, key: key, catalog: catalog)
+                    .map({ own.contains($0.howTheRowUsesIt) }) == true {
                     written.insert("\(pair.display) / \(pair.task) / \(key)")
                 }
             }
