@@ -50,7 +50,7 @@ nonisolated struct SplitTool: AssetStage {
     func run(_ input: Asset, progress: @Sendable @escaping (Double) -> Void) async throws -> Asset {
         let text = TextTools.singleText([input])
         let s = FlowSettings(settings)
-        let by = s.value(for: "by", default: "tokens") ?? "tokens"
+        let by = s.value(for: "by", default: Self.defaultBy) ?? Self.defaultBy
         let units = splitUnits(text, by: by)
         guard !units.isEmpty else { return Asset(items: [Item(kind: .text, value: "", path: nil, sourceText: nil)]) }
         // lines/sentences/headings are document boundaries — one item per unit (SPEC-Q121).
@@ -70,7 +70,7 @@ nonisolated struct SplitTool: AssetStage {
             }
             chunkSize = v
         } else {
-            chunkSize = 200
+            chunkSize = Self.defaultChunkSize
         }
         let overlap: Int
         if let rawOverlap = s.value(for: "overlap") {
@@ -80,7 +80,7 @@ nonisolated struct SplitTool: AssetStage {
             }
             overlap = v
         } else {
-            overlap = 0
+            overlap = Self.defaultOverlap
         }
         let stride = max(chunkSize - overlap, 1)
         var chunks: [String] = []
@@ -235,8 +235,8 @@ nonisolated struct DedupeTool: AssetStage {
     func run(_ input: Asset, progress: @Sendable @escaping (Double) -> Void) async throws -> Asset {
         let texts = TextTools.flatTexts([input])
         let s = FlowSettings(settings)
-        let by = s.value(for: "by", default: "exact") ?? "exact"
-        let direction = s.value(for: "direction", default: "first") ?? "first"
+        let by = s.value(for: "by", default: Self.defaultBy) ?? Self.defaultBy
+        let direction = s.value(for: "direction", default: Self.defaultDirection) ?? Self.defaultDirection
 
         func key(_ t: String) -> String {
             by == "normalized" ? t.casefoldWords : t
@@ -313,8 +313,8 @@ nonisolated struct SortTool: AssetStage {
     func run(_ input: Asset, progress: @Sendable @escaping (Double) -> Void) async throws -> Asset {
         let texts = TextTools.flatTexts([input])
         let s = FlowSettings(settings)
-        let by = s.value(for: "by", default: "alpha") ?? "alpha"
-        let direction = s.value(for: "direction", default: "asc") ?? "asc"
+        let by = s.value(for: "by", default: Self.defaultBy) ?? Self.defaultBy
+        let direction = s.value(for: "direction", default: Self.defaultDirection) ?? Self.defaultDirection
         let desc = direction == "desc"
         let sorted: [String]
         if by == "length" {
@@ -421,7 +421,7 @@ nonisolated struct JoinTextTool: AssetStage {
         } else if !settings.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             sep = TextTools.unquoteWhole(settings)
         } else {
-            sep = "\n"
+            sep = Self.defaultSeparator
         }
         return Asset(items: [Item(kind: .text, value: texts.joined(separator: sep), path: nil, sourceText: nil)])
     }
@@ -541,7 +541,7 @@ nonisolated struct DiffTool {
     func run(inputs: [Asset]) async throws -> Asset {
         let a = inputs.first?.items.first?.value ?? ""
         let b = inputs.count > 1 ? (inputs[1].items.first?.value ?? "") : ""
-        let fmt = FlowSettings(settings).value(for: "format", default: "inline") ?? "inline"
+        let fmt = FlowSettings(settings).value(for: "format", default: Self.defaultFormat) ?? Self.defaultFormat
         let aLines = a.pythonSplitlines
         let bLines = b.pythonSplitlines
         let out: String
@@ -559,6 +559,13 @@ nonisolated struct DiffTool {
 nonisolated extension SplitTool {
     /// `by` TextTools.swift:53, `chunk_size` :64, `overlap` :76.
     static let settingKeys = ["by", "chunk_size", "overlap"]
+
+    /// SH-Q10: `by` when absent (TextTools.swift:53).
+    static let defaultBy = "tokens"
+    /// SH-Q10: `chunk_size` when absent and no bare value (TextTools.swift:73).
+    static let defaultChunkSize: Int = 200
+    /// SH-Q10: `overlap` when absent (TextTools.swift:83).
+    static let defaultOverlap: Int = 0
 }
 
 nonisolated extension FilterTool {
@@ -570,11 +577,21 @@ nonisolated extension FilterTool {
 nonisolated extension DedupeTool {
     /// `by` TextTools.swift:238, `direction` :239.
     static let settingKeys = ["by", "direction"]
+
+    /// SH-Q10: `by` when absent (TextTools.swift:238).
+    static let defaultBy = "exact"
+    /// SH-Q10: `direction` when absent (TextTools.swift:239).
+    static let defaultDirection = "first"
 }
 
 nonisolated extension SortTool {
     /// `by` TextTools.swift:316, `direction` :317.
     static let settingKeys = ["by", "direction"]
+
+    /// SH-Q10: `by` when absent (TextTools.swift:316).
+    static let defaultBy = "alpha"
+    /// SH-Q10: `direction` when absent (TextTools.swift:317).
+    static let defaultDirection = "asc"
 }
 
 nonisolated extension ExtractTool {
@@ -585,9 +602,15 @@ nonisolated extension ExtractTool {
 nonisolated extension JoinTextTool {
     /// `separator` TextTools.swift:419.
     static let settingKeys = ["separator"]
+
+    /// SH-Q10: the separator when the settings are empty (TextTools.swift:424).
+    static let defaultSeparator = "\n"
 }
 
 nonisolated extension DiffTool {
     /// `format` TextTools.swift:544.
     static let settingKeys = ["format"]
+
+    /// SH-Q10: `format` when absent (TextTools.swift:544).
+    static let defaultFormat = "inline"
 }

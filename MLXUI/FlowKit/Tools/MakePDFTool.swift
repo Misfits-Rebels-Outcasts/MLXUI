@@ -36,7 +36,7 @@ nonisolated enum MakePdfSettings {  // SPEC-Q255
         for key in s.orderedKeys where !keys.contains(key) {
             throw MakePdfSettingsError(detail: "doesn't know `\(key)=` -- its settings are `page=a4|letter` and `title=`; remove `\(key)=`")
         }
-        let page = s.value(for: "page") ?? "a4"
+        let page = s.value(for: "page") ?? Self.defaultPage
         guard ["a4", "letter"].contains(page.lowercased()) else {
             throw MakePdfSettingsError(detail: "has `page=\(page)` -- the page sizes are `a4` and `letter`; use one of them")
         }
@@ -380,4 +380,11 @@ nonisolated private struct PDFLayout {
         let rect = CGRect(x: margin + (availW - dw) / 2, y: top - dh, width: dw, height: dh)
         ctx?.draw(image, in: rect)
     }
+}
+
+// MARK: - SH-2: SH-Q10 defaults
+
+nonisolated extension MakePdfSettings {
+    /// SH-Q10: `page` when absent (MakePDFTool.swift:39).
+    static let defaultPage = "a4"
 }

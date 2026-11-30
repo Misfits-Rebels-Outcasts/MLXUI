@@ -44,13 +44,22 @@ struct CatFlowSettingHelpTests {
         return out
     }
 
-    /// Every entry written so far, on tool rows. SH-1: the five network rows.
+    /// The model SH-2's two model rows name.
+    private static let helpModels = CatFlowSettingHelpTextRowsTests.models
+
+    /// Every entry written so far: on tool rows, and on the model rows that have one. SH-1: the five network rows; SH-2:
+    /// `CatFlowSettingHelpTextRowsTests.pairs`.
     private func writtenEntries() throws -> [Written] {
         let catalog = try catalog()
-        return toolTasks.flatMap { task in
-            RowSettingKeys.keys(for: task).compactMap { key in
-                SettingHelpCatalog.help(for: Row(task: task), key: key, catalog: catalog)
-                    .map { Written(task: task, key: key, help: $0) }
+        let tools = toolTasks.map { (Row(task: $0), RowSettingKeys.keys(for: $0)) }
+        let models = Self.helpModels.sorted { $0.key < $1.key }.map { task, display -> (Row, [String]) in
+            let row = Row(task: task, model: display)
+            return (row, RowSettingKeys.menu(for: row, catalog: catalog))
+        }
+        return (tools + models).flatMap { target, keys in
+            keys.compactMap { key in
+                SettingHelpCatalog.help(for: target, key: key, catalog: catalog)
+                    .map { Written(task: target.task ?? "", key: key, help: $0) }
             }
         }
     }
@@ -69,8 +78,8 @@ struct CatFlowSettingHelpTests {
                         workspace: try temporaryWorkspace(), sampleSourceDir: nil)
     }
 
-    private func row(_ task: String, settings: String? = nil) -> Row {
-        Row(task: task, settings: settings)
+    private func row(_ task: String, settings: String? = nil, refs: [Ref] = []) -> Row {
+        Row(task: task, model: Self.helpModels[task], settings: settings, refs: refs)
     }
 
     private func settings(_ model: FlowEditorModel, _ r: Row) -> String? {
@@ -85,8 +94,10 @@ struct CatFlowSettingHelpTests {
         text.map { Array($0.unicodeScalars) }
     }
 
+    /// The check as the editor runs it, with the installed manifests resolving a model row's name.
     private func issues(_ model: FlowEditorModel) throws -> [FlowIssue] {
-        FlowValidator.checkFlow(try CatParser.parseForValidation(model.catText))
+        FlowValidator.checkFlow(try CatParser.parseForValidation(model.catText),
+                                registry: CuratedManifest.installedFlowRegistry())
     }
 
     private func text(_ values: [String]) -> Asset {
@@ -136,13 +147,20 @@ struct CatFlowSettingHelpTests {
                 }
             }
         }
-        #expect(SettingHelpCatalog.todo.count == 146)
+        #expect(SettingHelpCatalog.todo.count == 114)
     }
 
     @Test func theFiveNetworkRowsAreWritten() throws {
-        let written = try writtenEntries()
+        let written = try writtenEntries().filter { Self.netTasks.contains($0.task) }
         #expect(written.count == 18)
         #expect(Set(written.map(\.task)) == Set(Self.netTasks))
+    }
+
+    @Test func nothingElseIsWritten() throws {
+        let rest = try writtenEntries().filter { !Self.netTasks.contains($0.task) }
+        #expect(Set(rest.map { "\($0.task) / \($0.key)" })
+                == Set(CatFlowSettingHelpTextRowsTests.pairs.map { "\($0.task) / \($0.key)" }))
+        #expect(rest.count == CatFlowSettingHelpTextRowsTests.pairs.count)
     }
 
     // MARK: - 3: nothing for a key the menu doesn't offer
@@ -169,7 +187,7 @@ struct CatFlowSettingHelpTests {
         #expect(notOffered == "*Add a setting* doesn't offer `every` for this row, so there is no help for it here.")
         #expect(String(SettingHelpText.markdown(notOffered).characters)
                 == "Add a setting doesn't offer every for this row, so there is no help for it here.")
-        #expect(SettingHelpCatalog.missingSentence(for: row("Split"), key: "by", catalog: catalog)
+        #expect(SettingHelpCatalog.missingSentence(for: row("Resize"), key: "max", catalog: catalog)
                 == SettingHelpCatalog.notWrittenSentence)
     }
 
@@ -199,7 +217,8 @@ struct CatFlowSettingHelpTests {
             [entry.help.summary, entry.help.howTheRowUsesIt, entry.help.format, entry.help.defaultValue.text]
                 + entry.help.knownIssues
         }
-        prose += Self.netTasks.compactMap { SettingHelpCatalog.rowNote(for: row($0), catalog: catalog) }
+        prose += Set(try writtenEntries().map(\.task)).sorted()
+            .compactMap { SettingHelpCatalog.rowNote(for: row($0), catalog: catalog) }
         prose.append(SettingHelpCatalog.readOnlyLine)
         for line in prose {
             #expect(String(SettingHelpText.markdown(line).characters) == line.replacingOccurrences(of: "`", with: ""),
@@ -239,6 +258,28 @@ struct CatFlowSettingHelpTests {
                 + "`https://example.com/files/report.pdf` (the code's name of last resort is "
                 + "`\(DownloadFileTool.fallbackFileName)`).",
             "WebSearchTool.defaultTopK": "\(WebSearchTool.defaultTopK) results",
+            "ReplaceSettings.namedDefaults": "With a named pattern, `<EMAIL>` for `emails`, `<DATE>` for `dates` and "
+                + "`<URL>` for `urls`; otherwise none, and the row refuses to run without it.",
+            "SplitTool.defaultBy": "`\(SplitTool.defaultBy)`",
+            "SplitTool.defaultChunkSize": "\(SplitTool.defaultChunkSize) words",
+            "SplitTool.defaultOverlap": "\(SplitTool.defaultOverlap) words, so pieces don't overlap",
+            "DedupeTool.defaultBy": "`\(DedupeTool.defaultBy)`",
+            "DedupeTool.defaultDirection": "`\(DedupeTool.defaultDirection)`",
+            "SortTool.defaultBy": "`\(SortTool.defaultBy)`",
+            "SortTool.defaultDirection": "`\(SortTool.defaultDirection)`",
+            "JoinTextTool.defaultSeparator": "`\\n`, a line break, when the settings hold nothing at all.",
+            "DiffTool.defaultFormat": "`\(DiffTool.defaultFormat)`",
+            "TableTool.defaultCSVDelimiter": "A comma, `\(TableTool.defaultCSVDelimiter)`",
+            "TableTool.defaultQueryDirection": "`\(TableTool.defaultQueryDirection)`, smallest first",
+            "TableTool.defaultTableToTextFormat": "`\(TableTool.defaultTableToTextFormat)`",
+            "MakePdfSettings.defaultPage": "`\(MakePdfSettings.defaultPage)`",
+            "BarcodeSettings.defaultReadType": "`\(BarcodeSettings.defaultReadType)`: a code of any kind the system "
+                + "can read.",
+            "BarcodeSettings.defaultMakeType": "`\(BarcodeSettings.defaultMakeType)`",
+            "BarcodeSettings.defaultScale": "\(BarcodeSettings.defaultScale) pixels",
+            "PrivacyFilterCategory.allCases": "All 8 kinds: `person`, `email`, `phone`, `url`, `address`, `date`, "
+                + "`account`, `secret`.",
+            "ForcedAlignerEngine.defaultLanguageCode": "`\(ForcedAlignerEngine.defaultLanguageCode)`, English",
         ]
         var named: Set<String> = []
 
@@ -297,13 +338,54 @@ struct CatFlowSettingHelpTests {
 
     // MARK: - 6: every sample through *Use*, checked by FlowValidator
 
-    /// The row under a Text row that supplies its input, with the header flags the five network rows need.
-    private func sampleFlow(_ task: String) throws -> (FlowEditorModel, Row) {
-        let above = row("Template", settings: "\"https://example.com/start\"")
-        let target = row(task)
-        let model = try editor([above, target], flags: [.network, .offdevice])
-        model.selectedRowID = target.id
-        return (model, target)
+    /// The row under the rows that feed it, with what it needs to check clean: the network rows' header flags, and for a
+    /// key beside a required one, that other setting.
+    private func sampleFlow(_ task: String, key: String) throws -> (FlowEditorModel, Row) {
+        func under(_ above: [Row], settings: String? = nil, flags: [CapabilityFlag] = []) throws
+            -> (FlowEditorModel, Row) {
+            // Two rows above are both inputs; one is the input by position.
+            let refs: [Ref] = above.count == 2 && ["Diff", "Merge Record", "Align"].contains(task)
+                ? above.map { .rowRef($0.id) } : []
+            let target = row(task, settings: settings, refs: refs)
+            let model = try editor(above + [target], flags: flags)
+            model.selectedRowID = target.id
+            return (model, target)
+        }
+        let words = row("Template", settings: "\"x\"")
+        switch task {
+        case "Replace": return try under([words], settings: key == "with" ? "pattern=emails" : "with=x")
+        case "Diff": return try under([words, row("Template", settings: "\"y\"")])
+        case "Read CSV": return try under([], settings: "daten.csv")
+        case "Read JSON": return try under([], settings: "daten.json")
+        case "Query Table", "Table to Text": return try under([row("Read CSV", settings: "daten.csv")])
+        case "Merge Record":
+            return try under([row("Read CSV", settings: "a.csv"), row("Read CSV", settings: "b.csv")])
+        case "Save File": return try under([words, row("Make PDF")])
+        case "Read Barcode": return try under([words, row("Make Barcode")])
+        case "Align": return try under([row("Read Audio", settings: "rede.wav"), words])
+        default:
+            guard Self.netTasks.contains(task) else { return try under([words]) }
+            return try under([row("Template", settings: "\"https://example.com/start\"")], flags: [.network, .offdevice])
+        }
+    }
+
+    /// What the check says before the sample is used, where the row lacks a required setting or holds a bad one (`1`).
+    /// Every other row checks clean, and every sample must leave it clean.
+    private func codesBeforeTheSample(_ task: String, _ key: String, alreadyOnTheRow: Bool) -> [String] {
+        switch (task, key, alreadyOnTheRow) {
+        case ("Replace", "find", false), ("Replace", "pattern", false): return ["E718"]
+        case ("Save File", "to", false): return ["E717"]
+        case ("Make PDF", "page", true): return ["E719"]
+        case ("Read Barcode", "type", true): return ["E720"]
+        case ("Make Barcode", "type", true): return ["E721"]
+        case ("Redact", "only", true): return ["E725"]
+        default: return []
+        }
+    }
+
+    /// What *Use* passes for a shown sample: the separator field is shown escaped.
+    private func passed(_ key: String, _ example: String) -> String {
+        key == "separator" ? FlowRowInspectorView.unescapedFromDisplay(example) : example
     }
 
     @Test(arguments: [false, true])
@@ -313,23 +395,31 @@ struct CatFlowSettingHelpTests {
         for entry in entries {
             for example in entry.help.examples {
                 let name = "\(entry.task) / \(entry.key) / \(example)"
-                let (model, target) = try sampleFlow(entry.task)
+                let (model, target) = try sampleFlow(entry.task, key: entry.key)
                 if alreadyOnTheRow {
+                    if FlowSettingsEditor.keepsEmptyValue(task: entry.task, key: entry.key) {
+                        model.chooseSetting(entry.key, for: target.id)
+                    }
                     model.typeSettingField(entry.key, text: "1", for: target.id)
+                    #expect(value(entry.key, model, target) == "1", "\(name)")
                 }
                 let before = settings(model, target)
+                var keys = FlowSettings(before).orderedKeys
+                if !keys.contains(entry.key) { keys.append(entry.key) }
                 let steps = model.undoStack.count
-                let base = try issues(model)
-                #expect(base.isEmpty, "\(name): the base flow doesn't check clean: \(base)")
+                #expect(try issues(model).map(\.code)
+                        == codesBeforeTheSample(entry.task, entry.key, alreadyOnTheRow: alreadyOnTheRow), "\(name)")
+                let sample = passed(entry.key, example)
 
-                model.useSettingSample(entry.key, text: example, for: target.id)
+                model.useSettingSample(entry.key, text: sample, for: target.id)
 
-                #expect(scalars(value(entry.key, model, target)) == scalars(example), "\(name)")
-                #expect(model.settingFieldKeys(for: target.id) == [entry.key], "\(name)")
+                #expect(scalars(value(entry.key, model, target)) == scalars(sample), "\(name)")
+                #expect(model.settingFieldKeys(for: target.id) == keys, "\(name)")
                 #expect(model.undoStack.count == steps + 1, "\(name)")
-                #expect(try issues(model) == base, "\(name)")
+                let after = try issues(model)
+                #expect(after.isEmpty, "\(name): \(after)")
                 let saved = try #require(try CatParser.parse(model.catText).rows.last?.settings, "\(name)")
-                #expect(scalars(FlowSettings(saved).value(for: entry.key)) == scalars(example), "\(name)")
+                #expect(scalars(FlowSettings(saved).value(for: entry.key)) == scalars(sample), "\(name)")
 
                 model.undo()
                 #expect(scalars(settings(model, target)) == scalars(before), "\(name)")
@@ -340,11 +430,13 @@ struct CatFlowSettingHelpTests {
 
     // MARK: - 7: accepted by the real reader (no network)
 
+    /// The network rows; the rows SH-2 added are `CatFlowSettingHelpTextRowsTests.everyAddedSampleDoesWhatItsReaderSays`,
+    /// and `nothingElseIsWritten` holds the two lists to everything written.
     @Test func everySampleIsAcceptedByItsReader() throws {
-        for entry in try writtenEntries() {
+        for entry in try writtenEntries() where Self.netTasks.contains(entry.task) {
             for example in entry.help.examples {
                 let name = "\(entry.task) / \(entry.key) / \(example)"
-                let (model, target) = try sampleFlow(entry.task)
+                let (model, target) = try sampleFlow(entry.task, key: entry.key)
                 model.useSettingSample(entry.key, text: example, for: target.id)
                 let written = try #require(settings(model, target), "\(name)")
                 let read = try #require(FlowSettings(written).value(for: entry.key), "\(name)")
