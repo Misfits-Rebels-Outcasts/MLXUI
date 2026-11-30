@@ -25,9 +25,9 @@ nonisolated struct DetectEdgesTool: AssetStage {
             throw FlowError.missingInlineValue(row: "Detect Edges", kind: .image)
         }
         let s = FlowSettings(settings)
-        let method = s.value(for: "method") ?? "canny"
-        let low = Double(Int(s.value(for: "low") ?? "80") ?? 80)
-        let high = Double(Int(s.value(for: "high") ?? "200") ?? 200)
+        let method = s.value(for: "method") ?? Self.defaultMethod
+        let low = Double(Int(s.value(for: "low") ?? String(Self.defaultLow)) ?? Self.defaultLow)
+        let high = Double(Int(s.value(for: "high") ?? String(Self.defaultHigh)) ?? Self.defaultHigh)
         guard method == "canny" || method == "sobel" else {
             throw FlowError.invalidSettings(row: "Detect Edges", setting: "method",
                                             detail: "use `canny` or `sobel`")
@@ -242,4 +242,11 @@ nonisolated struct DetectPoseTool: AssetStage {
 nonisolated extension DetectEdgesTool {
     /// `method` VisionTools.swift:28, `low` :29, `high` :30.
     static let settingKeys = ["method", "low", "high"]
+
+    /// SH-3 (SH-Q10): `method` when it is absent, read at :28.
+    static let defaultMethod = "canny"
+    /// `low` when it is absent or not a whole number, read at :29.
+    static let defaultLow = 80
+    /// `high` when it is absent or not a whole number, read at :30.
+    static let defaultHigh = 200
 }

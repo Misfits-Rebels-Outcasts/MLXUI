@@ -258,7 +258,7 @@ final class FlowArmSession {
     private var _pattern: String?
 
     private func folderChanged(settings: FlowSettings, folder: URL) {
-        _settleSeconds = settings.value(for: "settle").flatMap { durationSeconds($0) } ?? 0
+        _settleSeconds = settings.value(for: "settle").flatMap { durationSeconds($0) } ?? Self.defaultSettleSeconds
         _pattern = settings.value(for: "pattern")
         let settle = _settleSeconds
         let fireBlock = { [weak self] in
@@ -284,7 +284,7 @@ final class FlowArmSession {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder,
                                                                   includingPropertiesForKeys: [.contentModificationDateKey],
                                                                   options: [.skipsHiddenFiles])) ?? []
-        let pattern = _pattern ?? "*"
+        let pattern = _pattern ?? Self.defaultFilePattern
         let matching = files.filter { glob($0.lastPathComponent, pattern: pattern) }
         return matching.sorted { a, b in
             let ad = try? a.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
@@ -384,4 +384,9 @@ nonisolated extension FlowArmSession {
     /// On Flow reads only a bare flow name, so it has no set here; a `status=` on it is not read.
     static let onFileSettingKeys = ["path", "pattern", "settle"]
     static let onScheduleSettingKeys = ["at"]
+
+    /// SH-3 (SH-Q10): the settle delay when `settle` is absent or unreadable, read at :261.
+    static let defaultSettleSeconds: TimeInterval = 0
+    /// The watched files when `pattern` is absent, read at :287.
+    static let defaultFilePattern = "*"
 }

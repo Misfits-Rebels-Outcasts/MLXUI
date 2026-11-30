@@ -236,8 +236,8 @@ nonisolated struct StoreIndexTool {
         try IndexFormat.chunksData(texts).write(to: dir.appendingPathComponent("chunks.jsonl"))
         // FIX-11: honor `normalization=` (default none) and `embedder=` (or the embedder.json
         // sidecar the Python's embed engine writes, when every vector came from one place).
-        let embedder = s.value(for: "embedder") ?? Self.autoEmbedder(inputs[1].items) ?? "unknown"
-        let normalization = s.value(for: "normalization") ?? "none"
+        let embedder = s.value(for: "embedder") ?? Self.autoEmbedder(inputs[1].items) ?? Self.fallbackEmbedder
+        let normalization = s.value(for: "normalization") ?? Self.defaultNormalization
         try IndexFormat.manifestData(embedder: embedder, dims: dims,
                                      normalization: normalization, count: texts.count)
             .write(to: dir.appendingPathComponent("manifest.json"))
@@ -322,7 +322,7 @@ nonisolated struct RetrieveTool {
             }
             topK = v
         } else {
-            topK = 5
+            topK = Self.defaultTopK
         }
         let minScore: Double?
         if let raw = s.value(for: "min_score") {
@@ -391,7 +391,7 @@ nonisolated struct KeywordSearchTool {
             }
             topK = v
         } else {
-            topK = 5
+            topK = Self.defaultTopK
         }
 
         let scores = Self.bm25(chunks: chunks, query: query)
@@ -466,14 +466,25 @@ nonisolated extension StoreIndexTool {
 nonisolated extension StoreIndexTool {
     /// `name` IndexStoreTools.swift:226, `embedder` :239, `normalization` :240.
     static let settingKeys = ["name", "embedder", "normalization"]
+
+    /// SH-3 (SH-Q10): the label when neither the row nor a sidecar names an embedder, read at :239.
+    static let fallbackEmbedder = "unknown"
+    /// `normalization` when it is absent, read at :240.
+    static let defaultNormalization = "none"
 }
 
 nonisolated extension RetrieveTool {
     /// `top_k` IndexStoreTools.swift:319, `min_score` :328. The query is the bound vector input.
     static let settingKeys = ["top_k", "min_score"]
+
+    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :325.
+    static let defaultTopK = 5
 }
 
 nonisolated extension KeywordSearchTool {
     /// `top_k` IndexStoreTools.swift:388.
     static let settingKeys = ["top_k"]
+
+    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :394.
+    static let defaultTopK = 5
 }

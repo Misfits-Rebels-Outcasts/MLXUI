@@ -2137,7 +2137,7 @@ nonisolated enum FlowRangeBounds {
         }
         let start = Int((literal as NSString).substring(with: m.range(at: 1))) ?? 0
         let stop = Int((literal as NSString).substring(with: m.range(at: 2))) ?? 0
-        let stepRaw = s.get("step") ?? "1"
+        let stepRaw = s.get("step") ?? RangeTool.defaultStep
         guard reInt.firstMatch(in: stepRaw) != nil else {
             throw BoundsError(bounds: literal, detail: "`step=\(stepRaw)` isn't an integer")
         }

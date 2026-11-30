@@ -48,7 +48,7 @@ struct CatFlowSettingHelpTests {
     private static let helpModels = CatFlowSettingHelpTextRowsTests.models
 
     /// Every entry written so far: on tool rows, and on the model rows that have one. SH-1: the five network rows; SH-2:
-    /// `CatFlowSettingHelpTextRowsTests.pairs`.
+    /// `CatFlowSettingHelpTextRowsTests.pairs`; SH-3: `CatFlowSettingHelpMediaRowsTests.pairs`.
     private func writtenEntries() throws -> [Written] {
         let catalog = try catalog()
         let tools = toolTasks.map { (Row(task: $0), RowSettingKeys.keys(for: $0)) }
@@ -147,7 +147,7 @@ struct CatFlowSettingHelpTests {
                 }
             }
         }
-        #expect(SettingHelpCatalog.todo.count == 114)
+        #expect(SettingHelpCatalog.todo.count == 58)
     }
 
     @Test func theFiveNetworkRowsAreWritten() throws {
@@ -158,9 +158,9 @@ struct CatFlowSettingHelpTests {
 
     @Test func nothingElseIsWritten() throws {
         let rest = try writtenEntries().filter { !Self.netTasks.contains($0.task) }
-        #expect(Set(rest.map { "\($0.task) / \($0.key)" })
-                == Set(CatFlowSettingHelpTextRowsTests.pairs.map { "\($0.task) / \($0.key)" }))
-        #expect(rest.count == CatFlowSettingHelpTextRowsTests.pairs.count)
+        let added = CatFlowSettingHelpTextRowsTests.pairs + CatFlowSettingHelpMediaRowsTests.pairs
+        #expect(Set(rest.map { "\($0.task) / \($0.key)" }) == Set(added.map { "\($0.task) / \($0.key)" }))
+        #expect(rest.count == added.count)
     }
 
     // MARK: - 3: nothing for a key the menu doesn't offer
@@ -187,7 +187,9 @@ struct CatFlowSettingHelpTests {
         #expect(notOffered == "*Add a setting* doesn't offer `every` for this row, so there is no help for it here.")
         #expect(String(SettingHelpText.markdown(notOffered).characters)
                 == "Add a setting doesn't offer every for this row, so there is no help for it here.")
-        #expect(SettingHelpCatalog.missingSentence(for: row("Resize"), key: "max", catalog: catalog)
+        let waiting = Row(task: "Generate", model: "Qwen3 8B")
+        #expect(SettingHelpCatalog.todo.contains(SettingHelpTodo(task: "Generate", key: "max_tokens")))
+        #expect(SettingHelpCatalog.missingSentence(for: waiting, key: "max_tokens", catalog: catalog)
                 == SettingHelpCatalog.notWrittenSentence)
     }
 
@@ -280,6 +282,29 @@ struct CatFlowSettingHelpTests {
             "PrivacyFilterCategory.allCases": "All 8 kinds: `person`, `email`, `phone`, `url`, `address`, `date`, "
                 + "`account`, `secret`.",
             "ForcedAlignerEngine.defaultLanguageCode": "`\(ForcedAlignerEngine.defaultLanguageCode)`, English",
+            "ImageTools.defaultFormat": "`\(ImageTools.defaultFormat)`, even when the input is a JPEG",
+            "WatermarkTool.defaultPosition": "`\(WatermarkTool.defaultPosition)`",
+            "ContactSheetTool.defaultCols": "\(ContactSheetTool.defaultCols) columns",
+            "ContactSheetTool.defaultSize": "\(ContactSheetTool.defaultSize) pixels",
+            "ExtractFrameTool.defaultAt": "`\(ExtractFrameTool.defaultAt)`, the first frame",
+            "DetectEdgesTool.defaultMethod": "`\(DetectEdgesTool.defaultMethod)`",
+            "DetectEdgesTool.defaultLow": "\(DetectEdgesTool.defaultLow)",
+            "DetectEdgesTool.defaultHigh": "\(DetectEdgesTool.defaultHigh)",
+            "RangeTool.defaultStep": "`\(RangeTool.defaultStep)`",
+            "ChartTool.defaultKind": "`\(ChartTool.defaultKind)`",
+            "ReadFilesTool.defaultPattern": "`\(ReadFilesTool.defaultPattern)`, every file",
+            "ReadFilesTool.defaultRecursive": "`\(ReadFilesTool.defaultRecursive)`",
+            "SaveImagesTool.defaultFolder": "`\(SaveImagesTool.defaultFolder)`, the flow's folder itself",
+            "SaveImagesTool.defaultNaming": "`\(SaveImagesTool.defaultNaming)`",
+            "StoreIndexTool.fallbackEmbedder": "`\(StoreIndexTool.fallbackEmbedder)`, unless a file `embedder.json` "
+                + "beside the vectors names one",
+            "StoreIndexTool.defaultNormalization": "`\(StoreIndexTool.defaultNormalization)`",
+            "RetrieveTool.defaultTopK": "\(RetrieveTool.defaultTopK) passages",
+            "KeywordSearchTool.defaultTopK": "\(KeywordSearchTool.defaultTopK) passages",
+            "StoreTool.defaultWriteMode": "`\(StoreTool.defaultWriteMode)`",
+            "FlowArmSession.defaultSettleSeconds": "\(Int(FlowArmSession.defaultSettleSeconds)) seconds: the run "
+                + "starts at once",
+            "FlowArmSession.defaultFilePattern": "`\(FlowArmSession.defaultFilePattern)`, any file",
         ]
         var named: Set<String> = []
 
@@ -352,6 +377,20 @@ struct CatFlowSettingHelpTests {
             return (model, target)
         }
         let words = row("Template", settings: "\"x\"")
+        let picture = row("Read Image", settings: "foto.png")
+        let film = row("Read Video", settings: "film.mp4")
+        let embed = Row(task: "Embed", model: "BGE-M3")
+        let index = row("Read Index", settings: "kb.index")
+        func without(_ pairs: [(String, String)]) -> String {
+            pairs.filter { $0.0 != key }.map { "\($0.0)=\($0.1)" }.joined(separator: "; ")
+        }
+        /// A target that names both of the rows above it, which it needs.
+        func naming(_ above: [Row], _ inputs: [Row], settings: String? = nil) throws -> (FlowEditorModel, Row) {
+            let target = row(task, settings: settings, refs: inputs.map { .rowRef($0.id) })
+            let model = try editor(above + [target])
+            model.selectedRowID = target.id
+            return (model, target)
+        }
         switch task {
         case "Replace": return try under([words], settings: key == "with" ? "pattern=emails" : "with=x")
         case "Diff": return try under([words, row("Template", settings: "\"y\"")])
@@ -363,6 +402,55 @@ struct CatFlowSettingHelpTests {
         case "Save File": return try under([words, row("Make PDF")])
         case "Read Barcode": return try under([words, row("Make Barcode")])
         case "Align": return try under([row("Read Audio", settings: "rede.wav"), words])
+        case "Resize", "Crop", "Convert", "Watermark", "Overlay Text", "Detect Edges": return try under([picture])
+        case "Contact Sheet":
+            let pictures = row("Read Images", settings: "fotos")
+            return try naming([pictures, words], [pictures, words])
+        case "Extract Frame", "Trim": return try under([film])
+        case "Range": return try under([], settings: "0..99")
+        case "Chart": return try under([row("Read CSV", settings: "daten.csv")])
+        case "Read Images": return try under([], settings: "fotos")
+        case "Read Files": return try under([], settings: "docs")
+        case "Save Images": return try under([row("Read Images", settings: "fotos")])
+        case "Store Index":
+            return try naming([words, embed], [words, embed], settings: key == "name" ? nil : "name=wissen.index")
+        case "Retrieve": return try naming([words, embed, index], [index, embed])
+        case "Keyword Search": return try naming([index, words], [index, words])
+        case "Store Read", "Store Query":
+            return try under([], settings: without([("path", "lager.db"), ("table", "bestand")]))
+        case "Store Write":
+            return try under([row("Read CSV", settings: "daten.csv")],
+                             settings: without([("path", "lager.db"), ("table", "bestand"), ("key", "id")]))
+        case "Ask Human", "Human Input":
+            let fallback = task == "Ask Human" ? "approve" : "unchanged"
+            let beside = key == "timeout" ? "default=\(fallback)" : key == "default" ? "timeout=30m" : nil
+            let target = Row(task: task, settings: beside,
+                             tags: task == "Ask Human" ? ["approve", "edit", "reject"] : nil)
+            let model = try editor([words, target])
+            model.selectedRowID = target.id
+            return (model, target)
+        case "Improvise":
+            let bounds = [("max_actions", "5"), ("timeout", "90s"), ("workdir", "arbeit")]
+            return try under([], settings: "\"ls\"; " + without(bounds), flags: [.improvise])
+        case "On File", "On Schedule", "On Flow":
+            let base: String?
+            switch task {
+            case "On File": base = key == "path" ? nil : "path=eingang"
+            case "On Schedule": base = key == "max_runs" ? "at=06:30" : nil
+            default: base = "Ingest.cat"
+            }
+            // `max_runs` is asked for only where a row costs something on every run.
+            guard key == "max_runs" else {
+                let target = row(task, settings: base)
+                let model = try editor([target, words], flags: [.events])
+                model.selectedRowID = target.id
+                return (model, target)
+            }
+            let target = row(task, settings: base)
+            let model = try editor([target, row("Template", settings: "\"https://example.com/\""), row("Web Fetch")],
+                                   flags: [.events, .network, .offdevice])
+            model.selectedRowID = target.id
+            return (model, target)
         default:
             guard Self.netTasks.contains(task) else { return try under([words]) }
             return try under([row("Template", settings: "\"https://example.com/start\"")], flags: [.network, .offdevice])
@@ -379,6 +467,15 @@ struct CatFlowSettingHelpTests {
         case ("Read Barcode", "type", true): return ["E720"]
         case ("Make Barcode", "type", true): return ["E721"]
         case ("Redact", "only", true): return ["E725"]
+        case ("Ask Human", "wait", false), ("Ask Human", "timeout", false), ("Ask Human", "default", false): return ["E501"]
+        case ("Human Input", "wait", false), ("Human Input", "timeout", false), ("Human Input", "default", false):
+            return ["E501"]
+        case ("Ask Human", "wait", true), ("Human Input", "wait", true): return ["E501"]
+        case ("Ask Human", "default", true): return ["E502"]
+        case ("Improvise", "max_actions", false), ("Improvise", "timeout", false): return ["E110"]
+        case ("Improvise", "workdir", false): return ["E111"]
+        case ("On File", "max_runs", false), ("On Schedule", "max_runs", false), ("On Flow", "max_runs", false):
+            return ["E605"]
         default: return []
         }
     }
@@ -418,7 +515,10 @@ struct CatFlowSettingHelpTests {
                 #expect(model.undoStack.count == steps + 1, "\(name)")
                 let after = try issues(model)
                 #expect(after.isEmpty, "\(name): \(after)")
-                let saved = try #require(try CatParser.parse(model.catText).rows.last?.settings, "\(name)")
+                // A trigger is the first row; every other target is the last.
+                let place = try #require(model.document.rows.firstIndex { $0.id == target.id }, "\(name)")
+                let saved = try #require(try CatParser.parse(model.catText).rows.dropFirst(place).first?.settings,
+                                         "\(name)")
                 #expect(scalars(FlowSettings(saved).value(for: entry.key)) == scalars(sample), "\(name)")
 
                 model.undo()

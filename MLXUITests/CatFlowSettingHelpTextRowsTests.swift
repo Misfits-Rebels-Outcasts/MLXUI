@@ -199,7 +199,7 @@ struct CatFlowSettingHelpTextRowsTests {
             _ = try help(task, key)
             #expect(!SettingHelpCatalog.todo.contains(SettingHelpTodo(task: task, key: key)), "\(task) / \(key)")
         }
-        #expect(SettingHelpCatalog.todo.count == 114)
+        #expect(SettingHelpCatalog.todo.count == 58)
     }
 
     @Test func onlyRedactAndAlignOfTheModelRowsHaveHelp() throws {

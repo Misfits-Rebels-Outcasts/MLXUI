@@ -46,6 +46,13 @@ nonisolated enum SettingDefault: Sendable, Equatable {
     }
 }
 
+/// What a field's "?" says about a key that a bundled flow writes but *Add a setting…* doesn't offer for the row.
+nonisolated struct UnofferedSettingHelp: Sendable, Equatable {
+    let text: String
+    /// Where the code reads it, or reads the row's settings without it; never shown.
+    let readAt: [ReadSite]
+}
+
 /// An offered (task, key) pair whose help isn't written yet.
 nonisolated struct SettingHelpTodo: Hashable, Sendable {
     let task: String
@@ -115,6 +122,55 @@ nonisolated enum SettingHelpCatalog {
         case ("Read Barcode", "type"): return readBarcodeType
         case ("Make Barcode", "type"): return makeBarcodeType
         case ("Make Barcode", "scale"): return makeBarcodeScale
+        case ("Resize", "max"): return resizeMax
+        case ("Resize", "format"): return resizeFormat
+        case ("Crop", "box"): return cropBox
+        case ("Convert", "format"): return convertFormat
+        case ("Watermark", "asset"): return watermarkAsset
+        case ("Watermark", "position"): return watermarkPosition
+        case ("Overlay Text", "text"): return overlayTextText
+        case ("Overlay Text", "position"): return overlayTextPosition
+        case ("Contact Sheet", "cols"): return contactSheetCols
+        case ("Contact Sheet", "size"): return contactSheetSize
+        case ("Extract Frame", "at"): return extractFrameAt
+        case ("Trim", "in"): return trimIn
+        case ("Trim", "out"): return trimOut
+        case ("Detect Edges", "method"): return detectEdgesMethod
+        case ("Detect Edges", "low"): return detectEdgesLow
+        case ("Detect Edges", "high"): return detectEdgesHigh
+        case ("Range", "step"): return rangeStep
+        case ("Chart", "kind"): return chartKind
+        case ("Chart", "x"): return chartX
+        case ("Chart", "y"): return chartY
+        case ("Read Images", "pattern"): return readImagesPattern
+        case ("Read Files", "pattern"): return readFilesPattern
+        case ("Read Files", "recursive"): return readFilesRecursive
+        case ("Save Images", "folder"): return saveImagesFolder
+        case ("Save Images", "naming"): return saveImagesNaming
+        case ("Store Index", "name"): return storeIndexName
+        case ("Store Index", "embedder"): return storeIndexEmbedder
+        case ("Store Index", "normalization"): return storeIndexNormalization
+        case ("Retrieve", "top_k"): return retrieveTopK
+        case ("Retrieve", "min_score"): return retrieveMinScore
+        case ("Keyword Search", "top_k"): return keywordSearchTopK
+        case ("Store Read", "path"), ("Store Query", "path"), ("Store Write", "path"): return storePath(task)
+        case ("Store Read", "table"), ("Store Query", "table"), ("Store Write", "table"): return storeTable(task)
+        case ("Store Query", "filter"): return storeQueryFilter
+        case ("Store Write", "mode"): return storeWriteMode
+        case ("Store Write", "key"): return storeWriteKey
+        case ("Ask Human", "wait"), ("Human Input", "wait"): return humanWait
+        case ("Ask Human", "timeout"), ("Human Input", "timeout"): return humanTimeout(task)
+        case ("Ask Human", "default"): return askHumanDefault
+        case ("Human Input", "default"): return humanInputDefault
+        case ("Improvise", "max_actions"): return improviseMaxActions
+        case ("Improvise", "timeout"): return improviseTimeout
+        case ("Improvise", "workdir"): return improviseWorkdir
+        case ("On File", "path"): return onFilePath
+        case ("On File", "pattern"): return onFilePattern
+        case ("On File", "settle"): return onFileSettle
+        case ("On Schedule", "at"): return onScheduleAt
+        case ("On File", "max_runs"), ("On Schedule", "max_runs"), ("On Flow", "max_runs"):
+            return triggerMaxRuns(task)
         case ("Redact", "only"): return redactOnly
         case ("Align", "lang"): return alignLang
         default: return nil
@@ -128,12 +184,36 @@ nonisolated enum SettingHelpCatalog {
             return "The URL usually comes from the row above: when that row gives text, `url` is ignored."
         case "Web Search":
             return "The query usually comes from the row above: when that row gives text, `query` is ignored."
+        case "Ask Human", "Human Input":
+            return "The check asks for either `wait=forever`, or both `timeout` and `default`."
+        case "Improvise":
+            return proOnly
+        case "On Flow":
+            return neverFires
         case "Filter":
             return "A rule such as `length>40` or `length >= 40` also filters, by each text's length in characters; "
                 + "`length=>40` is silently ignored."
         default:
             return nil
         }
+    }
+
+    /// SH-3 — the keys the bundled flows write on rows whose menu doesn't offer them, each with what the code does with
+    /// it. `CatFlowSettingHelpMediaRowsTests` holds this set to a scan of the bundled `.cat` files, both ways.
+    static var unoffered: [SettingHelpTodo: UnofferedSettingHelp] {
+        [SettingHelpTodo(task: "Edit Image", key: "strength"): editImageStrength,
+         SettingHelpTodo(task: "On Flow", key: "status"): onFlowStatus,
+         SettingHelpTodo(task: "On Schedule", key: "every"): onScheduleEvery,
+         SettingHelpTodo(task: "RagQuery", key: "top_k"): ragQueryTopK,
+         SettingHelpTodo(task: "Read PDF", key: "layout"): readPDFLayout,
+         SettingHelpTodo(task: "RunSuite", key: "model"): runSuiteModel,
+         SettingHelpTodo(task: "Set Field", key: "status"): setFieldStatus,
+         SettingHelpTodo(task: "Transcribe", key: "timestamps"): transcribeTimestamps]
+    }
+
+    /// The hand entry for `key` on `row`, or nil. It is shown instead of `notOfferedSentence`; there is no *Use*.
+    static func unofferedHelp(for row: Row, key: String) -> UnofferedSettingHelp? {
+        row.task.flatMap { unoffered[SettingHelpTodo(task: $0, key: key)] }
     }
 
     /// SH-L4 (lead's call) — the sentence for a key on the row that *Add a setting…* doesn't offer.
@@ -148,7 +228,8 @@ nonisolated enum SettingHelpCatalog {
 
     /// What a field's "?" says when `help(for:key:catalog:)` has nothing.
     static func missingSentence(for row: Row, key: String, catalog: [ModelEntry]) -> String {
-        RowSettingKeys.menu(for: row, catalog: catalog).contains(key) ? notWrittenSentence : notOfferedSentence(key: key)
+        if RowSettingKeys.menu(for: row, catalog: catalog).contains(key) { return notWrittenSentence }
+        return unofferedHelp(for: row, key: key)?.text ?? notOfferedSentence(key: key)
     }
 
     /// SH-2 — the model rows' (task, key) pairs with help so far; each is written only where the row's menu offers it.
@@ -157,33 +238,6 @@ nonisolated enum SettingHelpCatalog {
     /// Offered (task, key) pairs whose help isn't written yet; a model row's pair is (task, key) whatever the model. Can
     /// only shrink: `CatFlowSettingHelpTests` pins the count and refuses an entry that has help or is offered nowhere.
     static let todo: Set<SettingHelpTodo> = pairs([
-        // Tool, human, Improvise and trigger rows.
-        "Ask Human": ["wait", "timeout", "default"],
-        "Chart": ["kind", "x", "y"],
-        "Contact Sheet": ["cols", "size"],
-        "Convert": ["format"],
-        "Crop": ["box"],
-        "Detect Edges": ["method", "low", "high"],
-        "Extract Frame": ["at"],
-        "Human Input": ["wait", "timeout", "default"],
-        "Improvise": ["max_actions", "timeout", "workdir"],
-        "Keyword Search": ["top_k"],
-        "On File": ["path", "pattern", "settle", "max_runs"],
-        "On Flow": ["max_runs"],
-        "On Schedule": ["at", "max_runs"],
-        "Overlay Text": ["text", "position"],
-        "Range": ["step"],
-        "Read Files": ["pattern", "recursive"],
-        "Read Images": ["pattern"],
-        "Resize": ["max", "format"],
-        "Retrieve": ["top_k", "min_score"],
-        "Save Images": ["folder", "naming"],
-        "Store Index": ["name", "embedder", "normalization"],
-        "Store Query": ["path", "table", "filter"],
-        "Store Read": ["path", "table"],
-        "Store Write": ["path", "table", "mode", "key"],
-        "Trim": ["in", "out"],
-        "Watermark": ["asset", "position"],
         // Model rows.
         "Answer": ["max_tokens", "temperature"],
         "Ask": ["max_tokens", "temperature"],
@@ -1039,6 +1093,1000 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(barcodeFile, 71, "scale"),
                      ReadSite(file: barcodeFile, line: 73, token: "scale >= minScale, scale <= maxScale"),
                      ReadSite(file: barcodeFile, line: 242, token: "0..<scale")])
+    }
+}
+
+// MARK: - Image and video rows
+
+nonisolated private extension SettingHelpCatalog {
+    static let imageFile = "FlowKit/Tools/ImageTools.swift"
+    static let videoFile = "FlowKit/Tools/VideoTools.swift"
+    static let visionFile = "FlowKit/Tools/VisionTools.swift"
+    static let calcFile = "FlowKit/Tools/CalcTools.swift"
+
+    /// A field value, then the bare-value fallback most of these rows share.
+    static let orBare = "Without the key, a value written without one is used."
+
+    /// What a `format` value gives: only JPEG or PNG comes out of `ImageTools.save`.
+    static let imageFormats = "`jpeg` (or `jpg`) or `png`, in any case; any other value, such as `webp` or `tiff`, "
+        + "gives a PNG, without a message."
+
+    static var imageSaveSites: [ReadSite] {
+        [ReadSite(file: imageFile, line: 40, token: "== \"jpeg\""),
+         ReadSite(file: imageFile, line: 40, token: ".lowercased()")]
+    }
+
+    static var resizeMax: SettingHelp {
+        SettingHelp(
+            key: "max",
+            summary: "The longest side of the resized picture, in pixels.",
+            howTheRowUsesIt: "The picture is shrunk to fit a square of this size, keeping its shape. A picture that "
+                + "already fits keeps its size: it is never enlarged. " + orBare,
+            format: "A whole number of pixels greater than `0`. Anything else, such as `0`, `-3`, `50%` or `800px`, "
+                + "leaves the size as it was, without a message.",
+            defaultValue: .none("None: the size doesn't change."),
+            examples: ["1024", "640"],
+            knownIssues: [],
+            readAt: [read(imageFile, 78, "max"),
+                     ReadSite(file: imageFile, line: 81, token: "Int(maxRaw)"),
+                     ReadSite(file: imageFile, line: 60, token: "CGFloat(maxDim) / h, 1)")])
+    }
+
+    static var resizeFormat: SettingHelp {
+        SettingHelp(
+            key: "format",
+            summary: "The file type the resized picture is saved as.",
+            howTheRowUsesIt: "The row saves its result as JPEG or PNG. It doesn't keep the input's file type.",
+            format: imageFormats,
+            defaultValue: .constant(text: "`\(ImageTools.defaultFormat)`, even when the input is a JPEG",
+                                    symbol: "ImageTools.defaultFormat"),
+            examples: ["jpeg", "png"],
+            knownIssues: [],
+            readAt: [read(imageFile, 86, "format")] + imageSaveSites)
+    }
+
+    static var cropBox: SettingHelp {
+        SettingHelp(
+            key: "box",
+            summary: "The rectangle the row cuts out of the picture.",
+            howTheRowUsesIt: "The four numbers are the left, top, right and bottom edges in pixels, counted from the "
+                + "picture's top left corner. A part of the box outside the picture is cut off; a box wholly outside "
+                + "it, or with no width or height, makes the row fail. Two edges given the wrong way round are "
+                + "swapped. The result is a PNG. " + orBare,
+            format: "Four whole numbers separated by commas, `left,top,right,bottom`.",
+            defaultValue: .none("None: with no box, the row refuses to run."),
+            examples: ["0,0,800,600", "100, 50, 700, 450"],
+            knownIssues: ["Written by hand in Raw settings with spaces and no quotes, as in `box=0, 0, 800, 600`, the "
+                            + "box is refused: put quotes around it."],
+            readAt: [read(imageFile, 107, "box"),
+                     ReadSite(file: imageFile, line: 108, token: "split(separator: \",\")"),
+                     ReadSite(file: imageFile, line: 116, token: "cg.cropping(to:"),
+                     ReadSite(file: imageFile, line: 118, token: "box is outside the image")])
+    }
+
+    static var convertFormat: SettingHelp {
+        SettingHelp(
+            key: "format",
+            summary: "The file type the picture is converted to.",
+            howTheRowUsesIt: "The row saves the picture again as JPEG or PNG. " + orBare,
+            format: imageFormats,
+            defaultValue: .none("None: with no format, the row refuses to run."),
+            examples: ["jpeg", "png"],
+            knownIssues: ["With no format, the message says `Convert is missing its file content`, which doesn't name "
+                            + "the setting."],
+            readAt: [read(imageFile, 140, "format"),
+                     ReadSite(file: imageFile, line: 142, token: "missingInlineValue")] + imageSaveSites)
+    }
+
+    static var watermarkAsset: SettingHelp {
+        SettingHelp(
+            key: "asset",
+            summary: "The picture stamped onto the input picture.",
+            howTheRowUsesIt: "The file is drawn on top of the input at its own size, `10` pixels in from the edges in "
+                + "a corner, and the result is a PNG. " + orBare,
+            format: "A path inside the flow's folder, such as `logo.png`; a path outside it is refused.",
+            defaultValue: .none("None: with no file, the row refuses to run."),
+            examples: ["logo.png", "bilder/stempel.png"],
+            knownIssues: [],
+            readAt: [read(imageFile, 166, "asset"),
+                     ReadSite(file: imageFile, line: 170, token: "workspace.resolve(markSetting"),
+                     ReadSite(file: imageFile, line: 177, token: "margin: 10"),
+                     ReadSite(file: imageFile, line: 185, token: "ctx.draw(mark")])
+    }
+
+    static var positionSites: [ReadSite] {
+        [ReadSite(file: imageFile, line: 200, token: "case \"top-left\""),
+         ReadSite(file: imageFile, line: 204, token: "default:")]
+    }
+
+    static let positionFormat = "`top-left`, `top-right`, `bottom-left`, `bottom-right` or `center`, in lower case; "
+        + "anything else counts as `bottom-right`, without a message."
+
+    static var watermarkPosition: SettingHelp {
+        SettingHelp(
+            key: "position",
+            summary: "Where on the picture the stamp goes.",
+            howTheRowUsesIt: "Top and bottom come out swapped: `top-left` puts the stamp at the bottom left, "
+                + "`top-right` at the bottom right, and `bottom-left` and `bottom-right` put it at the top. `center` "
+                + "is the middle. So the default puts the stamp at the top right.",
+            format: positionFormat,
+            defaultValue: .constant(text: "`\(WatermarkTool.defaultPosition)`",
+                                    symbol: "WatermarkTool.defaultPosition"),
+            examples: ["bottom-left", "center"],
+            knownIssues: ["Top and bottom are swapped: for a stamp at the top, choose a `bottom-` position."],
+            readAt: [read(imageFile, 171, "position")] + positionSites)
+    }
+
+    static let noOverlay = "The row draws no text: the picture comes out looking as it went in."
+
+    static var overlayTextText: SettingHelp {
+        SettingHelp(
+            key: "text",
+            summary: "The words meant to be written on the picture.",
+            howTheRowUsesIt: noOverlay + " The result is saved as a PNG. The row still needs a text to run. " + orBare,
+            format: "Any text.",
+            defaultValue: .none("None: with no text, the row refuses to run."),
+            examples: ["Entwurf", "Vertraulich"],
+            knownIssues: [noOverlay,
+                          "With no text, the message says `Overlay Text is missing its text content`, which doesn't "
+                            + "name the setting.",
+                          typedEscape],
+            readAt: [read(imageFile, 222, "text"),
+                     ReadSite(file: imageFile, line: 243, token: ".draw(at: xy"),
+                     ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
+    }
+
+    static var overlayTextPosition: SettingHelp {
+        SettingHelp(
+            key: "position",
+            summary: "Where on the picture the words are meant to go.",
+            howTheRowUsesIt: "It takes the same values as Watermark's `position`. Since the row draws no text, it "
+                + "changes nothing you can see.",
+            format: positionFormat,
+            defaultValue: .constant(text: "`\(WatermarkTool.defaultPosition)`",
+                                    symbol: "WatermarkTool.defaultPosition"),
+            examples: ["bottom-left", "center"],
+            knownIssues: [noOverlay],
+            readAt: [read(imageFile, 226, "position"),
+                     ReadSite(file: imageFile, line: 243, token: ".draw(at: xy")] + positionSites)
+    }
+
+    static let sheetOrder = "Rows fill from the bottom up: the first picture is at the bottom left of the sheet."
+    static let sheetLabels = "The texts given as labels aren't drawn; the sheet only leaves an empty strip for them."
+
+    static var contactSheetCols: SettingHelp {
+        SettingHelp(
+            key: "cols",
+            summary: "How many pictures stand side by side on the sheet.",
+            howTheRowUsesIt: "The sheet is always this many cells wide, even with fewer pictures. " + sheetOrder,
+            format: "A whole number; `0` or less counts as `1`, and anything that isn't a whole number uses the "
+                + "default. A value written without the key is ignored.",
+            defaultValue: .constant(text: "\(ContactSheetTool.defaultCols) columns",
+                                    symbol: "ContactSheetTool.defaultCols"),
+            examples: ["3", "6"],
+            knownIssues: [sheetOrder, sheetLabels],
+            readAt: [read(imageFile, 271, "cols"),
+                     ReadSite(file: imageFile, line: 294, token: "CGFloat(row) * cellH"),
+                     ReadSite(file: imageFile, line: 300, token: "text.draw(at:")])
+    }
+
+    static var contactSheetSize: SettingHelp {
+        SettingHelp(
+            key: "size",
+            summary: "The largest width and height of each picture on the sheet, in pixels.",
+            howTheRowUsesIt: "Each picture is shrunk to fit a square of this size, keeping its shape; a smaller one "
+                + "isn't enlarged. Every cell is as large as the widest and the tallest of the pictures after that.",
+            format: "A whole number of pixels; `0` or less counts as `1`, and anything that isn't a whole number "
+                + "uses the default.",
+            defaultValue: .constant(text: "\(ContactSheetTool.defaultSize) pixels",
+                                    symbol: "ContactSheetTool.defaultSize"),
+            examples: ["128", "512"],
+            knownIssues: [sheetLabels],
+            readAt: [read(imageFile, 272, "size"),
+                     ReadSite(file: imageFile, line: 275, token: "max: size"),
+                     ReadSite(file: imageFile, line: 300, token: "text.draw(at:")])
+    }
+
+    static let timeFormat = "Seconds, such as `1.5`, or `minutes:seconds` or `hours:minutes:seconds`, such as `0:30` "
+        + "or `00:01:15`."
+
+    static let strayColon = "A stray extra colon is ignored, so `1::30` is read as `1:30`."
+
+    static var extractFrameAt: SettingHelp {
+        SettingHelp(
+            key: "at",
+            summary: "The moment in the video the picture is taken from.",
+            howTheRowUsesIt: "The row gives the frame shown at that time. A time before the start gives the first "
+                + "frame, and the video's exact end gives the last. Past the end, some videos make the row fail and "
+                + "others give the last frame. " + orBare,
+            format: timeFormat + " A value with a unit, such as `30s`, is refused.",
+            defaultValue: .constant(text: "`\(ExtractFrameTool.defaultAt)`, the first frame",
+                                    symbol: "ExtractFrameTool.defaultAt"),
+            examples: ["1.5", "00:00:02"],
+            knownIssues: [strayColon],
+            readAt: [read(videoFile, 82, "at"),
+                     ReadSite(file: videoFile, line: 83, token: "VideoTools.parseTime(at)"),
+                     ReadSite(file: videoFile, line: 13, token: "split(separator: \":\")"),
+                     ReadSite(file: videoFile, line: 94, token: "copyCGImage(at: time")])
+    }
+
+    static let ignoredTime = "A value that isn't a time, such as `10s`, is ignored without a message."
+
+    static var trimIn: SettingHelp {
+        SettingHelp(
+            key: "in",
+            summary: "The time at which the kept part of the video or audio starts.",
+            howTheRowUsesIt: "The row keeps the clip from this time up to `out`, or to the end. A negative time keeps "
+                + "it from the start; a time past the end gives an empty clip. The row needs `in`, `out` or both.",
+            format: timeFormat,
+            defaultValue: .none("None: the kept part starts at the beginning."),
+            examples: ["5", "0:30"],
+            knownIssues: [ignoredTime, strayColon],
+            readAt: [read(videoFile, 150, "in"),
+                     ReadSite(file: videoFile, line: 151, token: "start != nil || end != nil"),
+                     ReadSite(file: videoFile, line: 167, token: "min(t, duration)"),
+                     ReadSite(file: videoFile, line: 13, token: "split(separator: \":\")")])
+    }
+
+    static var trimOut: SettingHelp {
+        SettingHelp(
+            key: "out",
+            summary: "The time at which the kept part of the video or audio ends.",
+            howTheRowUsesIt: "The time is counted from the start of the file, not from `in`. A time past the end keeps "
+                + "everything to the end. The row needs `in`, `out` or both.",
+            format: timeFormat,
+            defaultValue: .none("None: the kept part runs to the end."),
+            examples: ["10", "1:30"],
+            knownIssues: ["An `out` at or before `in`, or `0`, keeps the whole file, the part before `in` included.",
+                          ignoredTime, strayColon],
+            readAt: [read(videoFile, 150, "out"),
+                     ReadSite(file: videoFile, line: 169, token: "VideoTools.parseTime(end)"),
+                     ReadSite(file: videoFile, line: 170, token: "max(t - range.start.seconds, 0)"),
+                     ReadSite(file: videoFile, line: 13, token: "split(separator: \":\")")])
+    }
+
+    static var detectEdgesMethod: SettingHelp {
+        SettingHelp(
+            key: "method",
+            summary: "How the row finds the edges in the picture.",
+            howTheRowUsesIt: "`canny` marks edges in white on black, using `low` and `high`. `sobel` shades each point "
+                + "by how sharply the brightness changes there, and shows a change of about a quarter of the way from "
+                + "black to white, or more, as white. It ignores `low` and `high`.",
+            format: "`canny` or `sobel`, in lower case; anything else is refused.",
+            defaultValue: .constant(text: "`\(DetectEdgesTool.defaultMethod)`",
+                                    symbol: "DetectEdgesTool.defaultMethod"),
+            examples: ["sobel", "canny"],
+            knownIssues: ["A value written without the key, such as `sobel` alone, is ignored.", edgeBorder],
+            readAt: [read(visionFile, 28, "method"),
+                     ReadSite(file: visionFile, line: 45, token: "min(max($0, 0), 1)"),
+                     ReadSite(file: visionFile, line: 92, token: "else { continue }"),
+                     ReadSite(file: visionFile, line: 31, token: "method == \"sobel\""),
+                     ReadSite(file: visionFile, line: 44, token: "method == \"sobel\"")])
+    }
+
+    static let edgeBorder = "The picture's own border is marked as an edge wherever the picture isn't dark there."
+    static let edgeNumber = "A whole number. An edge's strength is about four times the difference in brightness "
+        + "across it, where brightness runs from `0`, black, to `255`, white, so a sharp edge between black and white "
+        + "scores about `1020`. Larger values keep fewer edges. A value that isn't a whole number, such as `1.5`, uses "
+        + "the default without a message."
+
+    static var detectEdgesLow: SettingHelp {
+        SettingHelp(
+            key: "low",
+            summary: "The weaker threshold of the `canny` method.",
+            howTheRowUsesIt: "A point whose edge strength reaches `low` is kept only when it connects to a point that "
+                + "reaches `high`. `sobel` doesn't use it.",
+            format: edgeNumber,
+            defaultValue: .constant(text: "\(DetectEdgesTool.defaultLow)", symbol: "DetectEdgesTool.defaultLow"),
+            examples: ["40", "120"],
+            knownIssues: ["Nothing checks that `low` is below `high`."],
+            readAt: [read(visionFile, 29, "low"),
+                     ReadSite(file: visionFile, line: 48, token: "low / 255.0"),
+                     ReadSite(file: visionFile, line: 49, token: "hysteresis(strong:")])
+    }
+
+    static var detectEdgesHigh: SettingHelp {
+        SettingHelp(
+            key: "high",
+            summary: "The stronger threshold of the `canny` method.",
+            howTheRowUsesIt: "A point whose edge strength reaches `high` is always kept, and the weaker points "
+                + "connected to it with it. `sobel` doesn't use it.",
+            format: edgeNumber,
+            defaultValue: .constant(text: "\(DetectEdgesTool.defaultHigh)", symbol: "DetectEdgesTool.defaultHigh"),
+            examples: ["150", "300"],
+            knownIssues: ["Nothing checks that `low` is below `high`."],
+            readAt: [read(visionFile, 30, "high"),
+                     ReadSite(file: visionFile, line: 47, token: "high / 255.0"),
+                     ReadSite(file: visionFile, line: 49, token: "hysteresis(strong:")])
+    }
+
+    static var rangeStep: SettingHelp {
+        SettingHelp(
+            key: "step",
+            summary: "How far apart the numbers of the range are.",
+            howTheRowUsesIt: "The row gives the whole numbers of its `a..b` range, counting up from the first by this "
+                + "much; the last number appears only when a step lands on it.",
+            format: "A whole number greater than `0`, digits only; `0`, a negative number or `+2` is refused.",
+            defaultValue: .constant(text: "`\(RangeTool.defaultStep)`", symbol: "RangeTool.defaultStep"),
+            examples: ["5", "10"],
+            knownIssues: [],
+            readAt: [read(calcFile, 329, "step"),
+                     ReadSite(file: calcFile, line: 335, token: "step > 0"),
+                     ReadSite(file: "FlowKit/FlowValidator.swift", line: 2141, token: "reInt.firstMatch(in: stepRaw)")])
+    }
+
+    static let upsideDown = "The chart comes out upside down: bars hang from the top, and a larger number reaches "
+        + "lower."
+    static let noChartText = "No text is drawn: the chart has no names, numbers or axis titles."
+
+    static var chartKind: SettingHelp {
+        SettingHelp(
+            key: "kind",
+            summary: "What the chart is drawn with: bars, a line or dots.",
+            howTheRowUsesIt: "`line` draws line segments between points, `scatter` draws a dot for each row, and every "
+                + "other value draws bars. " + upsideDown + " " + noChartText,
+            format: "`bar`, `line` or `scatter`, in lower case; anything else, `Line` included, draws bars, without a "
+                + "message.",
+            defaultValue: .constant(text: "`\(ChartTool.defaultKind)`", symbol: "ChartTool.defaultKind"),
+            examples: ["scatter", "bar"],
+            knownIssues: [upsideDown, noChartText,
+                          "`line` joins only the first point to the second, the third to the fourth and so on, leaving "
+                            + "gaps."],
+            readAt: [read(calcFile, 423, "kind"),
+                     ReadSite(file: calcFile, line: 510, token: "case \"line\""),
+                     ReadSite(file: calcFile, line: 515, token: "strokeLineSegments(between: pts)"),
+                     ReadSite(file: calcFile, line: 516, token: "case \"scatter\""),
+                     ReadSite(file: calcFile, line: 522, token: "default:"),
+                     ReadSite(file: calcFile, line: 473, token: "func yPos"),
+                     ReadSite(file: calcFile, line: 497, token: "label.draw")])
+    }
+
+    static var chartX: SettingHelp {
+        SettingHelp(
+            key: "x",
+            summary: "The column that names the rows of the chart.",
+            howTheRowUsesIt: "The row checks that the column exists. The picture doesn't change with it, because the "
+                + "names are never drawn: there is one bar or point for each row of the table, whichever column you "
+                + "name.",
+            format: "A column name, exactly as in the table; an unknown one is refused.",
+            defaultValue: .none("The table's first column."),
+            examples: ["monat", "stadt"],
+            knownIssues: ["This setting changes nothing in the picture.", noChartText],
+            readAt: [read(calcFile, 424, "x"),
+                     ReadSite(file: calcFile, line: 426, token: "columns.firstIndex(of: xCol)"),
+                     ReadSite(file: calcFile, line: 497, token: "label.draw")])
+    }
+
+    static var chartY: SettingHelp {
+        SettingHelp(
+            key: "y",
+            summary: "The column with the numbers the chart shows.",
+            howTheRowUsesIt: "Each row's number in this column places one bar or point; a cell that isn't a number "
+                + "counts as `0`. " + upsideDown,
+            format: "A column name, exactly as in the table; an unknown one is refused.",
+            defaultValue: .none("The table's second column, or the first when it is the only one."),
+            examples: ["umsatz", "betrag"],
+            knownIssues: [upsideDown],
+            readAt: [read(calcFile, 425, "y"),
+                     ReadSite(file: calcFile, line: 434, token: "Double(str) ?? 0"),
+                     ReadSite(file: calcFile, line: 473, token: "func yPos")])
+    }
+}
+
+// MARK: - File and folder rows
+
+nonisolated private extension SettingHelpCatalog {
+    static let readToolsFile = "FlowKit/Tools/ReadTools.swift"
+
+    static let globRule = "a file name pattern, where `*` stands for any characters and `?` for one. It is "
+        + "case-sensitive and is compared with the file name only"
+
+    static var readImagesPattern: SettingHelp {
+        SettingHelp(
+            key: "pattern",
+            summary: "Which files in the folder the row reads.",
+            howTheRowUsesIt: "Without it, the row reads the files ending in `jpg`, `jpeg`, `png`, `gif`, `bmp`, `webp` "
+                + "or `tiff`, in any case. With it, the row reads every file whose name matches, picture or not. Files "
+                + "in subfolders and hidden files are left out, and the row fails when nothing is left.",
+            format: "Such as `scan-*.jpg`: " + globRule + ".",
+            defaultValue: .none("None: every file with one of those endings."),
+            examples: ["*.png", "scan-*.jpg"],
+            knownIssues: ["`heic` and `tif` files are read only when a pattern matches them."],
+            readAt: [read(readToolsFile, 170, "pattern"),
+                     ReadSite(file: readToolsFile, line: 171, token: "\"webp\""),
+                     ReadSite(file: readToolsFile, line: 176, token: "if let pattern"),
+                     ReadSite(file: readToolsFile, line: 177, token: "imageExts.contains")])
+    }
+
+    static var readFilesPattern: SettingHelp {
+        SettingHelp(
+            key: "pattern",
+            summary: "Which files in the folder the row lists.",
+            howTheRowUsesIt: "The row lists the files whose names match, sorted by name, and fails when none does. "
+                + "Hidden files are left out. When `pattern` is absent, a value written without a key is used as the "
+                + "pattern.",
+            format: "Such as `*.md`: " + globRule + ", so `sub/*` matches nothing.",
+            defaultValue: .constant(text: "`\(ReadFilesTool.defaultPattern)`, every file",
+                                    symbol: "ReadFilesTool.defaultPattern"),
+            examples: ["*.md", "rechnung-*.pdf"],
+            knownIssues: ["A folder written without `path=`, as the File section writes it, is also taken as the "
+                            + "pattern when there is no `pattern`, so nothing matches and the row fails. Set "
+                            + "`pattern`, for example to `*`."],
+            readAt: [read(readToolsFile, 215, "pattern"),
+                     ReadSite(file: readToolsFile, line: 215, token: "firstBare()"),
+                     ReadSite(file: readToolsFile, line: 232, token: "GlobMatch.matches")])
+    }
+
+    static var readFilesRecursive: SettingHelp {
+        SettingHelp(
+            key: "recursive",
+            summary: "Whether files in subfolders are listed too.",
+            howTheRowUsesIt: "With `true`, the row lists the files of all subfolders along with the folder's own, "
+                + "leaving hidden files and folders out.",
+            format: "`true`, in any case; any other value, such as `yes`, counts as `false`.",
+            defaultValue: .constant(text: "`\(ReadFilesTool.defaultRecursive)`",
+                                    symbol: "ReadFilesTool.defaultRecursive"),
+            examples: ["true", "false"],
+            knownIssues: [],
+            readAt: [read(readToolsFile, 216, "recursive"),
+                     ReadSite(file: readToolsFile, line: 217, token: "== \"true\""),
+                     ReadSite(file: readToolsFile, line: 219, token: "if recursive")])
+    }
+
+    static let folderBox = "The Folder box above doesn't change `folder`: with `folder` set, what you type in the box "
+        + "is added without a key and the row keeps using `folder`."
+
+    static var saveImagesFolder: SettingHelp {
+        SettingHelp(
+            key: "folder",
+            summary: "The folder the pictures are saved in.",
+            howTheRowUsesIt: "The folder is inside the flow's folder and is created when missing. Without `folder`, a "
+                + "value written without a key is used, which is what the Folder box above writes on a row with no "
+                + "`folder` or `path=`.",
+            format: "A folder path inside the flow's folder; one outside it, such as `../x` or a path starting with "
+                + "`/`, is refused.",
+            defaultValue: .constant(text: "`\(SaveImagesTool.defaultFolder)`, the flow's folder itself",
+                                    symbol: "SaveImagesTool.defaultFolder"),
+            examples: ["ausgabe", "bilder/fertig"],
+            knownIssues: [folderBox,
+                          "This row ignores `path=`. When the settings hold `path=`, the Folder box changes it, and "
+                            + "the row still doesn't read it."],
+            readAt: [read(saveCopyFile, 110, "folder"),
+                     ReadSite(file: saveCopyFile, line: 112, token: "workspace.resolve(folderRaw"),
+                     ReadSite(file: "Views/Flows/FlowRowInspectorView.swift", line: 626, token: "model.setPath"),
+                     ReadSite(file: editorFile, line: 187, token: "static func replacePath")])
+    }
+
+    static var saveImagesNaming: SettingHelp {
+        SettingHelp(
+            key: "naming",
+            summary: "The file name each saved picture gets.",
+            howTheRowUsesIt: "In the name, `{n}` becomes the picture's number, starting at `1`, `{ext}` its file type "
+                + "with the dot, such as `.png`, and `{name}` the name of the file it comes from, without the type. A "
+                + "file already saved under that name is first moved to a `.trash` folder beside it.",
+            format: "A plain file name with those placeholders, written in lower case, with no `/`.",
+            defaultValue: .constant(text: "`\(SaveImagesTool.defaultNaming)`",
+                                    symbol: "SaveImagesTool.defaultNaming"),
+            examples: ["foto_{n}{ext}", "Bild-{n}{ext}"],
+            knownIssues: ["Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in "
+                            + "the folder; the others end up in `.trash`.",
+                          "Write a plain file name. A name that starts with `/` or `./` isn't checked the way "
+                            + "`folder` is: it can save the picture outside the flow's folder and move a file found "
+                            + "there into `.trash`.",
+                          "An empty name, `naming=\"\"` written in Raw settings, moves the whole folder the row saves "
+                            + "into, which is the flow's own folder when none is given, into a `.trash` folder, and "
+                            + "the row fails.",
+                          typedEscape],
+            readAt: [read(saveCopyFile, 111, "naming"),
+                     ReadSite(file: saveCopyFile, line: 125, token: "\"{n}\""),
+                     ReadSite(file: saveCopyFile, line: 128, token: "appendingPathComponent(name)"),
+                     ReadSite(file: saveCopyFile, line: 132, token: "moveToTrash(dest)"),
+                     ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
+    }
+}
+
+// MARK: - Index and store rows
+
+nonisolated private extension SettingHelpCatalog {
+    static let indexFile = "FlowKit/Tools/IndexStoreTools.swift"
+    static let storeFile = "FlowKit/Tools/StoreTools.swift"
+
+    static var storeIndexName: SettingHelp {
+        SettingHelp(
+            key: "name",
+            summary: "The folder the search index is saved in.",
+            howTheRowUsesIt: "The row writes the index into this folder inside the flow's folder. Whatever is already "
+                + "there is first moved to a `.trash` folder beside it. " + orBare,
+            format: "A path inside the flow's folder, such as `wissen.index`.",
+            defaultValue: .none("None: with no name, the row refuses to run."),
+            examples: ["wissen.index", "archiv/dokumente.index"],
+            knownIssues: ["Naming a folder that exists, such as the one that holds your documents, moves that whole "
+                            + "folder into `.trash`. The name `.` means the flow's own folder, with the flow in it."],
+            readAt: [read(indexFile, 226, "name"),
+                     ReadSite(file: indexFile, line: 229, token: "workspace.resolve(name"),
+                     ReadSite(file: indexFile, line: 232, token: "moveToTrash(dir)")])
+    }
+
+    static let manifestQuote = "A value with a `\"` in it makes the file `manifest.json` unreadable, and with it the "
+        + "index."
+
+    static var storeIndexEmbedder: SettingHelp {
+        SettingHelp(
+            key: "embedder",
+            summary: "A label naming the model that made the vectors.",
+            howTheRowUsesIt: "It is written into the index's `manifest.json`. `Retrieve` compares the vectors' length, "
+                + "not this label. Without `embedder`, the label comes from a file `embedder.json` beside the vectors, "
+                + "when there is one.",
+            format: "Any model name, as text.",
+            defaultValue: .constant(
+                text: "`\(StoreIndexTool.fallbackEmbedder)`, unless a file `embedder.json` beside the vectors names "
+                    + "one",
+                symbol: "StoreIndexTool.fallbackEmbedder"),
+            examples: ["BGE-M3", "Qwen3 Embedding"],
+            knownIssues: [manifestQuote],
+            readAt: [read(indexFile, 239, "embedder"),
+                     ReadSite(file: indexFile, line: 102, token: "\\(embedder)"),
+                     ReadSite(file: indexFile, line: 308, token: "query.count == manifest.dims")])
+    }
+
+    static var storeIndexNormalization: SettingHelp {
+        SettingHelp(
+            key: "normalization",
+            summary: "A label saying how the vectors were normalised.",
+            howTheRowUsesIt: "It is written into the index's `manifest.json` as you give it. The row doesn't change "
+                + "the vectors, and `Retrieve` ranks by cosine similarity whatever the label says.",
+            format: "A short word, such as `none` or `l2`.",
+            defaultValue: .constant(text: "`\(StoreIndexTool.defaultNormalization)`",
+                                    symbol: "StoreIndexTool.defaultNormalization"),
+            examples: ["l2", "none"],
+            knownIssues: [manifestQuote],
+            readAt: [read(indexFile, 240, "normalization"),
+                     ReadSite(file: indexFile, line: 104, token: "\\(normalization)"),
+                     ReadSite(file: indexFile, line: 337, token: "cosineScores(vectors:")])
+    }
+
+    static var retrieveTopK: SettingHelp {
+        SettingHelp(
+            key: "top_k",
+            summary: "How many passages the row gives back at most.",
+            howTheRowUsesIt: "The passages of the index are ranked by how close their vectors are to the query's, and "
+                + "the closest come first.",
+            format: "A whole number; `0` or less still gives one passage, and anything that isn't a whole number is "
+                + "refused.",
+            defaultValue: .constant(text: "\(RetrieveTool.defaultTopK) passages", symbol: "RetrieveTool.defaultTopK"),
+            examples: ["3", "10"],
+            knownIssues: [],
+            readAt: [read(indexFile, 319, "top_k"),
+                     ReadSite(file: indexFile, line: 347, token: "results.count >= topK")])
+    }
+
+    static var retrieveMinScore: SettingHelp {
+        SettingHelp(
+            key: "min_score",
+            summary: "The lowest similarity a passage may have.",
+            howTheRowUsesIt: "A passage whose cosine similarity to the query is below this is left out, so the row "
+                + "can give fewer than `top_k` passages, or none.",
+            format: "A number; similarities run from `-1` to `1`. Anything that isn't a number is refused.",
+            defaultValue: .none("None: no passage is left out for its score."),
+            examples: ["0.35", "0.5"],
+            knownIssues: [],
+            readAt: [read(indexFile, 328, "min_score"),
+                     ReadSite(file: indexFile, line: 345, token: "< minScore")])
+    }
+
+    static var keywordSearchTopK: SettingHelp {
+        SettingHelp(
+            key: "top_k",
+            summary: "How many passages the row gives back at most.",
+            howTheRowUsesIt: "The passages of the index are ranked by how well their words match the query's. A "
+                + "passage that shares no word with the query is never given.",
+            format: "A whole number, `0` or more; `0` gives nothing, and anything that isn't a whole number is "
+                + "refused.",
+            defaultValue: .constant(text: "\(KeywordSearchTool.defaultTopK) passages",
+                                    symbol: "KeywordSearchTool.defaultTopK"),
+            examples: ["3", "10"],
+            knownIssues: ["A negative number, such as `-1`, closes the app."],
+            readAt: [read(indexFile, 388, "top_k"),
+                     ReadSite(file: indexFile, line: 402, token: "order.prefix(topK)")])
+    }
+
+    static let storeKinds = "A name ending in `.json` is read as a JSON file, any other as a SQLite database."
+
+    static let notADatabase = "A file that is not a SQLite database and doesn't end in `.json` closes the app."
+
+    static func storePath(_ task: String) -> SettingHelp {
+        let writes = task == "Store Write"
+        return SettingHelp(
+            key: "path",
+            summary: writes ? "The store file the row writes into." : "The store file the row reads.",
+            howTheRowUsesIt: writes
+                ? "The row's input is the table to write, so the file always comes from `path`, or else from a value "
+                    + "written without a key. The file must exist; before writing, the row keeps a copy of it in the "
+                    + "flow's `.trash` folder. " + storeKinds
+                : "A file given by the row above, or by the row picked as input, is used instead, and `path` isn't "
+                    + "read. Otherwise the row takes `path`, or else a value written without a key. " + storeKinds,
+            format: "A path inside the flow's folder, such as `lager.db` or `lager.json`.",
+            defaultValue: .none("None: with no file from either place, the row refuses to run."),
+            examples: ["lager.db", "daten/bestand.json"],
+            knownIssues: writes ? [notADatabase] : [],
+            readAt: [read(storeFile, 29, "path"),
+                     ReadSite(file: storeFile, line: 25, token: "first.kind == .file"),
+                     ReadSite(file: storeFile, line: 47, token: "== \"json\"")]
+                + (writes ? [ReadSite(file: storeFile, line: 207, token: "snapshotToTrash(path: path"),
+                             ReadSite(file: storeFile, line: 234, token: "try! prepare(db")] : []))
+    }
+
+    static func storeTable(_ task: String) -> SettingHelp {
+        let writes = task == "Store Write"
+        return SettingHelp(
+            key: "table",
+            summary: writes ? "The table the rows are written into." : "The table the row reads.",
+            howTheRowUsesIt: writes
+                ? "The table must already be in the store; the row doesn't create one."
+                : "The row gives the rows of this table of the store.",
+            format: "A table name made of the letters `a` to `z`, digits and `_`, not starting with a digit; "
+                + "another, such as `wären`, is refused.",
+            defaultValue: .none("None: with no table, the row refuses to run."),
+            examples: ["bestand", "kunden"],
+            knownIssues: writes
+                ? ["In a SQLite file, a table named like an SQL word, such as `order`, closes the app when a row is "
+                    + "inserted."]
+                : ["In a SQLite file, a table named like an SQL word, such as `order`, can't be read."],
+            readAt: [read(storeFile, 37, "table"),
+                     ReadSite(file: storeFile, line: 38, token: "identifierRegex.fullMatch(table)"),
+                     writes ? ReadSite(file: storeFile, line: 248, token: "try! prepare(db, sql)")
+                            : ReadSite(file: storeFile, line: 75, token: "SELECT * FROM")])
+    }
+
+    static var storeQueryFilter: SettingHelp {
+        let queryTable = queryTableFilter
+        return SettingHelp(
+            key: "filter",
+            summary: "Keeps only the rows that meet one condition.",
+            howTheRowUsesIt: "The condition is a column name, an operator and a value, applied after the table is read. "
+                + "Two numbers are compared as numbers; otherwise only `=` and `!=` work, comparing the text exactly. "
+                + "An SQL `NULL`, or a key that a JSON record doesn't have, meets no condition.",
+            format: "`column op value`, where `op` is `=`, `!=`, `>`, `>=`, `<` or `<=`, as in `bestand<10`. A column "
+                + "that isn't in the table is refused.",
+            defaultValue: .none("None: every row of the table is given."),
+            examples: ["bestand<10", "stadt = Köln"],
+            knownIssues: queryTable.knownIssues
+                + ["In a JSON file, a `null` counts as the text `<null>`, so a `!=` condition keeps its row.",
+                   typedEscape],
+            readAt: [read(storeFile, 154, "filter"),
+                     ReadSite(file: storeFile, line: 155, token: "TableTool.filterRows"),
+                     ReadSite(file: storeFile, line: 122, token: "row[$0]"),
+                     ReadSite(file: tableFile, line: 81, token: "\"\\(cell)\" != "),
+                     ReadSite(file: tableFile, line: 88, token: "(>=|<=|!=|>|<|=)"),
+                     ReadSite(file: tableFile, line: 101, token: "coerce("),
+                     ReadSite(file: tableFile, line: 82, token: "return false"),
+                     ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
+    }
+
+    static var storeWriteMode: SettingHelp {
+        SettingHelp(
+            key: "mode",
+            summary: "How the input rows are written into the table.",
+            howTheRowUsesIt: "`insert` adds every input row. `upsert` changes the stored row whose `key` column "
+                + "matches, keeping its other columns, and adds the row when none matches. `replace` is meant to swap "
+                + "the whole matching row for the new one.",
+            format: "\(codeList(StoreTool.writeModes)), in lower case; anything else is refused.",
+            defaultValue: .constant(text: "`\(StoreTool.defaultWriteMode)`", symbol: "StoreTool.defaultWriteMode"),
+            examples: ["insert", "upsert"],
+            knownIssues: ["In a JSON file, `replace` removes the matching record and then writes over the record after "
+                            + "it, whose data is lost. When the match is the last record, the app closes.",
+                          "In a SQLite file, an input column the table doesn't have closes the app."],
+            readAt: [read(storeFile, 195, "mode"),
+                     ReadSite(file: storeFile, line: 196, token: "writeModes.contains(mode)"),
+                     ReadSite(file: storeFile, line: 264, token: "deleteRow(db"),
+                     ReadSite(file: storeFile, line: 359, token: "existing.remove(at: matchPos)"),
+                     ReadSite(file: storeFile, line: 362, token: "existing[matchPos]"),
+                     ReadSite(file: storeFile, line: 248, token: "try! prepare(db, sql)")])
+    }
+
+    static var storeWriteKey: SettingHelp {
+        SettingHelp(
+            key: "key",
+            summary: "The column that tells which stored row an input row belongs to.",
+            howTheRowUsesIt: "`upsert` and `replace` look for the stored row whose value in this column equals the "
+                + "input row's. `insert` doesn't use it, but still refuses a column that isn't in the input table.",
+            format: "One column name, exactly as in the input table.",
+            defaultValue: .none("None: `upsert` and `replace` refuse to run without it."),
+            examples: ["id", "artikelnummer"],
+            knownIssues: ["In a SQLite file, an `upsert` whose input table holds only the key column closes the app "
+                            + "when a row matches."],
+            readAt: [read(storeFile, 199, "key"),
+                     ReadSite(file: storeFile, line: 200, token: "mode != \"insert\""),
+                     ReadSite(file: storeFile, line: 203, token: "columns.contains(key)"),
+                     ReadSite(file: storeFile, line: 267, token: "try! prepare(db")])
+    }
+}
+
+// MARK: - Human rows, Improvise and triggers
+
+nonisolated private extension SettingHelpCatalog {
+    static let interpreterFile = "FlowKit/FlowInterpreter.swift"
+    static let validatorFile = "FlowKit/FlowValidator.swift"
+    static let fencedFile = "FlowKit/FencedRunner.swift"
+    static let armFile = "Views/Flows/FlowArmSession.swift"
+
+    static var humanWait: SettingHelp {
+        SettingHelp(
+            key: "wait",
+            summary: "Lets the run wait for you without a time limit.",
+            howTheRowUsesIt: "With `forever`, the run pauses at this row until you answer. When the row also has "
+                + "`timeout`, the time limit still applies.",
+            format: "Only `forever`, in lower case. With any other value the check refuses the row (E501) unless "
+                + "`timeout` and `default` are both set.",
+            defaultValue: .none("None: the row then needs both `timeout` and `default`."),
+            examples: ["forever"],
+            knownIssues: ["Quotes written around it in Raw settings, as in `wait=\"forever\"`, make the check refuse "
+                            + "it."],
+            readAt: [read(validatorFile, 1790, "wait"),
+                     ReadSite(file: interpreterFile, line: 1174, token: "forever"),
+                     ReadSite(file: interpreterFile, line: 615, token: "waitsForever(execRow)"),
+                     read(interpreterFile, 1188, "timeout")])
+    }
+
+    static func humanTimeout(_ task: String) -> SettingHelp {
+        let askHuman = task == "Ask Human"
+        return SettingHelp(
+            key: "timeout",
+            summary: "How long the paused run waits for your answer.",
+            howTheRowUsesIt: "The app shows a countdown with the question. When it reaches zero unanswered, "
+                + (askHuman ? "the run takes the `default` tag" : "the row passes its input on unchanged")
+                + " and flags the row as unreviewed. The check also needs `default` beside it (E501).",
+            format: "A number with a unit: `500ms`, `30s`, `10m`, `2h`, or several together, such as `1h30m`.",
+            defaultValue: .none("None: the row then needs `wait=forever`."),
+            examples: ["30m", "2h"],
+            knownIssues: ["A number without a unit, such as `30`, or a unit such as `d`, passes the check, but the "
+                            + "time never runs out."],
+            readAt: [read(interpreterFile, 1188, "timeout"),
+                     ReadSite(file: "Views/Flows/FlowRunSession.swift", line: 296, token: "parseDuration(raw)"),
+                     ReadSite(file: editorFile, line: 27, token: "(ms|s|m|h)"),
+                     ReadSite(file: "Views/Flows/FlowHumanPromptView.swift", line: 151, token: "Date() < deadline"),
+                     ReadSite(file: interpreterFile, line: 623, token: "\"F002\""),
+                     read(validatorFile, 1791, "timeout")])
+    }
+
+    static var askHumanDefault: SettingHelp {
+        SettingHelp(
+            key: "default",
+            summary: "The tag the run takes when nobody answers in time.",
+            howTheRowUsesIt: "It is used only when `timeout` runs out. It must be one of the row's tags, or the check "
+                + "refuses the row (E502).",
+            format: "One of the row's tags, exactly, capital letters included.",
+            defaultValue: .none("None: a row with `timeout` needs it."),
+            examples: ["approve", "reject"],
+            knownIssues: ["The check refuses a value with quotes around it, such as `default=\"approve\"`. The field "
+                            + "adds quotes to a value with a space or `;` in it, so a tag like that can't be chosen "
+                            + "here.",
+                          typedEscape],
+            readAt: [read(interpreterFile, 1229, "default"),
+                     read(validatorFile, 1791, "default"),
+                     ReadSite(file: validatorFile, line: 1799, token: "tags.contains(dflt)"),
+                     ReadSite(file: editorFile, line: 223, token: "needsQuoting"),
+                     ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
+    }
+
+    static var humanInputDefault: SettingHelp {
+        SettingHelp(
+            key: "default",
+            summary: "A value the check asks for beside `timeout`.",
+            howTheRowUsesIt: "The check needs it when the row has `timeout` (E501), but its value isn't used: when "
+                + "the time runs out, the row passes its input on unchanged, whatever it says.",
+            format: "Any text; `unchanged` says what will happen.",
+            defaultValue: .none("None: a row with `timeout` needs it."),
+            examples: ["unchanged", "unverändert"],
+            knownIssues: ["Whatever you type, the input is passed on unchanged.", typedEscape],
+            readAt: [read(validatorFile, 1791, "default"),
+                     ReadSite(file: interpreterFile, line: 1234, token: "answer.isTimeoutDefault"),
+                     ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
+    }
+
+    static let proOnly = "Only AI Browser Pro runs this row."
+
+    static var improviseMaxActions: SettingHelp {
+        SettingHelp(
+            key: "max_actions",
+            summary: "The number of steps the row is meant to take at most.",
+            howTheRowUsesIt: proOnly + " The check and the row ask for it, but nothing counts steps: the row runs "
+                + "its instruction as one shell command, whatever the number.",
+            format: "A whole number other than `0`.",
+            defaultValue: .none("None: the check and the row refuse to go on without it (E110)."),
+            examples: ["5", "20"],
+            knownIssues: ["No number of steps is enforced.",
+                          "A value that isn't a number, such as `viele`, is accepted."],
+            readAt: [read(fencedFile, 239, "max_actions"),
+                     ReadSite(file: validatorFile, line: 692, token: "max_actions"),
+                     ReadSite(file: fencedFile, line: 255, token: "\"/bin/zsh\"")])
+    }
+
+    static var improviseTimeout: SettingHelp {
+        SettingHelp(
+            key: "timeout",
+            summary: "How long the command may run.",
+            howTheRowUsesIt: proOnly + " The command is stopped, and the row fails, when it runs longer than this.",
+            format: "A number with a unit, such as `90s`, `10m` or `1h30m`.",
+            defaultValue: .none("None: the check and the row refuse to go on without it (E110)."),
+            examples: ["90s", "10m"],
+            knownIssues: ["A value without a unit, such as `60`, or one that can't be read, sets no time limit at all."],
+            readAt: [read(fencedFile, 252, "timeout"),
+                     ReadSite(file: fencedFile, line: 252, token: "parseDuration"),
+                     ReadSite(file: editorFile, line: 27, token: "(ms|s|m|h)"),
+                     ReadSite(file: validatorFile, line: 692, token: "timeout")])
+    }
+
+    static var improviseWorkdir: SettingHelp {
+        SettingHelp(
+            key: "workdir",
+            summary: "The folder the command works in.",
+            howTheRowUsesIt: proOnly + " The command runs in this folder, which is inside the flow's folder and is "
+                + "created when missing, and it can change files only there. It has no network access and can't read "
+                + "your other files in `/Users` or on other disks. A copy of the folder is kept beside it before the "
+                + "command runs. The row fails if the folder holds more than 2 GB afterwards.",
+            format: "A folder path inside the flow's folder; one outside it is refused.",
+            defaultValue: .none("None: the check and the row refuse to go on without it (E111)."),
+            examples: ["arbeit", "werkstatt/skripte"],
+            knownIssues: [],
+            readAt: [read(fencedFile, 247, "workdir"),
+                     ReadSite(file: fencedFile, line: 250, token: "workspace.resolve(workdirRaw"),
+                     ReadSite(file: fencedFile, line: 32, token: "/Users"),
+                     ReadSite(file: fencedFile, line: 43, token: "(deny network*)"),
+                     ReadSite(file: fencedFile, line: 254, token: "snapshot(workdir"),
+                     ReadSite(file: fencedFile, line: 258, token: "checkWorkdirBound"),
+                     ReadSite(file: validatorFile, line: 700, token: "workdir")])
+    }
+
+    static var onFilePath: SettingHelp {
+        SettingHelp(
+            key: "path",
+            summary: "The folder the trigger watches.",
+            howTheRowUsesIt: "While the flow is armed, a change in this folder starts a run with the newest file that "
+                + "matches. The folder is inside the flow's folder and is created when missing. Without `path`, a "
+                + "value written without a key is used.",
+            format: "A folder path inside the flow's folder, such as `eingang`.",
+            defaultValue: .none("None: with no folder, nothing is watched."),
+            examples: ["eingang", "belege/neu"],
+            knownIssues: ["A folder outside the flow's folder, such as `../x`, isn't watched, without a message."],
+            readAt: [read(settingsFile, 103, "path"),
+                     ReadSite(file: armFile, line: 231, token: "guard let rawPath = settings"),
+                     ReadSite(file: armFile, line: 235, token: "createDirectory(at: folder"),
+                     ReadSite(file: armFile, line: 289, token: "matching.sorted")])
+    }
+
+    static let everyChange = "Any change in the folder, a file that doesn't match included, starts a run again with "
+        + "the newest match."
+
+    static var onFilePattern: SettingHelp {
+        SettingHelp(
+            key: "pattern",
+            summary: "Which files in the watched folder start a run.",
+            howTheRowUsesIt: "After a change in the folder, the trigger takes the newest file whose name matches, and "
+                + "does nothing when none matches.",
+            format: "A file name pattern such as `*.pdf`, where `*` stands for any characters and `?` for one; it is "
+                + "case-sensitive.",
+            defaultValue: .constant(text: "`\(FlowArmSession.defaultFilePattern)`, any file",
+                                    symbol: "FlowArmSession.defaultFilePattern"),
+            examples: ["*.pdf", "scan-*.jpg"],
+            knownIssues: [everyChange],
+            readAt: [read(armFile, 262, "pattern"),
+                     ReadSite(file: armFile, line: 287, token: "defaultFilePattern"),
+                     ReadSite(file: armFile, line: 363, token: "func glob")])
+    }
+
+    static var onFileSettle: SettingHelp {
+        SettingHelp(
+            key: "settle",
+            summary: "How long the trigger waits after a change before it starts the run.",
+            howTheRowUsesIt: "Each change in the folder waits this long and then starts its own run; a new change "
+                + "doesn't restart the wait.",
+            format: "Seconds, written `30` or `30s`, or minutes, such as `5m`.",
+            defaultValue: .constant(
+                text: "\(Int(FlowArmSession.defaultSettleSeconds)) seconds: the run starts at once",
+                symbol: "FlowArmSession.defaultSettleSeconds"),
+            examples: ["10s", "5m"],
+            knownIssues: ["Hours (`1h`), `ms` and anything else that can't be read mean no wait, without a message.",
+                          "Several changes in a row start several runs, which can all take the same file."],
+            readAt: [read(armFile, 261, "settle"),
+                     ReadSite(file: armFile, line: 272, token: "asyncAfter"),
+                     ReadSite(file: armFile, line: 358, token: "hasSuffix(\"m\")")])
+    }
+
+    static var onScheduleAt: SettingHelp {
+        SettingHelp(
+            key: "at",
+            summary: "The time of day at which the armed flow runs.",
+            howTheRowUsesIt: "While the flow is armed, it runs every day at this time, in the Mac's local time.",
+            format: "`HH:MM` on a 24-hour clock, such as `06:30`.",
+            defaultValue: .none("None: without `at`, arming does nothing."),
+            examples: ["06:30", "18:00"],
+            knownIssues: ["A time written another way is misread without a message: `6.30` means midnight, and "
+                            + "`06:30pm` means 06:00.",
+                          "The run repeats every 24 hours, so after the clocks change it comes an hour off until the "
+                            + "flow is armed again."],
+            readAt: [read(armFile, 299, "at"),
+                     ReadSite(file: armFile, line: 304, token: "interval: 86400"),
+                     ReadSite(file: armFile, line: 339, token: "split(separator: \":\")"),
+                     ReadSite(file: armFile, line: 340, token: "parts.first ?? 0")])
+    }
+
+    static let neverFires = "Arming `On Flow` has no effect: the app never tells it that another flow has finished."
+
+    static func triggerMaxRuns(_ task: String) -> SettingHelp {
+        let onFlow = task == "On Flow"
+        return SettingHelp(
+            key: "max_runs",
+            summary: "A limit on runs that the check asks for; nothing enforces it.",
+            howTheRowUsesIt: "A flow that starts with a trigger and has rows that cost something, such as network "
+                + "rows or large models, must give a limit, or the check refuses it (E605). Any `max_runs` answers "
+                + "the check. Nothing counts or limits the runs." + (onFlow ? " " + neverFires : ""),
+            format: "Written like `10/hour` or `4/day`; the text itself isn't read.",
+            defaultValue: .none("None: with such rows, the check refuses the flow (E605)."),
+            examples: ["10/hour", "4/day"],
+            knownIssues: ["The limit isn't enforced."] + (onFlow ? [neverFires] : []),
+            readAt: [ReadSite(file: validatorFile, line: 1856, token: "max_runs"),
+                     ReadSite(file: validatorFile, line: 1861, token: "reMaxRuns.firstMatch")]
+                + (onFlow ? [ReadSite(file: armFile, line: 200, token: "func notifyFlowCompleted")] : []))
+    }
+}
+
+// MARK: - Keys a bundled flow writes that the row's menu doesn't offer
+
+nonisolated private extension SettingHelpCatalog {
+    static var editImageStrength: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "`Edit Image` can't run in this app yet, so nothing reads `strength`.",
+            readAt: [ReadSite(file: "FlowKit/TaskModels.swift", line: 205, token: "func isServedByExecutor")])
+    }
+
+    static var onFlowStatus: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "Nothing reads `status`: `On Flow` takes only the other flow's name. " + neverFires,
+            readAt: [ReadSite(file: armFile, line: 173, token: "flowName = s.firstBare()"),
+                     ReadSite(file: armFile, line: 200, token: "func notifyFlowCompleted")])
+    }
+
+    static var onScheduleEvery: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "`every` changes only the sentence the app shows for the trigger. The armed flow runs once a day at "
+                + "`at`, whatever `every` says.",
+            readAt: [read(armFile, 328, "every"),
+                     ReadSite(file: armFile, line: 304, token: "interval: 86400")])
+    }
+
+    static var ragQueryTopK: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "This row calls the flow `RagQuery`, and `top_k` fills that flow's parameter of the same name. "
+                + "What it changes is up to the rows of that flow; without it, the flow's own default applies.",
+            readAt: [ReadSite(file: interpreterFile, line: 1344, token: "func bindCompositeParams")])
+    }
+
+    static var readPDFLayout: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "Nothing reads `layout`: the row reads the PDF the same way without it.",
+            readAt: [ReadSite(file: readToolsFile, line: 261, token: "row: \"Read PDF\"")])
+    }
+
+    static var runSuiteModel: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "This row calls the block `RunSuite`, and `model` fills the block's parameter of the same name. It "
+                + "changes a model only where a row inside the block uses `{model}`.",
+            readAt: [ReadSite(file: interpreterFile, line: 1344, token: "func bindCompositeParams")])
+    }
+
+    static var setFieldStatus: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "`Set Field` writes each setting into the table as a column: `status` sets the column `status` to "
+                + "this value on every row, and adds the column when the table lacks it.",
+            readAt: [ReadSite(file: tableFile, line: 332, token: "orderedPairs"),
+                     ReadSite(file: tableFile, line: 341, token: "columns.append(field)")])
+    }
+
+    static var transcribeTimestamps: UnofferedSettingHelp {
+        UnofferedSettingHelp(
+            text: "Nothing reads `timestamps`: the transcript is the same without it.",
+            readAt: [read("FlowKit/RealExecutor.swift", 1364, "lang")])
     }
 }
 

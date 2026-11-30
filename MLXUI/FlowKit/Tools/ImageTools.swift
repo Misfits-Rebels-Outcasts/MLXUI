@@ -37,7 +37,7 @@ nonisolated enum ImageTools {
                      row: String) throws -> URL {
         let fm = FileManager.default
         try fm.createDirectory(at: blobDirectory, withIntermediateDirectories: true)
-        let ext = (format ?? "png").lowercased() == "jpeg" || (format ?? "").lowercased() == "jpg" ? "jpeg" : "png"
+        let ext = (format ?? Self.defaultFormat).lowercased() == "jpeg" || (format ?? "").lowercased() == "jpg" ? "jpeg" : "png"
         let url = blobDirectory.appendingPathComponent("img-\(UUID().uuidString).\(ext)")
         let rep = NSBitmapImageRep(cgImage: cg)
         let data: Data?
@@ -168,7 +168,7 @@ nonisolated struct WatermarkTool: AssetStage {
             throw FlowError.missingInlineValue(row: "Watermark", kind: .file)
         }
         let markPath = try workspace.resolve(markSetting, flowID: flowID)
-        let position = s.value(for: "position") ?? "bottom-right"
+        let position = s.value(for: "position") ?? Self.defaultPosition
 
         let base = try ImageTools.load(basePath)
         let mark = try ImageTools.load(markPath)
@@ -223,7 +223,7 @@ nonisolated struct OverlayTextTool: AssetStage {
         guard let text else {
             throw FlowError.missingInlineValue(row: "Overlay Text", kind: .text)
         }
-        let position = s.value(for: "position") ?? "bottom-right"
+        let position = s.value(for: "position") ?? WatermarkTool.defaultPosition
         let base = try ImageTools.load(basePath)
         let size = CGSize(width: base.width, height: base.height)
 
@@ -268,8 +268,8 @@ nonisolated struct ContactSheetTool {
             throw FlowError.badInputCardinality(row: "Contact Sheet", expected: "image inputs", got: 0)
         }
         let s = FlowSettings(settings)
-        let cols = max(1, Int(s.value(for: "cols") ?? "4") ?? 4)
-        let size = max(1, Int(s.value(for: "size") ?? "256") ?? 256)
+        let cols = max(1, Int(s.value(for: "cols") ?? String(Self.defaultCols)) ?? Self.defaultCols)
+        let size = max(1, Int(s.value(for: "size") ?? String(Self.defaultSize)) ?? Self.defaultSize)
 
         let thumbs = try images.map { item -> CGImage in
             try ImageTools.thumbnail(try ImageTools.load(item.path!), max: size)
@@ -342,6 +342,9 @@ nonisolated extension ConvertTool {
 nonisolated extension WatermarkTool {
     /// `asset` ImageTools.swift:166, `position` :171.
     static let settingKeys = ["asset", "position"]
+
+    /// SH-3 (SH-Q10): `position` when it is absent, read at :171; Overlay Text reads it at :226.
+    static let defaultPosition = "bottom-right"
 }
 
 nonisolated extension OverlayTextTool {
@@ -352,4 +355,16 @@ nonisolated extension OverlayTextTool {
 nonisolated extension ContactSheetTool {
     /// `cols` ImageTools.swift:271, `size` :272.
     static let settingKeys = ["cols", "size"]
+
+    /// SH-3 (SH-Q10): `cols` when it is absent or not a whole number, read at :271.
+    static let defaultCols = 4
+    /// `size` when it is absent or not a whole number, read at :272.
+    static let defaultSize = 256
+}
+
+// MARK: - SH-3: SH-Q10 defaults
+
+nonisolated extension ImageTools {
+    /// The format an image is saved in when the row passes none, read at :40.
+    static let defaultFormat = "png"
 }
