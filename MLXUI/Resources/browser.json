@@ -62,7 +62,8 @@
       "domainIds": [
         "embedding",
         "rerank",
-        "redact"
+        "redact",
+        "forecast"
       ]
     }
   ],
@@ -146,6 +147,10 @@
     "align": {
       "icon": "captions.bubble",
       "description": "Forced Alignment"
+    },
+    "forecast": {
+      "icon": "chart.line.uptrend.xyaxis",
+      "description": "Time Series Forecasting"
     }
   },
   "domains": [
@@ -3729,6 +3734,60 @@
           ],
           "descriptionSource": "mlx-community/Qwen3-ForcedAligner-0.6B-8bit",
           "summary": "Qwen3-ForcedAligner 0.6B, converted to MLX (8-bit). Times the words of a transcript you already have: audio plus text in, word start and end times out. 11 languages, up to about five minutes at a time."
+        }
+      ]
+    },
+    {
+      "id": "forecast",
+      "name": "Time Series Forecasting",
+      "sfSymbol": "chart.line.uptrend.xyaxis",
+      "children": null,
+      "models": [
+        {
+          "id": "amazon--chronos-2",
+          "family": "chronos-2",
+          "displayName": "Chronos-2",
+          "paramSize": "0.12B",
+          "paramCountB": 0.12,
+          "modelType": "forecast",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "amazon",
+          "hfModelId": "amazon/chronos-2",
+          "ramGB": 0.72,
+          "downloadSizeGB": 0.48,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/amazon/chronos-2",
+          "architecture": "Chronos2Model",
+          "languages": null,
+          "lastUpdated": "2026-06-05",
+          "taskTags": [
+            "time-series-forecasting",
+            "forecasting",
+            "zero-shot"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 10676404,
+          "communityLikes": 596,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 0.72,
+              "downloadSizeGB": 0.48,
+              "qualityPercent": 100,
+              "hfModelId": "amazon/chronos-2",
+              "recommended": true
+            }
+          ]
         }
       ]
     }

@@ -168,6 +168,12 @@ nonisolated enum ModelLoadProfile {
         // booking at or above that peak." So the catalog `ramGB` is 6.6. This row's 6.649 GB is above the 6.538 GB peak and
         // is unchanged. `ForcedAlignerEngine` reserves that sum on the ledger for each run (FA-R20); `EngineCache` books 0.
         case .align:    return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 5_250_000_000, measured: true)
+        // CH-1 (GitHub issue #15): Chronos-2 time-series forecasting. **Provisional**: CH-8 measures the real peak through
+        // the Run path (load + a typical series, and the worst case decision 7 allows — 8,192 values at horizon 1,024) and
+        // replaces this row with the measured figure; **never book under the highest peak** when it does. Until then this is
+        // the conservative row every unmeasured kind gets: files × 1.10, floored by the catalog ramGB (0.72, itself
+        // provisional at 1.5 × the 0.48 GB of weights). Implementer's call, pending owner confirmation.
+        case .forecast: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         }
     }
