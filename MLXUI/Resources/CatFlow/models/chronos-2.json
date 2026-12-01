@@ -1,0 +1,36 @@
+{
+  "id": "amazon/chronos-2",
+  "display": "Chronos-2",
+  "kind": "local",
+  "engine": "mlx-forecast",
+  "tasks": [
+    "Forecast"
+  ],
+  "settings": {
+    "target": {
+      "type": "string"
+    },
+    "horizon": {
+      "type": "number",
+      "min": 1,
+      "max": 1024
+    },
+    "time": {
+      "type": "string"
+    },
+    "quantiles": {
+      "type": "string",
+      "default": "0.1,0.5,0.9"
+    }
+  },
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.48,
+    "ram_gb": 0.72
+  },
+  "source": "https://huggingface.co/amazon/chronos-2",
+  "license": "apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored (GitHub issue #15 CH-9, SPEC-Q253; owner ruling 2026-11-19) -- catflow-mlx has no manifest for this model, so this was written from translategemma-4b-it-4bit.json's shape. tasks is [\"Forecast\"] only: the model is the first .forecast catalog entry and RealExecutor's .forecast branch serves that row alone. The row's four settings are the decision-9 contract: target= (required) names the column to forecast, horizon= (required, 1..1024) is the number of future steps, time= (optional) names the column the output continues per decision 6, and quantiles= (optional) is a comma-separated subset of the model's 21 levels with default 0.1,0.5,0.9. ForecastRequest validates all four and refuses a missing required setting, an unknown column and an unsupported level by name; RealExecutor additionally refuses any other setting key by name. The manifest's schema has no `required` flag (SettingSpec has none), so the two required settings are enforced by ForecastRequest, not by this file; no key declares maps_to because none is an engine kwarg. resources.disk_gb is browser.json's downloadSizeGB (0.48, model.safetensors 477930472 B + config.json) and resources.ram_gb is its provisional ramGB 0.72 (1.5 x weights, pending CH-8's measured peak). Pinned to amazon/chronos-2 revision 29ec3766d36d6f73f0696f85560a422f50e8498c (fixed by CH-2). fp32 weights as published, not an mlx-community conversion (decision 1), Apache-2.0 (decision 10)."
+}

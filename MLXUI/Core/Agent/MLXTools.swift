@@ -129,6 +129,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         case "depth":         return .depth
         case "redact":        return .redact       // PF-1: PII detection + redaction (engine in Modules/PrivacyFilter)
         case "align":         return .align   // FA-1: Qwen3-ForcedAligner (see ModelEntry.runnerKind)
+        case "forecast":      return .forecast   // CH-1: Chronos-2 time-series forecasting (see ModelEntry.runnerKind)
         default:              return .unsupported  // video / unknown
         }
     }

@@ -72,6 +72,13 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// tests are deterministic and need no real recogniser. The default is the on-device `NLLanguageRecognizer`; a
     /// `nil` is a refusal, never a guess (owner decision 5).
     var detectLanguage: @Sendable (String) -> String? = { TranslateGemmaLanguageDetector.detectedCode(in: $0) }
+    /// SPEC-Q253 (GitHub issue #15 decision 9): the `Forecast` row's only call into the Chronos-2 engine. Injected like
+    /// `askLaya`/`detectLanguage` so the wiring tests can stub the forecast without the 478 MB weights; the default builds
+    /// the real `Chronos2Stage` for the row's model. The engine takes a `ForecastRequest`, not a `StageConfig`/`Media`, so
+    /// it is not a registry `PipelineStage` — this closure is the seam.
+    var forecast: @Sendable (String, ForecastRequest) async throws -> Chronos2Forecast = { modelID, request in
+        try await Chronos2Stage(modelID: modelID).forecast(request)
+    }
     /// CFM-R9-5: the decider's fired tag, readable after `execute` (reference box so a value
     /// type can report it through the `FlowExecutor` existential, like `MockExecutor`).
     private let tagBox = TagBox()
@@ -597,6 +604,16 @@ nonisolated struct RealExecutor: FlowExecutor {
             return try persist(result, rowLabel: "\(path)")
         }
 
+        // SPEC-Q253 (GitHub issue #15 decision 9, owner ruling 2026-11-19): the `Forecast` row. Exactly one table in;
+        // the decision-5 quantile table out (never the history). Its own branch, ahead of the frame path like `.redact`:
+        // the task is table → table, and `Chronos2Stage` takes a `ForecastRequest`, not a `Media`, so no frame render and
+        // no `SingleMediaStage` can carry it. Settings are refused by name first — `target`/`horizon`/`time`/`quantiles`
+        // only — then `ForecastRequest` applies decisions 5–7's missing/invalid/horizon/level/column refusal sentences
+        // before any model work.
+        if desc.refName == "engines.forecast.forecast" || modelEntry.runnerKind == .forecast {  // SPEC-Q253
+            return try await runForecast(modelEntry, row: row, inputs: inputs, path: "\(path)")
+        }
+
         // Frame-backed: render the frame into a prompt, then run the LLM stage on it. The
         // full reference bundle feeds the renderer (B1) — `Rewrite (1,2)` sees both refs.
         // FV-2: goes through `FramePreview.render`, the same function the Properties-tab
@@ -749,6 +766,76 @@ nonisolated struct RealExecutor: FlowExecutor {
                                       path: item.path, sourceText: nil)])
         } catch {
             throw FlowError.writeFailed(row: path, path: "the alignment table")
+        }
+    }
+
+    // MARK: - Forecast (SPEC-Q253)
+
+    /// The `Forecast` row (GitHub issue #15 decision 9): exactly one table input, the four decision-9 settings, then
+    /// `Chronos2Stage` through the injected `forecast` seam, and `ForecastResult.table(for:quantiles:)` in
+    /// `TableTool.tableItem`'s on-disk shape. The output is the forecast table only, without the history (decision 9).
+    ///
+    /// Every refusal names the row path. The task's four settings are refused **by name** here; the model's curated
+    /// manifest declares the same four and remains the settings authority for the Run screen (the `.redact` precedent
+    /// resolves through `resolveEngineSettings`, but here the row's settings are not engine kwargs — `ForecastRequest`
+    /// consumes them directly, so the key check lives at this seam and the sentence is a plain row failure).
+    private func runForecast(_ modelEntry: ModelEntry, row: Row, inputs: [Asset], path: String) async throws -> Asset {
+        guard inputs.count == 1 else {
+            throw FlowError.badInputCardinality(row: "\(path)", expected: "a table input", got: inputs.count)
+        }
+        guard let item = inputs[0].items.first, item.kind == .table, let tablePath = item.path else {
+            throw FlowError.badInputCardinality(row: "\(path)", expected: "a table input", got: inputs[0].items.count)
+        }
+
+        let settings = FlowSettings(row.settings)
+        let known: Set<String> = ["target", "horizon", "time", "quantiles"]
+        if let unknown = settings.orderedKeys.first(where: { !known.contains($0) }) {
+            throw FlowError.stageFailure(
+                row: "\(path)",
+                message: "Forecast doesn't take a `\(unknown)` setting — it takes target=, horizon=, time= and quantiles=.")
+        }
+
+        let columns: [String]
+        let rows: [TableTool.Row]
+        do {
+            (columns, rows) = try TableTool.readTable(from: tablePath)
+        } catch let error as FlowError {
+            throw error
+        } catch {
+            throw FlowError.stageFailure(row: "\(path)", message: "Forecast couldn't read the table input.")
+        }
+
+        let request: ForecastRequest
+        do {
+            request = try ForecastRequest(columns: columns, rows: rows,
+                                          target: settings.value(for: "target"),
+                                          time: settings.value(for: "time"),
+                                          horizon: settings.value(for: "horizon"),
+                                          quantiles: settings.value(for: "quantiles"))
+        } catch let error as ForecastError {
+            throw FlowError.stageFailure(row: "\(path)",
+                                         message: error.errorDescription ?? "Forecast couldn't read the row's settings.")
+        }
+
+        let result: Chronos2Forecast
+        do {
+            result = try await forecast(modelEntry.id, request)
+        } catch let error as ForecastError {
+            throw FlowError.stageFailure(row: "\(path)",
+                                         message: error.errorDescription ?? "Forecast couldn't run the model.")
+        } catch let error as StageError {
+            throw FlowError.stageFailure(row: "\(path)", message: FlowErrorDisplay.sentence(for: error))
+        } catch {
+            throw FlowError.stageFailure(row: "\(path)",
+                                         message: "the forecast engine failed — \(error). Check the model files and try again.")
+        }
+
+        let table = ForecastResult.table(for: request, quantiles: result.quantiles)
+        do {
+            return Asset(items: [try TableTool.tableItem(columns: table.columns, rows: table.rows,
+                                                        in: blobDirectory)])
+        } catch {
+            throw FlowError.writeFailed(row: "\(path)", path: "the forecast table")
         }
     }
 
