@@ -188,7 +188,8 @@ struct CatFlowCatalogBridgeTests {
         // ER-10 added "Sortformer 4spk v2.1" and "DeepFilterNet 3" (`.same`), 39 -> 41 (SPEC-Q238 / SPEC-Q239; same convention).
         // PF-9 added "Privacy Filter" (`.same` onto openai/privacy-filter), 41 -> 42 (owner decision 7; the same convention).
         // FA-6 (issue #13 decision 8) added "Qwen3 Aligner 0.6B" (`.same`, the `Align` row's only model), 42 -> 43 after the rebase onto PF (trap 8; same convention).
-        #expect(CatalogBridge.entries.count == 43)
+        // CH-9 (issue #15 decision 9, SPEC-Q253) added "Chronos-2" (`.same` onto amazon/chronos-2), 43 -> 44 (same convention).
+        #expect(CatalogBridge.entries.count == 44)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -436,7 +437,8 @@ struct CatFlowCatalogBridgeTests {
         // ER-10 added "Sortformer 4spk v2.1" and "DeepFilterNet 3" (`.same`), 39 -> 41 (SPEC-Q238 / SPEC-Q239; same convention).
         // PF-9 added "Privacy Filter" (`.same` onto openai/privacy-filter), 41 -> 42 (owner decision 7; the same convention).
         // FA-6 (issue #13 decision 8) added "Qwen3 Aligner 0.6B" (`.same`, the `Align` row's only model), 42 -> 43 after the rebase onto PF (trap 8; same convention).
-        #expect(CatalogBridge.entries.count == 43)
+        // CH-9 (issue #15 decision 9, SPEC-Q253) added "Chronos-2" (`.same` onto amazon/chronos-2), 43 -> 44 (same convention).
+        #expect(CatalogBridge.entries.count == 44)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam
