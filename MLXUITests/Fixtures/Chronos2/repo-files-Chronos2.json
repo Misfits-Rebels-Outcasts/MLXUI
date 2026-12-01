@@ -1,0 +1,12 @@
+{
+  "repository": "amazon/chronos-2",
+  "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "fetched": "2026-12-01",
+  "source": "GET https://huggingface.co/api/models/amazon/chronos-2/tree/29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "files": [
+    { "path": ".gitattributes", "size": 1519 },
+    { "path": "README.md", "size": 7773 },
+    { "path": "config.json", "size": 1067 },
+    { "path": "model.safetensors", "size": 477930472 }
+  ]
+}
