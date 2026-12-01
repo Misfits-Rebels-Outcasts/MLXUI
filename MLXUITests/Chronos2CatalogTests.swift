@@ -219,10 +219,14 @@ struct Chronos2CatalogTests {
         #expect(d.contains("1.5"))
         #expect(d.contains("0.72"))
         #expect(d.localizedCaseInsensitiveContains("pending a measured peak"))
+        // CH-8 measured the real peak and replaced the provisional row: the booking is the measured per-call working
+        // set, never under the highest peak. The catalog `ramGB` above is still provisional (the maintainers set it).
         let row = ModelLoadProfile.entry(for: .forecast)
         #expect(row.factor == ModelWeightCharge.loadFactor)
-        #expect(row.workingSetBytes == 0)
-        #expect(!row.measured, "CH-8 measures the real peak; until then this is the conservative default")
+        #expect(row.measured, "CH-8 booked the measured working set")
+        #expect(row.workingSetBytes == 900_000_000)
+        let booked = ModelWeightCharge.charge(onDiskBytes: 477_930_472) + row.workingSetBytes
+        #expect(booked >= 1_401_000_000, "the booking is never under the 1.401 GB measured peak")
     }
 
     // MARK: - Download selection (Trap 9)
