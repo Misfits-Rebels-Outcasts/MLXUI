@@ -15,6 +15,7 @@ nonisolated enum ModelSupport {
     }
 
     private static let gaps: [Gap] = [
+        Gap(idFragment: "tripo_splat_mlx", reason: "Native Gaussian splat reconstruction is in development."),
         // All catalog OCR / embedder architectures now have MLX runners:
         // PaddleOCR-VL → vendored PaddleOCRVL pipeline (SUP-1, journal/2026-42).
         // dots.ocr / dots.mocr → custom `dots_ocr` model registered into MLXVLM (SUP-3, journal/2026-44/45).
@@ -58,6 +59,12 @@ nonisolated enum ModelSupport {
     /// "needs macOS 15" → "Needs macOS 15", for a label or sentence start.
     static func osRequirementTitle(_ needs: String) -> String {
         needs.prefix(1).uppercased() + String(needs.dropFirst())
+    }
+
+    /// Catalog previews can appear before the matching checkpoint install is available.
+    static func installationUnavailableReason(for model: ModelEntry) -> String? {
+        guard model.modelType == .splat else { return nil }
+        return unsupportedReason(for: model)
     }
 
     /// A human-readable reason this model can't run yet, or `nil` if it should run.

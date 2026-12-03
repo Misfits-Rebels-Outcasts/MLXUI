@@ -127,6 +127,7 @@ struct ModelCard: View {
                     .onTapGesture {
                         appState.runModel(model)
                     }
+                    .disabled(ModelSupport.unsupportedReason(for: model) != nil)
             case .error(let msg, let canRetry):
                 VStack(spacing: 2) {
                     Text(msg).font(.caption2).foregroundStyle(.red).lineLimit(1)
@@ -157,11 +158,14 @@ struct ModelCard: View {
                         .onTapGesture {
                             appState.runModel(model)
                         }
+                        .disabled(ModelSupport.unsupportedReason(for: model) != nil)
                 } else if let needs = ModelSupport.osRequirement(for: model) {
                     Label(ModelSupport.osRequirementTitle(needs), systemImage: "xmark.circle")   // WW2-3-7
                         .font(.caption2).foregroundStyle(.red)
                         .frame(maxWidth: .infinity).padding(.vertical, 5)
                         .background(.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
+                } else if let reason = ModelSupport.installationUnavailableReason(for: model) {
+                    Text("In development").font(.caption).help(reason)
                 } else if model.exceedsRAM(appState.systemInfo.totalRAMGB) {
                     Label("Needs \(String(format: "%.0f", model.ramGB)) GB", systemImage: "xmark.circle")
                         .font(.caption2).foregroundStyle(.red)

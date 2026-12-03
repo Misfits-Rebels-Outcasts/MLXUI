@@ -75,6 +75,10 @@ final class InstallManager {
         guard !modelStates.keys.contains(model.id) || modelStates[model.id] == .idle
                 || isError(model.id) || isNeedsAuth(model.id) else { return }
 
+        if let reason = ModelSupport.installationUnavailableReason(for: model) {
+            modelStates[model.id] = .error(reason, canRetry: false)
+            return
+        }
         let repo = ModelStore.repoSlug(for: model.hfModelId)
         cardIDsByRepo[repo, default: []].insert(model.id)
 

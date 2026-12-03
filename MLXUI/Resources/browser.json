@@ -36,6 +36,7 @@
         "segmentation",
         "videogen",
         "upscale",
+        "image-to-3d",
         "interpolate",
         "depth"
       ]
@@ -146,6 +147,10 @@
     "align": {
       "icon": "captions.bubble",
       "description": "Forced Alignment"
+    },
+    "image-to-3d": {
+      "icon": "cube",
+      "description": "Image to 3D"
     }
   },
   "domains": [
@@ -3729,6 +3734,52 @@
           ],
           "descriptionSource": "mlx-community/Qwen3-ForcedAligner-0.6B-8bit",
           "summary": "Qwen3-ForcedAligner 0.6B, converted to MLX (8-bit). Times the words of a transcript you already have: audio plus text in, word start and end times out. 11 languages, up to about five minutes at a time."
+        }
+      ]
+    },
+    {
+      "id": "image-to-3d",
+      "name": "Image to 3D",
+      "sfSymbol": "cube",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--tripo_splat_mlx",
+          "family": "triposplat",
+          "displayName": "TripoSplat",
+          "paramSize": "Mixed components",
+          "modelType": "splat",
+          "source": "mlx",
+          "format": "mlx-fp16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/tripo_splat_mlx",
+          "ramGB": 6.7,
+          "downloadSizeGB": 4.45,
+          "license": "Mixed",
+          "licenseUrl": "https://huggingface.co/mlx-community/tripo_splat_mlx#license",
+          "description": "TripoSplat reconstructs an object from one foreground image and exports a 3D Gaussian splat. Native MLXUI inference is in development.",
+          "summary": "Single-image 3D Gaussian reconstruction.",
+          "architecture": "TripoSplat",
+          "taskTags": [
+            "image-to-3d",
+            "gaussian-splatting"
+          ],
+          "variants": [
+            {
+              "quantization": "fp16",
+              "format": "mlx-fp16",
+              "ramGB": 6.7,
+              "downloadSizeGB": 4.45,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/tripo_splat_mlx",
+              "recommended": true
+            }
+          ],
+          "notes": "Preflight counted 4.45 GB across the repository. Estimated RAM is the greater of weights × 1.5 and download × 1.2, rounded to 6.7 GB."
         }
       ]
     }
