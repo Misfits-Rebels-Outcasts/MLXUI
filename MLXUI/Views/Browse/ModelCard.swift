@@ -164,8 +164,6 @@ struct ModelCard: View {
                         .font(.caption2).foregroundStyle(.red)
                         .frame(maxWidth: .infinity).padding(.vertical, 5)
                         .background(.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
-                } else if let reason = ModelSupport.installationUnavailableReason(for: model) {
-                    Text("In development").font(.caption).help(reason)
                 } else if model.exceedsRAM(appState.systemInfo.totalRAMGB) {
                     Label("Needs \(String(format: "%.0f", model.ramGB)) GB", systemImage: "xmark.circle")
                         .font(.caption2).foregroundStyle(.red)

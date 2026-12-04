@@ -209,8 +209,6 @@ struct ModelDetailView: View {
             default:
                 if isInstalledOnDisk {
                     installedControls(state: state)
-                } else if let reason = ModelSupport.installationUnavailableReason(for: model) {
-                    Text("In development").font(.caption).help(reason)
                 } else if model.exceedsRAM(appState.systemInfo.totalRAMGB) {
                     Button {} label: {
                         Label("Needs \(String(format: "%.0f", model.ramGB)) GB RAM", systemImage: "xmark.circle")

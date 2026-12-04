@@ -103,6 +103,11 @@ enum ModelFileSelector {
         var only: [String]? = nil
     }
 
+    /// Multi-repo snapshots with publisher checksums take precedence over filename inference.
+    static func pinnedComponents(for modelID: String) -> [TripoSplatCheckpoint.Component]? {
+        modelID == TripoSplatCheckpoint.repository ? TripoSplatCheckpoint.components : nil
+    }
+
     static func companionRepos(for hfModelId: String) -> [CompanionRepo] {
         switch hfModelId {
         case "jasonvassallo/mlx-musicgen-small":

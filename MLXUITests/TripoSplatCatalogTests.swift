@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct TripoSplatCatalogTests {
-    @Test func imageTo3DPreviewIsDiscoverableBeforeInstallationIsAvailable() throws {
+    @Test func imageTo3DEntryHasThePublishedCheckpointsAndNotices() throws {
         let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
         let catalog = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
         let section = try #require(catalog.sidebarSections.first { $0.id == "images-videos" })
@@ -26,7 +26,7 @@ struct TripoSplatCatalogTests {
         }
         #expect(model.modelType == .splat)
         #expect(model.runnerKind == .unsupported)
-        #expect(ModelSupport.installationUnavailableReason(for: model) != nil)
+        #expect(ModelSupport.unsupportedReason(for: model) != nil)
         let variant = try #require(model.variants?.first)
         #expect(variant.hfModelId == model.hfModelId)
         #expect(variant.qualityPercent == 100)

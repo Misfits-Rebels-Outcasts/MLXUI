@@ -61,12 +61,6 @@ nonisolated enum ModelSupport {
         needs.prefix(1).uppercased() + String(needs.dropFirst())
     }
 
-    /// Catalog previews can appear before the matching checkpoint install is available.
-    static func installationUnavailableReason(for model: ModelEntry) -> String? {
-        guard model.modelType == .splat else { return nil }
-        return unsupportedReason(for: model)
-    }
-
     /// A human-readable reason this model can't run yet, or `nil` if it should run.
     ///
     /// `ignoringGaps` (MP7-3a) lists `idFragment`s to treat as already removed, so a test can show what a model does once
