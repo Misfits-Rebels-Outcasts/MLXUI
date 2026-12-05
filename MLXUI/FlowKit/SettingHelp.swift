@@ -2414,16 +2414,18 @@ nonisolated private extension SettingHelpCatalog {
         return SettingHelp(
             key: "voice", summary: "Which voice speaks.",
             howTheRowUsesIt: "The voice of this name is loaded from the installed model. A value written without a key "
-                + "is taken as the voice too, and `voice` wins over it.",
+                + "is taken as the voice too, and `voice` wins over it. Only English voices run: a name that starts "
+                + "with `e`, `f`, `h`, `i`, `j`, `p` or `z` is a voice of another language, and the row refuses it by "
+                + "name before anything loads.",
             format: "A voice's name. The model's settings file lists \(codeList(listed)); the row doesn't check the "
                 + "name against that list, and a name the model has no voice for makes the row fail.",
             defaultValue: .constant(text: "`\(KokoroEngine.defaultVoice)`", symbol: "KokoroEngine.defaultVoice"),
             examples: ["af_bella", "am_adam"],
-            knownIssues: ["A name starting with `e`, `f`, `h`, `i`, `j`, `p` or `z` is taken as a voice of another "
-                            + "language, and its first run may download pronunciation files from huggingface.co."],
+            knownIssues: [],
             readAt: [read(executorFile, 1351, "voice"),
                      ReadSite(file: kokoroSDKFile, line: 19, token: "KokoroEngine.defaultVoice"),
-                     ReadSite(file: kokoroFile, line: 72, token: "voice: voice")])
+                     ReadSite(file: kokoroFile, line: 75, token: "voice: voice"),
+                     ReadSite(file: kokoroFile, line: 41, token: "refusal(forVoice: voice)")])
     }
 
     static func speakSpeed(_ manifest: CuratedManifest?) -> SettingHelp {
@@ -2437,7 +2439,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["0.9", "1.2"],
             knownIssues: [],
             readAt: [read(executorFile, 1352, "speed"),
-                     ReadSite(file: kokoroFile, line: 61, token: "model.speed = speed")])
+                     ReadSite(file: kokoroFile, line: 64, token: "model.speed = speed")])
     }
 
     static func speakTrimSilence(_ manifest: CuratedManifest?) -> SettingHelp {
@@ -2450,7 +2452,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["true", "false"],
             knownIssues: [],
             readAt: [read(executorFile, 1366, "trim_silence"),
-                     ReadSite(file: kokoroFile, line: 85, token: "if trimSilence == true")])
+                     ReadSite(file: kokoroFile, line: 88, token: "if trimSilence == true")])
     }
 
     static func speakSeed(_ model: ModelEntry?) -> SettingHelp {
@@ -2466,7 +2468,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["42", "auto"],
             knownIssues: [],
             readAt: [read(executorFile, 1357, "seed"),
-                     ReadSite(file: kokoroFile, line: 65, token: "MLXRandom.seed(seed)")] + seedSites)
+                     ReadSite(file: kokoroFile, line: 68, token: "MLXRandom.seed(seed)")] + seedSites)
     }
 
     static func transcribeLanguage(_ model: ModelEntry?) -> SettingHelp {

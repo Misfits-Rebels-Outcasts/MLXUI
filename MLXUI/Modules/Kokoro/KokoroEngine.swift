@@ -36,6 +36,9 @@ enum KokoroEngine {
         trimSilence: Bool? = nil,
         modelDirectory: URL
     ) async throws -> AudioBuffer {
+        // SH-F43: a voice of another language would make the package download that language's speech files at run
+        // time (`prepare(for:)` -> `downloadSnapshot`), which the app never does behind the user's back. Refused first, by name.
+        if let sentence = refusal(forVoice: voice) { throw VoiceRefusal(sentence: sentence) }
         // KG-2 (R34): the English G2P files come from the install (`g2p/`), never the network. Once per synthesis, before the audio
         // thread and before any chunk; thrown unwrapped so the sentence reaches a flow row and the Run screen as written. Every Kokoro
         // path (flow row, Run screen) comes through here.
@@ -188,6 +191,21 @@ enum KokoroEngine {
         ModelStore.shared.directory(forModelID: id)
     }
 
+    /// SH-F43: why `voice` can't run here, or `nil` when it can. The package infers a language from the voice's first letter
+    /// (`KokoroMultilingualProcessor.languageForVoice`) and, for any language but English, downloads speech files from
+    /// huggingface.co when the voice is first used. A voice with no mapped first letter has no language and downloads nothing.
+    nonisolated static func refusal(forVoice voice: String) -> String? {
+        guard let language = KokoroMultilingualProcessor.languageForVoice(voice)?.lowercased() else { return nil }
+        if language == "en" || language == "en-us" || language == "en-gb" || language.hasPrefix("en") { return nil }
+        return "The voice \"\(voice)\" isn't English: only English voices run in this app, because the other languages' "
+            + "speech files would be downloaded when the row runs."
+    }
+
+    /// SH-F43: the voices the Run screen offers: those with no refusal.
+    nonisolated static func englishVoices(_ names: [String]) -> [String] {
+        names.filter { refusal(forVoice: $0) == nil }
+    }
+
     /// Voice names available in an installed Kokoro model's `voices/` folder, sorted.
     /// Reads the directory directly (no model load), so the run view can populate a picker
     /// before any synthesis.
@@ -195,7 +213,7 @@ enum KokoroEngine {
         let voicesDir = installedModelDirectory(id: modelID)
             .appendingPathComponent("voices", isDirectory: true)
         let files = (try? FileManager.default.contentsOfDirectory(atPath: voicesDir.path)) ?? []
-        return voiceNames(inDirectoryContents: files)
+        return englishVoices(voiceNames(inDirectoryContents: files))
     }
 
     /// Pure mapping of a `voices/` directory listing to sorted voice names (drops the
@@ -206,6 +224,12 @@ enum KokoroEngine {
             .map { String($0.dropLast(".safetensors".count)) }
             .sorted()
     }
+}
+
+/// SH-F43: the sentence from `KokoroEngine.refusal(forVoice:)` as an error, so a flow row and the Run screen show it as written.
+private nonisolated struct VoiceRefusal: Error, CustomStringConvertible, Sendable {
+    let sentence: String
+    var description: String { sentence }
 }
 
 /// CFM-FIX-4a: the Python's `RuntimeError("Speak produced no audio")` — empty/whitespace
