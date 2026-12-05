@@ -203,10 +203,11 @@ struct CatFlowSaveImagesNamingTests {
                                                         catalog: try CatFlowModelRowSettingKeysTests.catalog()))
         #expect(help.howTheRowUsesIt.hasSuffix("Before it saves anything, the row checks every name: if one is empty, "
             + "`.` or `..`, or holds a `/`, the row refuses it, names it, and writes nothing."))
-        try #require(help.knownIssues.count == 2)
+        try #require(help.knownIssues.count == 3)
         #expect(help.knownIssues[0]
                 == "Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in the "
                 + "folder; the others end up in `.trash`.")
         #expect(help.knownIssues[1].hasPrefix("A `\\n` or `\\t` typed"))
+        #expect(help.knownIssues[2].hasPrefix("After a row such as Resize or Watermark, `{name}` is that row's working name"))
     }
 }

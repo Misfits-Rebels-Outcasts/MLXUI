@@ -996,8 +996,8 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(edgeFile, 27, "to"),
                      ReadSite(file: edgeFile, line: 33, token: "staticPathProblem(to)"),
                      ReadSite(file: edgeFile, line: 41, token: "raw.hasPrefix(\"~\")"),
-                     ReadSite(file: saveCopyFile, line: 43, token: "workspace.resolve(rawPath"),
-                     ReadSite(file: saveCopyFile, line: 55, token: "moveToTrash(dest)")])
+                     ReadSite(file: saveCopyFile, line: 45, token: "workspace.resolve(rawPath"),
+                     ReadSite(file: saveCopyFile, line: 57, token: "moveToTrash(dest)")])
     }
 
     static var readBarcodeType: SettingHelp {
@@ -1513,8 +1513,8 @@ nonisolated private extension SettingHelpCatalog {
             knownIssues: [folderBox,
                           "This row ignores `path=`. When the settings hold `path=`, the Folder box changes it, and "
                             + "the row still doesn't read it."],
-            readAt: [read(saveCopyFile, 110, "folder"),
-                     ReadSite(file: saveCopyFile, line: 112, token: "workspace.resolve(folderRaw"),
+            readAt: [read(saveCopyFile, 112, "folder"),
+                     ReadSite(file: saveCopyFile, line: 114, token: "workspace.resolve(folderRaw"),
                      ReadSite(file: "Views/Flows/FlowRowInspectorView.swift", line: 626, token: "model.setPath"),
                      ReadSite(file: editorFile, line: 187, token: "static func replacePath")])
     }
@@ -1534,12 +1534,14 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["foto_{n}{ext}", "Bild-{n}{ext}"],
             knownIssues: ["Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in "
                             + "the folder; the others end up in `.trash`.",
-                          typedEscape],
-            readAt: [read(saveCopyFile, 111, "naming"),
-                     ReadSite(file: saveCopyFile, line: 118, token: "isPlainFileName(name)"),
-                     ReadSite(file: saveCopyFile, line: 152, token: "\"{n}\""),
-                     ReadSite(file: saveCopyFile, line: 136, token: "appendingPathComponent(name)"),
-                     ReadSite(file: saveCopyFile, line: 140, token: "moveToTrash(dest)"),
+                          typedEscape,
+                          "After a row such as Resize or Watermark, `{name}` is that row's working name, `img-` and a long "
+                            + "code, not the name of the photo it began as."],
+            readAt: [read(saveCopyFile, 113, "naming"),
+                     ReadSite(file: saveCopyFile, line: 120, token: "isPlainFileName(name)"),
+                     ReadSite(file: saveCopyFile, line: 169, token: "\"{n}\""),
+                     ReadSite(file: saveCopyFile, line: 138, token: "appendingPathComponent(name)"),
+                     ReadSite(file: saveCopyFile, line: 142, token: "moveToTrash(dest)"),
                      ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
     }
 }
