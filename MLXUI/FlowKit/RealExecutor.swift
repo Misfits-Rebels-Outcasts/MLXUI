@@ -1173,6 +1173,13 @@ nonisolated struct RealExecutor: FlowExecutor {
 
     // MARK: - RM-2: provider dispatch
 
+    /// SH-F42: the sentence for a task a provider row isn't sent. `providerName` is the ` @ ` suffix as the bridge writes it
+    /// (`anthropic`, or the endpoint URL for a LAN row).
+    static func providerTaskRefusal(_ ref: ProviderModelRef, task: String) -> String {
+        "\(ref.displayName) runs on \(ref.providerName)'s servers, and \(task) isn't sent to a provider in this app. "
+            + "Pick a model on this Mac."
+    }
+
     private static func providerUnreadyMessage(_ ref: ProviderModelRef) -> String {
         switch ref.readiness {
         case .needsSetup(let reason, _): return reason
@@ -1191,8 +1198,11 @@ nonisolated struct RealExecutor: FlowExecutor {
         return resolved["max_tokens"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens
     }
 
-    /// A frame-backed row (Answer, Summarize, Rewrite, …) or a plain `.engine` text task
-    /// (Generate) run against a remote provider instead of an MLX stage. Mirrors
+    /// A frame-backed row (Answer, Summarize, Rewrite, …) or Generate (`engines.llm.generate`)
+    /// run against a remote provider instead of an MLX stage. Any other task is refused first
+    /// (SH-F42, SPEC-Q268): the provider path only sends the input text and returns the reply, so
+    /// Redact would send the text off the Mac unredacted and Transcribe, Embed, Describe Image and
+    /// the like would do none of their work. Mirrors
     /// `runAppleFoundationFrame`'s shape; the frame-vs-plain branch mirrors `runModel`'s own
     /// (a provider manifest's `tasks` list is advisory for the picker, same as AFM's, not a
     /// hard per-task allow-list at dispatch time — `44-FrontierEscalate.cat`'s own `Answer`
@@ -1200,6 +1210,10 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// `tasks: ["Generate", "Decide"]` doesn't list `Answer`, and the row still runs).
     private func runProviderFrame(_ desc: TaskDescriptor, row: Row, inputs: [Asset],
                                   path: String, ref: ProviderModelRef) async throws -> Asset {
+        // SPEC-Q268: before the readiness check, so no key is asked for a task that can't run, and before any prompt is built.
+        guard desc.refKind == .frame || desc.refName == "engines.llm.generate" else {
+            throw FlowError.stageFailure(row: path, message: Self.providerTaskRefusal(ref, task: desc.name))
+        }
         guard case .ready = ref.readiness else {
             throw FlowError.stageFailure(row: path, message: Self.providerUnreadyMessage(ref))
         }
