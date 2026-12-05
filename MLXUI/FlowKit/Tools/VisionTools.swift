@@ -60,7 +60,7 @@ nonisolated struct DetectEdgesTool: AssetStage {
         }
         try data.write(to: url)
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(url, from: input)])
     }
 
     /// Grayscale 0…1 pixels (H×W).
@@ -205,7 +205,7 @@ nonisolated struct DetectPoseTool: AssetStage {
         }
         try data.write(to: url)
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(url, from: input)])
     }
 
     /// Render one person's COCO-18 keypoints as OpenPose's stick figure on black.

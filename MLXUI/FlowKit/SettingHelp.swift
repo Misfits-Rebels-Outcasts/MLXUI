@@ -996,8 +996,8 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(edgeFile, 27, "to"),
                      ReadSite(file: edgeFile, line: 33, token: "staticPathProblem(to)"),
                      ReadSite(file: edgeFile, line: 41, token: "raw.hasPrefix(\"~\")"),
-                     ReadSite(file: saveCopyFile, line: 43, token: "workspace.resolve(rawPath"),
-                     ReadSite(file: saveCopyFile, line: 55, token: "moveToTrash(dest)")])
+                     ReadSite(file: saveCopyFile, line: 45, token: "workspace.resolve(rawPath"),
+                     ReadSite(file: saveCopyFile, line: 57, token: "moveToTrash(dest)")])
     }
 
     static var readBarcodeType: SettingHelp {
@@ -1074,8 +1074,8 @@ nonisolated private extension SettingHelpCatalog {
         + "gives a PNG, without a message."
 
     static var imageSaveSites: [ReadSite] {
-        [ReadSite(file: imageFile, line: 40, token: "== \"jpeg\""),
-         ReadSite(file: imageFile, line: 40, token: ".lowercased()")]
+        [ReadSite(file: imageFile, line: 41, token: "== \"jpeg\""),
+         ReadSite(file: imageFile, line: 41, token: ".lowercased()")]
     }
 
     static var resizeMax: SettingHelp {
@@ -1089,9 +1089,9 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: the size doesn't change."),
             examples: ["1024", "640"],
             knownIssues: [],
-            readAt: [read(imageFile, 78, "max"),
-                     ReadSite(file: imageFile, line: 81, token: "Int(maxRaw)"),
-                     ReadSite(file: imageFile, line: 60, token: "CGFloat(maxDim) / h, 1)")])
+            readAt: [read(imageFile, 112, "max"),
+                     ReadSite(file: imageFile, line: 115, token: "Int(maxRaw)"),
+                     ReadSite(file: imageFile, line: 94, token: "CGFloat(maxDim) / h, 1)")])
     }
 
     static var resizeFormat: SettingHelp {
@@ -1104,7 +1104,7 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "ImageTools.defaultFormat"),
             examples: ["jpeg", "png"],
             knownIssues: [],
-            readAt: [read(imageFile, 86, "format")] + imageSaveSites)
+            readAt: [read(imageFile, 120, "format")] + imageSaveSites)
     }
 
     static var cropBox: SettingHelp {
@@ -1120,10 +1120,10 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["0,0,800,600", "100, 50, 700, 450"],
             knownIssues: ["Written by hand in Raw settings with spaces and no quotes, as in `box=0, 0, 800, 600`, the "
                             + "box is refused: put quotes around it."],
-            readAt: [read(imageFile, 107, "box"),
-                     ReadSite(file: imageFile, line: 108, token: "split(separator: \",\")"),
-                     ReadSite(file: imageFile, line: 116, token: "cg.cropping(to:"),
-                     ReadSite(file: imageFile, line: 118, token: "box is outside the image")])
+            readAt: [read(imageFile, 141, "box"),
+                     ReadSite(file: imageFile, line: 142, token: "split(separator: \",\")"),
+                     ReadSite(file: imageFile, line: 150, token: "cg.cropping(to:"),
+                     ReadSite(file: imageFile, line: 152, token: "box is outside the image")])
     }
 
     static var convertFormat: SettingHelp {
@@ -1136,8 +1136,8 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["jpeg", "png"],
             knownIssues: ["With no format, the message says `Convert is missing its file content`, which doesn't name "
                             + "the setting."],
-            readAt: [read(imageFile, 140, "format"),
-                     ReadSite(file: imageFile, line: 142, token: "missingInlineValue")] + imageSaveSites)
+            readAt: [read(imageFile, 174, "format"),
+                     ReadSite(file: imageFile, line: 176, token: "missingInlineValue")] + imageSaveSites)
     }
 
     static var watermarkAsset: SettingHelp {
@@ -1150,15 +1150,15 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: with no file, the row refuses to run."),
             examples: ["logo.png", "bilder/stempel.png"],
             knownIssues: [],
-            readAt: [read(imageFile, 166, "asset"),
-                     ReadSite(file: imageFile, line: 170, token: "workspace.resolve(markSetting"),
-                     ReadSite(file: imageFile, line: 177, token: "margin: 10"),
-                     ReadSite(file: imageFile, line: 185, token: "ctx.draw(mark")])
+            readAt: [read(imageFile, 200, "asset"),
+                     ReadSite(file: imageFile, line: 204, token: "workspace.resolve(markSetting"),
+                     ReadSite(file: imageFile, line: 211, token: "margin: 10"),
+                     ReadSite(file: imageFile, line: 219, token: "ctx.draw(mark")])
     }
 
     static var positionSites: [ReadSite] {
-        [ReadSite(file: imageFile, line: 200, token: "case \"top-left\""),
-         ReadSite(file: imageFile, line: 204, token: "default:")]
+        [ReadSite(file: imageFile, line: 234, token: "case \"top-left\""),
+         ReadSite(file: imageFile, line: 238, token: "default:")]
     }
 
     static let positionFormat = "`top-left`, `top-right`, `bottom-left`, `bottom-right` or `center`, in lower case; "
@@ -1176,7 +1176,7 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "WatermarkTool.defaultPosition"),
             examples: ["bottom-left", "center"],
             knownIssues: ["Top and bottom are swapped: for a stamp at the top, choose a `bottom-` position."],
-            readAt: [read(imageFile, 171, "position")] + positionSites)
+            readAt: [read(imageFile, 205, "position")] + positionSites)
     }
 
     static let noOverlay = "The row draws no text: the picture comes out looking as it went in."
@@ -1193,8 +1193,8 @@ nonisolated private extension SettingHelpCatalog {
                           "With no text, the message says `Overlay Text is missing its text content`, which doesn't "
                             + "name the setting.",
                           typedEscape],
-            readAt: [read(imageFile, 222, "text"),
-                     ReadSite(file: imageFile, line: 243, token: ".draw(at: xy"),
+            readAt: [read(imageFile, 256, "text"),
+                     ReadSite(file: imageFile, line: 277, token: ".draw(at: xy"),
                      ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
     }
 
@@ -1209,8 +1209,8 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "WatermarkTool.defaultPosition"),
             examples: ["bottom-left", "center"],
             knownIssues: [noOverlay],
-            readAt: [read(imageFile, 226, "position"),
-                     ReadSite(file: imageFile, line: 243, token: ".draw(at: xy")] + positionSites)
+            readAt: [read(imageFile, 260, "position"),
+                     ReadSite(file: imageFile, line: 277, token: ".draw(at: xy")] + positionSites)
     }
 
     static let sheetOrder = "Rows fill from the bottom up: the first picture is at the bottom left of the sheet."
@@ -1227,9 +1227,9 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "ContactSheetTool.defaultCols"),
             examples: ["3", "6"],
             knownIssues: [sheetOrder, sheetLabels],
-            readAt: [read(imageFile, 271, "cols"),
-                     ReadSite(file: imageFile, line: 294, token: "CGFloat(row) * cellH"),
-                     ReadSite(file: imageFile, line: 300, token: "text.draw(at:")])
+            readAt: [read(imageFile, 305, "cols"),
+                     ReadSite(file: imageFile, line: 328, token: "CGFloat(row) * cellH"),
+                     ReadSite(file: imageFile, line: 334, token: "text.draw(at:")])
     }
 
     static var contactSheetSize: SettingHelp {
@@ -1244,9 +1244,9 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "ContactSheetTool.defaultSize"),
             examples: ["128", "512"],
             knownIssues: [sheetLabels],
-            readAt: [read(imageFile, 272, "size"),
-                     ReadSite(file: imageFile, line: 275, token: "max: size"),
-                     ReadSite(file: imageFile, line: 300, token: "text.draw(at:")])
+            readAt: [read(imageFile, 306, "size"),
+                     ReadSite(file: imageFile, line: 309, token: "max: size"),
+                     ReadSite(file: imageFile, line: 334, token: "text.draw(at:")])
     }
 
     static let timeFormat = "Seconds, such as `1.5`, or `minutes:seconds` or `hours:minutes:seconds`, such as `0:30` "
@@ -1513,8 +1513,8 @@ nonisolated private extension SettingHelpCatalog {
             knownIssues: [folderBox,
                           "This row ignores `path=`. When the settings hold `path=`, the Folder box changes it, and "
                             + "the row still doesn't read it."],
-            readAt: [read(saveCopyFile, 110, "folder"),
-                     ReadSite(file: saveCopyFile, line: 112, token: "workspace.resolve(folderRaw"),
+            readAt: [read(saveCopyFile, 112, "folder"),
+                     ReadSite(file: saveCopyFile, line: 114, token: "workspace.resolve(folderRaw"),
                      ReadSite(file: "Views/Flows/FlowRowInspectorView.swift", line: 626, token: "model.setPath"),
                      ReadSite(file: editorFile, line: 187, token: "static func replacePath")])
     }
@@ -1524,7 +1524,9 @@ nonisolated private extension SettingHelpCatalog {
             key: "naming",
             summary: "The file name each saved picture gets.",
             howTheRowUsesIt: "In the name, `{n}` becomes the picture's number, starting at `1`, `{ext}` its file type "
-                + "with the dot, such as `.png`, and `{name}` the name of the file it comes from, without the type. A "
+                + "when saved, with the dot, such as `.png` (a Convert to JPEG changes it to `.jpg`), and `{name}` the "
+                + "name of the photo it comes from, without the type, also after Resize, Watermark or another picture "
+                + "tool. A "
                 + "file already saved under that name is first moved to a `.trash` folder beside it. Before it saves "
                 + "anything, the row checks every name: if one is empty, `.` or `..`, or holds a `/`, the row refuses "
                 + "it, names it, and writes nothing.",
@@ -1534,12 +1536,15 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["foto_{n}{ext}", "Bild-{n}{ext}"],
             knownIssues: ["Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in "
                             + "the folder; the others end up in `.trash`.",
-                          typedEscape],
-            readAt: [read(saveCopyFile, 111, "naming"),
-                     ReadSite(file: saveCopyFile, line: 118, token: "isPlainFileName(name)"),
-                     ReadSite(file: saveCopyFile, line: 152, token: "\"{n}\""),
-                     ReadSite(file: saveCopyFile, line: 136, token: "appendingPathComponent(name)"),
-                     ReadSite(file: saveCopyFile, line: 140, token: "moveToTrash(dest)"),
+                          typedEscape,
+                          "Two photos with exactly the same content but different file names get the first one's "
+                            + "name. Without `{n}` in the name, only one stays in the folder and the other goes to "
+                            + "`.trash`."],
+            readAt: [read(saveCopyFile, 113, "naming"),
+                     ReadSite(file: saveCopyFile, line: 120, token: "isPlainFileName(name)"),
+                     ReadSite(file: saveCopyFile, line: 169, token: "\"{n}\""),
+                     ReadSite(file: saveCopyFile, line: 138, token: "appendingPathComponent(name)"),
+                     ReadSite(file: saveCopyFile, line: 142, token: "moveToTrash(dest)"),
                      ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
     }
 }
