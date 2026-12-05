@@ -32,6 +32,16 @@ struct InstallManagerRepoReadPathTests {
     private func simulateInstalled(_ hfModelId: String, in store: ModelStore) throws {
         let dir = store.directory(forHFModelID: hfModelId)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        // The installed-state reader checks the layout for pinned multi-component installs.
+        // Sparse files model the verified sizes without storing or hashing model weights.
+        for component in ModelFileSelector.pinnedComponents(for: hfModelId) ?? [] {
+            let file = dir.appendingPathComponent(component.path)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: file)
+            let handle = try FileHandle(forWritingTo: file)
+            defer { try? handle.close() }
+            try handle.truncate(atOffset: UInt64(component.bytes))
+        }
         FileManager.default.createFile(
             atPath: store.installedMarker(forHFModelID: hfModelId).path, contents: nil)
     }
