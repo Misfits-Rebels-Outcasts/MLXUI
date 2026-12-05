@@ -1537,9 +1537,10 @@ nonisolated private extension SettingHelpCatalog {
             knownIssues: ["Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in "
                             + "the folder; the others end up in `.trash`.",
                           typedEscape,
-                          "Two photos with exactly the same content but different file names get the first one's "
-                            + "name. Without `{n}` in the name, only one stays in the folder and the other goes to "
-                            + "`.trash`."],
+                          "If two photos have exactly the same content but different file names, and a step such as "
+                            + "Resize or Watermark runs on them before Save Images, both come out with the first "
+                            + "one's name. Without `{n}` in the name, only one stays in the folder and the other "
+                            + "goes to `.trash`."],
             readAt: [read(saveCopyFile, 113, "naming"),
                      ReadSite(file: saveCopyFile, line: 120, token: "isPlainFileName(name)"),
                      ReadSite(file: saveCopyFile, line: 169, token: "\"{n}\""),

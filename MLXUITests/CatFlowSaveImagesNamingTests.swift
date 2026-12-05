@@ -209,7 +209,8 @@ struct CatFlowSaveImagesNamingTests {
                 + "folder; the others end up in `.trash`.")
         #expect(help.knownIssues[1].hasPrefix("A `\\n` or `\\t` typed"))
         #expect(help.knownIssues[2]
-                == "Two photos with exactly the same content but different file names get the first one's name. "
-                + "Without `{n}` in the name, only one stays in the folder and the other goes to `.trash`.")
+                == "If two photos have exactly the same content but different file names, and a step such as Resize "
+                + "or Watermark runs on them before Save Images, both come out with the first one's name. Without "
+                + "`{n}` in the name, only one stays in the folder and the other goes to `.trash`.")
     }
 }
