@@ -1433,7 +1433,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         try sql(db, "CREATE TABLE \"order\"(id INTEGER)")
         let unread = failure { _ = try read("wort.db; table=order", in: ws) }
         #expect(unread == "Row Store Read failed: couldn't read table 'order'")
-        // `try! prepare` on this statement is what closes the app on a write.
+        // A write whose INSERT is refused here now fails the row (FX-3); `CatFlowStoreWriteFailureTests` runs it.
         #expect(refused(db, "INSERT INTO order (id) VALUES (?)"))
     }
 
@@ -1515,15 +1515,16 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(try read("\(store); table=bestand", in: ws).column("id") == ["1", "2", "3", "9", "1"])
     }
 
-    /// The last record isn't replaced here: the index it then reads is past the end, which would close the test host.
-    @Test func replaceInAJSONFileOverwritesTheRecordAfterTheMatch() throws {
+    // FX-3 (SH-F22): this pinned `replace` writing over the record after the match; the new record now goes at the end.
+    // `CatFlowStoreWriteFailureTests` covers the first, a middle and the last record.
+    @Test func replaceInAJSONFileMovesTheRecordToTheEnd() throws {
         let (ws, dir) = try workspace()
         try put("lager.json", Self.stock, in: dir)
         try write(["id", "stadt"], [[1, "Ulm"]], "lager.json; table=bestand; mode=replace; key=id", in: ws)
         let after = try read("lager.json; table=bestand", in: ws)
-        #expect(after.column("id") == ["1", "3"], "record 2 is gone: \(after)")
-        #expect(after.column("stadt") == ["Ulm", "Trier"])
-        #expect(after.column("menge") == ["12", "20"], "the new record keeps record 2's other values")
+        #expect(after.column("id") == ["2", "3", "1"], "record 1 is gone from the front: \(after)")
+        #expect(after.column("stadt") == ["Bonn", "Trier", "Ulm"])
+        #expect(after.column("menge").prefix(2) == ["12", "20"], "the others keep their values")
     }
 
     @Test func replaceInASQLiteFileSwapsTheWholeRow() throws {

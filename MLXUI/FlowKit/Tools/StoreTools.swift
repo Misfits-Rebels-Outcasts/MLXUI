@@ -231,7 +231,7 @@ nonisolated enum StoreTool {
         }
         defer { sqlite3_close(db) }
 
-        let tableExists = try! prepare(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", table)
+        let tableExists = try prepare(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", table)
         let exists = sqlite3_step(tableExists) == SQLITE_ROW
         sqlite3_finalize(tableExists)
         guard exists else {
@@ -245,7 +245,7 @@ nonisolated enum StoreTool {
         if mode == "insert" {
             let sql = "INSERT INTO \(table) (\(colList)) VALUES (\(placeholders))"
             for row in rows {
-                let stmt = try! prepare(db, sql)
+                let stmt = try prepareInTransaction(db, sql)
                 bindRow(stmt, row)
                 if sqlite3_step(stmt) != SQLITE_DONE {
                     rollback(db); sqlite3_finalize(stmt)
@@ -264,7 +264,7 @@ nonisolated enum StoreTool {
                     deleteRow(db, table: table, key: key!, keyValue: keyValue)
                 }
                 if matched && mode != "replace" {
-                    let stmt = try! prepare(db, "UPDATE \(table) SET \(setClause) WHERE \(key!) = ?")
+                    let stmt = try prepareInTransaction(db, "UPDATE \(table) SET \(setClause) WHERE \(key!) = ?")
                     for (i, offset) in nonKeyOffsets.enumerated() {
                         bindCell(stmt, Int32(i + 1), row[offset])
                     }
@@ -275,7 +275,7 @@ nonisolated enum StoreTool {
                     }
                     sqlite3_finalize(stmt)
                 } else {
-                    let stmt = try! prepare(db, "INSERT INTO \(table) (\(colList)) VALUES (\(placeholders))")
+                    let stmt = try prepareInTransaction(db, "INSERT INTO \(table) (\(colList)) VALUES (\(placeholders))")
                     bindRow(stmt, row)
                     if sqlite3_step(stmt) != SQLITE_DONE {
                         rollback(db); sqlite3_finalize(stmt)
@@ -286,6 +286,16 @@ nonisolated enum StoreTool {
             }
         }
         sqlite3_exec(db, "COMMIT", nil, nil, nil)
+    }
+
+    /// SH-F23: a statement the store can't take fails the row, and the open transaction is rolled back first.
+    private static func prepareInTransaction(_ db: OpaquePointer, _ sql: String) throws -> OpaquePointer {
+        do {
+            return try prepare(db, sql)
+        } catch {
+            rollback(db)
+            throw error
+        }
     }
 
     private static func prepare(_ db: OpaquePointer, _ sql: String, _ bind: String? = nil) throws -> OpaquePointer {
@@ -354,9 +364,11 @@ nonisolated enum StoreTool {
         for row in rows {
             let keyValue = row[keyIdx]
             let newRecord = Dictionary(uniqueKeysWithValues: zip(columns, row.map { $0 ?? NSNull() }))
-            let matchPos = existing.firstIndex { "\($0[key!] ?? "")" == "\(keyValue ?? "")" }
-                if let matchPos, mode == "replace" {
-                    existing.remove(at: matchPos)
+            var matchPos = existing.firstIndex { "\($0[key!] ?? "")" == "\(keyValue ?? "")" }
+                if let position = matchPos, mode == "replace" {
+                    existing.remove(at: position)
+                    // SH-F22: the new record goes at the end, as in store.py:253-257.
+                    matchPos = nil
                 }
                 if let matchPos {
                     var merged = existing[matchPos]

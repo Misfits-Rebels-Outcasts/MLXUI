@@ -1653,7 +1653,8 @@ nonisolated private extension SettingHelpCatalog {
 
     static let storeKinds = "A name ending in `.json` is read as a JSON file, any other as a SQLite database."
 
-    static let notADatabase = "A file that is not a SQLite database and doesn't end in `.json` closes the app."
+    static let notADatabase = "A file that is not a SQLite database and doesn't end in `.json` fails the row with "
+        + "\"couldn't prepare SQL\"; the file is left as it was."
 
     static func storePath(_ task: String) -> SettingHelp {
         let writes = task == "Store Write"
@@ -1674,7 +1675,7 @@ nonisolated private extension SettingHelpCatalog {
                      ReadSite(file: storeFile, line: 25, token: "first.kind == .file"),
                      ReadSite(file: storeFile, line: 47, token: "== \"json\"")]
                 + (writes ? [ReadSite(file: storeFile, line: 207, token: "snapshotToTrash(path: path"),
-                             ReadSite(file: storeFile, line: 234, token: "try! prepare(db")] : []))
+                             ReadSite(file: storeFile, line: 234, token: "try prepare(db")] : []))
     }
 
     static func storeTable(_ task: String) -> SettingHelp {
@@ -1690,12 +1691,12 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: with no table, the row refuses to run."),
             examples: ["bestand", "kunden"],
             knownIssues: writes
-                ? ["In a SQLite file, a table named like an SQL word, such as `order`, closes the app when a row is "
-                    + "inserted."]
+                ? ["In a SQLite file, a table named like an SQL word, such as `order`, can't be written: the row fails "
+                    + "with \"couldn't prepare SQL\" and the file keeps its rows."]
                 : ["In a SQLite file, a table named like an SQL word, such as `order`, can't be read."],
             readAt: [read(storeFile, 37, "table"),
                      ReadSite(file: storeFile, line: 38, token: "identifierRegex.fullMatch(table)"),
-                     writes ? ReadSite(file: storeFile, line: 248, token: "try! prepare(db, sql)")
+                     writes ? ReadSite(file: storeFile, line: 248, token: "prepareInTransaction(db, sql)")
                             : ReadSite(file: storeFile, line: 75, token: "SELECT * FROM")])
     }
 
@@ -1729,20 +1730,21 @@ nonisolated private extension SettingHelpCatalog {
             key: "mode",
             summary: "How the input rows are written into the table.",
             howTheRowUsesIt: "`insert` adds every input row. `upsert` changes the stored row whose `key` column "
-                + "matches, keeping its other columns, and adds the row when none matches. `replace` is meant to swap "
-                + "the whole matching row for the new one.",
+                + "matches, keeping its other columns, and adds the row when none matches. `replace` swaps the whole "
+                + "matching row for the new one: in a JSON file the matching record is removed and the new one is "
+                + "added at the end of the table, in a SQLite file the row is deleted and the new one inserted. "
+                + "When the store can't take a write, such as an input column the table doesn't have, the row fails "
+                + "with \"couldn't prepare SQL\" and the file keeps the rows it had.",
             format: "\(codeList(StoreTool.writeModes)), in lower case; anything else is refused.",
             defaultValue: .constant(text: "`\(StoreTool.defaultWriteMode)`", symbol: "StoreTool.defaultWriteMode"),
             examples: ["insert", "upsert"],
-            knownIssues: ["In a JSON file, `replace` removes the matching record and then writes over the record after "
-                            + "it, whose data is lost. When the match is the last record, the app closes.",
-                          "In a SQLite file, an input column the table doesn't have closes the app."],
+            knownIssues: [],
             readAt: [read(storeFile, 195, "mode"),
                      ReadSite(file: storeFile, line: 196, token: "writeModes.contains(mode)"),
                      ReadSite(file: storeFile, line: 264, token: "deleteRow(db"),
-                     ReadSite(file: storeFile, line: 359, token: "existing.remove(at: matchPos)"),
-                     ReadSite(file: storeFile, line: 362, token: "existing[matchPos]"),
-                     ReadSite(file: storeFile, line: 248, token: "try! prepare(db, sql)")])
+                     ReadSite(file: storeFile, line: 369, token: "existing.remove(at: position)"),
+                     ReadSite(file: storeFile, line: 371, token: "matchPos = nil"),
+                     ReadSite(file: storeFile, line: 248, token: "prepareInTransaction(db, sql)")])
     }
 
     static var storeWriteKey: SettingHelp {
@@ -1750,16 +1752,17 @@ nonisolated private extension SettingHelpCatalog {
             key: "key",
             summary: "The column that tells which stored row an input row belongs to.",
             howTheRowUsesIt: "`upsert` and `replace` look for the stored row whose value in this column equals the "
-                + "input row's. `insert` doesn't use it, but still refuses a column that isn't in the input table.",
+                + "input row's. `insert` doesn't use it, but still refuses a column that isn't in the input table. "
+                + "In a SQLite file, an `upsert` whose input table holds only the key column fails the row with "
+                + "\"couldn't prepare SQL\" when a row matches, and the file keeps the rows it had.",
             format: "One column name, exactly as in the input table.",
             defaultValue: .none("None: `upsert` and `replace` refuse to run without it."),
             examples: ["id", "artikelnummer"],
-            knownIssues: ["In a SQLite file, an `upsert` whose input table holds only the key column closes the app "
-                            + "when a row matches."],
+            knownIssues: [],
             readAt: [read(storeFile, 199, "key"),
                      ReadSite(file: storeFile, line: 200, token: "mode != \"insert\""),
                      ReadSite(file: storeFile, line: 203, token: "columns.contains(key)"),
-                     ReadSite(file: storeFile, line: 267, token: "try! prepare(db")])
+                     ReadSite(file: storeFile, line: 267, token: "prepareInTransaction(db, \"UPDATE")])
     }
 }
 
