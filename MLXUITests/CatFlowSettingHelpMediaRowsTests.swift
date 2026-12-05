@@ -788,11 +788,11 @@ struct CatFlowSettingHelpMediaRowsTests {
         ("FlowKit/Tools/CalcTools.swift", 329, "let stepRaw = s.value(for: \"step\") ?? Self.defaultStep"),
         ("FlowKit/FlowValidator.swift", 2140, "let stepRaw = s.get(\"step\") ?? RangeTool.defaultStep"),
         ("FlowKit/Tools/CalcTools.swift", 423, "let kind = s.value(for: \"kind\") ?? Self.defaultKind"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 239, "let embedder = s.value(for: \"embedder\") ?? Self.autoEmbedder(inputs[1].items) ?? Self.fallbackEmbedder"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 240,
+        ("FlowKit/Tools/IndexStoreTools.swift", 241, "let embedder = s.value(for: \"embedder\") ?? Self.autoEmbedder(inputs[1].items) ?? Self.fallbackEmbedder"),
+        ("FlowKit/Tools/IndexStoreTools.swift", 242,
          "let normalization = s.value(for: \"normalization\") ?? Self.defaultNormalization"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 325, "topK = Self.defaultTopK"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 394, "topK = Self.defaultTopK"),
+        ("FlowKit/Tools/IndexStoreTools.swift", 327, "topK = Self.defaultTopK"),
+        ("FlowKit/Tools/IndexStoreTools.swift", 396, "topK = Self.defaultTopK"),
         ("FlowKit/Tools/StoreTools.swift", 195,
          "let mode = s.value(for: \"mode\", default: Self.defaultWriteMode) ?? Self.defaultWriteMode"),
         ("Views/Flows/FlowArmSession.swift", 261, "_settleSeconds = settings.value(for: \"settle\").flatMap { durationSeconds($0) } ?? Self.defaultSettleSeconds"),
@@ -1295,22 +1295,29 @@ struct CatFlowSettingHelpMediaRowsTests {
 
     // MARK: - 3: what the help claims — indexes
 
-    @Test func storeIndexMovesWhatIsThereToTrashAndReadsABareName() async throws {
+    // FX-2 (SH-F21): the two probes below pinned that any folder at `name` was moved into `.trash`; the row now refuses
+    // a folder that isn't an index. `CatFlowStoreIndexReplaceTests` covers the refusal in full.
+
+    @Test func storeIndexRefusesADocumentsFolderReplacesAnIndexAndReadsABareName() async throws {
         let (ws, dir) = try workspace()
         try put("docs/brief.txt", in: dir)
-        _ = try await index(["a"], [[1, 0]], "docs", in: ws)
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("docs/brief.txt").path))
-        #expect(tree(dir).contains { $0.hasPrefix(".trash/docs.") && $0.hasSuffix("/brief.txt") }, "\(tree(dir))")
+        let refused = await failure { _ = try await index(["a"], [[1, 0]], "docs", in: ws) }
+        #expect(refused.contains("name setting is malformed"), "\(refused)")
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("docs/brief.txt").path))
+        _ = try await index(["a"], [[1, 0]], "wissen", in: ws)
+        _ = try await index(["b"], [[1, 0]], "wissen", in: ws)
+        #expect(tree(dir).contains { $0.hasPrefix(".trash/wissen.") && $0.hasSuffix("/manifest.json") }, "\(tree(dir))")
         let none = await failure { _ = try await index(["a"], [[1, 0]], "", in: ws) }
         #expect(none != "no error")
     }
 
-    @Test func theNameDotMovesTheFlowsOwnFolder() async throws {
+    @Test func theNameDotIsRefusedAndTheFlowsOwnFolderStays() async throws {
         let (ws, dir) = try workspace()
         try put("flow.cat", "behalten", in: dir)
-        _ = try await index(["a"], [[1, 0]], ".", in: ws)
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("flow.cat").path), "\(tree(dir))")
-        #expect(tree(ws.root).contains { $0.hasPrefix(".trash/") && $0.hasSuffix("/flow.cat") }, "\(tree(ws.root))")
+        let refused = await failure { _ = try await index(["a"], [[1, 0]], ".", in: ws) }
+        #expect(refused.contains("name setting is malformed"), "\(refused)")
+        #expect(try String(contentsOf: dir.appendingPathComponent("flow.cat"), encoding: .utf8) == "behalten")
+        #expect(!tree(ws.root).contains { $0.contains(".trash") }, "\(tree(ws.root))")
     }
 
     @Test func theEmbedderLabelDefaultsToTheSidecarThenUnknownAndRetrieveIgnoresIt() async throws {

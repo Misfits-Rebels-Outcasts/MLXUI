@@ -227,6 +227,8 @@ nonisolated struct StoreIndexTool {
             throw FlowError.missingInlineValue(row: "Store Index", kind: .file)
         }
         let dir = try workspace.resolve(name, flowID: flowID)
+        // SPEC-Q266: only an index, an empty folder or a file may be replaced.
+        try Self.refuseToReplace(dir, named: name, flowDirectory: workspace.directory(for: flowID))
         let fm = FileManager.default
         // FIX-11: an overwrite moves the old index to trash, never deletes (Spec §14.1).
         try FlowParity.moveToTrash(dir)
@@ -464,27 +466,58 @@ nonisolated extension StoreIndexTool {
 // MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
 
 nonisolated extension StoreIndexTool {
-    /// `name` IndexStoreTools.swift:226, `embedder` :239, `normalization` :240.
+    /// `name` IndexStoreTools.swift:226, `embedder` :241, `normalization` :242.
     static let settingKeys = ["name", "embedder", "normalization"]
 
-    /// SH-3 (SH-Q10): the label when neither the row nor a sidecar names an embedder, read at :239.
+    /// SH-3 (SH-Q10): the label when neither the row nor a sidecar names an embedder, read at :241.
     static let fallbackEmbedder = "unknown"
-    /// `normalization` when it is absent, read at :240.
+    /// `normalization` when it is absent, read at :242.
     static let defaultNormalization = "none"
 }
 
 nonisolated extension RetrieveTool {
-    /// `top_k` IndexStoreTools.swift:319, `min_score` :328. The query is the bound vector input.
+    /// `top_k` IndexStoreTools.swift:321, `min_score` :330. The query is the bound vector input.
     static let settingKeys = ["top_k", "min_score"]
 
-    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :325.
+    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :327.
     static let defaultTopK = 5
 }
 
 nonisolated extension KeywordSearchTool {
-    /// `top_k` IndexStoreTools.swift:388.
+    /// `top_k` IndexStoreTools.swift:390.
     static let settingKeys = ["top_k"]
 
-    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :394.
+    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :396.
     static let defaultTopK = 5
+}
+
+// MARK: - What Store Index may replace
+
+nonisolated private extension StoreIndexTool {
+    /// Refuse a `name` whose folder is the flow's own, or one that isn't an index: no `manifest.json`, and something in it
+    /// besides hidden files (a hidden folder counts). Nothing there, a file, an empty folder and an index all pass.
+    static func refuseToReplace(_ dir: URL, named name: String, flowDirectory: URL) throws {
+        // Where the path lands, with any `.` / `..` and symlink worked out.
+        let target = dir.standardizedFileURL.resolvingSymlinksInPath()
+        let isFlowDirectory = target.path == flowDirectory.standardizedFileURL.resolvingSymlinksInPath().path
+        if isFlowDirectory || isFolderThatIsNotAnIndex(target) {
+            throw FlowError.invalidSettings(
+                row: "Store Index", setting: "name",
+                detail: "\"\(name)\" would replace a folder that isn't an index: pick a new name such as `wissen.index`")
+        }
+    }
+
+    static func isFolderThatIsNotAnIndex(_ url: URL) -> Bool {
+        let fm = FileManager.default
+        var isDirectory: ObjCBool = false
+        guard fm.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue,
+              !fm.fileExists(atPath: url.appendingPathComponent("manifest.json").path) else { return false }
+        // A folder that can't be listed isn't known to be empty.
+        guard let names = try? fm.contentsOfDirectory(atPath: url.path) else { return true }
+        return !names.allSatisfy { entry in
+            var isFolder: ObjCBool = false
+            _ = fm.fileExists(atPath: url.appendingPathComponent(entry).path, isDirectory: &isFolder)
+            return entry.unicodeScalars.first == "." && !isFolder.boolValue
+        }
+    }
 }

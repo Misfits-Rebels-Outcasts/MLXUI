@@ -1554,16 +1554,18 @@ nonisolated private extension SettingHelpCatalog {
         SettingHelp(
             key: "name",
             summary: "The folder the search index is saved in.",
-            howTheRowUsesIt: "The row writes the index into this folder inside the flow's folder. Whatever is already "
-                + "there is first moved to a `.trash` folder beside it. " + orBare,
+            howTheRowUsesIt: "The row writes the index into this folder inside the flow's folder. An older index, an "
+                + "empty folder or a file already there is first moved to a `.trash` folder beside it. The row refuses "
+                + "a name that means the flow's own folder, such as `.`, or a folder that isn't an index, meaning one "
+                + "with no `manifest.json` that holds more than hidden files; it then changes nothing. " + orBare,
             format: "A path inside the flow's folder, such as `wissen.index`.",
             defaultValue: .none("None: with no name, the row refuses to run."),
             examples: ["wissen.index", "archiv/dokumente.index"],
-            knownIssues: ["Naming a folder that exists, such as the one that holds your documents, moves that whole "
-                            + "folder into `.trash`. The name `.` means the flow's own folder, with the flow in it."],
+            knownIssues: [],
             readAt: [read(indexFile, 226, "name"),
                      ReadSite(file: indexFile, line: 229, token: "workspace.resolve(name"),
-                     ReadSite(file: indexFile, line: 232, token: "moveToTrash(dir)")])
+                     ReadSite(file: indexFile, line: 231, token: "refuseToReplace(dir"),
+                     ReadSite(file: indexFile, line: 234, token: "moveToTrash(dir)")])
     }
 
     static let manifestQuote = "A value with a `\"` in it makes the file `manifest.json` unreadable, and with it the "
@@ -1583,9 +1585,9 @@ nonisolated private extension SettingHelpCatalog {
                 symbol: "StoreIndexTool.fallbackEmbedder"),
             examples: ["BGE-M3", "Qwen3 Embedding"],
             knownIssues: [manifestQuote],
-            readAt: [read(indexFile, 239, "embedder"),
+            readAt: [read(indexFile, 241, "embedder"),
                      ReadSite(file: indexFile, line: 102, token: "\\(embedder)"),
-                     ReadSite(file: indexFile, line: 308, token: "query.count == manifest.dims")])
+                     ReadSite(file: indexFile, line: 310, token: "query.count == manifest.dims")])
     }
 
     static var storeIndexNormalization: SettingHelp {
@@ -1599,9 +1601,9 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "StoreIndexTool.defaultNormalization"),
             examples: ["l2", "none"],
             knownIssues: [manifestQuote],
-            readAt: [read(indexFile, 240, "normalization"),
+            readAt: [read(indexFile, 242, "normalization"),
                      ReadSite(file: indexFile, line: 104, token: "\\(normalization)"),
-                     ReadSite(file: indexFile, line: 337, token: "cosineScores(vectors:")])
+                     ReadSite(file: indexFile, line: 339, token: "cosineScores(vectors:")])
     }
 
     static var retrieveTopK: SettingHelp {
@@ -1615,8 +1617,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "\(RetrieveTool.defaultTopK) passages", symbol: "RetrieveTool.defaultTopK"),
             examples: ["3", "10"],
             knownIssues: [],
-            readAt: [read(indexFile, 319, "top_k"),
-                     ReadSite(file: indexFile, line: 347, token: "results.count >= topK")])
+            readAt: [read(indexFile, 321, "top_k"),
+                     ReadSite(file: indexFile, line: 349, token: "results.count >= topK")])
     }
 
     static var retrieveMinScore: SettingHelp {
@@ -1629,8 +1631,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: no passage is left out for its score."),
             examples: ["0.35", "0.5"],
             knownIssues: [],
-            readAt: [read(indexFile, 328, "min_score"),
-                     ReadSite(file: indexFile, line: 345, token: "< minScore")])
+            readAt: [read(indexFile, 330, "min_score"),
+                     ReadSite(file: indexFile, line: 347, token: "< minScore")])
     }
 
     static var keywordSearchTopK: SettingHelp {
@@ -1645,8 +1647,8 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "KeywordSearchTool.defaultTopK"),
             examples: ["3", "10"],
             knownIssues: ["A negative number, such as `-1`, closes the app."],
-            readAt: [read(indexFile, 388, "top_k"),
-                     ReadSite(file: indexFile, line: 402, token: "order.prefix(topK)")])
+            readAt: [read(indexFile, 390, "top_k"),
+                     ReadSite(file: indexFile, line: 404, token: "order.prefix(topK)")])
     }
 
     static let storeKinds = "A name ending in `.json` is read as a JSON file, any other as a SQLite database."
