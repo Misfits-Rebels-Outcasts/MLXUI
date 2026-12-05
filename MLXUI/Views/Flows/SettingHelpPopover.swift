@@ -53,6 +53,13 @@ struct SettingsHelpListPopover: View {
     /// Shown when there is no entry.
     let emptyMessage: String
     let onUse: ((_ key: String, _ example: String) -> Void)?
+    /// FX-7: the keys whose details are open; every entry starts collapsed. The chevron and the word "Details" both flip it.
+    @State private var expanded: Set<String> = []
+
+    private func isExpanded(_ key: String) -> Binding<Bool> {
+        Binding(get: { expanded.contains(key) },
+                set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } })
+    }
 
     var body: some View {
         SettingHelpScroll {
@@ -69,7 +76,7 @@ struct SettingsHelpListPopover: View {
                         .font(.caption.monospaced().weight(.semibold))
                         .textSelection(.enabled)
                     SettingHelpLine(entry.help.summary)
-                    DisclosureGroup {
+                    DisclosureGroup(isExpanded: isExpanded(entry.key)) {
                         SettingHelpDetail(help: entry.help, showsSummary: false,
                                           onUse: onUse.map { use in { use(entry.key, $0) } })
                             .padding(.top, 4)
@@ -77,6 +84,8 @@ struct SettingsHelpListPopover: View {
                         Text("Details")
                             .font(.caption)
                             .accessibilityLabel("Details for \(entry.key)")
+                            .contentShape(Rectangle())
+                            .onTapGesture { isExpanded(entry.key).wrappedValue.toggle() }
                     }
                 }
             }
