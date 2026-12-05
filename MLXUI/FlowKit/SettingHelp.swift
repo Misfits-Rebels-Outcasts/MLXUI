@@ -1536,7 +1536,10 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["foto_{n}{ext}", "Bild-{n}{ext}"],
             knownIssues: ["Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in "
                             + "the folder; the others end up in `.trash`.",
-                          typedEscape],
+                          typedEscape,
+                          "Two photos with exactly the same content but different file names get the first one's "
+                            + "name. Without `{n}` in the name, only one stays in the folder and the other goes to "
+                            + "`.trash`."],
             readAt: [read(saveCopyFile, 113, "naming"),
                      ReadSite(file: saveCopyFile, line: 120, token: "isPlainFileName(name)"),
                      ReadSite(file: saveCopyFile, line: 169, token: "\"{n}\""),
