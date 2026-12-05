@@ -391,6 +391,11 @@ nonisolated struct KeywordSearchTool {
             guard let v = Int(raw) else {
                 throw FlowError.invalidSettings(row: "Keyword Search", setting: "top_k", detail: "isn't an integer")
             }
+            // SPEC-Q267: `prefix` traps on a negative count; Python's `order[:top_k]` would silently drop items.
+            guard v >= 0 else {
+                throw FlowError.invalidSettings(row: "Keyword Search", setting: "top_k",
+                                                detail: "can't be negative: use 0 or more")
+            }
             topK = v
         } else {
             topK = Self.defaultTopK
@@ -487,7 +492,7 @@ nonisolated extension KeywordSearchTool {
     /// `top_k` IndexStoreTools.swift:390.
     static let settingKeys = ["top_k"]
 
-    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :396.
+    /// SH-3 (SH-Q10): `top_k` when it is absent, read at :401.
     static let defaultTopK = 5
 }
 

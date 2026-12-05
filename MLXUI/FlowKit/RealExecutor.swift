@@ -1465,6 +1465,10 @@ nonisolated struct RealExecutor: FlowExecutor {
             let topK = settings.value(for: "top_k")
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .flatMap(Int.init)
+            // SPEC-Q267: `prefix` traps on a negative count. A non-integer stays ignored (`nil`, keep all); `0` keeps nothing.
+            if let topK, topK < 0 {
+                throw FlowError.invalidSettings(row: path, setting: "top_k", detail: "can't be negative: use 0 or more")
+            }
             return StageConfig(query: query, topK: topK)
         }
         if desc.refName == "engines.llm.generate" {

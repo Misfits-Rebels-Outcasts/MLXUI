@@ -792,7 +792,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         ("FlowKit/Tools/IndexStoreTools.swift", 242,
          "let normalization = s.value(for: \"normalization\") ?? Self.defaultNormalization"),
         ("FlowKit/Tools/IndexStoreTools.swift", 327, "topK = Self.defaultTopK"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 396, "topK = Self.defaultTopK"),
+        ("FlowKit/Tools/IndexStoreTools.swift", 401, "topK = Self.defaultTopK"),
         ("FlowKit/Tools/StoreTools.swift", 195,
          "let mode = s.value(for: \"mode\", default: Self.defaultWriteMode) ?? Self.defaultWriteMode"),
         ("Views/Flows/FlowArmSession.swift", 261, "_settleSeconds = settings.value(for: \"settle\").flatMap { durationSeconds($0) } ?? Self.defaultSettleSeconds"),
@@ -1384,7 +1384,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(bad == "Retrieve's min_score setting is malformed — isn't a number, then run again.")
     }
 
-    /// A negative `top_k` is not run: `prefix` traps on it, which would close the test host.
+    /// A negative `top_k` is refused since FX-4 (`CatFlowNegativeTopKTests`); before that `prefix` trapped on it.
     @Test func keywordSearchGivesOnlyPassagesThatShareAWord() async throws {
         #expect(try await search("Katze", "").count == 5)
         #expect(try await search("Maus", "") == ["Maus"])

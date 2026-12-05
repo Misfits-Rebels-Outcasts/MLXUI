@@ -1641,14 +1641,15 @@ nonisolated private extension SettingHelpCatalog {
             summary: "How many passages the row gives back at most.",
             howTheRowUsesIt: "The passages of the index are ranked by how well their words match the query's. A "
                 + "passage that shares no word with the query is never given.",
-            format: "A whole number, `0` or more; `0` gives nothing, and anything that isn't a whole number is "
-                + "refused.",
+            format: "A whole number, `0` or more; `0` gives nothing, and anything that isn't a whole number, or is "
+                + "negative, is refused.",
             defaultValue: .constant(text: "\(KeywordSearchTool.defaultTopK) passages",
                                     symbol: "KeywordSearchTool.defaultTopK"),
             examples: ["3", "10"],
-            knownIssues: ["A negative number, such as `-1`, closes the app."],
+            knownIssues: [],
             readAt: [read(indexFile, 390, "top_k"),
-                     ReadSite(file: indexFile, line: 404, token: "order.prefix(topK)")])
+                     ReadSite(file: indexFile, line: 395, token: "guard v >= 0"),
+                     ReadSite(file: indexFile, line: 409, token: "order.prefix(topK)")])
     }
 
     static let storeKinds = "A name ending in `.json` is read as a JSON file, any other as a SQLite database."
@@ -2079,7 +2080,7 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(redactFile, 26, "only"),
                      ReadSite(file: redactFile, line: 28, token: "value.split(separator: \",\""),
                      ReadSite(file: redactFile, line: 29, token: "lowercased()"),
-                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1551, token: "resolved[\"only\"]"),
+                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1555, token: "resolved[\"only\"]"),
                      ReadSite(file: "Modules/PrivacyFilter/PrivacyFilterRedactor.swift", line: 139,
                               token: "contains(span.category)")])
     }
@@ -2267,7 +2268,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["256", "1024"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1513, token: "config.maxTokens = Int(value)"),
+                     ReadSite(file: executorFile, line: 1517, token: "config.maxTokens = Int(value)"),
                      ReadSite(file: chatFile, line: 35, token: "maxTokens: maxTokens")])
     }
 
@@ -2282,7 +2283,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["0", "0.8"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1516, token: "config.temperature = value"),
+                     ReadSite(file: executorFile, line: 1520, token: "config.temperature = value"),
                      ReadSite(file: chatFile, line: 35, token: "temperature: temperature")])
     }
 
@@ -2509,11 +2510,13 @@ nonisolated private extension SettingHelpCatalog {
             key: "top_k", summary: "How many of the best matches the row keeps.",
             howTheRowUsesIt: "After ranking, only this many items are passed on.",
             format: "A whole number, `0` or more: `0` keeps nothing, and a number larger than the list keeps all of it. "
-                + "A value that isn't a whole number also keeps all of it, without a message.",
+                + "A value that isn't a whole number also keeps all of it, without a message. A number below zero is "
+                + "refused, and the row doesn't run.",
             defaultValue: .none("None: every item is kept."),
             examples: ["3", "5"],
-            knownIssues: ["A number below zero closes the app when the row runs."],
+            knownIssues: [],
             readAt: [read(executorFile, 1465, "top_k"),
+                     ReadSite(file: executorFile, line: 1469, token: "topK < 0"),
                      ReadSite(file: rerankFile, line: 67, token: "order.prefix($0)")])
     }
 }
