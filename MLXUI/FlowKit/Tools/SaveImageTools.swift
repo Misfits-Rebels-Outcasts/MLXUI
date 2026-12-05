@@ -172,12 +172,15 @@ nonisolated struct SaveImagesTool: AssetStage {
     }
 
     /// The extension of the picture's real type (`png`, `jpg`, …) as ImageIO reads it from the bytes, or nil.
+    /// JPEG is `.jpg`, as in Python's `_FORMAT_EXT` (UTType prefers `jpeg`, and the image tools write `img-<uuid>.jpeg`). The one place this
+    /// mapping lives: `ImageTools.carriedName` uses it too.
+    static func jpgSpelling(_ ext: String) -> String { ext.lowercased() == "jpeg" ? "jpg" : ext }
+
     private static func realExtension(of url: URL) -> String? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let type = CGImageSourceGetType(source),
               let ext = UTType(type as String)?.preferredFilenameExtension, !ext.isEmpty else { return nil }
-        // JPEG is `.jpg`, as in Python's `_FORMAT_EXT` and the app's own Convert row (UTType prefers `jpeg`).
-        return ext == "jpeg" ? "jpg" : ext
+        return jpgSpelling(ext)
     }
 
     /// Whether `name` is one file inside the folder: not empty, not `.` or `..`, and no `/`. The `/` test reads scalars:

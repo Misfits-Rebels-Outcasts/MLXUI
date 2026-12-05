@@ -187,8 +187,7 @@ struct CatFlowSaveImagesOriginalNameTests {
     }
 
     /// Gallery 21's own rows (Read Images, then Resize and Watermark for each photo, then Save Images) through the real executor and
-    /// cache. The image tools write their own scratch files, so `{name}` is that file's `img-<uuid>`, not the photo's name: recorded
-    /// in the journal, out of scope here.
+    /// cache. FX-9b: the image tools carry the photo's name, so the saved names are the stems (`CatFlowImageToolsCarryNameTests`).
     @Test func gallery21RunsThroughTheRealExecutorAndCacheAndWritesWhatTheJournalReports() async throws {
         let base = try scratch()
         defer { try? FileManager.default.removeItem(at: base) }
@@ -211,10 +210,8 @@ struct CatFlowSaveImagesOriginalNameTests {
         let failures = (first + second).filter(isFailure)
         #expect(failures.isEmpty, "\(failures)")
         #expect(second.contains(where: isCacheHit))
-        #expect(!afterFirst.isEmpty && !afterSecond.isEmpty, "first \(afterFirst), second \(afterSecond)")
-        for name in afterFirst + afterSecond {
-            #expect(!name.hasSuffix(".bin"), "\(name)")
-        }
+        #expect(afterFirst == ["blau-web.png", "rot-web.png"], "first \(afterFirst)")
+        #expect(afterSecond == ["blau-web.png", "rot-web.png"], "second \(afterSecond)")
         print("GALLERY21 first run \(afterFirst); second run \(afterSecond)")
     }
 

@@ -11,8 +11,10 @@ nonisolated struct Item: Sendable {
     var value: String?
     var path: URL?
     var sourceText: String?
-    /// ER-FIX-7: the file's own display name when the file on disk is a cache-materialised copy (`<row>.<i>.<kind>.<hash>.bin`).
-    /// Provenance only, like `sourceText`: never hashed, set solely by `FlowCacheStore.get`, read by `Stage Print`'s label.
+    /// The file's own display name when the file on disk isn't named for it. ER-FIX-7: set by `FlowCacheStore.get` on a cache-materialised
+    /// copy (`<row>.<i>.<kind>.<hash>.bin`), from the name the entry's manifest kept. SPEC-Q270 (SH-Q18): also set by the image tools
+    /// (`ImageTools.outputItem`) to the source photo's stem plus the written type, so the name survives their scratch `img-<uuid>` files
+    /// and the cache stores it. Provenance only, like `sourceText`: never hashed. Read by `Stage Print`'s label and `Save Images`.
     var originalName: String? = nil
 
     /// Stable content hash — the right half of the cache key (CFM-R3-1). Inline items hash

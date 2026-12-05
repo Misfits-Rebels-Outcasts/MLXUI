@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import AppKit
+import UniformTypeIdentifiers
 
 // CFM-R12-7 group d — the image tools (`tools/media.py`, the Pillow-free CoreGraphics port):
 // Resize, Crop, Convert, Watermark, Overlay Text, Contact Sheet. Each produces a file-backed
@@ -53,6 +54,39 @@ nonisolated enum ImageTools {
         return url
     }
 
+    /// SPEC-Q270 (SH-Q18, owner ruling 2026-12-05): the name an image tool's output carries, so `Save Images`' `{name}` is the photo's
+    /// name after Resize, Watermark and the other image tools, not the tool's scratch `img-<uuid>`. The source's stem plus the written
+    /// file's type: the source's own extension spelling when the type is the same (`rot.png` stays `.png`, `foto.JPG` stays `.JPG`), else
+    /// the written type's extension with JPEG as `.jpg` (Python's `_FORMAT_EXT`). `nil` when the source is a nameless cache copy
+    /// (a `.bin` with no `originalName`) or has no file: `Save Images` then names it by its own rule. Never changes what is written.
+    static func carriedName(from source: Item?, written: URL) -> String? {
+        guard let source, let path = source.path else { return nil }
+        let display: String
+        if let original = source.originalName, !original.isEmpty {
+            display = original
+        } else if path.pathExtension.lowercased() == "bin" {
+            return nil
+        } else {
+            display = path.lastPathComponent
+        }
+        let named = display as NSString
+        let stem = named.deletingPathExtension
+        guard !stem.isEmpty else { return nil }
+        let sourceExt = named.pathExtension
+        let writtenExt = written.pathExtension
+        if !sourceExt.isEmpty, let a = UTType(filenameExtension: sourceExt), let b = UTType(filenameExtension: writtenExt), a == b {
+            return "\(stem).\(sourceExt)"
+        }
+        let ext = SaveImagesTool.jpgSpelling(writtenExt)
+        return ext.isEmpty ? stem : "\(stem).\(ext)"
+    }
+
+    /// The output item of an image tool: the written file, carrying the source's name (see `carriedName`).
+    static func outputItem(_ written: URL, from input: Asset) -> Item {
+        Item(kind: .image, value: nil, path: written, sourceText: nil,
+             originalName: carriedName(from: input.items.first, written: written))
+    }
+
     /// Fit `cg` into `maxDim`×`maxDim`, preserving aspect (Pillow's `thumbnail`).
     static func thumbnail(_ cg: CGImage, max maxDim: Int) throws -> CGImage {
         let w = CGFloat(cg.width), h = CGFloat(cg.height)
@@ -86,7 +120,7 @@ nonisolated struct ResizeTool: AssetStage {
         let out = try ImageTools.save(resized, format: s.value(for: "format"),
                                       blobDirectory: blobDir, row: "Resize")
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: out, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(out, from: input)])
     }
 
     private var blobDir: URL { workspace.directory(for: flowID).appendingPathComponent(".blobs") }
@@ -121,7 +155,7 @@ nonisolated struct CropTool: AssetStage {
                                       blobDirectory: workspace.directory(for: flowID).appendingPathComponent(".blobs"),
                                       row: "Crop")
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: out, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(out, from: input)])
     }
 }
 
@@ -146,7 +180,7 @@ nonisolated struct ConvertTool: AssetStage {
                                       blobDirectory: workspace.directory(for: flowID).appendingPathComponent(".blobs"),
                                       row: "Convert")
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: out, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(out, from: input)])
     }
 }
 
@@ -190,7 +224,7 @@ nonisolated struct WatermarkTool: AssetStage {
                                       blobDirectory: workspace.directory(for: flowID).appendingPathComponent(".blobs"),
                                       row: "Watermark")
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: out, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(out, from: input)])
     }
 
     static func positionXY(_ position: String, baseSize: CGSize, markSize: CGSize,
@@ -248,7 +282,7 @@ nonisolated struct OverlayTextTool: AssetStage {
                                       blobDirectory: workspace.directory(for: flowID).appendingPathComponent(".blobs"),
                                       row: "Overlay Text")
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: out, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(out, from: input)])
     }
 }
 
@@ -325,35 +359,35 @@ private nonisolated extension ImageTools {
 // MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
 
 nonisolated extension ResizeTool {
-    /// `max` ImageTools.swift:78, `format` :86.
+    /// `max` ImageTools.swift:112, `format` :120.
     static let settingKeys = ["max", "format"]
 }
 
 nonisolated extension CropTool {
-    /// `box` ImageTools.swift:107.
+    /// `box` ImageTools.swift:141.
     static let settingKeys = ["box"]
 }
 
 nonisolated extension ConvertTool {
-    /// `format` ImageTools.swift:140.
+    /// `format` ImageTools.swift:174.
     static let settingKeys = ["format"]
 }
 
 nonisolated extension WatermarkTool {
-    /// `asset` ImageTools.swift:166, `position` :171.
+    /// `asset` ImageTools.swift:200, `position` :205.
     static let settingKeys = ["asset", "position"]
 
-    /// SH-3 (SH-Q10): `position` when it is absent, read at :171; Overlay Text reads it at :226.
+    /// SH-3 (SH-Q10): `position` when it is absent, read at :205; Overlay Text reads it at :260.
     static let defaultPosition = "bottom-right"
 }
 
 nonisolated extension OverlayTextTool {
-    /// `text` ImageTools.swift:222, `position` :226.
+    /// `text` ImageTools.swift:256, `position` :260.
     static let settingKeys = ["text", "position"]
 }
 
 nonisolated extension ContactSheetTool {
-    /// `cols` ImageTools.swift:271, `size` :272.
+    /// `cols` ImageTools.swift:305, `size` :306.
     static let settingKeys = ["cols", "size"]
 
     /// SH-3 (SH-Q10): `cols` when it is absent or not a whole number, read at :271.
