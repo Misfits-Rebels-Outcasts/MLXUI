@@ -963,6 +963,61 @@ struct CatFlowSettingHelpTests {
         #expect(expanded.contains(SettingHelpCatalog.readOnlyLine) == !withAction, "\(expanded)")
     }
 
+    /// FX-7: the word "Details" flips the same expansion the chevron does, and every entry starts collapsed.
+    @Test func theWordDetailsTogglesTheSameExpansionAsTheChevronAndEntriesStartCollapsed() async throws {
+        let help = try #require(SettingHelpCatalog.help(for: row("HTTP Get"), key: "timeout", catalog: try catalog()))
+        let list = HostedView(SettingsHelpListPopover(rowNote: nil, entries: [.init(key: "timeout", help: help)],
+                                                      emptyMessage: "", onUse: nil),
+                              width: 320, height: 420)
+        defer { list.close() }
+        func showing() -> Bool {
+            list.elements(of: list.window).filter { list.role($0) == "AXStaticText" }
+                .map { (list.valueOrLabel($0)) }.contains { $0.contains("Seconds, a number") }
+        }
+        func settles(on expected: Bool) async throws -> Bool {
+            for _ in 0..<60 {
+                if showing() == expected { return true }
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            return showing() == expected
+        }
+        let word = try await list.element(labelled: "Details for timeout")
+        let chevron = try await list.disclosures(in: list.window, count: 1)[0]
+        #expect(try await settles(on: false), "an entry starts collapsed")
+
+        list.press(word)
+        #expect(try await settles(on: true), "pressing the word opens it")
+        list.press(word)
+        #expect(try await settles(on: false), "pressing the word closes it once, not twice")
+        list.press(chevron)
+        #expect(try await settles(on: true), "the chevron opens it")
+        list.press(word)
+        #expect(try await settles(on: false), "the word closes what the chevron opened: one state")
+        list.press(word)
+        #expect(try await settles(on: true))
+        list.press(chevron)
+        #expect(try await settles(on: false), "the chevron closes what the word opened")
+    }
+
+    /// FX-7: what accessibility's press can't show (it toggles the label natively, so the hosted test above passes with or without the
+    /// change): the label carries its own tap that flips the one `expanded` set the chevron's binding reads and writes.
+    @Test func theDetailsLabelCarriesATapOnTheSameExpansionState() throws {
+        let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: repository.appendingPathComponent("MLXUI/Views/Flows/SettingHelpPopover.swift"),
+                                encoding: .utf8)
+        let list = try #require(source.components(separatedBy: "struct SettingsHelpListPopover").last?
+            .components(separatedBy: "private struct SettingHelpDetail").first)
+        #expect(list.contains("@State private var expanded: Set<String> = []"), "every entry starts collapsed")
+        #expect(list.contains("DisclosureGroup(isExpanded: isExpanded(entry.key))"))
+        let label = try #require(list.components(separatedBy: "} label: {").last)
+        #expect(label.contains("Text(\"Details\")"))
+        #expect(label.contains(".contentShape(Rectangle())"))
+        #expect(label.contains(".onTapGesture { isExpanded(entry.key).wrappedValue.toggle() }"))
+        #expect(label.contains(".accessibilityLabel(\"Details for \\(entry.key)\")"))
+        #expect(!label.contains("Button"), "one control for VoiceOver, not a second focusable one")
+        #expect(list.contains("expanded.insert(key)") && list.contains("expanded.remove(key)"))
+    }
+
     /// Both text-field shapes and the separator's, and the two fields that have a remove button.
     @Test(arguments: [("HTTP Get", "url=https://example.com/a; timeout=45", ["https://example.com/a", "45"], 0),
                       ("Web Search", "query=Brot; top_k=2", ["Brot", "2"], 0),
@@ -1094,6 +1149,7 @@ private final class HostedView {
     func role(_ element: NSObject) -> String { (object(element, "accessibilityRole") as? String) ?? "" }
     func isEnabled(_ element: NSObject) -> Bool { flag(element, "isAccessibilityEnabled") }
     func press(_ element: NSObject) { _ = flag(element, "accessibilityPerformPress") }
+    func valueOrLabel(_ element: NSObject) -> String { (object(element, "accessibilityValue") as? String) ?? label(element) }
 
     func useLabels(_ window: NSWindow) -> [String] {
         elements(of: window).map { label($0) }.filter { $0.hasPrefix("Use ") }

@@ -602,11 +602,11 @@ struct CatFlowSettingHelpModelRowsTests {
     }
 
     @Test(arguments: [
-        ("FlowKit/RealExecutor.swift", 1191,
+        ("FlowKit/RealExecutor.swift", 1198,
          "return resolved[\"max_tokens\"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens"),
-        ("FlowKit/RealExecutor.swift", 1338,
+        ("FlowKit/RealExecutor.swift", 1352,
          "let speed = Float(settings.value(for: \"speed\") ?? \"\") ?? Self.defaultSpeakSpeed"),
-        ("FlowKit/RealExecutor.swift", 1364,
+        ("FlowKit/RealExecutor.swift", 1378,
          "let language = settings.value(for: \"lang\") ?? Self.defaultTranscribeLanguage"),
         ("Modules/SeedVR2/SeedVR2SDK.swift", 21,
          "SeedVR2Stage(modelID: model.id, scale: config.scale ?? Self.defaultScale)"),
@@ -745,7 +745,8 @@ struct CatFlowSettingHelpModelRowsTests {
     }
 
     @Test func theProviderFactIsOnTheEngineRowsAProviderOnlyRewrites() throws {
-        let fact = "With a provider model this row only sends its input text"
+        // FX-5 (SH-F42): the fact used to say the row "only sends its input text"; it now says the task is refused.
+        let fact = "A provider model is refused for the"
         for entry in try entries() {
             let desc = try #require(TaskCatalog.get(entry.task))
             let told = entry.help.knownIssues.contains { $0.hasPrefix(fact) }
@@ -754,8 +755,8 @@ struct CatFlowSettingHelpModelRowsTests {
             #expect(told == expected, "\(entry.name)")
         }
         let executor = try source("FlowKit/RealExecutor.swift").components(separatedBy: "\n")
-        #expect(executor[1216].contains("prompt = DeciderFrame.flatTexts(inputs)"))
-        #expect(executor[1221].contains("executor.generate(instructions: \"\", prompt: prompt"))
+        #expect(executor[1230].contains("prompt = DeciderFrame.flatTexts(inputs)"))
+        #expect(executor[1235].contains("executor.generate(instructions: \"\", prompt: prompt"))
     }
 
     @Test func aSubstituteSaysWhatLoads() throws {

@@ -788,11 +788,11 @@ struct CatFlowSettingHelpMediaRowsTests {
         ("FlowKit/Tools/CalcTools.swift", 329, "let stepRaw = s.value(for: \"step\") ?? Self.defaultStep"),
         ("FlowKit/FlowValidator.swift", 2140, "let stepRaw = s.get(\"step\") ?? RangeTool.defaultStep"),
         ("FlowKit/Tools/CalcTools.swift", 423, "let kind = s.value(for: \"kind\") ?? Self.defaultKind"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 239, "let embedder = s.value(for: \"embedder\") ?? Self.autoEmbedder(inputs[1].items) ?? Self.fallbackEmbedder"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 240,
+        ("FlowKit/Tools/IndexStoreTools.swift", 241, "let embedder = s.value(for: \"embedder\") ?? Self.autoEmbedder(inputs[1].items) ?? Self.fallbackEmbedder"),
+        ("FlowKit/Tools/IndexStoreTools.swift", 242,
          "let normalization = s.value(for: \"normalization\") ?? Self.defaultNormalization"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 325, "topK = Self.defaultTopK"),
-        ("FlowKit/Tools/IndexStoreTools.swift", 394, "topK = Self.defaultTopK"),
+        ("FlowKit/Tools/IndexStoreTools.swift", 327, "topK = Self.defaultTopK"),
+        ("FlowKit/Tools/IndexStoreTools.swift", 401, "topK = Self.defaultTopK"),
         ("FlowKit/Tools/StoreTools.swift", 195,
          "let mode = s.value(for: \"mode\", default: Self.defaultWriteMode) ?? Self.defaultWriteMode"),
         ("Views/Flows/FlowArmSession.swift", 261, "_settleSeconds = settings.value(for: \"settle\").flatMap { durationSeconds($0) } ?? Self.defaultSettleSeconds"),
@@ -1257,57 +1257,67 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(refused != "no error")
     }
 
+    // FX-1 (SH-F19, SH-F20): the three probes below pinned what a name that isn't a plain file name did; the row now
+    // refuses it. `CatFlowSaveImagesNamingTests` covers the refusal in full.
+
     @Test(arguments: ["/bild{n}.png", "./bild{n}.png"])
-    func aSlashAtTheStartStaysInTheFolder(naming: String) async throws {
-        #expect(try await saveImages("aus; naming=\(naming)").contains("aus/bild1.png"))
+    func aSlashAtTheStartIsRefused(naming: String) async throws {
+        let (ws, dir) = try workspace()
+        let refused = await failure { try await saveImages("aus; naming=\(naming)", in: ws) }
+        #expect(refused.contains("naming setting is malformed"), "\(refused)")
+        #expect(tree(dir).isEmpty, "\(tree(dir))")
     }
 
     /// The workspace is a temporary folder, so "outside the flow's folder" is the temporary flows folder.
     @Test(arguments: ["/../anderer-flow-{n}", "./../anderer-flow-{n}"])
-    func aNameStartingWithDotsLeavesTheFlowsFolderAndMovesWhatIsThere(naming: String) async throws {
-        let (ws, dir) = try workspace()
+    func aNameStartingWithDotsIsRefusedAndMovesNothing(naming: String) async throws {
+        let (ws, _) = try workspace()
         try put("anderer-flow-1/flow.cat", "behalten", in: ws.root)
-        try await saveImages("naming=\(naming)", in: ws)
-        let outside = ws.root.appendingPathComponent("anderer-flow-1")
-        #expect(try String(contentsOf: outside, encoding: .utf8) == "eins.png", "\(tree(ws.root))")
-        #expect(tree(ws.root).contains { $0.hasPrefix(".trash/anderer-flow-1.") && $0.hasSuffix("/flow.cat") },
-                "\(tree(ws.root))")
-        #expect(!tree(dir).contains("anderer-flow-1"))
+        let before = tree(ws.root)
+        let refused = await failure { try await saveImages("naming=\(naming)", in: ws) }
+        #expect(refused.contains("naming setting is malformed"), "\(refused)")
+        #expect(tree(ws.root) == before, "\(tree(ws.root))")
+        let outside = ws.root.appendingPathComponent("anderer-flow-1/flow.cat")
+        #expect(try String(contentsOf: outside, encoding: .utf8) == "behalten")
     }
 
-    @Test func anEmptyNameMovesTheFolderItSavesIntoToTrash() async throws {
+    @Test func anEmptyNameIsRefusedAndMovesNothing() async throws {
         let (ws, dir) = try workspace()
         try put("bilder/behalten.png", in: dir)
         try put("flow.cat", in: dir)
-        let inFolder = await failure { _ = try await saveImages("bilder; naming=\"\"", in: ws) }
-        #expect(inFolder != "no error")
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("bilder").path), "\(tree(dir))")
-        #expect(tree(dir).contains { $0.hasPrefix(".trash/bilder.") && $0.hasSuffix("/behalten.png") })
-
-        let whole = await failure { _ = try await saveImages("naming=\"\"", in: ws) }
-        #expect(whole != "no error")
-        #expect(!FileManager.default.fileExists(atPath: dir.path), "the flow's own folder is gone")
-        #expect(tree(ws.root).contains { $0.hasPrefix(".trash/f.") && $0.hasSuffix("/flow.cat") }, "\(tree(ws.root))")
+        let before = tree(ws.root)
+        for settings in ["bilder; naming=\"\"", "naming=\"\""] {
+            let refused = await failure { try await saveImages(settings, in: ws) }
+            #expect(refused.contains("naming setting is malformed"), "\(settings): \(refused)")
+            #expect(tree(ws.root) == before, "\(settings): \(tree(ws.root))")
+        }
     }
 
     // MARK: - 3: what the help claims — indexes
 
-    @Test func storeIndexMovesWhatIsThereToTrashAndReadsABareName() async throws {
+    // FX-2 (SH-F21): the two probes below pinned that any folder at `name` was moved into `.trash`; the row now refuses
+    // a folder that isn't an index. `CatFlowStoreIndexReplaceTests` covers the refusal in full.
+
+    @Test func storeIndexRefusesADocumentsFolderReplacesAnIndexAndReadsABareName() async throws {
         let (ws, dir) = try workspace()
         try put("docs/brief.txt", in: dir)
-        _ = try await index(["a"], [[1, 0]], "docs", in: ws)
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("docs/brief.txt").path))
-        #expect(tree(dir).contains { $0.hasPrefix(".trash/docs.") && $0.hasSuffix("/brief.txt") }, "\(tree(dir))")
+        let refused = await failure { _ = try await index(["a"], [[1, 0]], "docs", in: ws) }
+        #expect(refused.contains("name setting is malformed"), "\(refused)")
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("docs/brief.txt").path))
+        _ = try await index(["a"], [[1, 0]], "wissen", in: ws)
+        _ = try await index(["b"], [[1, 0]], "wissen", in: ws)
+        #expect(tree(dir).contains { $0.hasPrefix(".trash/wissen.") && $0.hasSuffix("/manifest.json") }, "\(tree(dir))")
         let none = await failure { _ = try await index(["a"], [[1, 0]], "", in: ws) }
         #expect(none != "no error")
     }
 
-    @Test func theNameDotMovesTheFlowsOwnFolder() async throws {
+    @Test func theNameDotIsRefusedAndTheFlowsOwnFolderStays() async throws {
         let (ws, dir) = try workspace()
         try put("flow.cat", "behalten", in: dir)
-        _ = try await index(["a"], [[1, 0]], ".", in: ws)
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("flow.cat").path), "\(tree(dir))")
-        #expect(tree(ws.root).contains { $0.hasPrefix(".trash/") && $0.hasSuffix("/flow.cat") }, "\(tree(ws.root))")
+        let refused = await failure { _ = try await index(["a"], [[1, 0]], ".", in: ws) }
+        #expect(refused.contains("name setting is malformed"), "\(refused)")
+        #expect(try String(contentsOf: dir.appendingPathComponent("flow.cat"), encoding: .utf8) == "behalten")
+        #expect(!tree(ws.root).contains { $0.contains(".trash") }, "\(tree(ws.root))")
     }
 
     @Test func theEmbedderLabelDefaultsToTheSidecarThenUnknownAndRetrieveIgnoresIt() async throws {
@@ -1374,7 +1384,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(bad == "Retrieve's min_score setting is malformed — isn't a number, then run again.")
     }
 
-    /// A negative `top_k` is not run: `prefix` traps on it, which would close the test host.
+    /// A negative `top_k` is refused since FX-4 (`CatFlowNegativeTopKTests`); before that `prefix` trapped on it.
     @Test func keywordSearchGivesOnlyPassagesThatShareAWord() async throws {
         #expect(try await search("Katze", "").count == 5)
         #expect(try await search("Maus", "") == ["Maus"])
@@ -1423,7 +1433,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         try sql(db, "CREATE TABLE \"order\"(id INTEGER)")
         let unread = failure { _ = try read("wort.db; table=order", in: ws) }
         #expect(unread == "Row Store Read failed: couldn't read table 'order'")
-        // `try! prepare` on this statement is what closes the app on a write.
+        // A write whose INSERT is refused here now fails the row (FX-3); `CatFlowStoreWriteFailureTests` runs it.
         #expect(refused(db, "INSERT INTO order (id) VALUES (?)"))
     }
 
@@ -1505,15 +1515,16 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(try read("\(store); table=bestand", in: ws).column("id") == ["1", "2", "3", "9", "1"])
     }
 
-    /// The last record isn't replaced here: the index it then reads is past the end, which would close the test host.
-    @Test func replaceInAJSONFileOverwritesTheRecordAfterTheMatch() throws {
+    // FX-3 (SH-F22): this pinned `replace` writing over the record after the match; the new record now goes at the end.
+    // `CatFlowStoreWriteFailureTests` covers the first, a middle and the last record.
+    @Test func replaceInAJSONFileMovesTheRecordToTheEnd() throws {
         let (ws, dir) = try workspace()
         try put("lager.json", Self.stock, in: dir)
         try write(["id", "stadt"], [[1, "Ulm"]], "lager.json; table=bestand; mode=replace; key=id", in: ws)
         let after = try read("lager.json; table=bestand", in: ws)
-        #expect(after.column("id") == ["1", "3"], "record 2 is gone: \(after)")
-        #expect(after.column("stadt") == ["Ulm", "Trier"])
-        #expect(after.column("menge") == ["12", "20"], "the new record keeps record 2's other values")
+        #expect(after.column("id") == ["2", "3", "1"], "record 1 is gone from the front: \(after)")
+        #expect(after.column("stadt") == ["Bonn", "Trier", "Ulm"])
+        #expect(after.column("menge").prefix(2) == ["12", "20"], "the others keep their values")
     }
 
     @Test func replaceInASQLiteFileSwapsTheWholeRow() throws {

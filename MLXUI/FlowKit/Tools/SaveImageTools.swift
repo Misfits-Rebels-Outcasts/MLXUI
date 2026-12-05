@@ -110,6 +110,17 @@ nonisolated struct SaveImagesTool: AssetStage {
         let folderRaw = s.value(for: "folder") ?? s.firstBare() ?? Self.defaultFolder
         let naming = s.value(for: "naming") ?? Self.defaultNaming
         let folder = try workspace.resolve(folderRaw, flowID: flowID)
+        // SPEC-Q265: every name is checked before anything is created, copied or trashed. A name that isn't one plain
+        // file name would write, and trash, somewhere other than a file in `folder`.
+        for (i, item) in input.items.enumerated() {
+            guard let src = item.path else { continue }  // refused by the loop below, in its turn
+            let name = Self.fileName(naming, number: i + 1, source: src)
+            guard Self.isPlainFileName(name) else {
+                throw FlowError.invalidSettings(
+                    row: "Save Images", setting: "naming",
+                    detail: "\"\(name)\" isn't allowed: it must be a plain file name, e.g. `bild_{n}{ext}`")
+            }
+        }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         var saved = 0
@@ -121,10 +132,7 @@ nonisolated struct SaveImagesTool: AssetStage {
             guard FileManager.default.fileExists(atPath: src.path) else {
                 throw FlowError.fileReadFailed(row: "Save Images", path: src.lastPathComponent)
             }
-            let name = naming
-                .replacingOccurrences(of: "{n}", with: String(i + 1))
-                .replacingOccurrences(of: "{ext}", with: src.pathExtension.isEmpty ? "" : ".\(src.pathExtension)")
-                .replacingOccurrences(of: "{name}", with: src.deletingPathExtension().lastPathComponent)
+            let name = Self.fileName(naming, number: i + 1, source: src)
             let dest = folder.appendingPathComponent(name)
             let fm = FileManager.default
             let tmp = folder.appendingPathComponent(".\(name).tmp\(UUID().uuidString)")
@@ -136,6 +144,20 @@ nonisolated struct SaveImagesTool: AssetStage {
         progress(1.0)
         return Asset(items: [Item(kind: .status, value: "saved \(saved) image(s) to \(normalizedSavePath(folderRaw))",
                                   path: nil, sourceText: nil)])
+    }
+
+    /// The name picture `number` (1-based) is saved under: `naming` with `{n}`, `{ext}` and `{name}` filled in.
+    private static func fileName(_ naming: String, number: Int, source: URL) -> String {
+        naming
+            .replacingOccurrences(of: "{n}", with: String(number))
+            .replacingOccurrences(of: "{ext}", with: source.pathExtension.isEmpty ? "" : ".\(source.pathExtension)")
+            .replacingOccurrences(of: "{name}", with: source.deletingPathExtension().lastPathComponent)
+    }
+
+    /// Whether `name` is one file inside the folder: not empty, not `.` or `..`, and no `/`. The `/` test reads scalars:
+    /// a `/` followed by a combining mark is one `Character` that isn't `"/"`, and the file system still splits there.
+    private static func isPlainFileName(_ name: String) -> Bool {
+        !name.isEmpty && name != "." && name != ".." && !name.unicodeScalars.contains("/")
     }
 }
 

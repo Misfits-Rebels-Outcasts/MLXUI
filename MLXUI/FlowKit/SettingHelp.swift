@@ -1525,24 +1525,21 @@ nonisolated private extension SettingHelpCatalog {
             summary: "The file name each saved picture gets.",
             howTheRowUsesIt: "In the name, `{n}` becomes the picture's number, starting at `1`, `{ext}` its file type "
                 + "with the dot, such as `.png`, and `{name}` the name of the file it comes from, without the type. A "
-                + "file already saved under that name is first moved to a `.trash` folder beside it.",
+                + "file already saved under that name is first moved to a `.trash` folder beside it. Before it saves "
+                + "anything, the row checks every name: if one is empty, `.` or `..`, or holds a `/`, the row refuses "
+                + "it, names it, and writes nothing.",
             format: "A plain file name with those placeholders, written in lower case, with no `/`.",
             defaultValue: .constant(text: "`\(SaveImagesTool.defaultNaming)`",
                                     symbol: "SaveImagesTool.defaultNaming"),
             examples: ["foto_{n}{ext}", "Bild-{n}{ext}"],
             knownIssues: ["Without `{n}` or `{name}`, every picture gets the same name and only the last one stays in "
                             + "the folder; the others end up in `.trash`.",
-                          "Write a plain file name. A name that starts with `/` or `./` isn't checked the way "
-                            + "`folder` is: it can save the picture outside the flow's folder and move a file found "
-                            + "there into `.trash`.",
-                          "An empty name, `naming=\"\"` written in Raw settings, moves the whole folder the row saves "
-                            + "into, which is the flow's own folder when none is given, into a `.trash` folder, and "
-                            + "the row fails.",
                           typedEscape],
             readAt: [read(saveCopyFile, 111, "naming"),
-                     ReadSite(file: saveCopyFile, line: 125, token: "\"{n}\""),
-                     ReadSite(file: saveCopyFile, line: 128, token: "appendingPathComponent(name)"),
-                     ReadSite(file: saveCopyFile, line: 132, token: "moveToTrash(dest)"),
+                     ReadSite(file: saveCopyFile, line: 118, token: "isPlainFileName(name)"),
+                     ReadSite(file: saveCopyFile, line: 152, token: "\"{n}\""),
+                     ReadSite(file: saveCopyFile, line: 136, token: "appendingPathComponent(name)"),
+                     ReadSite(file: saveCopyFile, line: 140, token: "moveToTrash(dest)"),
                      ReadSite(file: settingsFile, line: 94, token: "of: \"\\\\n\"")])
     }
 }
@@ -1557,16 +1554,18 @@ nonisolated private extension SettingHelpCatalog {
         SettingHelp(
             key: "name",
             summary: "The folder the search index is saved in.",
-            howTheRowUsesIt: "The row writes the index into this folder inside the flow's folder. Whatever is already "
-                + "there is first moved to a `.trash` folder beside it. " + orBare,
+            howTheRowUsesIt: "The row writes the index into this folder inside the flow's folder. An older index, an "
+                + "empty folder or a file already there is first moved to a `.trash` folder beside it. The row refuses "
+                + "a name that means the flow's own folder, such as `.`, or a folder that isn't an index, meaning one "
+                + "with no `manifest.json` that holds more than hidden files; it then changes nothing. " + orBare,
             format: "A path inside the flow's folder, such as `wissen.index`.",
             defaultValue: .none("None: with no name, the row refuses to run."),
             examples: ["wissen.index", "archiv/dokumente.index"],
-            knownIssues: ["Naming a folder that exists, such as the one that holds your documents, moves that whole "
-                            + "folder into `.trash`. The name `.` means the flow's own folder, with the flow in it."],
+            knownIssues: [],
             readAt: [read(indexFile, 226, "name"),
                      ReadSite(file: indexFile, line: 229, token: "workspace.resolve(name"),
-                     ReadSite(file: indexFile, line: 232, token: "moveToTrash(dir)")])
+                     ReadSite(file: indexFile, line: 231, token: "refuseToReplace(dir"),
+                     ReadSite(file: indexFile, line: 234, token: "moveToTrash(dir)")])
     }
 
     static let manifestQuote = "A value with a `\"` in it makes the file `manifest.json` unreadable, and with it the "
@@ -1586,9 +1585,9 @@ nonisolated private extension SettingHelpCatalog {
                 symbol: "StoreIndexTool.fallbackEmbedder"),
             examples: ["BGE-M3", "Qwen3 Embedding"],
             knownIssues: [manifestQuote],
-            readAt: [read(indexFile, 239, "embedder"),
+            readAt: [read(indexFile, 241, "embedder"),
                      ReadSite(file: indexFile, line: 102, token: "\\(embedder)"),
-                     ReadSite(file: indexFile, line: 308, token: "query.count == manifest.dims")])
+                     ReadSite(file: indexFile, line: 310, token: "query.count == manifest.dims")])
     }
 
     static var storeIndexNormalization: SettingHelp {
@@ -1602,9 +1601,9 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "StoreIndexTool.defaultNormalization"),
             examples: ["l2", "none"],
             knownIssues: [manifestQuote],
-            readAt: [read(indexFile, 240, "normalization"),
+            readAt: [read(indexFile, 242, "normalization"),
                      ReadSite(file: indexFile, line: 104, token: "\\(normalization)"),
-                     ReadSite(file: indexFile, line: 337, token: "cosineScores(vectors:")])
+                     ReadSite(file: indexFile, line: 339, token: "cosineScores(vectors:")])
     }
 
     static var retrieveTopK: SettingHelp {
@@ -1618,8 +1617,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "\(RetrieveTool.defaultTopK) passages", symbol: "RetrieveTool.defaultTopK"),
             examples: ["3", "10"],
             knownIssues: [],
-            readAt: [read(indexFile, 319, "top_k"),
-                     ReadSite(file: indexFile, line: 347, token: "results.count >= topK")])
+            readAt: [read(indexFile, 321, "top_k"),
+                     ReadSite(file: indexFile, line: 349, token: "results.count >= topK")])
     }
 
     static var retrieveMinScore: SettingHelp {
@@ -1632,8 +1631,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: no passage is left out for its score."),
             examples: ["0.35", "0.5"],
             knownIssues: [],
-            readAt: [read(indexFile, 328, "min_score"),
-                     ReadSite(file: indexFile, line: 345, token: "< minScore")])
+            readAt: [read(indexFile, 330, "min_score"),
+                     ReadSite(file: indexFile, line: 347, token: "< minScore")])
     }
 
     static var keywordSearchTopK: SettingHelp {
@@ -1642,19 +1641,21 @@ nonisolated private extension SettingHelpCatalog {
             summary: "How many passages the row gives back at most.",
             howTheRowUsesIt: "The passages of the index are ranked by how well their words match the query's. A "
                 + "passage that shares no word with the query is never given.",
-            format: "A whole number, `0` or more; `0` gives nothing, and anything that isn't a whole number is "
-                + "refused.",
+            format: "A whole number, `0` or more; `0` gives nothing, and anything that isn't a whole number, or is "
+                + "negative, is refused.",
             defaultValue: .constant(text: "\(KeywordSearchTool.defaultTopK) passages",
                                     symbol: "KeywordSearchTool.defaultTopK"),
             examples: ["3", "10"],
-            knownIssues: ["A negative number, such as `-1`, closes the app."],
-            readAt: [read(indexFile, 388, "top_k"),
-                     ReadSite(file: indexFile, line: 402, token: "order.prefix(topK)")])
+            knownIssues: [],
+            readAt: [read(indexFile, 390, "top_k"),
+                     ReadSite(file: indexFile, line: 395, token: "guard v >= 0"),
+                     ReadSite(file: indexFile, line: 409, token: "order.prefix(topK)")])
     }
 
     static let storeKinds = "A name ending in `.json` is read as a JSON file, any other as a SQLite database."
 
-    static let notADatabase = "A file that is not a SQLite database and doesn't end in `.json` closes the app."
+    static let notADatabase = "A file that is not a SQLite database and doesn't end in `.json` fails the row with "
+        + "\"couldn't prepare SQL\"; the file is left as it was."
 
     static func storePath(_ task: String) -> SettingHelp {
         let writes = task == "Store Write"
@@ -1675,7 +1676,7 @@ nonisolated private extension SettingHelpCatalog {
                      ReadSite(file: storeFile, line: 25, token: "first.kind == .file"),
                      ReadSite(file: storeFile, line: 47, token: "== \"json\"")]
                 + (writes ? [ReadSite(file: storeFile, line: 207, token: "snapshotToTrash(path: path"),
-                             ReadSite(file: storeFile, line: 234, token: "try! prepare(db")] : []))
+                             ReadSite(file: storeFile, line: 234, token: "try prepare(db")] : []))
     }
 
     static func storeTable(_ task: String) -> SettingHelp {
@@ -1691,12 +1692,12 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: with no table, the row refuses to run."),
             examples: ["bestand", "kunden"],
             knownIssues: writes
-                ? ["In a SQLite file, a table named like an SQL word, such as `order`, closes the app when a row is "
-                    + "inserted."]
+                ? ["In a SQLite file, a table named like an SQL word, such as `order`, can't be written: the row fails "
+                    + "with \"couldn't prepare SQL\" and the file keeps its rows."]
                 : ["In a SQLite file, a table named like an SQL word, such as `order`, can't be read."],
             readAt: [read(storeFile, 37, "table"),
                      ReadSite(file: storeFile, line: 38, token: "identifierRegex.fullMatch(table)"),
-                     writes ? ReadSite(file: storeFile, line: 248, token: "try! prepare(db, sql)")
+                     writes ? ReadSite(file: storeFile, line: 248, token: "prepareInTransaction(db, sql)")
                             : ReadSite(file: storeFile, line: 75, token: "SELECT * FROM")])
     }
 
@@ -1730,20 +1731,21 @@ nonisolated private extension SettingHelpCatalog {
             key: "mode",
             summary: "How the input rows are written into the table.",
             howTheRowUsesIt: "`insert` adds every input row. `upsert` changes the stored row whose `key` column "
-                + "matches, keeping its other columns, and adds the row when none matches. `replace` is meant to swap "
-                + "the whole matching row for the new one.",
+                + "matches, keeping its other columns, and adds the row when none matches. `replace` swaps the whole "
+                + "matching row for the new one: in a JSON file the matching record is removed and the new one is "
+                + "added at the end of the table, in a SQLite file the row is deleted and the new one inserted. "
+                + "When the store can't take a write, such as an input column the table doesn't have, the row fails "
+                + "with \"couldn't prepare SQL\" and the file keeps the rows it had.",
             format: "\(codeList(StoreTool.writeModes)), in lower case; anything else is refused.",
             defaultValue: .constant(text: "`\(StoreTool.defaultWriteMode)`", symbol: "StoreTool.defaultWriteMode"),
             examples: ["insert", "upsert"],
-            knownIssues: ["In a JSON file, `replace` removes the matching record and then writes over the record after "
-                            + "it, whose data is lost. When the match is the last record, the app closes.",
-                          "In a SQLite file, an input column the table doesn't have closes the app."],
+            knownIssues: [],
             readAt: [read(storeFile, 195, "mode"),
                      ReadSite(file: storeFile, line: 196, token: "writeModes.contains(mode)"),
                      ReadSite(file: storeFile, line: 264, token: "deleteRow(db"),
-                     ReadSite(file: storeFile, line: 359, token: "existing.remove(at: matchPos)"),
-                     ReadSite(file: storeFile, line: 362, token: "existing[matchPos]"),
-                     ReadSite(file: storeFile, line: 248, token: "try! prepare(db, sql)")])
+                     ReadSite(file: storeFile, line: 369, token: "existing.remove(at: position)"),
+                     ReadSite(file: storeFile, line: 371, token: "matchPos = nil"),
+                     ReadSite(file: storeFile, line: 248, token: "prepareInTransaction(db, sql)")])
     }
 
     static var storeWriteKey: SettingHelp {
@@ -1751,16 +1753,17 @@ nonisolated private extension SettingHelpCatalog {
             key: "key",
             summary: "The column that tells which stored row an input row belongs to.",
             howTheRowUsesIt: "`upsert` and `replace` look for the stored row whose value in this column equals the "
-                + "input row's. `insert` doesn't use it, but still refuses a column that isn't in the input table.",
+                + "input row's. `insert` doesn't use it, but still refuses a column that isn't in the input table. "
+                + "In a SQLite file, an `upsert` whose input table holds only the key column fails the row with "
+                + "\"couldn't prepare SQL\" when a row matches, and the file keeps the rows it had.",
             format: "One column name, exactly as in the input table.",
             defaultValue: .none("None: `upsert` and `replace` refuse to run without it."),
             examples: ["id", "artikelnummer"],
-            knownIssues: ["In a SQLite file, an `upsert` whose input table holds only the key column closes the app "
-                            + "when a row matches."],
+            knownIssues: [],
             readAt: [read(storeFile, 199, "key"),
                      ReadSite(file: storeFile, line: 200, token: "mode != \"insert\""),
                      ReadSite(file: storeFile, line: 203, token: "columns.contains(key)"),
-                     ReadSite(file: storeFile, line: 267, token: "try! prepare(db")])
+                     ReadSite(file: storeFile, line: 267, token: "prepareInTransaction(db, \"UPDATE")])
     }
 }
 
@@ -2048,7 +2051,7 @@ nonisolated private extension SettingHelpCatalog {
     static var transcribeTimestamps: UnofferedSettingHelp {
         UnofferedSettingHelp(
             text: "Nothing reads `timestamps`: the transcript is the same without it.",
-            readAt: [read("FlowKit/RealExecutor.swift", 1364, "lang")])
+            readAt: [read("FlowKit/RealExecutor.swift", 1378, "lang")])
     }
 }
 
@@ -2077,7 +2080,7 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(redactFile, 26, "only"),
                      ReadSite(file: redactFile, line: 28, token: "value.split(separator: \",\""),
                      ReadSite(file: redactFile, line: 29, token: "lowercased()"),
-                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1551, token: "resolved[\"only\"]"),
+                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1569, token: "resolved[\"only\"]"),
                      ReadSite(file: "Modules/PrivacyFilter/PrivacyFilterRedactor.swift", line: 139,
                               token: "contains(span.category)")])
     }
@@ -2159,8 +2162,8 @@ nonisolated private extension SettingHelpCatalog {
         }
         if reading.path == .provider, desc.refKind == .engine, task != "Generate",
            TaskCatalog.deciderTasks[task] == nil {
-            facts.append("With a provider model this row only sends its input text and gives back the reply as text; "
-                         + "what the `\(task)` task normally does isn't done.")
+            facts.append("A provider model is refused for the `\(task)` task: the row doesn't run on it, so pick a model "
+                         + "on this Mac.")
         }
         if let display = row.model,
            case .runnable(.cataloged(let model), .substitute, _) = CatalogBridge.resolve(display, catalog: catalog) {
@@ -2265,7 +2268,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["256", "1024"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1513, token: "config.maxTokens = Int(value)"),
+                     ReadSite(file: executorFile, line: 1531, token: "config.maxTokens = Int(value)"),
                      ReadSite(file: chatFile, line: 35, token: "maxTokens: maxTokens")])
     }
 
@@ -2280,7 +2283,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["0", "0.8"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1516, token: "config.temperature = value"),
+                     ReadSite(file: executorFile, line: 1534, token: "config.temperature = value"),
                      ReadSite(file: chatFile, line: 35, token: "temperature: temperature")])
     }
 
@@ -2357,8 +2360,8 @@ nonisolated private extension SettingHelpCatalog {
             knownIssues: ["A number written with a decimal point or an `e`, such as `100.5` or `1e3`, passes the check, "
                             + "but the row then asks for \(fallback) tokens."],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1190, token: "ref.manifest.resolveEngineSettings"),
-                     ReadSite(file: executorFile, line: 1191, token: "fallbackProviderMaxTokens")])
+                     ReadSite(file: executorFile, line: 1197, token: "ref.manifest.resolveEngineSettings"),
+                     ReadSite(file: executorFile, line: 1198, token: "fallbackProviderMaxTokens")])
     }
 
     static func expectedColumns(namesModel: Bool) -> SettingHelp {
@@ -2411,16 +2414,18 @@ nonisolated private extension SettingHelpCatalog {
         return SettingHelp(
             key: "voice", summary: "Which voice speaks.",
             howTheRowUsesIt: "The voice of this name is loaded from the installed model. A value written without a key "
-                + "is taken as the voice too, and `voice` wins over it.",
+                + "is taken as the voice too, and `voice` wins over it. Only English voices run: a name that starts "
+                + "with `e`, `f`, `h`, `i`, `j`, `p` or `z` is a voice of another language, and the row refuses it by "
+                + "name before anything loads.",
             format: "A voice's name. The model's settings file lists \(codeList(listed)); the row doesn't check the "
                 + "name against that list, and a name the model has no voice for makes the row fail.",
             defaultValue: .constant(text: "`\(KokoroEngine.defaultVoice)`", symbol: "KokoroEngine.defaultVoice"),
             examples: ["af_bella", "am_adam"],
-            knownIssues: ["A name starting with `e`, `f`, `h`, `i`, `j`, `p` or `z` is taken as a voice of another "
-                            + "language, and its first run may download pronunciation files from huggingface.co."],
-            readAt: [read(executorFile, 1337, "voice"),
+            knownIssues: [],
+            readAt: [read(executorFile, 1351, "voice"),
                      ReadSite(file: kokoroSDKFile, line: 19, token: "KokoroEngine.defaultVoice"),
-                     ReadSite(file: kokoroFile, line: 72, token: "voice: voice")])
+                     ReadSite(file: kokoroFile, line: 75, token: "voice: voice"),
+                     ReadSite(file: kokoroFile, line: 41, token: "refusal(forVoice: voice)")])
     }
 
     static func speakSpeed(_ manifest: CuratedManifest?) -> SettingHelp {
@@ -2433,8 +2438,8 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "RealExecutor.defaultSpeakSpeed"),
             examples: ["0.9", "1.2"],
             knownIssues: [],
-            readAt: [read(executorFile, 1338, "speed"),
-                     ReadSite(file: kokoroFile, line: 61, token: "model.speed = speed")])
+            readAt: [read(executorFile, 1352, "speed"),
+                     ReadSite(file: kokoroFile, line: 64, token: "model.speed = speed")])
     }
 
     static func speakTrimSilence(_ manifest: CuratedManifest?) -> SettingHelp {
@@ -2446,8 +2451,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("Off: the audio isn't trimmed, although the model's settings file says `\(listed)`."),
             examples: ["true", "false"],
             knownIssues: [],
-            readAt: [read(executorFile, 1352, "trim_silence"),
-                     ReadSite(file: kokoroFile, line: 85, token: "if trimSilence == true")])
+            readAt: [read(executorFile, 1366, "trim_silence"),
+                     ReadSite(file: kokoroFile, line: 88, token: "if trimSilence == true")])
     }
 
     static func speakSeed(_ model: ModelEntry?) -> SettingHelp {
@@ -2462,8 +2467,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1343, "seed"),
-                     ReadSite(file: kokoroFile, line: 65, token: "MLXRandom.seed(seed)")] + seedSites)
+            readAt: [read(executorFile, 1357, "seed"),
+                     ReadSite(file: kokoroFile, line: 68, token: "MLXRandom.seed(seed)")] + seedSites)
     }
 
     static func transcribeLanguage(_ model: ModelEntry?) -> SettingHelp {
@@ -2483,7 +2488,7 @@ nonisolated private extension SettingHelpCatalog {
                 : ignored,
             examples: ["de", "fr"],
             knownIssues: [],
-            readAt: [read(executorFile, 1364, "lang"),
+            readAt: [read(executorFile, 1378, "lang"),
                      ReadSite(file: whisperFile, line: 22, token: "let language = config.language")])
     }
 
@@ -2498,8 +2503,8 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["refund policy", "Wie lange gilt die Garantie?"],
             knownIssues: ["A query of more than one word written by hand without quotes, as in `query=refund policy`, "
                             + "keeps only the first word."],
-            readAt: [read(executorFile, 1449, "query"),
-                     ReadSite(file: executorFile, line: 1460, token: "query.contains(\"\\n\")")])
+            readAt: [read(executorFile, 1463, "query"),
+                     ReadSite(file: executorFile, line: 1474, token: "query.contains(\"\\n\")")])
     }
 
     static var rerankTopK: SettingHelp {
@@ -2507,11 +2512,13 @@ nonisolated private extension SettingHelpCatalog {
             key: "top_k", summary: "How many of the best matches the row keeps.",
             howTheRowUsesIt: "After ranking, only this many items are passed on.",
             format: "A whole number, `0` or more: `0` keeps nothing, and a number larger than the list keeps all of it. "
-                + "A value that isn't a whole number also keeps all of it, without a message.",
+                + "A value that isn't a whole number also keeps all of it, without a message. A number below zero is "
+                + "refused, and the row doesn't run.",
             defaultValue: .none("None: every item is kept."),
             examples: ["3", "5"],
-            knownIssues: ["A number below zero closes the app when the row runs."],
-            readAt: [read(executorFile, 1465, "top_k"),
+            knownIssues: [],
+            readAt: [read(executorFile, 1479, "top_k"),
+                     ReadSite(file: executorFile, line: 1483, token: "topK < 0"),
                      ReadSite(file: rerankFile, line: 67, token: "order.prefix($0)")])
     }
 }
@@ -2550,7 +2557,7 @@ nonisolated private extension SettingHelpCatalog {
             site = ReadSite(file: upscaleEngineFile, line: 121, token: "seed ?? UInt64(Date()")
         } else {
             how = "The row hands the number to the model. " + autoSeed
-            site = ReadSite(file: executorFile, line: 1436, token: "number(\"seed\")")
+            site = ReadSite(file: executorFile, line: 1450, token: "number(\"seed\")")
         }
         return SettingHelp(
             key: "seed", summary: seedSummary,
@@ -2562,7 +2569,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: ignores ? ignored : derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1436, "seed"), site] + seedSites)
+            readAt: [read(executorFile, 1450, "seed"), site] + seedSites)
     }
 
     static func pictureSize(_ key: String, _ manifest: CuratedManifest?) -> SettingHelp {
@@ -2578,14 +2585,14 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "Flux2KleinRunSettings.defaultSize"),
             examples: ["768", "1024"],
             knownIssues: ["A size enormously beyond the listed range can close the app instead of being refused."],
-            readAt: [read(executorFile, width ? 1437 : 1438, key),
+            readAt: [read(executorFile, width ? 1451 : 1452, key),
                      ReadSite(file: kleinSDKFile, line: width ? 39 : 40, token: "config.\(key) ??"),
                      ReadSite(file: kleinSDKFile, line: 105, token: "Int64((busiest")])
     }
 
     static func diffusionSteps(_ model: ModelEntry, _ manifest: CuratedManifest?) -> SettingHelp {
         let summary = "How many steps the model takes to make its result."
-        let readSite = read(executorFile, 1439, "steps")
+        let readSite = read(executorFile, 1453, "steps")
         if AceStepSDK.claimsAceStep(model) {
             let range = AceStepRunSettings.stepsRange
             let steps = AceStepSamplerConfig().steps
@@ -2597,7 +2604,7 @@ nonisolated private extension SettingHelpCatalog {
                 defaultValue: .constant(text: "\(steps) steps", symbol: "AceStepSamplerConfig().steps"),
                 examples: ["8", "16"],
                 knownIssues: [],
-                readAt: [readSite, read(executorFile, 1424, "steps"),
+                readAt: [readSite, read(executorFile, 1438, "steps"),
                          ReadSite(file: aceStageFile, line: 40, token: "request.steps = steps")])
         }
         if isMusicGen(model) {
@@ -2636,7 +2643,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "\(SeedVR2SDK.defaultScale) times", symbol: "SeedVR2SDK.defaultScale"),
             examples: ["2", "4"],
             knownIssues: [],
-            readAt: [read(executorFile, 1404, "scale"),
+            readAt: [read(executorFile, 1418, "scale"),
                      ReadSite(file: upscaleSDKFile, line: 21, token: "config.scale ?? Self.defaultScale"),
                      ReadSite(file: upscaleEngineFile, line: 84, token: "SeedVR2Preflight.check")])
     }
@@ -2653,7 +2660,7 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "Flux2KleinRunSettings.defaultQuantize"),
             examples: ["4", "8"],
             knownIssues: [],
-            readAt: [read(executorFile, 1433, "quantize"),
+            readAt: [read(executorFile, 1447, "quantize"),
                      ReadSite(file: kleinSDKFile, line: 73, token: "present(\"quantize\")"),
                      ReadSite(file: kleinEngineFile, line: 171, token: "static func peaks(")])
     }
