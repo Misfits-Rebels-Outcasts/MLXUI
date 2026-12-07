@@ -25,8 +25,9 @@ struct TripoSplatCatalogTests {
             #expect(try String(contentsOf: url, encoding: .utf8).count > 500)
         }
         #expect(model.modelType == .splat)
-        #expect(model.runnerKind == .unsupported)
-        #expect(ModelSupport.unsupportedReason(for: model) != nil)
+        #expect(model.runnerKind == .splat)
+        #expect(ModelSupport.unsupportedReason(for: model) == nil)
+        #expect(TripoSplatSDK().claim(model) == .exact)
         let variant = try #require(model.variants?.first)
         #expect(variant.hfModelId == model.hfModelId)
         #expect(variant.qualityPercent == 100)
