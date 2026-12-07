@@ -1,4 +1,5 @@
 import Foundation
+import SceneKit
 import Testing
 @testable import MLXUI
 
@@ -22,6 +23,17 @@ struct TripoSplatWorkflowTests {
             case .wait: try await Task.sleep(for: .seconds(30)); throw CancellationError()
             }
         }
+    }
+
+    @Test func orbitPreviewPreservesEncodedColors() throws {
+        var data = Data(repeating: 0, count: 32)
+        data.replaceSubrange(24..<28, with: [255, 128, 64, 192])
+        let scene = TripoSplatPreview.scene(data)
+        let geometry = try #require(scene.rootNode.childNodes.first?.geometry)
+        let colors = try #require(geometry.sources(for: .color).first)
+        #expect(colors.usesFloatComponents)
+        let rgba = colors.data.withUnsafeBytes { $0.loadUnaligned(as: SIMD4<Float>.self) }
+        #expect(rgba == SIMD4<Float>(255, 128, 64, 192) / 255)
     }
 
     @Test func failedAndCancelledRunsPreserveTheExport() async throws {
