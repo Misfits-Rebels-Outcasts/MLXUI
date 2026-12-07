@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import MLX
 import SceneKit
 import Testing
 @testable import MLXUI
@@ -13,10 +14,12 @@ struct TripoSplatSmokeTests {
         try TripoSplatCheckpoint.validateLayout(in: directory)
         let fixture = ModelSmoke.repoRoot.appendingPathComponent("Fixtures/TripoSplat/cube.png")
         let stage = TripoSplatStage(directory: directory, seed: 42)
+        let entry = try ModelSmoke.catalogEntry(repo)
+        let runStage = LeasingStage(model: entry, config: .default, probe: stage, perRun: true)
         let run = TripoSplatRunModel()
         run.choose(fixture)
         try await ModelSmoke.measure("TripoSplat Run") {
-            let task = try #require(run.start(stage: stage))
+            let task = try #require(run.start(stage: runStage))
             await task.value
             try #require(run.errorText == nil)
         }
@@ -34,7 +37,6 @@ struct TripoSplatSmokeTests {
            let png = image.representation(using: .png, properties: [:]) {
             _ = try ModelSmoke.artifact("AM-T-review", "orbit-preview.png", data: png, judge: "Compare the colored faces with cube.png.")
         }
-        let entry = try ModelSmoke.catalogEntry(repo)
         let exec = RealExecutor(workspace: FlowWorkspace(root: out), flowID: "tripo-smoke", blobDirectory: out,
                                 makeModelStage: { _, _ in stage }, installedModelIDs: [entry.id], catalog: [entry])
         let output = try await ModelSmoke.measure("TripoSplat workflow") {
