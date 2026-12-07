@@ -83,6 +83,37 @@ struct TripoSplatSampleBuilderTests {
         }
     }
 
+    /// Smoke row 159 without the window: the Run model on the bundled sample, the real engine, save and reopen.
+    @Test func smokeRunOnTheSample() async throws {
+        guard TripoSplatSampleBuilder.phase == "smoke" else { return }
+        let out = try #require(TripoSplatSampleBuilder.out)
+        let payload = URL(fileURLWithPath: try #require(TripoSplatSampleBuilder.env["TS_PAYLOAD_DIR"]))
+        let samples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("MLXUI/Resources/Samples")
+        let model = TripoSplatRunModel()
+        model.useSample(imageURL: samples.appendingPathComponent("TripoSplatSample.png"),
+                        splatURL: samples.appendingPathComponent("TripoSplatSample.splat"))
+        let example = try #require(model.result)
+        func line(_ name: String, _ ok: Bool, _ detail: String = "") { print("SMOKE|159|\(name)|\(ok ? "PASS" : "FAIL")|\(detail)"); #expect(ok, Comment(rawValue: name)) }
+        line("example-at-once", model.isExample && example.count == 65_536 * 32 && model.filename == "Sample: potted succulent" && model.errorText == nil)
+        let stage = TripoSplatStage(directory: payload, seed: 42)
+        let cancelled = try #require(model.start(stage: stage))
+        try await Task.sleep(for: .seconds(20))
+        model.cancel()
+        await cancelled.value
+        line("cancel-keeps-example", model.isExample && model.result == example && !model.running)
+        let started = Date()
+        let run = try #require(model.start(stage: stage))
+        await run.value
+        let seconds = Int(Date().timeIntervalSince(started))
+        let made = try #require(model.result)
+        line("real-result-replaces-example", !model.isExample && made.count == 262_144 * 32 && made != example && model.errorText == nil, "\(seconds) s, \(made.count / 32) records")
+        let url = out.appendingPathComponent("smoke-saved.splat")
+        try model.save(to: url)
+        let reopened = try Data(contentsOf: url)
+        line("saved-file-reopens", reopened == made && reopened.count.isMultiple(of: 32) && TripoSplatPreview.scene(reopened).rootNode.childNodes.contains { $0.geometry != nil }, "\(reopened.count) bytes")
+    }
+
     @Test func reconstruct() async throws {
         guard TripoSplatSampleBuilder.phase == "reconstruct" else { return }
         let out = try #require(TripoSplatSampleBuilder.out)
