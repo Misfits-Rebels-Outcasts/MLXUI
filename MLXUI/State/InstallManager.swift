@@ -34,6 +34,7 @@ final class InstallManager {
     /// KG-1: the session the file-listing API calls (`resolveFiles`) use. `URLSession.shared` in the app; a test hands in one
     /// with a stub `URLProtocol` so an install can be driven end to end with no network.
     private let apiSession: URLSession
+    private let pinnedComponents: (String) -> [PinnedComponent]?
     /// MoC-5-4: download tracking is keyed by **repo** slug, not card id — one physical
     /// download per repo, however many cards are watching it. `modelStates` (below) stays
     /// card-keyed for the UI; `setState(_:forRepo:)` fans a repo-level update out to every
@@ -48,9 +49,11 @@ final class InstallManager {
     var modelStates: [String: InstallState] = [:]
     var onInstallComplete: ((String) -> Void)?
 
-    init(store: ModelStore = .shared, session: URLSession? = nil, apiSession: URLSession = .shared) {
+    init(store: ModelStore = .shared, session: URLSession? = nil, apiSession: URLSession = .shared,
+         pinnedComponents: @escaping (String) -> [PinnedComponent]? = ModelFileSelector.pinnedComponents(for:)) {
         self.store = store
         self.apiSession = apiSession
+        self.pinnedComponents = pinnedComponents
         modelsDir = store.modelsDirectory
         downloadsDir = store.downloadsDirectory
         installedURL = store.installedRegistryURL
@@ -72,7 +75,7 @@ final class InstallManager {
     // MARK: - Public
 
     func install(_ model: ModelEntry, onComplete: @escaping (String) -> Void = { _ in }) {
-        if model.hfModelId == TripoSplatCheckpoint.repository,
+        if pinnedComponents(model.hfModelId) != nil,
            modelStates[model.id] == .installed, !hasCompleteInstall(model.hfModelId) {
             modelStates[model.id] = .idle
         }
@@ -207,7 +210,7 @@ final class InstallManager {
     /// from the repo slug it shares with the `llm` card, it is the difference between the
     /// card reading "Installed" and it offering a 6 GB re-download of files already on disk.
     func isInstalled(_ model: ModelEntry) -> Bool {
-        if model.hfModelId != TripoSplatCheckpoint.repository, modelStates[model.id] == .installed {
+        if pinnedComponents(model.hfModelId) == nil, modelStates[model.id] == .installed {
             return true
         }
         return hasCompleteInstall(model.hfModelId)
@@ -215,8 +218,8 @@ final class InstallManager {
 
     private func hasCompleteInstall(_ repo: String) -> Bool {
         guard FileManager.default.fileExists(atPath: store.installedMarker(forHFModelID: repo).path) else { return false }
-        if repo == TripoSplatCheckpoint.repository {
-            do { try TripoSplatCheckpoint.validateLayout(in: store.directory(forHFModelID: repo)) }
+        if let components = pinnedComponents(repo) {
+            do { try ModelFileSelector.validatePinnedLayout(components, in: store.directory(forHFModelID: repo)) }
             catch { return false }
         }
         return true
@@ -260,7 +263,7 @@ final class InstallManager {
     func readyModelIDs(registered: Set<String>, catalog: [ModelEntry]) -> Set<String> {
         var ready = registered
         for card in catalog {
-            if card.hfModelId == TripoSplatCheckpoint.repository && !hasCompleteInstall(card.hfModelId) {
+            if pinnedComponents(card.hfModelId) != nil && !hasCompleteInstall(card.hfModelId) {
                 ready.remove(card.id)
             } else if !ready.contains(card.id) && hasCompleteInstall(card.hfModelId) {
                 ready.insert(card.id)
@@ -393,9 +396,14 @@ final class InstallManager {
                 return
             }
 
-            if hfModelId == TripoSplatCheckpoint.repository {
-                try TripoSplatCheckpoint.validateLayout(in: downloadDir)
-                try TripoSplatCheckpoint.copyNotices(to: downloadDir)
+            if let components = pinnedComponents(hfModelId) {
+                try ModelFileSelector.validatePinnedLayout(components, in: downloadDir)
+                for name in ModelFileSelector.bundledNotices(for: hfModelId) {
+                    guard let source = Bundle.main.url(forResource: name + "-LICENSE", withExtension: "txt") else {
+                        throw InstallError.downloadFailed("Missing bundled license for " + name)
+                    }
+                    try FileManager.default.copyItem(at: source, to: downloadDir.appendingPathComponent(source.lastPathComponent))
+                }
             }
             try Task.checkCancellation()
 
@@ -444,11 +452,11 @@ final class InstallManager {
         let file: HFRemoteFile
         let repo: String
         let subdir: String
-        var component: TripoSplatCheckpoint.Component? = nil
+        var component: PinnedComponent? = nil
     }
 
     private func downloadPlan(for variant: String, modelID: String) async throws -> [DownloadPlanEntry] {
-        if let components = ModelFileSelector.pinnedComponents(for: modelID) {
+        if let components = pinnedComponents(modelID) {
             return components.map { component in
                 DownloadPlanEntry(file: HFRemoteFile(filename: component.path, size: component.bytes),
                                   repo: component.repository, subdir: "", component: component)

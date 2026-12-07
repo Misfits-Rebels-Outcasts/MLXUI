@@ -76,6 +76,39 @@ struct InstallManagerRepoReadPathTests {
         #expect(manager.isInstalled(vision), "the vision card shares the llm card's download — it must read Installed")
     }
 
+    @Test func incompletePinnedModelIsNeitherInstalledNorReady() throws {
+        let (store, cleanup) = makeTempStore()
+        defer { cleanup() }
+        let repo = "test-fixtures/pinned-model"
+        let model = try JSONDecoder().decode(ModelEntry.self, from: Data("""
+            {"id":"fixture-pinned","family":"fixture","displayName":"Fixture","paramSize":"1B",
+             "modelType":"llm","source":"mlx","format":"4bit","platforms":[],
+             "hfRepo":"test-fixtures","hfModelId":"\(repo)","ramGB":1,"downloadSizeGB":1}
+            """.utf8))
+        let components = [
+            PinnedComponent("model.safetensors", bytes: 1_000_000, sha256: "", repository: repo, revision: "fixed"),
+            PinnedComponent("aux/weights.safetensors", bytes: 2_000_000, sha256: "", repository: repo, revision: "fixed"),
+        ]
+        let manager = InstallManager(store: store, pinnedComponents: { $0 == repo ? components : nil })
+        try simulateInstalled(repo, in: store)
+        let dir = store.directory(forHFModelID: repo)
+        for component in components {
+            let file = dir.appendingPathComponent(component.path)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: file)
+            let handle = try FileHandle(forWritingTo: file)
+            defer { try? handle.close() }
+            try handle.truncate(atOffset: UInt64(component.bytes))
+        }
+        manager.modelStates[model.id] = .installed
+        #expect(manager.isInstalled(model))
+        #expect(manager.readyModelIDs(registered: [], catalog: [model]).contains(model.id))
+
+        try FileManager.default.removeItem(at: dir.appendingPathComponent(components[1].path))
+        #expect(!manager.isInstalled(model))
+        #expect(!manager.readyModelIDs(registered: [model.id], catalog: [model]).contains(model.id))
+    }
+
     // MARK: - loadInstalled across a relaunch
 
     /// A fresh `InstallManager` (no in-memory `modelStates` — the relaunch case) reconciles
