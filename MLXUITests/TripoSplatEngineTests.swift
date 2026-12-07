@@ -1,4 +1,7 @@
+import CoreGraphics
 import Foundation
+import ImageIO
+import UniformTypeIdentifiers
 import MLX
 import Testing
 @testable import MLXUI
@@ -7,6 +10,23 @@ struct TripoSplatEngineTests {
     private var fixtures: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Fixtures/TripoSplat")
+    }
+
+    @Test func fileInputHonorsExifRotationAndRejectsUnreadableImages() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data("invalid".utf8).write(to: url)
+        #expect(throws: TripoSplatDecoder.InvalidInput.self) { try TripoSplatImage.readImage(url) }
+
+        let context = try #require(CGContext(data: nil, width: 16, height: 8, bitsPerComponent: 8,
+            bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        let image = try #require(context.makeImage())
+        let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: 6] as CFDictionary)
+        try #require(CGImageDestinationFinalize(destination))
+        let oriented = try TripoSplatImage.readImage(url)
+        #expect(oriented.width == 8)
+        #expect(oriented.height == 16)
     }
 
     @Test func transparentCubeMatchesReferenceCanvas() throws {
