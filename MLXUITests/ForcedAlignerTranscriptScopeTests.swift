@@ -61,6 +61,7 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
             Case(task: "Generate Video", model: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", inputs: [.text]),
             Case(task: "Segment", model: "SAM Base", inputs: [.image]),
             Case(task: "Upscale", model: "SeedVR2 3B", settings: "scale=2", inputs: [.image]),
+            Case(task: "Reconstruct Splat", model: "TripoSplat", inputs: [.image]),
             Case(task: "Estimate Depth", model: "Depth Anything V2 Small", inputs: [.image]),
             Case(task: "Embed", model: "BGE-M3", inputs: [.texts]),
             Case(task: "Rerank", model: "Qwen3 Reranker 0.6B", settings: "query=Wetter", inputs: [.texts]),
