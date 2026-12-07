@@ -10,7 +10,7 @@
   "capabilities": {},
   "resources": {
     "disk_gb": 3.611,
-    "ram_gb": 6.7
+    "ram_gb": 6.0
   },
   "source": "https://huggingface.co/mlx-community/tripo_splat_mlx",
   "license": "MIT / DINOv3 / Apache-2.0",
