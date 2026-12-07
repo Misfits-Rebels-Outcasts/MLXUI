@@ -112,7 +112,7 @@ struct AceStepInstallTests {
         return try #require(all.first { $0.hfModelId == Self.hfID })
     }
 
-    /// MC5-3i removed the "no runner yet" gap: only the TripoSplat catalog preview currently awaits a native runner.
+    /// MC5-3i removed the "no runner yet" gap: every currently listed model now has a runner.
     @Test func noLongerFlaggedAsHavingNoRunner() throws {
         let e = try entry()
         #expect(ModelSupport.unsupportedReason(for: e) == nil)
@@ -120,7 +120,7 @@ struct AceStepInstallTests {
             URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("MLXUI/Resources/browser.json")))).domains.flatMap { $0.allModels }
         let flagged = all.filter { ModelSupport.unsupportedReason(for: $0) != nil }.map(\.hfModelId)
-        #expect(flagged == ["mlx-community/tripo_splat_mlx"])
+        #expect(flagged.isEmpty)
     }
 
     /// Only the ACE-Step module captures the entry (MC5-3i); MusicGen's claim still needs "musicgen" in the ids.
