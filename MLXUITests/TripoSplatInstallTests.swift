@@ -18,8 +18,9 @@ struct TripoSplatInstallTests {
     }
 
     @Test func sameSizeCorruptWeightFailsVerification() async throws {
-        let component = TripoSplatCheckpoint.Component("sample", bytes: 3,
-            sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        let component = PinnedComponent("sample", bytes: 3,
+            sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", repository: TripoSplatCheckpoint.repository,
+                                                       revision: TripoSplatCheckpoint.revision)
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: file) }
         try Data("abc".utf8).write(to: file)
@@ -45,13 +46,13 @@ struct TripoSplatInstallTests {
         try #require(installer.modelStates[model.id] == .installed,
                      "Scratch install ended in \(String(describing: installer.modelStates[model.id]))")
         let directory = store.directory(forHFModelID: model.hfModelId)
-        try TripoSplatCheckpoint.validateLayout(in: directory)
+        try ModelFileSelector.validatePinnedLayout(TripoSplatCheckpoint.components, in: directory)
         let reopened = InstallManager(store: store)
         var reused = false
         reopened.install(model) { _ in reused = true }
         #expect(reused, "a fresh manager reuses the marker synchronously without starting a download")
         try FileManager.default.removeItem(at: directory.appendingPathComponent("triposplat_vae_decoder_fp16.safetensors"))
-        #expect(throws: InstallError.self) { try TripoSplatCheckpoint.validateLayout(in: directory) }
+        #expect(throws: InstallError.self) { try ModelFileSelector.validatePinnedLayout(TripoSplatCheckpoint.components, in: directory) }
         #expect(!reopened.isInstalled(model))
         #expect(!reopened.readyModelIDs(registered: [model.id], catalog: [model]).contains(model.id))
         #expect(reopened.loadInstalled(modelIDs: [model.id], catalog: [model]).isEmpty)

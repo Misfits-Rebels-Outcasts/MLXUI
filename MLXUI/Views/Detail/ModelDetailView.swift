@@ -243,7 +243,8 @@ struct ModelDetailView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(ModelSupport.osRequirement(for: model) != nil || ModelSupport.unsupportedReason(for: model) != nil)
-            .help(ModelSupport.osRequirement(for: model).map { "This model " + $0 + "." } ?? "")
+            .help(ModelSupport.osRequirement(for: model).map { "This model " + $0 + "." }
+                  ?? ModelSupport.unsupportedReason(for: model) ?? "")
             Button { appState.uninstallModel(model) } label: {
                 Label("Uninstall", systemImage: "trash").frame(minWidth: 100)
             }

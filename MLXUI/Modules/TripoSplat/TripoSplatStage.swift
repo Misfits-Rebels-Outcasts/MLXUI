@@ -12,7 +12,7 @@ nonisolated struct TripoSplatStage: PipelineStage {
         try require(input, .image)
         guard case .image(let image) = input else { throw StageError.kindMismatch(expected: .image, got: input.kind) }
         try Task.checkCancellation()
-        try TripoSplatCheckpoint.validateLayout(in: directory)
+        try ModelFileSelector.validatePinnedLayout(TripoSplatCheckpoint.components, in: directory)
         progress(0)
         let data = try TripoSplatEngine.generate(image: image.cgImage, directory: directory, seed: seed) { step, total in
             progress(0.1 + 0.8 * Double(step) / Double(total))

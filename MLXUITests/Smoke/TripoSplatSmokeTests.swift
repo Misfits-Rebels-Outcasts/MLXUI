@@ -11,7 +11,7 @@ struct TripoSplatSmokeTests {
     @Test func reconstructInRunAndWorkflow() async throws {
         let repo = TripoSplatCheckpoint.repository
         let directory = try await ModelSmoke.checkpoint(for: repo)
-        try TripoSplatCheckpoint.validateLayout(in: directory)
+        try ModelFileSelector.validatePinnedLayout(TripoSplatCheckpoint.components, in: directory)
         let fixture = ModelSmoke.repoRoot.appendingPathComponent("Fixtures/TripoSplat/cube.png")
         let stage = TripoSplatStage(directory: directory, seed: 42)
         let entry = try ModelSmoke.catalogEntry(repo)
