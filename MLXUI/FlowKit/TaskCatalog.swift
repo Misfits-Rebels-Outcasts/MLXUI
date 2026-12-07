@@ -187,6 +187,7 @@ nonisolated enum TaskCatalog {
         TaskDescriptor("Inpaint", .tupleOf([.image, .image, .text]), t(.image), .model, .engine, "engines.diffusion.inpaint"),
         TaskDescriptor("Upscale", t(.image), t(.image), .model, .engine, "engines.diffusion.upscale"),
         TaskDescriptor("Detect Edges", t(.image), t(.image), .instant, .tool, "tools.media.detect_edges"),
+        TaskDescriptor("Reconstruct Splat", t(.image), t(.file), .model, .engine, "engines.triposplat.reconstruct"),
         TaskDescriptor("Estimate Depth", t(.image), t(.image), .model, .engine, "engines.diffusion.estimate_depth"),
         TaskDescriptor("Detect Pose", t(.image), t(.image), .instant, .tool, "tools.pose.detect_pose"),
         TaskDescriptor("Segment", t(.image), t(.image), .model, .engine, "engines.diffusion.segment"),
@@ -306,7 +307,7 @@ nonisolated enum TaskFamilies {
                                 "Convert", "Watermark", "Overlay Text", "Read Barcode", "Make Barcode",
                                 "Identify Speakers", "Clean Audio", "Contact Sheet",
                                 "Generate Image", "Edit Image", "Instruct Edit", "Inpaint",
-                                "Upscale", "Detect Edges", "Estimate Depth", "Detect Pose",
+                                "Upscale", "Detect Edges", "Reconstruct Splat", "Estimate Depth", "Detect Pose",
                                 "Segment", "Init Latent", "Encode Latent", "Decode Latent",
                                 "Denoise", "Generate Video", "Animate", "Generate Sound", "Mux",
                                 // FA-6 (issue #13 decision 8): the Align row.

@@ -36,6 +36,7 @@
         "segmentation",
         "videogen",
         "upscale",
+        "image-to-3d",
         "interpolate",
         "depth"
       ]
@@ -146,6 +147,10 @@
     "align": {
       "icon": "captions.bubble",
       "description": "Forced Alignment"
+    },
+    "image-to-3d": {
+      "icon": "cube",
+      "description": "Image to 3D"
     }
   },
   "domains": [
@@ -3729,6 +3734,53 @@
           ],
           "descriptionSource": "mlx-community/Qwen3-ForcedAligner-0.6B-8bit",
           "summary": "Qwen3-ForcedAligner 0.6B, converted to MLX (8-bit). Times the words of a transcript you already have: audio plus text in, word start and end times out. 11 languages, up to about five minutes at a time."
+        }
+      ]
+    },
+    {
+      "id": "image-to-3d",
+      "name": "Image to 3D",
+      "sfSymbol": "cube",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--tripo_splat_mlx",
+          "family": "triposplat",
+          "displayName": "TripoSplat",
+          "paramSize": "Mixed components",
+          "modelType": "splat",
+          "source": "mlx",
+          "format": "mlx-fp16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/tripo_splat_mlx",
+          "ramGB": 6.7,
+          "downloadSizeGB": 3.611,
+          "license": "MIT / DINOv3 / Apache-2.0",
+          "licenseUrl": "https://huggingface.co/mlx-community/tripo_splat_mlx#license",
+          "description": "TripoSplat reconstructs a foreground object from a single image. The binary .splat file stores position, scale, color, opacity and orientation for each Gaussian.\n\nThe SplatStudio reference took 7 minutes 51 seconds on an M3 Mac for one 256 × 256 transparent cube, producing 262,144 Gaussians. The reference uses Python and PyTorch for part of the pipeline. Native MLXUI reconstructed the same cube in 6 minutes 29 seconds on the M3. Run and AI Workflows export binary .splat files.\n\n## Model licenses\n\nThe TripoSplat flow and decoder weights from VAST and the BiRefNet weights from ZhengPeng use the MIT License. The DINOv3 image encoder is subject to Meta’s DINOv3 License, including its redistribution, trade-control and end-use terms. The selected FLUX.2 autoencoder comes from Black Forest Labs’ Apache-2.0 FLUX.2-klein-4B release. Only the autoencoder is required from that release.\n\n[TripoSplat](https://github.com/VAST-AI-Research/TripoSplat/blob/d8db9e018b413dd9c4a9fe22463781bf98e8e68d/LICENSE) · [BiRefNet](https://github.com/ZhengPeng7/BiRefNet/blob/847fd9c325820b8b1649306d9f5afe0daf937f39/LICENSE) · [DINOv3](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/LICENSE.md) · [FLUX.2-klein-4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/blob/e7b7dc27f91deacad38e78976d1f2b499d76a294/LICENSE.md)",
+          "summary": "Reconstruct a single foreground object from an image as a 3D Gaussian splat.",
+          "architecture": "TripoSplat",
+          "taskTags": [
+            "image-to-3d",
+            "gaussian-splatting"
+          ],
+          "variants": [
+            {
+              "quantization": "fp16",
+              "format": "mlx-fp16",
+              "ramGB": 6.7,
+              "downloadSizeGB": 3.611,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/tripo_splat_mlx",
+              "recommended": true
+            }
+          ],
+          "notes": "The five pinned checkpoints total 3,611,097,606 bytes. Provisional 6.7 GB RAM retains the original whole-repository preflight estimate pending a native run.",
+          "descriptionSource": "curated"
         }
       ]
     }

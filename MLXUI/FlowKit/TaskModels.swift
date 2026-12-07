@@ -95,6 +95,7 @@ nonisolated enum TaskModels {
         "Rerank": .rerank,
         // MC3-8 (issue #6, owner decision 7): `Estimate Depth` is served by the Depth Anything V2 Small port.
         // The declared task was honest-empty until MC3 gave it a runner kind, a stage and a catalog entry.
+        "Reconstruct Splat": .splat,
         "Estimate Depth": .depth,
         // ER-10 (SPEC-Q238 / SPEC-Q239): Sortformer and DeepFilterNet are the only models of their kinds, and each has a stage.
         "Identify Speakers": .diarization,
@@ -188,6 +189,7 @@ nonisolated enum TaskModels {
         "engines.rerank.",       // Rerank ([text] + query → [text], reordered) — MoC-3-1
         // MC3-8 (owner decision 7): Depth Anything V2 Small is the first `.depth` model; the generic
         // image→image branch in `RealExecutor.runModel` hands the row to `DepthAnythingStage`.
+        "engines.triposplat.reconstruct",
         "engines.diffusion.estimate_depth",   // Estimate Depth (image → grayscale depth map) — MC3
         // ER-10: `RealExecutor.runModel` has a branch for the first (stage CSV → table); the generic audio → audio tail serves the second.
         "engines.diarize.identify_speakers",  // Identify Speakers (audio → table) — SPEC-Q238
@@ -251,6 +253,7 @@ nonisolated enum TaskModels {
         "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B"],
         "Rerank": ["BGE Reranker", "Qwen3 Reranker 0.6B"],
         // MC3-8: the one runnable model for the task; nothing else is appended behind it.
+        "Reconstruct Splat": ["TripoSplat"],
         "Estimate Depth": ["Depth Anything V2 Small"],
         // ER-10: the one runnable model for each task; nothing else is appended behind it.
         "Identify Speakers": ["Sortformer 4spk v2.1"],

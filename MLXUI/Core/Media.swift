@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 // The Core media contracts are concurrency-neutral value types that flow between
 // pipeline stages running off the main actor. The app target defaults to main-actor
@@ -14,6 +15,7 @@ nonisolated enum Media: Sendable {
     case text(String)
     case audio(AudioBuffer)
     case image(ImageMedia)
+    case splat(Data)
     case embedding([[Float]])      // batch of vectors
 
     /// The "shape" of this value — used to validate stage connections without
@@ -23,6 +25,7 @@ nonisolated enum Media: Sendable {
         case .text:      .text
         case .audio:     .audio
         case .image:     .image
+        case .splat:     .splat
         case .embedding: .embedding
         }
     }
@@ -31,7 +34,7 @@ nonisolated enum Media: Sendable {
 /// The shape of a `Media` value, independent of its payload. Used to check that
 /// one stage produces what the next one accepts.
 nonisolated enum MediaKind: String, Sendable, CaseIterable {
-    case text, audio, image, embedding
+    case text, audio, image, embedding, splat
 }
 
 /// Mono PCM in [-1, 1]. ASR consumes 16 kHz; Kokoro TTS produces 24 kHz — the

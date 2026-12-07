@@ -35,6 +35,7 @@ nonisolated enum MediaKindMapping {
         case .text:      return .text
         case .audio:     return .audio
         case .image:     return .image
+        case .splat:     return .file
         case .embedding: return .vector
         }
     }
@@ -117,6 +118,11 @@ nonisolated struct SingleMediaStage: AssetStage {
                 throw FlowError.writeFailed(row: row, path: url.lastPathComponent)
             }
             return Item(kind: .image, value: nil, path: url, sourceText: nil)
+        case .splat(let data):
+            let url = try blobURL(extension: "splat")
+            do { try data.write(to: url, options: .atomic) }
+            catch { throw FlowError.writeFailed(row: row, path: url.lastPathComponent) }
+            return Item(kind: .file, value: nil, path: url, sourceText: nil)
         case .embedding(let vectors):
             // CFM-R12-6: persist each vector as a `.npy` (the SPEC-Q15 on-disk format the
             // index tools read), so `Store Index`/`Retrieve` consume `Embed`'s output.
@@ -153,6 +159,8 @@ nonisolated struct SingleMediaStage: AssetStage {
         case (.audio, _, let path?):
             let buffer = try AudioFileReader.read(path)
             return .audio(buffer)
+        case (.image, _, let path?) where inner.produces == .splat:
+            return try .image(ImageMedia(cgImage: TripoSplatImage.readImage(path)))
         case (.image, _, let path?):
             guard let data = try? Data(contentsOf: path),
                   let cgImage = ImageLoader.decodedCGImage(from: data) else {

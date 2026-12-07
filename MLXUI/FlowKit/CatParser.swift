@@ -36,7 +36,7 @@ nonisolated enum CatParser {
         "Edit Image", "Instruct Edit",
         "Inpaint", "Upscale",
         "Contact Sheet",
-        "Detect Edges", "Estimate Depth", "Detect Pose",
+        "Detect Edges", "Reconstruct Splat", "Estimate Depth", "Detect Pose",
         "Generate Video", "Generate Sound", "Animate", "Mux",
         "Segment",
         "Load Checkpoint", "Blend", "Bake LoRA", "Pin Model",

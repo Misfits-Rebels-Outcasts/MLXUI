@@ -127,6 +127,7 @@ struct ModelCard: View {
                     .onTapGesture {
                         appState.runModel(model)
                     }
+                    .disabled(ModelSupport.unsupportedReason(for: model) != nil)
             case .error(let msg, let canRetry):
                 VStack(spacing: 2) {
                     Text(msg).font(.caption2).foregroundStyle(.red).lineLimit(1)
@@ -157,6 +158,7 @@ struct ModelCard: View {
                         .onTapGesture {
                             appState.runModel(model)
                         }
+                        .disabled(ModelSupport.unsupportedReason(for: model) != nil)
                 } else if let needs = ModelSupport.osRequirement(for: model) {
                     Label(ModelSupport.osRequirementTitle(needs), systemImage: "xmark.circle")   // WW2-3-7
                         .font(.caption2).foregroundStyle(.red)

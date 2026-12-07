@@ -112,7 +112,8 @@ struct AceStepInstallTests {
         return try #require(all.first { $0.hfModelId == Self.hfID })
     }
 
-    /// MC5-3i removed the "no runner yet" gap: the entry is no longer flagged, and neither is anything else in the catalog.
+    /// MC5-3i removed the "no runner yet" gap: the entry is no longer flagged, and neither is anything else in the catalog
+    /// (TripoSplat joined unflagged once its native runner passed, 0c24e78).
     @Test func noLongerFlaggedAsHavingNoRunner() throws {
         let e = try entry()
         #expect(ModelSupport.unsupportedReason(for: e) == nil)

@@ -135,6 +135,7 @@ struct CatFlowSettingCoverageTests {
         "Describe Image": .nothing,       // a bare instruction: RealExecutor.swift:1485
         "OCR": .nothing,                  // a bare instruction: RealExecutor.swift:1485
         "Embed": .nothing,                // stageConfig reads no key for it: RealExecutor.swift:1487
+        "Reconstruct Splat": .nothing,   // The workflow uses the fixed reconstruction settings.
         "Estimate Depth": .nothing,       // refuses settings: RealExecutor.swift:1381
         "Segment": .nothing,              // sam-base.json declares no setting: RowSettingKeys.swift:145
         "Identify Speakers": .nothing,    // refuses any setting: RealExecutor.swift:1367

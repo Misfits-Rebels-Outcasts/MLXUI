@@ -242,7 +242,7 @@ struct ModelDetailView: View {
                 Label("Run", systemImage: "play.fill").frame(minWidth: 100)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(ModelSupport.osRequirement(for: model) != nil)      // WW2-3-7
+            .disabled(ModelSupport.osRequirement(for: model) != nil || ModelSupport.unsupportedReason(for: model) != nil)
             .help(ModelSupport.osRequirement(for: model).map { "This model " + $0 + "." } ?? "")
             Button { appState.uninstallModel(model) } label: {
                 Label("Uninstall", systemImage: "trash").frame(minWidth: 100)
