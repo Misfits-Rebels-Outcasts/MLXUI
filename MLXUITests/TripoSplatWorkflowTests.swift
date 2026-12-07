@@ -42,6 +42,11 @@ struct TripoSplatWorkflowTests {
 
     @Test func rowReturnsAnExportableSplatFile() async throws {
         let entry = try ModelSmoke.catalogEntry(TripoSplatCheckpoint.repository)
+        let manifest = try #require(CuratedManifest.load(manifestFile: "triposplat.json"))
+        #expect(manifest.id == entry.hfModelId)
+        #expect(manifest.tasks == ["Reconstruct Splat"])
+        #expect(manifest.resources?.ramGB == entry.ramGB)
+        #expect(manifest.resources?.diskGB == entry.downloadSizeGB)
         #expect(TripoSplatSDK().claim(entry) == .exact)
         #expect(TaskModels.runnerKind(forTask: "Reconstruct Splat") == .splat)
         #expect(TaskModels.isServedByExecutor("Reconstruct Splat"))
