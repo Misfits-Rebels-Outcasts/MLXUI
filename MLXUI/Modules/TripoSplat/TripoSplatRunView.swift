@@ -114,8 +114,11 @@ struct TripoSplatRunView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("TripoSplat").font(.title2.bold())
+            Text("Turns one photo of an object into a 3D model you can rotate. Works best with a single object on a plain background.")
+                .foregroundStyle(.secondary)
             HStack {
                 Button("Choose image…") { importing = true }.disabled(model.running)
+                Button("Use Sample Image") { model.useSample() }.disabled(model.running)
                 if let filename = model.filename { Text(filename).lineLimit(1) }
                 Spacer()
                 if model.running { Button("Cancel") { model.cancel() } }
@@ -129,8 +132,15 @@ struct TripoSplatRunView: View {
                 }
                 if let data = model.result { TripoSplatPreview(data: data) }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if model.isExample {
+                Text("Example result, made in advance. Press Reconstruct to make it yourself (about 6–7 minutes on an M3).")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             HStack {
-                if let result = model.result { Text("\(result.count / 32) Gaussians").foregroundStyle(.secondary) }
+                if let result = model.result {
+                    Text(model.isExample ? "Example: \((result.count / 32).formatted()) Gaussians (preview)" : "\(result.count / 32) Gaussians")
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Save .splat…") {
                     let panel = NSSavePanel()
@@ -138,7 +148,7 @@ struct TripoSplatRunView: View {
                     if panel.runModal() == .OK, let url = panel.url {
                         do { try model.save(to: url) } catch { model.errorText = error.localizedDescription }
                     }
-                }.disabled(model.result == nil)
+                }.disabled(model.result == nil || model.isExample).help(model.isExample ? "Save is available for results you make." : "")
                 Button("Close") { model.cancel(); dismiss() }
             }
         }
@@ -191,7 +201,11 @@ struct TripoSplatPreview: NSViewRepresentable {
         material.lightingModel = .constant
         geometry.materials = [material]
         let scene = SCNScene()
-        scene.rootNode.addChildNode(SCNNode(geometry: geometry))
+        let splat = SCNNode(geometry: geometry)
+        // Splat coordinates are Y-down and an object's front faces -Z (measured on three reconstructions); SceneKit is
+        // Y-up with the camera on +Z. A half turn about X stands the object upright and turns its front to the camera.
+        splat.transform = SCNMatrix4MakeRotation(.pi, 1, 0, 0)
+        scene.rootNode.addChildNode(splat)
         let camera = SCNNode()
         camera.camera = SCNCamera()
         camera.position = SCNVector3(0.75, 0.55, 1.4)

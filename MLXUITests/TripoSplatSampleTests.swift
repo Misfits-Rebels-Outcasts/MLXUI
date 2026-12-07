@@ -1,4 +1,5 @@
 import Foundation
+import SceneKit
 import Testing
 @testable import MLXUI
 
@@ -127,5 +128,15 @@ struct TripoSplatSampleTests {
             checked += 1
         }
         #expect(checked > 0)
+    }
+
+    @Test func thePreviewStandsASplatUprightWithItsFrontTowardTheCamera() throws {
+        // A splat is Y-down with its front at -Z; the camera sits on +Z looking at the origin in a Y-up scene.
+        let scene = TripoSplatPreview.scene(Data(repeating: 0, count: 32))
+        let node = try #require(scene.rootNode.childNodes.first { $0.geometry != nil })
+        let top = node.convertPosition(SCNVector3(0, -1, 0), to: nil)
+        let front = node.convertPosition(SCNVector3(0, 0, -1), to: nil)
+        #expect(top.y > 0.99)
+        #expect(front.z > 0.99)
     }
 }
