@@ -38,7 +38,9 @@ struct TripoSplatSmokeTests {
             _ = try ModelSmoke.artifact("AM-T-review", "orbit-preview.png", data: png, judge: "Compare the colored faces with cube.png.")
         }
         let exec = RealExecutor(workspace: FlowWorkspace(root: out), flowID: "tripo-smoke", blobDirectory: out,
-                                makeModelStage: { _, _ in stage }, installedModelIDs: [entry.id], catalog: [entry])
+                                makeModelStage: { model, config in
+                                    try await EngineCache.shared.leasedStage(for: model, config: config) { _, _ in stage }
+                                }, installedModelIDs: [entry.id], catalog: [entry])
         let output = try await ModelSmoke.measure("TripoSplat workflow") {
             try await exec.execute(path: "1", row: Row(task: "Reconstruct Splat", model: "TripoSplat"),
                 inputs: [Asset(items: [Item(kind: .image, value: nil, path: fixture, sourceText: nil)])])
@@ -51,7 +53,9 @@ struct TripoSplatSmokeTests {
         _ = try ModelSmoke.artifact("AM-T-review", "workflow-cube.splat", data: workflowData)
         let opaque = ModelSmoke.repoRoot.appendingPathComponent("Fixtures/TripoSplat/opaque-cube.png")
         let canvas = try await ModelSmoke.measure("TripoSplat opaque preparation") {
-            try TripoSplatImage.prepare(opaque, matteDirectory: directory)
+            try await ServeMLXMemory.shared.scoped {
+                try TripoSplatImage.prepare(opaque, matteDirectory: directory)
+            }
         }
         let pixels = try MLXErrorGuard.read(canvas, as: Float.self)
         ModelSmoke.check("AM-T", "opaque-mask", pixels.contains(0) && pixels.contains(where: { $0 > 0.5 }))
