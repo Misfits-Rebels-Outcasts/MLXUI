@@ -125,8 +125,17 @@ struct TripoSplatPreview: NSViewRepresentable {
         let count = data.count / 32
         let points = SCNGeometrySource(data: data, semantic: .vertex, vectorCount: count, usesFloatComponents: true,
                                        componentsPerVector: 3, bytesPerComponent: 4, dataOffset: 0, dataStride: 32)
-        let colors = SCNGeometrySource(data: data, semantic: .color, vectorCount: count, usesFloatComponents: false,
-                                       componentsPerVector: 4, bytesPerComponent: 1, dataOffset: 24, dataStride: 32)
+        // SceneKit consumes floating-point vertex colors in the unit interval.
+        let rgba: [SIMD4<Float>] = data.withUnsafeBytes { bytes in
+            (0..<count).map { index in
+                let offset = index * 32 + 24
+                return SIMD4(Float(bytes[offset]), Float(bytes[offset + 1]),
+                             Float(bytes[offset + 2]), Float(bytes[offset + 3])) / 255
+            }
+        }
+        let colors = SCNGeometrySource(data: rgba.withUnsafeBytes { Data($0) }, semantic: .color,
+                                       vectorCount: count, usesFloatComponents: true, componentsPerVector: 4,
+                                       bytesPerComponent: 4, dataOffset: 0, dataStride: MemoryLayout<SIMD4<Float>>.stride)
         let element = SCNGeometryElement(data: nil, primitiveType: .point, primitiveCount: count, bytesPerIndex: 4)
         element.pointSize = 2
         element.minimumPointScreenSpaceRadius = 1
