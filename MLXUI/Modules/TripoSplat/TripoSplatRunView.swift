@@ -3,11 +3,30 @@ import SceneKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// The bundled example (TS-S): a project-generated photo and the first `recordCount` records of its reconstruction.
+nonisolated enum TripoSplatSample {
+    static let imageResource = "TripoSplatSample"
+    static let splatResource = "TripoSplatSample"
+    /// What the sample shows, for the file name line ("Sample: <subject>").
+    static let subject = "potted succulent"
+    static let recordCount = 65_536
+    static var imageURL: URL? { Bundle.main.url(forResource: imageResource, withExtension: "png") }
+    static var splatURL: URL? { Bundle.main.url(forResource: splatResource, withExtension: "splat") }
+}
+
+nonisolated enum TripoSplatRunError: LocalizedError {
+    case exampleNotSaveable
+    var errorDescription: String? { "Save is available for results you make." }
+}
+
 @MainActor @Observable final class TripoSplatRunModel {
     private(set) var image: CGImage?
     private(set) var filename: String?
     private(set) var result: Data?
     private(set) var resultName = "Reconstruction"
+    /// True while `result` is the bundled, precomputed example rather than something the user made.
+    private(set) var isExample = false
+    private var imageIsSample = false
     private(set) var progress: Double = 0
     private(set) var running = false
     var errorText: String?
@@ -20,8 +39,33 @@ import UniformTypeIdentifiers
         do {
             image = try TripoSplatImage.readImage(url)
             filename = url.lastPathComponent
+            imageIsSample = false
             errorText = nil
+            if isExample { result = nil; isExample = false; resultName = "Reconstruction" }
         } catch { errorText = error.localizedDescription }
+    }
+
+    /// Loads the bundled photo and its precomputed result. A missing or unreadable asset is an error line, never a crash.
+    func useSample(imageURL: URL? = TripoSplatSample.imageURL, splatURL: URL? = TripoSplatSample.splatURL) {
+        guard !running else { return }
+        guard let imageURL, let splatURL else {
+            errorText = "The sample is missing from the app bundle."
+            return
+        }
+        do {
+            let picture = try TripoSplatImage.readImage(imageURL)
+            let data = try Data(contentsOf: splatURL)
+            guard !data.isEmpty, data.count.isMultiple(of: 32) else {
+                throw TripoSplatDecoder.InvalidInput(message: "The bundled sample splat is incomplete")
+            }
+            image = picture
+            filename = "Sample: \(TripoSplatSample.subject)"
+            imageIsSample = true
+            result = data
+            resultName = TripoSplatSample.imageResource
+            isExample = true
+            errorText = nil
+        } catch { errorText = "Could not load the sample. " + error.localizedDescription }
     }
 
     @discardableResult func start(stage: any PipelineStage) -> Task<Void, Never>? {
@@ -43,7 +87,8 @@ import UniformTypeIdentifiers
                     throw TripoSplatDecoder.InvalidInput(message: "The runner returned an incomplete splat")
                 }
                 result = data
-                resultName = (filename as NSString).deletingPathExtension
+                isExample = false
+                resultName = imageIsSample ? TripoSplatSample.imageResource : (filename as NSString).deletingPathExtension
             } catch {
                 if !Task.isCancelled { errorText = MLXErrorGuard.sentence(for: error) }
             }
@@ -54,6 +99,7 @@ import UniformTypeIdentifiers
     func cancel() { task?.cancel() }
 
     func save(to url: URL) throws {
+        guard !isExample else { throw TripoSplatRunError.exampleNotSaveable }
         guard let result else { throw CocoaError(.fileNoSuchFile) }
         try result.write(to: url, options: .atomic)
     }
