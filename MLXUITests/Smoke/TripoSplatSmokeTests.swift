@@ -48,9 +48,22 @@ struct TripoSplatSmokeTests {
         try checkGeometry(at: file, label: "workflow")
         _ = try ModelSmoke.artifact("AM-T-review", "workflow-cube.splat", data: workflowData)
         let opaque = ModelSmoke.repoRoot.appendingPathComponent("Fixtures/TripoSplat/opaque-cube.png")
-        let canvas = try TripoSplatImage.prepare(opaque, matteDirectory: directory)
+        let canvas = try await ModelSmoke.measure("TripoSplat opaque preparation") {
+            try TripoSplatImage.prepare(opaque, matteDirectory: directory)
+        }
         let pixels = try MLXErrorGuard.read(canvas, as: Float.self)
         ModelSmoke.check("AM-T", "opaque-mask", pixels.contains(0) && pixels.contains(where: { $0 > 0.5 }))
+        let width = canvas.dim(2), height = canvas.dim(1)
+        let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+            bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false, colorSpaceName: .deviceRGB,
+            bytesPerRow: width * 3, bitsPerPixel: 24))
+        let destination = try #require(bitmap.bitmapData)
+        for (index, pixel) in pixels.enumerated() {
+            destination[index] = UInt8(clamping: Int((pixel * 255).rounded()))
+        }
+        let prepared = try #require(bitmap.representation(using: .png, properties: [:]))
+        _ = try ModelSmoke.artifact("AM-T-review", "opaque-prepared.png", data: prepared,
+                                    judge: "Inspect the black background and cube edges for remnants of the gray backdrop.")
     }
 
     private func checkGeometry(at url: URL, label: String) throws {
