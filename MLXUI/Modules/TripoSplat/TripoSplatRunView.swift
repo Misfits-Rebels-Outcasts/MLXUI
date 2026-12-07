@@ -3,11 +3,30 @@ import SceneKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// The bundled example (TS-S): a project-generated photo and the first `recordCount` records of its reconstruction.
+nonisolated enum TripoSplatSample {
+    static let imageResource = "TripoSplatSample"
+    static let splatResource = "TripoSplatSample"
+    /// What the sample shows, for the file name line ("Sample: <subject>").
+    static let subject = "potted succulent"
+    static let recordCount = 65_536
+    static var imageURL: URL? { Bundle.main.url(forResource: imageResource, withExtension: "png") }
+    static var splatURL: URL? { Bundle.main.url(forResource: splatResource, withExtension: "splat") }
+}
+
+nonisolated enum TripoSplatRunError: LocalizedError {
+    case exampleNotSaveable
+    var errorDescription: String? { "Save is available for results you make." }
+}
+
 @MainActor @Observable final class TripoSplatRunModel {
     private(set) var image: CGImage?
     private(set) var filename: String?
     private(set) var result: Data?
     private(set) var resultName = "Reconstruction"
+    /// True while `result` is the bundled, precomputed example rather than something the user made.
+    private(set) var isExample = false
+    private var imageIsSample = false
     private(set) var progress: Double = 0
     private(set) var running = false
     var errorText: String?
@@ -20,8 +39,33 @@ import UniformTypeIdentifiers
         do {
             image = try TripoSplatImage.readImage(url)
             filename = url.lastPathComponent
+            imageIsSample = false
             errorText = nil
+            if isExample { result = nil; isExample = false; resultName = "Reconstruction" }
         } catch { errorText = error.localizedDescription }
+    }
+
+    /// Loads the bundled photo and its precomputed result. A missing or unreadable asset is an error line, never a crash.
+    func useSample(imageURL: URL? = TripoSplatSample.imageURL, splatURL: URL? = TripoSplatSample.splatURL) {
+        guard !running else { return }
+        guard let imageURL, let splatURL else {
+            errorText = "The sample is missing from the app bundle."
+            return
+        }
+        do {
+            let picture = try TripoSplatImage.readImage(imageURL)
+            let data = try Data(contentsOf: splatURL)
+            guard !data.isEmpty, data.count.isMultiple(of: 32) else {
+                throw TripoSplatDecoder.InvalidInput(message: "The bundled sample splat is incomplete")
+            }
+            image = picture
+            filename = "Sample: \(TripoSplatSample.subject)"
+            imageIsSample = true
+            result = data
+            resultName = TripoSplatSample.imageResource
+            isExample = true
+            errorText = nil
+        } catch { errorText = "Could not load the sample. " + error.localizedDescription }
     }
 
     @discardableResult func start(stage: any PipelineStage) -> Task<Void, Never>? {
@@ -43,7 +87,8 @@ import UniformTypeIdentifiers
                     throw TripoSplatDecoder.InvalidInput(message: "The runner returned an incomplete splat")
                 }
                 result = data
-                resultName = (filename as NSString).deletingPathExtension
+                isExample = false
+                resultName = imageIsSample ? TripoSplatSample.imageResource : (filename as NSString).deletingPathExtension
             } catch {
                 if !Task.isCancelled { errorText = MLXErrorGuard.sentence(for: error) }
             }
@@ -54,6 +99,7 @@ import UniformTypeIdentifiers
     func cancel() { task?.cancel() }
 
     func save(to url: URL) throws {
+        guard !isExample else { throw TripoSplatRunError.exampleNotSaveable }
         guard let result else { throw CocoaError(.fileNoSuchFile) }
         try result.write(to: url, options: .atomic)
     }
@@ -68,8 +114,11 @@ struct TripoSplatRunView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("TripoSplat").font(.title2.bold())
+            Text("Turns one photo of an object into a 3D model you can rotate. Works best with a single object on a plain background.")
+                .foregroundStyle(.secondary)
             HStack {
                 Button("Choose image…") { importing = true }.disabled(model.running)
+                Button("Use Sample Image") { model.useSample() }.disabled(model.running)
                 if let filename = model.filename { Text(filename).lineLimit(1) }
                 Spacer()
                 if model.running { Button("Cancel") { model.cancel() } }
@@ -83,8 +132,15 @@ struct TripoSplatRunView: View {
                 }
                 if let data = model.result { TripoSplatPreview(data: data) }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if model.isExample {
+                Text("Example result, made in advance. Press Reconstruct to make it yourself (about 6–7 minutes on an M3).")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             HStack {
-                if let result = model.result { Text("\(result.count / 32) Gaussians").foregroundStyle(.secondary) }
+                if let result = model.result {
+                    Text(model.isExample ? "Example: \((result.count / 32).formatted()) Gaussians (preview)" : "\(result.count / 32) Gaussians")
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Save .splat…") {
                     let panel = NSSavePanel()
@@ -92,7 +148,7 @@ struct TripoSplatRunView: View {
                     if panel.runModal() == .OK, let url = panel.url {
                         do { try model.save(to: url) } catch { model.errorText = error.localizedDescription }
                     }
-                }.disabled(model.result == nil)
+                }.disabled(model.result == nil || model.isExample).help(model.isExample ? "Save is available for results you make." : "")
                 Button("Close") { model.cancel(); dismiss() }
             }
         }
@@ -145,7 +201,11 @@ struct TripoSplatPreview: NSViewRepresentable {
         material.lightingModel = .constant
         geometry.materials = [material]
         let scene = SCNScene()
-        scene.rootNode.addChildNode(SCNNode(geometry: geometry))
+        let splat = SCNNode(geometry: geometry)
+        // Splat coordinates are Y-down and an object's front faces -Z (measured on three reconstructions); SceneKit is
+        // Y-up with the camera on +Z. A half turn about X stands the object upright and turns its front to the camera.
+        splat.transform = SCNMatrix4MakeRotation(.pi, 1, 0, 0)
+        scene.rootNode.addChildNode(splat)
         let camera = SCNNode()
         camera.camera = SCNCamera()
         camera.position = SCNVector3(0.75, 0.55, 1.4)
