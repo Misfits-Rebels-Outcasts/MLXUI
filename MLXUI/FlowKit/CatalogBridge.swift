@@ -448,6 +448,12 @@ nonisolated enum CatalogBridge {
         // never edited: the Python runtime still serves Depth Pro there. Both rows are appended last so
         // `entry(forCandidate:)`/`TaskModels.displayName(for:)` keep naming the card "Depth Anything V2 Small".
         BridgeEntry(
+            display: "TripoSplat",
+            pinnedID: "mlx-community/tripo_splat_mlx",
+            candidates: ["mlx-community/tripo_splat_mlx"],
+            equivalence: .same,
+            manifestFile: "triposplat.json"),
+        BridgeEntry(
             display: "Depth Anything V2 Small",
             pinnedID: "depth-anything/Depth-Anything-V2-Small-hf",
             candidates: ["depth-anything/Depth-Anything-V2-Small-hf"],

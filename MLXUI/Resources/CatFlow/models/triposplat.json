@@ -1,0 +1,20 @@
+{
+  "id": "mlx-community/tripo_splat_mlx",
+  "display": "TripoSplat",
+  "kind": "local",
+  "engine": "mlx-triposplat",
+  "tasks": [
+    "Reconstruct Splat"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 3.611,
+    "ram_gb": 6.7
+  },
+  "source": "https://huggingface.co/mlx-community/tripo_splat_mlx",
+  "license": "MIT / DINOv3 / Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "One image produces a binary Gaussian .splat file."
+}

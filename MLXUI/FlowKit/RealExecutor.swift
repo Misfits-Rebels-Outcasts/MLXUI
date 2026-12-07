@@ -1373,6 +1373,12 @@ nonisolated struct RealExecutor: FlowExecutor {
             }
             return .default
         }
+        if desc.refName == "engines.triposplat.reconstruct" {
+            if let given = AudioRowSettings.firstGiven(row.settings) {
+                throw FlowSettingRefusal(description: "Reconstruct Splat uses the installed model defaults. Remove " + given + ".")
+            }
+            return .default
+        }
         if desc.refName == "engines.diffusion.estimate_depth" {
             // MC3-8 (issue #6, owner decision 7): the Estimate Depth row takes no settings. A `seed=`,
             // `steps=`, `width=`, `height=`, `scale=` or `quantize=` on it is refused **by name**, never
@@ -1582,6 +1588,11 @@ nonisolated struct RealExecutor: FlowExecutor {
             }
             try data.write(to: url)
             return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
+        case .splat(let data):
+            try FileManager.default.createDirectory(at: blobDirectory, withIntermediateDirectories: true)
+            let url = blobDirectory.appendingPathComponent(UUID().uuidString + ".splat")
+            try data.write(to: url, options: .atomic)
+            return Asset(items: [Item(kind: .file, value: nil, path: url, sourceText: nil)])
         case .embedding:
             throw FlowError.unsupportedKind(row: rowLabel, kind: .vector)
         }
