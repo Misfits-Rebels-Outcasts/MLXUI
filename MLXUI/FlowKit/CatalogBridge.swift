@@ -511,6 +511,14 @@ nonisolated enum CatalogBridge {
             candidates: ["mlx-community/Qwen3-ForcedAligner-0.6B-8bit"],
             equivalence: .same,
             manifestFile: "qwen3-forcedaligner-0.6b-8bit.json"),
+        BridgeEntry(
+            display: "Inkling 2 Mini 2-bit", pinnedID: InklingEngine.repository,
+            candidates: [InklingEngine.repository], equivalence: .same,
+            manifestFile: "inkling-2-mini-2bit.json", modelType: .llm),
+        BridgeEntry(
+            display: "Inkling 2 Mini VQA", pinnedID: InklingEngine.repository,
+            candidates: [InklingEngine.repository], equivalence: .same,
+            manifestFile: "inkling-2-mini-2bit-vision.json", modelType: .vision),
     ]
 
     static func entry(for display: String) -> BridgeEntry? {

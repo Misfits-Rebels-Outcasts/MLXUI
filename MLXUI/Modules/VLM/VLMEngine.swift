@@ -43,6 +43,10 @@ enum VLMEngine {
             throw StageError.modelNotInstalled(id: modelDir.lastPathComponent)
         }
         do {
+            if ModelContainerPool.modelTypeString(directory: modelDir, architecture: nil) == InklingEngine.architecture {
+                return try await InklingEngine.answer(prompt, image: image, directory: modelDir,
+                                                      holder: holder, maxTokens: maxTokens)
+            }
             // SC-2b: the weights are booked in the shared budget at their real size (`ModelWeightCharge`, via the
             // VLM `ModelContainerPool` below) and leased for the call, instead of loading outside the ledger. The
             // container then stays resident (evictable, LRU) rather than being reloaded on every call.

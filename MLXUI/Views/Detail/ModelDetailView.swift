@@ -258,6 +258,7 @@ struct ModelDetailView: View {
     /// the gate is read through `LocalServerGate`, never the flag (rule 14).
     @ViewBuilder private func serveToggle(state: InstallState) -> some View {
         if appState.localServer.surfacesVisible,      // observed: appears when the option is turned on
+           model.hfModelId != InklingEngine.repository,
            ServeToggleVisibility.shouldShow(state: state, isInstalledOnDisk: isInstalledOnDisk,
                                             runnerKind: model.runnerKind) {
             // "Reachable now" = in the served list AND the master switch on (S1-5c, `ServeReach`); a

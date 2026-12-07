@@ -28,7 +28,8 @@ struct Qwen3VLEmbeddingCatalogTests {
         let all = try catalog().domains.flatMap { $0.allModels }
         // FA-1 (issue #13 decision 1, trap 8): + Qwen3 Aligner 0.6B, 60 → 61
         // TripoSplat: + mlx-community/tripo_splat_mlx, 61 → 62
-        #expect(all.count == 62, "every MC4-1/MC4-8 step appends one entry (MC5-3a: 58 → 59; PF-1: 59 → 60; FA-1: 60 → 61; TripoSplat: 61 → 62); the count guard lives in CatFlowChatModuleTests")
+        // Inkling: + one chat and one vision card, 62 → 64.
+        #expect(all.count == 64, "every MC4-1/MC4-8 step appends one entry (MC5-3a: 58 → 59; PF-1: 59 → 60; FA-1: 60 → 61; TripoSplat: 61 → 62; Inkling: 62 → 64); the count guard lives in CatFlowChatModuleTests")
         #expect(try entry().id == "mlx-community--Qwen3-VL-Embedding-2B-4bit")
     }
 

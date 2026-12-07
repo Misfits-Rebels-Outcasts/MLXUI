@@ -235,12 +235,12 @@ nonisolated enum TaskModels {
         // "BGE-M3" stays the seed and the default, and the pool stays text-only: image `Embed` needs a
         // language change (`list(text)` -> `list(text) | list(image)`) that is out of scope here.
         "Embed": ["BGE-M3", "Qwen3-VL Embedding 2B"],
-        "Generate": llmModels,
+        "Generate": llmModels + ["Inkling 2 Mini 2-bit"],
         "Summarize": llmModels,
         // MC2-6 (owner decision 10): "TranslateGemma 4B" appended **last** — the seed ("Ministral 3B") does not move.
         // It is the only `.translate` entry, so it is menu-reachable for Translate only (`taskExtraKinds`).
         "Translate": llmModels + ["TranslateGemma 4B"],
-        "Answer": llmModels,
+        "Answer": llmModels + ["Inkling 2 Mini 2-bit"],
         "Rewrite": llmModels,
         "Draft": llmModels,
         "Ask": llmModels,
@@ -281,7 +281,7 @@ nonisolated enum TaskModels {
         // MoC-6-2 (RSI/DelegateMoCBacklog.md): appended last, same discipline as MoC-2-4 —
         // the seed ("LFM2-VL 1.6B") does not move.
         // MP1-W: "Gemma 4 E4B Vision" appended last again -- the seed does not move.
-        "Describe Image": ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", "Gemma 4 E4B Vision"],
+        "Describe Image": ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", "Gemma 4 E4B Vision", "Inkling 2 Mini VQA"],
         // DA-7 (RSI/DelegateDeciderBacklog.md) — `GLM-OCR` **promoted to first**, the deliberate
         // opposite of MoC-2-4's "append last, seed unmoved". Decision C (do not promote, ruled
         // 2026-09-05) was amended on the evidence its own wording asked for: smoke 9b-S2b's

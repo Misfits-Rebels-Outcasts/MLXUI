@@ -719,7 +719,7 @@ final class ModelRunner {
                 var attachment = try await AttachmentImporter.importAttachment(
                     from: url, into: directory, ordinal: index, window: window,
                     inlineBytesSoFar: inlineBytes,
-                    ocr: assets == nil
+                    ocr: assets == nil && model.hfModelId != InklingEngine.repository
                         ? Self.ocrForAttachment(override: ocrOverride, runtime: modelToolRuntimeProvider?())
                         : nil,
                     copier: copier)
@@ -845,6 +845,20 @@ final class ModelRunner {
             }
         }
 
+        let inklingImage: URL?
+        if model.hfModelId == InklingEngine.repository {
+            let currentImages = readyAttachments.map { URL(fileURLWithPath: $0.storedPath) }
+                .filter(AttachmentImporter.isImage)
+            guard currentImages.count <= 1 else {
+                errorMessage = InklingError.unsupportedInput.localizedDescription
+                isRunning = false
+                return false
+            }
+            inklingImage = currentImages.first ?? latestInklingImage()
+        } else {
+            inklingImage = nil
+        }
+
         // SC-5a (gate D): ask before the turn if loading this model would stop keeping a served one ready. Cancel: the
         // turn doesn't start — nothing appended, nothing loaded, no error banner.
         let confirmed = isApple ? true : await confirmLoad(model, dir: modelDir)
@@ -915,7 +929,7 @@ final class ModelRunner {
         // 2026-11-10); MLX is not gated. With Model Tools on (the Chat page) the policy also offers the model tools: budget
         // 6 for Apple Intelligence, 10 for MLX.
         armedTools = ChatToolSet.select(enabled: armedTools, ChatToolSet.Request(
-            router: isApple ? .appleIntelligence : .mlx(hasVision: false),
+            router: isApple ? .appleIntelligence : .mlx(hasVision: model.hfModelId == InklingEngine.repository),
             modelToolsEnabled: turnAssets != nil, gateAmbiguousTools: isApple, prompt: trimmed,
             runtime: toolRuntime, assets: turnAssets, turnAttachments: readyAttachments,
             inlineBudgetTokens: toolHost?.inlineBudgetTokens ?? 1000,
@@ -942,7 +956,8 @@ final class ModelRunner {
                     // sits inside one guard.
                     let router = try await self.chatRouter(
                         for: model, dir: modelDir, history: history,
-                        fileScope: fileScope, modelToolRuntime: toolRuntime, modelToolHost: toolHost, turn: turnLease)
+                        fileScope: fileScope, modelToolRuntime: toolRuntime, modelToolHost: toolHost,
+                        inklingImage: inklingImage, turn: turnLease)
                     let folded = history.map(MLXChatRouter.routerMessage)
                     // MT3-3: Apple Intelligence keeps a live session per conversation (a miss folds `history`); any other router
                     // answering in a conversation makes that session stale, so it is dropped.
@@ -1244,6 +1259,17 @@ final class ModelRunner {
         return lease.container
     }
 
+    private func latestInklingImage() -> URL? {
+        for item in transcript.items.reversed() {
+            guard case .message(let message) = item, message.role == .user else { continue }
+            if let image = message.attachments.reversed().lazy
+                .map({ URL(fileURLWithPath: $0.storedPath) }).first(where: AttachmentImporter.isImage) {
+                return image
+            }
+        }
+        return nil
+    }
+
     /// The memory lease a chat turn holds (SC-2a); returned by `release()` or when the turn's task lets go of it.
     private final class TurnLease: @unchecked Sendable {
         var hold: MemoryBudget.Hold?
@@ -1264,6 +1290,7 @@ final class ModelRunner {
         fileScope: FileScope?,
         modelToolRuntime: ModelToolRuntime?,
         modelToolHost: ModelToolHost? = nil,
+        inklingImage: URL? = nil,
         turn: TurnLease
     ) async throws -> any ChatRouter {
         if AppleIntelligenceChat.isApple(model.id) {
@@ -1280,6 +1307,14 @@ final class ModelRunner {
             return MLXChatRouter(identity: identity) { turn, _ in observe?(turn); return injected() }
         }
         #endif
+        if model.hfModelId == InklingEngine.repository {
+            let limit = agentToolSettings.toolCallLimit
+            let pool = pool
+            return MLXChatRouter(identity: identity) { turn, onEvent in
+                InklingChatSession(directory: dir, pool: pool, turn: turn, image: inklingImage,
+                                   maxToolCalls: limit, onEvent: onEvent)
+            }
+        }
         let container = try await leasedContainerForModel(model, dir: dir, turn: turn)
         return MLXChatRouter(
             identity: identity,

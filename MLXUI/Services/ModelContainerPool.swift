@@ -664,7 +664,12 @@ actor ModelContainerPool: ServePreloading {
     /// Free one model's weights (e.g. after the user deletes it).
     @discardableResult
     func evict(modelID: String) async -> Bool {
-        await pool.evict(key: Self.key(for: ModelStore.shared.directory(forModelID: modelID)))
+        await evict(directory: ModelStore.shared.directory(forModelID: modelID))
+    }
+
+    @discardableResult
+    func evict(directory: URL) async -> Bool {
+        await pool.evict(key: Self.key(for: directory))
     }
 
     /// Free every loaded container.
@@ -691,11 +696,13 @@ actor ModelContainerPool: ServePreloading {
     /// This remains **the one place in the app that sets `configuration.toolCallFormat`**: chat
     /// sheet, flow rows and the Local Server all get their container from this pool.
     nonisolated static func loadFromDisk(directory: URL, architecture: String?) async throws -> ModelContainer {
-        let container = try await LLMModelFactory.shared.loadContainer(
-            from: directory, using: HFTokenizerLoader())
-
         let configData = configData(directory: directory)
         let modelType = modelTypeString(configData: configData) ?? architecture ?? ""
+        if modelType == InklingEngine.architecture {
+            return try await InklingEngine.load(directory: directory)
+        }
+        let container = try await LLMModelFactory.shared.loadContainer(
+            from: directory, using: HFTokenizerLoader())
         if let format = ToolCallFormatTable.override(forModelType: modelType, configData: configData) {
             await container.update { $0.configuration.toolCallFormat = format }
         }

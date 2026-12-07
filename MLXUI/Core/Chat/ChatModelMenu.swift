@@ -23,6 +23,10 @@ nonisolated struct ChatModelFacts: Equatable, Sendable {
             return ChatModelFacts(canUseTools: true,
                                   usableTokens: AppleFoundationAvailability.makeToolChatter()?.contextSize ?? AppleIntelligenceChat.defaultContextTokens)
         }
+        if model.hfModelId == InklingEngine.repository {
+            return ChatModelFacts(canUseTools: true,
+                                  usableTokens: InklingPrompt.maxInputTokens + InklingPrompt.maxOutputTokens)
+        }
         let directory = ModelStore.shared.directory(forModelID: model.id)
         let facts = ServeModelFacts.facts(modelID: model.id,
                                           configData: ModelContainerPool.configData(directory: directory),
