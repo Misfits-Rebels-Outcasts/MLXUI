@@ -61,7 +61,7 @@ struct ChatInspectorView: View {
                     Divider()
                     GenerationSection(
                         modelID: model.id, modelDirectory: ModelStore.shared.directory(forModelID: model.id),
-                        kind: .chat)
+                        kind: .chat, hfModelID: model.hfModelId)
                 }
             }
             .padding(12)

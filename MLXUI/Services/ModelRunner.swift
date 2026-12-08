@@ -1314,7 +1314,7 @@ final class ModelRunner {
             let pool = pool
             return MLXChatRouter(identity: identity) { turn, onEvent in
                 InklingChatSession(directory: dir, pool: pool, turn: turn, image: inklingImage,
-                                   maxToolCalls: limit, onEvent: onEvent)
+                                   maxToolCalls: limit, generation: generation, onEvent: onEvent)
             }
         }
         let container = try await leasedContainerForModel(model, dir: dir, turn: turn)

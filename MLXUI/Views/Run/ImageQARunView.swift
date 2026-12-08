@@ -37,7 +37,7 @@ struct ImageQARunView: View {
                     GenerationSection(
                         modelID: modelID,
                         modelDirectory: VLMEngine.installedModelDirectory(hfModelID: hfModelID),
-                        kind: .vlm)
+                        kind: .vlm, hfModelID: hfModelID)
                     Text(license ?? "License: see model page")
                         .font(.caption).foregroundStyle(.secondary)
                     if model.isRunning { runningRow }

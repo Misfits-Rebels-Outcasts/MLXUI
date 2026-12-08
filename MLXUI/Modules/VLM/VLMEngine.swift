@@ -45,8 +45,10 @@ enum VLMEngine {
         }
         do {
             if ModelContainerPool.modelTypeString(directory: modelDir, architecture: nil) == InklingEngine.architecture {
+                let inkling = InklingGeneration.parameters(from: sampling, fallbackMaxTokens: maxTokens)
                 return try await InklingEngine.answer(prompt, image: image, directory: modelDir,
-                                                      holder: holder, maxTokens: maxTokens)
+                                                      holder: holder, maxTokens: inkling.maxTokens,
+                                                      temperature: inkling.temperature)
             }
             // SC-2b: the weights are booked in the shared budget at their real size (`ModelWeightCharge`, via the
             // VLM `ModelContainerPool` below) and leased for the call, instead of loading outside the ledger. The

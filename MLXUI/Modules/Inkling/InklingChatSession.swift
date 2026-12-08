@@ -8,6 +8,7 @@ nonisolated struct InklingChatSession: ChatStreamingSession {
     let turn: RouterTurn
     let image: URL?
     let maxToolCalls: Int
+    var generation: ChatGenerationSettings = .none
     let onEvent: @Sendable (AgentToolEvent) -> Void
 
     func streamResponse(to prompt: String) -> AsyncThrowingStream<String, Error> {
@@ -22,10 +23,12 @@ nonisolated struct InklingChatSession: ChatStreamingSession {
                 messages.append(.user(prompt, images: images))
                 var framed = try InklingPrompt.render(messages, tools: registry.toolSpecs)
                 var dispatched = 0
+                let sampling = InklingGeneration.parameters(from: generation)
                 while true {
                     try Task.checkCancellation()
                     let response = try await InklingEngine.run(
-                        raw: framed, image: image, directory: directory, pool: pool, holder: .chat)
+                        raw: framed, image: image, directory: directory, pool: pool, holder: .chat,
+                        maxTokens: sampling.maxTokens, temperature: sampling.temperature)
                     if !response.visible.isEmpty { continuation.yield(response.visible) }
                     if response.calls.isEmpty { break }
                     framed += response.history
