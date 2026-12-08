@@ -3,7 +3,7 @@
 //  MLXUI — parameter audit, PA-2 (`RSI/DelegatePABacklog.md`).
 //
 //  Per-model persistence of the Run UI's Generation controls, the resolution order
-//  (stored -> the repo's `generation_config.json` -> built-in) and the text parsing the fields use.
+//  (stored -> the repo's `generation_config.json` -> model card -> built-in) and the text parsing the fields use.
 //  Only the bench chat sheet and the image Q&A Run UI read this; rows, the Local Server and the
 //  Chat page never do.
 //
@@ -52,12 +52,24 @@ nonisolated struct GenerationSettingsStore: @unchecked Sendable {
     func reset(modelID: String) { defaults.removeObject(forKey: Self.key(for: modelID, prefix: prefix)) }
 
     /// What a Run UI hands the engine: stored ?? the repo's default, per field. Built-ins stay nil so the engine's own
-    /// base applies; with nothing stored and no file this is `.none`.
-    func effective(modelID: String, directory: URL) -> ChatGenerationSettings {
-        Self.resolve(stored: load(modelID: modelID), modelDefaults: ModelGenerationDefaults.load(directory: directory))
+    /// base applies; with nothing stored and no file this is `.none`. `hfModelID` lets a checkpoint that ships no sampling
+    /// defaults use the model card's (PA-Q9); nil keeps the old two-layer behaviour.
+    func effective(modelID: String, directory: URL, hfModelID: String? = nil) -> ChatGenerationSettings {
+        Self.resolve(stored: load(modelID: modelID), modelDefaults: ModelGenerationDefaults.load(directory: directory),
+                     cardDefaults: hfModelID.flatMap { ModelGenerationDefaults.cardDefaults(forRepository: $0) })
     }
 
-    static func resolve(stored: ChatGenerationSettings, modelDefaults d: ModelGenerationDefaults) -> ChatGenerationSettings {
+    /// The defaults layer under the stored values: the repo's `generation_config.json` when it says anything about
+    /// sampling, otherwise the model card's. Decided per file, not per field: a repo that ships sampling values of its
+    /// own never consults the card table (a file with only `eos_token_id` says nothing, so the card still applies).
+    static func defaultsLayer(file: ModelGenerationDefaults, card: ModelGenerationDefaults?) -> (defaults: ModelGenerationDefaults, isCard: Bool) {
+        if file.isEmpty, let card { return (card, true) }
+        return (file, false)
+    }
+
+    static func resolve(stored: ChatGenerationSettings, modelDefaults: ModelGenerationDefaults,
+                        cardDefaults: ModelGenerationDefaults? = nil) -> ChatGenerationSettings {
+        let d = defaultsLayer(file: modelDefaults, card: cardDefaults).defaults
         func clamp(_ v: Float?, _ r: ClosedRange<Float>) -> Float? { v.map { min(max($0, r.lowerBound), r.upperBound) } }
         func clamp(_ v: Int?, _ r: ClosedRange<Int>) -> Int? { v.map { min(max($0, r.lowerBound), r.upperBound) } }
         // 1.0 (or less) means "off": never install a no-op logits processor.
@@ -68,6 +80,8 @@ nonisolated struct GenerationSettingsStore: @unchecked Sendable {
             topK: clamp(stored.topK ?? d.topK, GenerationLimits.topK),
             minP: clamp(stored.minP ?? d.minP, GenerationLimits.minP),
             repetitionPenalty: penalty.flatMap { $0 > 1 ? $0 : nil },
+            // An explicit 0 stays 0 (the library treats it as off): it is what lets the user switch a card's 1.5 off.
+            presencePenalty: clamp(stored.presencePenalty ?? d.presencePenalty, GenerationLimits.presencePenalty),
             seed: stored.seed,
             maxTokens: clamp(stored.maxTokens ?? d.maxTokens, GenerationLimits.maxTokens))
     }

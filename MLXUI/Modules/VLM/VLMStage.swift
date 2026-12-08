@@ -59,14 +59,24 @@ extension VLMStage {
     init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = VLMStage.defaultMaxTokens,
          sampling: ChatGenerationSettings? = nil, modelDirectory: URL? = nil) {
         let dir = modelDirectory ?? VLMEngine.installedModelDirectory(hfModelID: hfModelID)
-        var settings = sampling ?? .none
-        if hfModelID == Qwen35VisionCheckpoint.repository {
-            settings.maxTokens = min(settings.maxTokens ?? maxTokens, Self.defaultMaxTokens)
-        }
-        let generationSettings = settings
+        let generationSettings = Self.effectiveSampling(hfModelID: hfModelID, sampling: sampling, maxTokens: maxTokens)
         self.init(id: "vlm.\(modelID)", name: "VLM (\(modelID))", prompt: prompt) { image, prompt in
             try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens,
                                        sampling: generationSettings)
         }
+    }
+
+    /// The sampling a stage hands `VLMEngine.generate`. Every model but Qwen3.5 0.8B Vision gets exactly what the caller
+    /// passed (nil stays nil). Qwen3.5 0.8B Vision ships no `generation_config.json` and loops on text-heavy images
+    /// at the library's defaults, so (PA-Q10, owner, 2026-12-08) flow rows, Home Chat and the Run UI all start from the
+    /// model card's values, the caller's non-nil fields win, and the reply is capped at `defaultMaxTokens`.
+    static func effectiveSampling(hfModelID: String, sampling: ChatGenerationSettings?, maxTokens: Int) -> ChatGenerationSettings? {
+        guard hfModelID == Qwen35VisionCheckpoint.repository else { return sampling }
+        var settings = sampling ?? .none
+        if let card = ModelGenerationDefaults.cardDefaults(forRepository: hfModelID) {
+            settings = settings.filling(from: card)
+        }
+        settings.maxTokens = min(settings.maxTokens ?? maxTokens, defaultMaxTokens)
+        return settings
     }
 }
