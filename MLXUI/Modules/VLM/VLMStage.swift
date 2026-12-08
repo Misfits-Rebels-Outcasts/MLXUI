@@ -53,10 +53,12 @@ extension VLMStage {
     /// download between them (`MoC-5`) — for every other model today `modelID`'s own
     /// repo-slug already equals `hfModelID`'s, so this resolves to the identical path it
     /// always has.
-    init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = 512) {
+    init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = 512,
+         sampling: ChatGenerationSettings? = nil) {
         let dir = VLMEngine.installedModelDirectory(hfModelID: hfModelID)
         self.init(id: "vlm.\(modelID)", name: "VLM (\(modelID))", prompt: prompt) { image, prompt in
-            try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens)
+            try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens,
+                                       sampling: sampling)
         }
     }
 }
