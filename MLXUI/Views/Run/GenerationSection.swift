@@ -21,11 +21,14 @@ struct GenerationSection: View {
     @State private var isExpanded = false
     @State private var loaded = false
     @State private var modelDefaults = ModelGenerationDefaults()
+    /// PA-Q9: `modelDefaults` came from the model card because the repo ships no sampling defaults.
+    @State private var defaultsAreCard = false
     @State private var temperature = ""
     @State private var topP = ""
     @State private var topK = ""
     @State private var minP = ""
     @State private var repetition = ""
+    @State private var presence = ""
     @State private var maxTokens = ""
     @State private var seed = ""
 
@@ -58,6 +61,8 @@ struct GenerationSection: View {
                           label: label(modelDefaults.minP, builtIn.minP))
                     field("Repetition penalty", text: $repetition, range: "1–2, 1 = off",
                           label: label(modelDefaults.repetitionPenalty, builtIn.repetitionPenalty ?? 1))
+                    field("Presence penalty", text: $presence, range: "0–2, 0 = off",
+                          label: label(modelDefaults.presencePenalty, builtIn.presencePenalty ?? 0, builtInText: "off"))
                 }
                 if isInkling {
                     field("Max tokens", text: $maxTokens, range: "1–\(InklingPrompt.maxOutputTokens)",
@@ -85,6 +90,7 @@ struct GenerationSection: View {
         .onChange(of: topK) { commit() }
         .onChange(of: minP) { commit() }
         .onChange(of: repetition) { commit() }
+        .onChange(of: presence) { commit() }
         .onChange(of: maxTokens) { commit() }
         .onChange(of: seed) {
             let digits = GenerationFieldParsing.digitsOnly(seed)
@@ -97,9 +103,9 @@ struct GenerationSection: View {
             ?? modelDefaults.temperature ?? builtIn.temperature
     }
 
-    private func label<T: CustomStringConvertible>(_ modelValue: T?, _ builtInValue: T) -> String {
-        if let modelValue { return "model default: \(modelValue)" }
-        return "built-in: \(builtInValue)"
+    private func label<T: CustomStringConvertible>(_ modelValue: T?, _ builtInValue: T, builtInText: String? = nil) -> String {
+        if let modelValue { return "\(defaultsAreCard ? "model card" : "model default"): \(modelValue)" }
+        return "built-in: \(builtInText ?? builtInValue.description)"
     }
 
     private func field(_ title: String, text: Binding<String>, range: String, label: String?) -> some View {
@@ -120,13 +126,17 @@ struct GenerationSection: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        modelDefaults = ModelGenerationDefaults.load(directory: modelDirectory)
+        let layer = GenerationSettingsStore.defaultsLayer(
+            file: ModelGenerationDefaults.load(directory: modelDirectory),
+            card: hfModelID.flatMap { ModelGenerationDefaults.cardDefaults(forRepository: $0) })
+        (modelDefaults, defaultsAreCard) = (layer.defaults, layer.isCard)
         let s = store.load(modelID: modelID)
         temperature = GenerationFieldParsing.text(s.temperature)
         topP = GenerationFieldParsing.text(s.topP)
         topK = GenerationFieldParsing.text(s.topK)
         minP = GenerationFieldParsing.text(s.minP)
         repetition = GenerationFieldParsing.text(s.repetitionPenalty)
+        presence = GenerationFieldParsing.text(s.presencePenalty)
         maxTokens = GenerationFieldParsing.text(s.maxTokens)
         seed = GenerationFieldParsing.text(s.seed)
     }
@@ -146,6 +156,7 @@ struct GenerationSection: View {
             topK: GenerationFieldParsing.int(topK, GenerationLimits.topK),
             minP: GenerationFieldParsing.float(minP, GenerationLimits.minP),
             repetitionPenalty: GenerationFieldParsing.float(repetition, GenerationLimits.repetitionPenalty),
+            presencePenalty: GenerationFieldParsing.float(presence, GenerationLimits.presencePenalty),
             seed: GenerationFieldParsing.seed(seed),
             maxTokens: GenerationFieldParsing.int(maxTokens, GenerationLimits.maxTokens)), modelID: modelID)
     }

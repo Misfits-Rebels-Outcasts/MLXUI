@@ -85,6 +85,76 @@ struct Qwen35VisionSmokeTests {
         }
     }
 
+    /// PA-5: the default prompt on a text-only screenshot used to loop (`- "DANCE"` to the 512-token cap). The stages here
+    /// sample the way the app does — no greedy override — through the Run UI's resolved settings and through the row path
+    /// (`VLMSDK.makeStage`: no sampling argument). The reply must end before the cap and repeat no line more than 3 times.
+    @Test func defaultPromptDoesNotLoopOnATextScreenshot() async throws {
+        let entry = try ModelSmoke.catalogEntry(Qwen35VisionTests.hfID)
+        let directory = try await ModelSmoke.checkpoint(for: entry.hfModelId)
+        let ownerFile = URL(fileURLWithPath: "/Volumes/Ovid/Users/chinpinboo/Documents/PipelineStudio/RSI/OpenAI/qwen35-08b-vision-review/out/settings.png")
+        let screenshotSource: String
+        let screenshot: CGImage
+        if let data = try? Data(contentsOf: ownerFile), let decoded = ImageLoader.decodedCGImage(from: data) {
+            (screenshot, screenshotSource) = (decoded, ownerFile.path)
+        } else {
+            (screenshot, screenshotSource) = (try fixture(screenshot: true), "fixture(screenshot: true)")
+        }
+        let photoURL = ModelSmoke.repoRoot.appendingPathComponent("MLXUI/Resources/BasicGallery/10-DescribePhoto/10-DescribePhoto-photo.jpg")
+        let photo = try #require(ImageLoader.decodedCGImage(from: Data(contentsOf: photoURL)))
+        let wordsQuestion = "What words appear in this image? List them."
+        let tokenizer = try await HFTokenizerLoader().load(from: directory)
+
+        let runUI = try Self.runUISampling(directory: directory)
+        // Sampling is stochastic and the loop is intermittent: the default prompt on the screenshot runs several times.
+        let repeats = (1...4).map { n in
+            (label: "run-ui · settings · default prompt #\(n)", image: screenshot, prompt: VLMSDK.defaultPrompt,
+             sampling: Optional(runUI))
+        } + (1...2).map { n in
+            (label: "row · settings · default prompt #\(n)", image: screenshot, prompt: VLMSDK.defaultPrompt,
+             sampling: Optional<ChatGenerationSettings>.none)
+        }
+        let rows: [(label: String, image: CGImage, prompt: String, sampling: ChatGenerationSettings?)] = repeats + [
+            ("run-ui · settings · words", screenshot, wordsQuestion, runUI),
+            ("run-ui · photo · default prompt", photo, VLMSDK.defaultPrompt, runUI),
+            ("row · photo · default prompt", photo, VLMSDK.defaultPrompt, nil),
+        ]
+        var log = ["screenshot: \(screenshotSource)", "run-ui sampling: \(runUI)"]
+        for item in rows {
+            let stage = VLMStage(modelID: "mlx-community--Qwen3.5-0.8B-4bit", hfModelID: Qwen35VisionTests.hfID,
+                                 prompt: item.prompt, maxTokens: VLMStage.defaultMaxTokens, sampling: item.sampling,
+                                 modelDirectory: directory)
+            let run = ImageQARunModel()
+            let reply = try await ModelSmoke.measure(item.label) {
+                run.start(image: item.image, stage: stage)
+                while run.isRunning { try await Task.sleep(for: .milliseconds(20)) }
+                return try #require(run.answer, "\(run.errorText ?? "No answer")")
+            }
+            let tokens = tokenizer.encode(text: reply, addSpecialTokens: false).count
+            let lines = reply.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            let worst = Dictionary(grouping: lines, by: { $0 }).values.map(\.count).max() ?? 0
+            log.append("== \(item.label) · \(tokens) tokens · most repeated line ×\(worst)\n\(reply)")
+            if item.image === photo || item.label.contains("photo") {
+                ModelSmoke.check(row, "pa5-\(item.label)", reply.localizedCaseInsensitiveContains("cat")
+                                 || reply.localizedCaseInsensitiveContains("kitten"), reply)
+            } else if item.prompt == VLMSDK.defaultPrompt {
+                ModelSmoke.check(row, "pa5-\(item.label)", tokens < 500 && worst <= 3, "\(tokens) tokens, ×\(worst): \(reply)")
+            } else {
+                ModelSmoke.info(row, "pa5-\(item.label)", "\(tokens) tokens, ×\(worst): \(reply)")
+            }
+        }
+        try ModelSmoke.artifact(row, "pa5-replies.txt", text: log.joined(separator: "\n\n"),
+                                judge: "PA-5: default-prompt replies on the settings screenshot and the cat photo.")
+    }
+
+    /// What the Run UI hands the stage for this model: stored (nothing) ?? generation_config.json ?? model card ?? built-in.
+    private static func runUISampling(directory: URL) throws -> ChatGenerationSettings {
+        let suite = "pa5-smoke-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        return GenerationSettingsStore(defaults: defaults).effective(
+            modelID: "mlx-community--Qwen3.5-0.8B-4bit", directory: directory, hfModelID: Qwen35VisionTests.hfID)
+    }
+
     private func compareWithLFM(directory: URL, screenshotURL: URL) async throws {
         let baselineID = "mlx-community/LFM2-VL-1.6B-4bit"
         let baseline = try await ModelSmoke.checkpoint(for: baselineID)

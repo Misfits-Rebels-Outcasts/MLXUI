@@ -23,6 +23,8 @@ nonisolated enum GenerationLimits {
     static let minP: ClosedRange<Float> = 0...1
     /// 1 = off.
     static let repetitionPenalty: ClosedRange<Float> = 1...2
+    /// 0 = off. PA-5: the Qwen3.5 card's remedy for endless repetition (1.5).
+    static let presencePenalty: ClosedRange<Float> = 0...2
     static let maxTokens: ClosedRange<Int> = 1...32768
 
     /// Below this a temperature means greedy (olmOCR ships `1e-06`).
@@ -37,17 +39,35 @@ nonisolated struct ModelGenerationDefaults: Equatable, Sendable {
     var topK: Int?
     var minP: Float?
     var repetitionPenalty: Float?
+    var presencePenalty: Float?
     /// From `max_new_tokens` only. `max_length` is the context window in the files we saw, not a reply limit.
     var maxTokens: Int?
 
     init(temperature: Float? = nil, topP: Float? = nil, topK: Int? = nil, minP: Float? = nil,
-         repetitionPenalty: Float? = nil, maxTokens: Int? = nil) {
+         repetitionPenalty: Float? = nil, presencePenalty: Float? = nil, maxTokens: Int? = nil) {
         self.temperature = temperature
         self.topP = topP
         self.topK = topK
         self.minP = minP
         self.repetitionPenalty = repetitionPenalty
+        self.presencePenalty = presencePenalty
         self.maxTokens = maxTokens
+    }
+
+    /// True when the file says nothing about sampling.
+    var isEmpty: Bool { self == ModelGenerationDefaults() }
+
+    /// PA-Q9 (owner, 2026-12-08): a pinned checkpoint that ships no `generation_config.json` uses the upstream model
+    /// card's recommended sampling as its Run UI defaults, labelled "model card". One entry; never consulted when the
+    /// repo's own file says anything about sampling (`GenerationSettingsStore.resolve`).
+    static func cardDefaults(forRepository repository: String) -> ModelGenerationDefaults? {
+        switch repository {
+        case Qwen35VisionCheckpoint.repository:
+            // https://huggingface.co/Qwen/Qwen3.5-0.8B — non-thinking, vision-language tasks.
+            return ModelGenerationDefaults(temperature: 0.7, topP: 0.8, topK: 20, presencePenalty: 1.5)
+        default:
+            return nil
+        }
     }
 
     static let fileName = "generation_config.json"
@@ -72,6 +92,7 @@ nonisolated struct ModelGenerationDefaults: Equatable, Sendable {
         result.topK = number(object["top_k"]).map { Int(clamp($0, Float(GenerationLimits.topK.lowerBound)...Float(GenerationLimits.topK.upperBound))) }
         result.minP = number(object["min_p"]).map { clamp($0, GenerationLimits.minP) }
         result.repetitionPenalty = number(object["repetition_penalty"]).map { clamp($0, GenerationLimits.repetitionPenalty) }
+        result.presencePenalty = number(object["presence_penalty"]).map { clamp($0, GenerationLimits.presencePenalty) }
         result.maxTokens = number(object["max_new_tokens"]).map {
             Int(clamp($0, Float(GenerationLimits.maxTokens.lowerBound)...Float(GenerationLimits.maxTokens.upperBound)))
         }
@@ -100,16 +121,18 @@ nonisolated struct ChatGenerationSettings: Equatable, Sendable, Codable {
     var topK: Int?
     var minP: Float?
     var repetitionPenalty: Float?
+    var presencePenalty: Float?
     var seed: UInt64?
     var maxTokens: Int?
 
     init(temperature: Float? = nil, topP: Float? = nil, topK: Int? = nil, minP: Float? = nil,
-         repetitionPenalty: Float? = nil, seed: UInt64? = nil, maxTokens: Int? = nil) {
+         repetitionPenalty: Float? = nil, presencePenalty: Float? = nil, seed: UInt64? = nil, maxTokens: Int? = nil) {
         self.temperature = temperature
         self.topP = topP
         self.topK = topK
         self.minP = minP
         self.repetitionPenalty = repetitionPenalty
+        self.presencePenalty = presencePenalty
         self.seed = seed
         self.maxTokens = maxTokens
     }
@@ -127,8 +150,22 @@ nonisolated struct ChatGenerationSettings: Equatable, Sendable, Codable {
         if let topK { p.topK = topK }
         if let minP { p.minP = minP }
         if let repetitionPenalty { p.repetitionPenalty = repetitionPenalty }
+        if let presencePenalty { p.presencePenalty = presencePenalty }
         if let seed { p.seed = seed }
         if let maxTokens { p.maxTokens = maxTokens }
         return p
+    }
+
+    /// `self` with every nil sampling field filled from `defaults` (seed untouched).
+    func filling(from defaults: ModelGenerationDefaults) -> ChatGenerationSettings {
+        var r = self
+        r.temperature = temperature ?? defaults.temperature
+        r.topP = topP ?? defaults.topP
+        r.topK = topK ?? defaults.topK
+        r.minP = minP ?? defaults.minP
+        r.repetitionPenalty = repetitionPenalty ?? defaults.repetitionPenalty
+        r.presencePenalty = presencePenalty ?? defaults.presencePenalty
+        r.maxTokens = maxTokens ?? defaults.maxTokens
+        return r
     }
 }
