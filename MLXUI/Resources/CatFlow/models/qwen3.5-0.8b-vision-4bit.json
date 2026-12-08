@@ -1,0 +1,19 @@
+{
+  "id": "mlx-community/Qwen3.5-0.8B-4bit",
+  "display": "Qwen3.5 0.8B Vision",
+  "kind": "local",
+  "engine": "mlx-vlm",
+  "tasks": [
+    "Describe Image"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.65,
+    "ram_gb": 3.2
+  },
+  "source": "https://huggingface.co/mlx-community/Qwen3.5-0.8B-4bit/tree/da28692b5f139cb0ec58a356b437486b7dac7462",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true
+}

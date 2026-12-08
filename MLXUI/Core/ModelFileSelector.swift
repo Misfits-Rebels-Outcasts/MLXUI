@@ -137,11 +137,12 @@ enum ModelFileSelector {
         var only: [String]? = nil
     }
 
-    /// Multi-repo snapshots with publisher checksums take precedence over filename inference.
+    /// Pinned snapshots with file checksums take precedence over filename inference.
     static func pinnedComponents(for modelID: String) -> [PinnedComponent]? {
         switch modelID {
         case TripoSplatCheckpoint.repository: return TripoSplatCheckpoint.components
         case InklingEngine.repository: return InklingCheckpoint.components
+        case Qwen35VisionCheckpoint.repository: return Qwen35VisionCheckpoint.components
         default: return nil
         }
     }

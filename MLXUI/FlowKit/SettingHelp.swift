@@ -2245,7 +2245,7 @@ nonisolated private extension SettingHelpCatalog {
     }
 
     static func resolveSite(_ file: String = "FlowKit/CatalogBridge.swift") -> ReadSite {
-        ReadSite(file: file, line: 789, token: "func resolveEngineSettings")
+        ReadSite(file: file, line: 796, token: "func resolveEngineSettings")
     }
 }
 
@@ -2622,7 +2622,7 @@ nonisolated private extension SettingHelpCatalog {
                 examples: ["8", "16"],
                 knownIssues: [],
                 readAt: [readSite, ReadSite(file: musicSDKFile, line: 18, token: "MusicGenStage(modelID: model.id)"),
-                         ReadSite(file: musicStageFile, line: 43, token: "maxSteps: Int = 250")])
+                         ReadSite(file: musicStageFile, line: 44, token: "maxSteps: Int = 250")])
         }
         return SettingHelp(
             key: "steps", summary: summary,

@@ -998,6 +998,51 @@
           "notes": "downloadSizeGB corrected to the real HF file sizes (1.47 GB); ramGB raised to download size x 1.2 where it was lower (CAT-SIZE-1, 2026-11-16)."
         },
         {
+          "id": "mlx-community--Qwen3.5-0.8B-4bit",
+          "family": "Qwen3.5",
+          "displayName": "Qwen3.5 0.8B Vision",
+          "paramSize": "0.8B",
+          "paramCountB": 0.8,
+          "modelType": "vision",
+          "source": "mlx",
+          "format": "mlx-4bit",
+          "platforms": [
+            "macOS 13+"
+          ],
+          "minMacOSVersion": "13.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/Qwen3.5-0.8B-4bit",
+          "ramGB": 3.2,
+          "downloadSizeGB": 0.65,
+          "contextWindow": 262144,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
+          "description": "Ask about visible objects, colors, and basic screen layouts in a single image.",
+          "architecture": "Qwen3_5ForConditionalGeneration",
+          "languages": null,
+          "taskTags": [
+            "image-text-to-text"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": true,
+          "variants": [
+            {
+              "quantization": "4-bit",
+              "format": "mlx-4bit",
+              "ramGB": 3.2,
+              "downloadSizeGB": 0.65,
+              "qualityPercent": 90,
+              "hfModelId": "mlx-community/Qwen3.5-0.8B-4bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "mlx-community/Qwen3.5-0.8B-4bit",
+          "summary": "A compact local vision model for describing photos and answering simple questions about images.",
+          "notes": "RAM measured on Apple Silicon with a 1-megapixel image in the Run test host. Peak process footprint was 2,973 MiB, rounded up to 3.2 GB. Download size is from preflight."
+        },
+        {
           "id": "mlx-community--Qwen3.5-9B-MLX-4bit-vision",
           "family": "Qwen3.5",
           "displayName": "Qwen3.5-9B Vision",

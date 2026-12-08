@@ -283,6 +283,13 @@ nonisolated enum CatalogBridge {
             equivalence: .same,
             manifestFile: "qwen3.5-9b-vision-4bit.json",
             modelType: .vision),
+        BridgeEntry(
+            display: "Qwen3.5 0.8B Vision",
+            pinnedID: "mlx-community/Qwen3.5-0.8B-4bit",
+            candidates: ["mlx-community/Qwen3.5-0.8B-4bit"],
+            equivalence: .same,
+            manifestFile: "qwen3.5-0.8b-vision-4bit.json",
+            modelType: .vision),
         // LY-8 (RSI/DelegateLayaBacklog.md) — Laya 0.4B, the decision encoder on the LY seam.
         // Resolves exactly: the one catalog card and the one catflow manifest id are the same
         // repo. "Laya 0.4B" is now prepended (not appended) to `taskModels["Classify"/"Gate"/
