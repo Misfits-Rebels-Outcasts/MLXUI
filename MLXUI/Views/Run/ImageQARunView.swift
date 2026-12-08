@@ -30,6 +30,10 @@ struct ImageQARunView: View {
             Divider()
             imageWell
             promptField
+            GenerationSection(
+                modelID: modelID,
+                modelDirectory: VLMEngine.installedModelDirectory(hfModelID: hfModelID),
+                kind: .vlm)
             Text(license ?? "License: see model page")
                 .font(.caption).foregroundStyle(.secondary)
             if model.isRunning { runningRow }
@@ -149,8 +153,11 @@ struct ImageQARunView: View {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let question = trimmed.isEmpty ? VLMSDK.defaultPrompt : trimmed
         let (modelID, hfModelID) = (self.modelID, self.hfModelID)
+        // PA-2: the Generation section's effective settings (nil-equivalent until the user or the repo sets one).
+        let sampling = GenerationSettingsStore().effective(
+            modelID: modelID, directory: VLMEngine.installedModelDirectory(hfModelID: hfModelID))
         let stage = LeasingStage.perRun(handedStage, config: StageConfig(prompt: question)) { _ in
-            VLMStage(modelID: modelID, hfModelID: hfModelID, prompt: question)
+            VLMStage(modelID: modelID, hfModelID: hfModelID, prompt: question, sampling: sampling)
         }
         model.start(image: image, stage: stage)
     }

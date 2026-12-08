@@ -94,7 +94,7 @@ nonisolated struct ModelGenerationDefaults: Equatable, Sendable {
 }
 
 /// Per-turn sampling a Run UI hands to the engine. All nil = today's behaviour exactly.
-nonisolated struct ChatGenerationSettings: Equatable, Sendable {
+nonisolated struct ChatGenerationSettings: Equatable, Sendable, Codable {
     var temperature: Float?
     var topP: Float?
     var topK: Int?

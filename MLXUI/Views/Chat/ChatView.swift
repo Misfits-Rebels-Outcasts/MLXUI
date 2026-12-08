@@ -176,6 +176,7 @@ struct ChatView: View {
                     },
                     showInTranscript: $scrollTarget,
                     showsModelTools: ChatController.modelToolsEnabled(for: surface),
+                    showsGeneration: surface == .bench,
                     catalogModels: appState.browserData?.domains.flatMap { $0.allModels } ?? [],
                     openWorkflowEditor: AppState.hideAutomate ? nil : { target in appState.route.append(.editor(target)) })
                 .frame(width: 240)
@@ -1319,7 +1320,10 @@ struct ChatView: View {
         Task {
             // SC-5a-b: Cancel on the load question means the turn never started — give back exactly what was sent,
             // unless the user has already started something new.
-            let accepted = await controller.send(text, attachments: files, from: surface)
+            // PA-2: only the bench sheet passes the Generation section's settings; the Chat page stays on today's defaults.
+            let generation = ChatController.effectiveGeneration(
+                for: surface, modelID: model.id, directory: ModelStore.shared.directory(forModelID: model.id))
+            let accepted = await controller.send(text, attachments: files, from: surface, generation: generation)
             if let draft = Self.restoredDraft(accepted: accepted, typed: typed, files: files,
                                               currentPrompt: prompt, currentFiles: pendingFiles) {
                 prompt = draft.prompt
