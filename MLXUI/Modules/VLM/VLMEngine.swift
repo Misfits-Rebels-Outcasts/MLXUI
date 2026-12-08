@@ -36,6 +36,7 @@ enum VLMEngine {
         image: CGImage,
         modelDir: URL,
         maxTokens: Int,
+        sampling: ChatGenerationSettings? = nil,
         pool: ModelContainerPool = .vlm,
         holder: MemoryBudget.HolderKind? = .flow
     ) async throws -> String {
@@ -74,7 +75,8 @@ enum VLMEngine {
                 // (also strictly more correct than streaming reconstruction).
                 let stream = try MLXLMCommon.generateTokens(
                     input: input,
-                    parameters: GenerateParameters(maxTokens: maxTokens),
+                    parameters: sampling?.applied(to: GenerateParameters(maxTokens: maxTokens))
+                        ?? GenerateParameters(maxTokens: maxTokens),
                     context: context)
                 var tokenIds: [Int] = []
                 for await generation in stream {

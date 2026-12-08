@@ -741,7 +741,8 @@ final class ModelRunner {
     /// Returns `false` only when the user **declined** the load question (SC-5a-b): the turn never started, so the caller
     /// can give the composer back what it cleared. Every other exit — sent, ignored, failed — is `true`.
     @discardableResult
-    func send(_ prompt: String, attachments: [URL] = [], for model: ModelEntry) async -> Bool {
+    func send(_ prompt: String, attachments: [URL] = [], for model: ModelEntry,
+              generation generationSettings: ChatGenerationSettings = .none) async -> Bool {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         // M1: a file on its own is a turn — "what is in this file?" needs no typed text. The text
         // check that used to live here now runs *after* the import, against what actually arrived.
@@ -942,7 +943,8 @@ final class ModelRunner {
                     // sits inside one guard.
                     let router = try await self.chatRouter(
                         for: model, dir: modelDir, history: history,
-                        fileScope: fileScope, modelToolRuntime: toolRuntime, modelToolHost: toolHost, turn: turnLease)
+                        fileScope: fileScope, modelToolRuntime: toolRuntime, modelToolHost: toolHost, turn: turnLease,
+                        generation: generationSettings)
                     let folded = history.map(MLXChatRouter.routerMessage)
                     // MT3-3: Apple Intelligence keeps a live session per conversation (a miss folds `history`); any other router
                     // answering in a conversation makes that session stale, so it is dropped.
@@ -1264,7 +1266,8 @@ final class ModelRunner {
         fileScope: FileScope?,
         modelToolRuntime: ModelToolRuntime?,
         modelToolHost: ModelToolHost? = nil,
-        turn: TurnLease
+        turn: TurnLease,
+        generation: ChatGenerationSettings = .none
     ) async throws -> any ChatRouter {
         if AppleIntelligenceChat.isApple(model.id) {
             guard let router = appleRouter() else { throw AppleFoundationToolError.assetsUnavailable }
@@ -1287,6 +1290,7 @@ final class ModelRunner {
             fileScope: fileScope,
             modelToolRuntime: modelToolRuntime,
             modelToolHost: modelToolHost,
+            parameters: generation.applied(to: ChatGenerationSettings.chatBase),
             maxToolCalls: agentToolSettings.toolCallLimit)
     }
 

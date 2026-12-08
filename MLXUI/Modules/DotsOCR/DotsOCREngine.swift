@@ -43,7 +43,7 @@ enum DotsOCREngine {
                 // calls. Mirrors `VLMEngine`.
                 let stream = try MLXLMCommon.generateTokens(
                     input: input,
-                    parameters: GenerateParameters(maxTokens: maxTokens),
+                    parameters: OCRSDK.Sampling.parameters(maxTokens: maxTokens),   // PA-6: temperature 0
                     context: context)
                 var tokenIds: [Int] = []
                 for await generation in stream {

@@ -45,6 +45,9 @@ nonisolated struct VLMStage: PipelineStage {
 }
 
 extension VLMStage {
+    /// The reply limit a Run UI VLM stage uses when nothing says otherwise.
+    static let defaultMaxTokens = 512
+
     /// Stage backed by the real MLX VLM engine, loading the installed model directory.
     /// `modelID` names the stage's own identity (the catalog card, e.g. for cache/UI
     /// purposes) — `hfModelID` is what actually resolves the on-disk directory (MoC-6,
@@ -53,10 +56,12 @@ extension VLMStage {
     /// download between them (`MoC-5`) — for every other model today `modelID`'s own
     /// repo-slug already equals `hfModelID`'s, so this resolves to the identical path it
     /// always has.
-    init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = 512) {
+    init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = VLMStage.defaultMaxTokens,
+         sampling: ChatGenerationSettings? = nil) {
         let dir = VLMEngine.installedModelDirectory(hfModelID: hfModelID)
         self.init(id: "vlm.\(modelID)", name: "VLM (\(modelID))", prompt: prompt) { image, prompt in
-            try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens)
+            try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens,
+                                       sampling: sampling)
         }
     }
 }

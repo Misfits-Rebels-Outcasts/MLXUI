@@ -26,6 +26,8 @@ struct ChatInspectorView: View {
     @Binding var showInTranscript: UUID?
     /// MT4-4: the Chat page (Model Tools on) lists the chat's assets under Files and adds "This chat". The bench is unchanged.
     var showsModelTools = false
+    /// PA-2: the bench sheet shows the Generation section; the Chat page does not.
+    var showsGeneration = false
     /// MT5-2: the catalog (router displays, pins) and the way into the flow editor. `nil` hand-off = workflows are off.
     var catalogModels: [ModelEntry] = []
     var openWorkflowEditor: ((FlowEditTarget) -> Void)? = nil
@@ -55,6 +57,12 @@ struct ChatInspectorView: View {
                     Divider()
                 }
                 sessionSection
+                if showsGeneration {
+                    Divider()
+                    GenerationSection(
+                        modelID: model.id, modelDirectory: ModelStore.shared.directory(forModelID: model.id),
+                        kind: .chat)
+                }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
