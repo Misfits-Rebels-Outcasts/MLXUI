@@ -1,0 +1,19 @@
+{
+  "id": "mlx-community/VoxCPM2-4bit",
+  "display": "VoxCPM2 4-bit",
+  "kind": "local",
+  "engine": "mlx-audio-swift",
+  "tasks": [
+    "Speak"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 2.3,
+    "ram_gb": 8.7
+  },
+  "source": "https://huggingface.co/mlx-community/VoxCPM2-4bit/tree/dc9e5c187858da5f4a13dc4c247e297339216381",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true
+}

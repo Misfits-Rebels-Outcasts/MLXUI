@@ -2057,7 +2057,7 @@ nonisolated private extension SettingHelpCatalog {
     static var transcribeTimestamps: UnofferedSettingHelp {
         UnofferedSettingHelp(
             text: "Nothing reads `timestamps`: the transcript is the same without it.",
-            readAt: [read("FlowKit/RealExecutor.swift", 1378, "lang")])
+            readAt: [read("FlowKit/RealExecutor.swift", 1385, "lang")])
     }
 }
 
@@ -2086,7 +2086,7 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(redactFile, 26, "only"),
                      ReadSite(file: redactFile, line: 28, token: "value.split(separator: \",\""),
                      ReadSite(file: redactFile, line: 29, token: "lowercased()"),
-                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1575, token: "resolved[\"only\"]"),
+                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1582, token: "resolved[\"only\"]"),
                      ReadSite(file: "Modules/PrivacyFilter/PrivacyFilterRedactor.swift", line: 139,
                               token: "contains(span.category)")])
     }
@@ -2245,7 +2245,7 @@ nonisolated private extension SettingHelpCatalog {
     }
 
     static func resolveSite(_ file: String = "FlowKit/CatalogBridge.swift") -> ReadSite {
-        ReadSite(file: file, line: 796, token: "func resolveEngineSettings")
+        ReadSite(file: file, line: 802, token: "func resolveEngineSettings")
     }
 }
 
@@ -2274,7 +2274,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["256", "1024"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1537, token: "config.maxTokens = Int(value)"),
+                     ReadSite(file: executorFile, line: 1544, token: "config.maxTokens = Int(value)"),
                      ReadSite(file: chatFile, line: 35, token: "maxTokens: maxTokens")])
     }
 
@@ -2289,7 +2289,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["0", "0.8"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1540, token: "config.temperature = value"),
+                     ReadSite(file: executorFile, line: 1547, token: "config.temperature = value"),
                      ReadSite(file: chatFile, line: 35, token: "temperature: temperature")])
     }
 
@@ -2428,7 +2428,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "`\(KokoroEngine.defaultVoice)`", symbol: "KokoroEngine.defaultVoice"),
             examples: ["af_bella", "am_adam"],
             knownIssues: [],
-            readAt: [read(executorFile, 1351, "voice"),
+            readAt: [read(executorFile, 1358, "voice"),
                      ReadSite(file: kokoroSDKFile, line: 19, token: "KokoroEngine.defaultVoice"),
                      ReadSite(file: kokoroFile, line: 75, token: "voice: voice"),
                      ReadSite(file: kokoroFile, line: 41, token: "refusal(forVoice: voice)")])
@@ -2444,7 +2444,7 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "RealExecutor.defaultSpeakSpeed"),
             examples: ["0.9", "1.2"],
             knownIssues: [],
-            readAt: [read(executorFile, 1352, "speed"),
+            readAt: [read(executorFile, 1359, "speed"),
                      ReadSite(file: kokoroFile, line: 64, token: "model.speed = speed")])
     }
 
@@ -2457,7 +2457,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("Off: the audio isn't trimmed, although the model's settings file says `\(listed)`."),
             examples: ["true", "false"],
             knownIssues: [],
-            readAt: [read(executorFile, 1366, "trim_silence"),
+            readAt: [read(executorFile, 1373, "trim_silence"),
                      ReadSite(file: kokoroFile, line: 88, token: "if trimSilence == true")])
     }
 
@@ -2473,7 +2473,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1357, "seed"),
+            readAt: [read(executorFile, 1364, "seed"),
                      ReadSite(file: kokoroFile, line: 68, token: "MLXRandom.seed(seed)")] + seedSites)
     }
 
@@ -2494,7 +2494,7 @@ nonisolated private extension SettingHelpCatalog {
                 : ignored,
             examples: ["de", "fr"],
             knownIssues: [],
-            readAt: [read(executorFile, 1378, "lang"),
+            readAt: [read(executorFile, 1385, "lang"),
                      ReadSite(file: whisperFile, line: 22, token: "let language = config.language")])
     }
 
@@ -2509,8 +2509,8 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["refund policy", "Wie lange gilt die Garantie?"],
             knownIssues: ["A query of more than one word written by hand without quotes, as in `query=refund policy`, "
                             + "keeps only the first word."],
-            readAt: [read(executorFile, 1469, "query"),
-                     ReadSite(file: executorFile, line: 1480, token: "query.contains(\"\\n\")")])
+            readAt: [read(executorFile, 1476, "query"),
+                     ReadSite(file: executorFile, line: 1487, token: "query.contains(\"\\n\")")])
     }
 
     static var rerankTopK: SettingHelp {
@@ -2523,8 +2523,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: every item is kept."),
             examples: ["3", "5"],
             knownIssues: [],
-            readAt: [read(executorFile, 1485, "top_k"),
-                     ReadSite(file: executorFile, line: 1489, token: "topK < 0"),
+            readAt: [read(executorFile, 1492, "top_k"),
+                     ReadSite(file: executorFile, line: 1496, token: "topK < 0"),
                      ReadSite(file: rerankFile, line: 67, token: "order.prefix($0)")])
     }
 }
@@ -2563,7 +2563,7 @@ nonisolated private extension SettingHelpCatalog {
             site = ReadSite(file: upscaleEngineFile, line: 121, token: "seed ?? UInt64(Date()")
         } else {
             how = "The row hands the number to the model. " + autoSeed
-            site = ReadSite(file: executorFile, line: 1456, token: "number(\"seed\")")
+            site = ReadSite(file: executorFile, line: 1463, token: "number(\"seed\")")
         }
         return SettingHelp(
             key: "seed", summary: seedSummary,
@@ -2575,7 +2575,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: ignores ? ignored : derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1456, "seed"), site] + seedSites)
+            readAt: [read(executorFile, 1463, "seed"), site] + seedSites)
     }
 
     static func pictureSize(_ key: String, _ manifest: CuratedManifest?) -> SettingHelp {
@@ -2591,14 +2591,14 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "Flux2KleinRunSettings.defaultSize"),
             examples: ["768", "1024"],
             knownIssues: ["A size enormously beyond the listed range can close the app instead of being refused."],
-            readAt: [read(executorFile, width ? 1457 : 1458, key),
+            readAt: [read(executorFile, width ? 1464 : 1465, key),
                      ReadSite(file: kleinSDKFile, line: width ? 39 : 40, token: "config.\(key) ??"),
                      ReadSite(file: kleinSDKFile, line: 105, token: "Int64((busiest")])
     }
 
     static func diffusionSteps(_ model: ModelEntry, _ manifest: CuratedManifest?) -> SettingHelp {
         let summary = "How many steps the model takes to make its result."
-        let readSite = read(executorFile, 1459, "steps")
+        let readSite = read(executorFile, 1466, "steps")
         if AceStepSDK.claimsAceStep(model) {
             let range = AceStepRunSettings.stepsRange
             let steps = AceStepSamplerConfig().steps
@@ -2610,7 +2610,7 @@ nonisolated private extension SettingHelpCatalog {
                 defaultValue: .constant(text: "\(steps) steps", symbol: "AceStepSamplerConfig().steps"),
                 examples: ["8", "16"],
                 knownIssues: [],
-                readAt: [readSite, read(executorFile, 1444, "steps"),
+                readAt: [readSite, read(executorFile, 1451, "steps"),
                          ReadSite(file: aceStageFile, line: 40, token: "request.steps = steps")])
         }
         if isMusicGen(model) {
@@ -2649,7 +2649,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "\(SeedVR2SDK.defaultScale) times", symbol: "SeedVR2SDK.defaultScale"),
             examples: ["2", "4"],
             knownIssues: [],
-            readAt: [read(executorFile, 1424, "scale"),
+            readAt: [read(executorFile, 1431, "scale"),
                      ReadSite(file: upscaleSDKFile, line: 21, token: "config.scale ?? Self.defaultScale"),
                      ReadSite(file: upscaleEngineFile, line: 84, token: "SeedVR2Preflight.check")])
     }
@@ -2666,7 +2666,7 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "Flux2KleinRunSettings.defaultQuantize"),
             examples: ["4", "8"],
             knownIssues: [],
-            readAt: [read(executorFile, 1453, "quantize"),
+            readAt: [read(executorFile, 1460, "quantize"),
                      ReadSite(file: kleinSDKFile, line: 73, token: "present(\"quantize\")"),
                      ReadSite(file: kleinEngineFile, line: 171, token: "static func peaks(")])
     }

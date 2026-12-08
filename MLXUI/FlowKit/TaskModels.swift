@@ -250,7 +250,7 @@ nonisolated enum TaskModels {
         "Revise": llmModels,
         "Merge": llmModels,
         // MP6-W: "LFM2.5-Audio 1.5B" appended **last** -- the seed ("Kokoro 82M") does not move, never the default.
-        "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B"],
+        "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B", "VoxCPM2 4-bit"],
         "Rerank": ["BGE Reranker", "Qwen3 Reranker 0.6B"],
         // MC3-8: the one runnable model for the task; nothing else is appended behind it.
         "Reconstruct Splat": ["TripoSplat"],

@@ -253,7 +253,8 @@ nonisolated struct ModelToolRunner: Sendable {
             }
             let shown = TaskModels.displayName(for: entry)
             // MT4-7-FIX-4 (C): an unknown or "default" voice is dropped before the row is built, so the model uses its own default.
-            let values = Self.droppingUnknownVoice(from: requested, spec: spec, voices: Self.voices(of: entry, runtime: runtime))
+            var values = Self.droppingUnknownVoice(from: requested, spec: spec, voices: Self.voices(of: entry, runtime: runtime))
+            if entry.hfModelId == VoxCPM2Checkpoint.repository { values["voice"] = nil }
             let rowText = Self.rowText(spec: spec, modelDisplay: shown, values: values)
             guard let (doc, built) = Self.oneRowDocument(spec: spec, modelDisplay: shown, values: values) else {
                 return .failure(ToolFailure("couldn't build the request for \(spec.name)."))

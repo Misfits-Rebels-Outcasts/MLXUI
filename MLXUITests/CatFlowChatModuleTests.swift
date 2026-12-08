@@ -108,7 +108,7 @@ struct CatFlowChatModuleTests {
         //        (issue #13 trap 8: whichever merges second bumps the counts). Same convention.
         // TripoSplat: + the mlx-community/tripo_splat_mlx `.splat` entry (Image to 3D), 61 → 62. Same convention.
         // Inkling adds one chat and one vision card, 62 → 64.
-        #expect(entries.count == 65, "bundled catalog drifted: \(entries.count) entries")
+        #expect(entries.count == 66, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -140,7 +140,7 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 65)
+        #expect(checked == 66)
         #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }

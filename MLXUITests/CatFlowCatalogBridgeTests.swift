@@ -191,7 +191,7 @@ struct CatFlowCatalogBridgeTests {
         // TripoSplat added "TripoSplat" (`.same`, the `Reconstruct Splat` row's only model), 43 -> 44 (same convention).
         // Inkling adds separate text and vision rows, 44 -> 46.
         // Qwen3.5 0.8B Vision adds one row, 46 -> 47.
-        #expect(CatalogBridge.entries.count == 47)
+        #expect(CatalogBridge.entries.count == 48)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -442,7 +442,7 @@ struct CatFlowCatalogBridgeTests {
         // TripoSplat added "TripoSplat" (`.same`, the `Reconstruct Splat` row's only model), 43 -> 44 (same convention).
         // Inkling adds separate text and vision rows, 44 -> 46.
         // Qwen3.5 0.8B Vision adds one row, 46 -> 47.
-        #expect(CatalogBridge.entries.count == 47)
+        #expect(CatalogBridge.entries.count == 48)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam

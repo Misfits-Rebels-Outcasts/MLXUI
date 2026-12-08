@@ -59,6 +59,9 @@ enum MLXAudioTTSEngine {
     ) async throws -> AudioBuffer {
         do {
             let model = try await TTS.loadModel(modelRepo: modelDirectory.path)
+            if let vox = model as? VoxCPM2Model, voice == nil, referenceAudio == nil, sampling == nil {
+                return try await synthesizeVoxCPM2(text, model: vox)
+            }
             let refArray: MLXArray? = referenceAudio.map { buffer in
                 let resampled = (try? AudioResampler.resample(buffer, to: 24_000)) ?? buffer
                 return MLXArray(resampled.samples)
@@ -79,5 +82,38 @@ enum MLXAudioTTSEngine {
         } catch {
             throw StageError.engineFailure(stage: "MLXAudio TTS", underlying: error)
         }
+    }
+
+    /// Bound each VAE decode. Decoding an entire passage at once can exhaust unified memory
+    /// even with an empty MLX buffer cache. Load the model once and join the resulting PCM.
+    private nonisolated static func synthesizeVoxCPM2(_ text: String, model: VoxCPM2Model) async throws -> AudioBuffer {
+        let maxCharacters = 220
+        let chunks = TextChunker.chunks(text, maxCharacters: maxCharacters)
+            .flatMap { KokoroEngine.subChunks($0, maxLength: maxCharacters) }
+        guard !chunks.isEmpty else { throw AudioGenerationError.invalidInput("Enter some text to speak.") }
+        guard chunks.allSatisfy({ $0.unicodeScalars.count <= maxCharacters }) else {
+            throw AudioGenerationError.invalidInput("Add a space to break up the long unbroken text.")
+        }
+
+        let maxPatches = 224
+        let samplesPerPatch = model.config.patchSize * model.config.audioVaeConfig.decoderRates.reduce(1, *)
+        var parameters = model.defaultGenerationParameters
+        parameters.maxTokens = maxPatches
+
+        var samples: [Float] = []
+        for chunk in chunks {
+            try Task.checkCancellation()
+            let audio = try await model.generate(text: chunk, voice: nil, refAudio: nil, refText: nil,
+                                                 language: nil, generationParameters: parameters)
+            let segment = try MLXErrorGuard.read(audio, as: Float.self)
+            guard !segment.isEmpty, segment.allSatisfy(\.isFinite) else {
+                throw AudioGenerationError.generationFailed("VoxCPM2 did not produce usable audio.")
+            }
+            guard segment.count < maxPatches * samplesPerPatch else {
+                throw AudioGenerationError.generationFailed("VoxCPM2 reached its audio limit. Try shorter sentences.")
+            }
+            samples.append(contentsOf: segment)
+        }
+        return AudioBuffer(samples: samples, sampleRate: model.sampleRate)
     }
 }

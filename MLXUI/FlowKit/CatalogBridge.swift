@@ -526,6 +526,12 @@ nonisolated enum CatalogBridge {
             display: "Inkling 2 Mini VQA", pinnedID: InklingEngine.repository,
             candidates: [InklingEngine.repository], equivalence: .same,
             manifestFile: "inkling-2-mini-2bit-vision.json", modelType: .vision),
+        BridgeEntry(
+            display: "VoxCPM2 4-bit",
+            pinnedID: VoxCPM2Checkpoint.repository,
+            candidates: [VoxCPM2Checkpoint.repository],
+            equivalence: .same,
+            manifestFile: "voxcpm2-4bit.json"),
     ]
 
     static func entry(for display: String) -> BridgeEntry? {

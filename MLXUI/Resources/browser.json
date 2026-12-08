@@ -2269,6 +2269,54 @@
       "children": null,
       "models": [
         {
+          "id": "mlx-community--VoxCPM2-4bit",
+          "family": "VoxCPM2",
+          "displayName": "VoxCPM2 4-bit",
+          "paramSize": "2B",
+          "paramCountB": 2.0,
+          "modelType": "tts",
+          "source": "mlx",
+          "format": "mlx-4bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/VoxCPM2-4bit",
+          "ramGB": 8.7,
+          "downloadSizeGB": 2.3,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": null,
+          "description": "VoxCPM2 is OpenBMB’s multilingual text-to-speech model. Generate speech locally on Apple Silicon and export it as a 48 kHz WAV. MLXUI uses the checkpoint’s default synthesis settings.",
+          "architecture": "VoxCPM2",
+          "languages": [],
+          "lastUpdated": "2026-12-09",
+          "taskTags": [
+            "text-to-speech"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "4-bit",
+              "format": "mlx-4bit",
+              "ramGB": 8.7,
+              "downloadSizeGB": 2.3,
+              "qualityPercent": 90,
+              "hfModelId": "mlx-community/VoxCPM2-4bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "openbmb/VoxCPM2",
+          "summary": "Local text-to-speech with 48 kHz WAV output.",
+          "notes": "Measured 2026-12-09 in the MLXUI test host on Apple Silicon: 8.60 GB peak (including host) during chunked narration of about 400 words. Rounded up to 8.7 GB."
+        },
+        {
           "id": "mlx-community--Kokoro-82M-bf16",
           "family": "Kokoro",
           "displayName": "Kokoro-82M",

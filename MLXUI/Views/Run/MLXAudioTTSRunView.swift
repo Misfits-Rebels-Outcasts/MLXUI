@@ -9,10 +9,7 @@ import UniformTypeIdentifiers
 struct MLXAudioTTSRunView: View {
     @Environment(\.dismiss) private var dismiss
 
-    let modelDisplayName: String
-    let license: String?
-    let modelID: String
-    let family: String
+    let entry: ModelEntry
     /// SC-5c: the stage the Run sheet handed (a `LeasingStage`); every run goes through it.
     let handedStage: any PipelineStage
 
@@ -26,6 +23,9 @@ struct MLXAudioTTSRunView: View {
     /// PA-3a: the Generation section's settings; `.none` keeps today's call (the model's own defaults).
     @State private var sampling = ChatGenerationSettings.none
 
+    private var modelID: String { entry.id }
+    private var family: String { entry.family }
+    private var defaultsOnly: Bool { entry.hfModelId == VoxCPM2Checkpoint.repository }
     private var presets: [String] { MLXAudioTTSVoices.presets(family: family) }
     private var usesReferenceAudio: Bool { MLXAudioTTSVoices.supportsReferenceAudio(family: family) }
 
@@ -46,9 +46,11 @@ struct MLXAudioTTSRunView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     inputs
-                    voiceControl
-                    TTSGenerationSection(modelID: modelID, settings: $sampling)
-                    Text(license ?? "License: see model page")
+                    if !defaultsOnly {
+                        voiceControl
+                        TTSGenerationSection(modelID: modelID, settings: $sampling)
+                    }
+                    Text(entry.license ?? "License: see model page")
                         .font(.caption).foregroundStyle(.secondary)
                     if model.isRunning { runningRow }
                     if model.didSynthesize { resultRow }
@@ -73,7 +75,7 @@ struct MLXAudioTTSRunView: View {
             Image(systemName: "mouth")
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(modelDisplayName).font(.headline)
+                Text(entry.displayName).font(.headline)
                 Text("Text → speech").font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -167,6 +169,13 @@ struct MLXAudioTTSRunView: View {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         let directory = MLXAudioTTSEngine.installedModelDirectory(id: modelID)
+        if defaultsOnly {
+            let stage = LeasingStage.perRun(handedStage, config: .default) { config in
+                MLXAudioTTSSDK().makeStage(for: entry, config: config, directory: directory)
+            }
+            model.synthesize(text: trimmed, stage: stage)
+            return
+        }
         let sampling: ChatGenerationSettings? = self.sampling == .none ? nil : self.sampling
 
         if usesReferenceAudio {

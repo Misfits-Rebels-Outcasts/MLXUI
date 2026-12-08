@@ -16,10 +16,17 @@ nonisolated struct MLXAudioTTSSDK: ModelSDK {
     }
 
     func makeStage(for model: ModelEntry, config: StageConfig) throws -> any PipelineStage {
-        let directory = MLXAudioTTSEngine.installedModelDirectory(id: model.id)
-        let voice = config.voice
+        makeStage(for: model, config: config, directory: MLXAudioTTSEngine.installedModelDirectory(id: model.id))
+    }
+
+    func makeStage(for model: ModelEntry, config: StageConfig, directory: URL) -> any PipelineStage {
+        let defaultsOnly = model.hfModelId == VoxCPM2Checkpoint.repository
+        let voice = defaultsOnly ? nil : config.voice
         return TTSStage(id: "mlx-audio-tts.\(model.id)", name: "TTS (\(model.family))") { text in
-            try await MLXAudioTTSEngine.synthesize(text, voice: voice, modelDirectory: directory)
+            if defaultsOnly {
+                try ModelFileSelector.validatePinnedLayout(VoxCPM2Checkpoint.components, in: directory)
+            }
+            return try await MLXAudioTTSEngine.synthesize(text, voice: voice, modelDirectory: directory)
         }
     }
 }
