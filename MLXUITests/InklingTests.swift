@@ -57,7 +57,12 @@ struct InklingTests {
                 #expect(CatalogToolSupport.supportsTools(architecture: card.architecture))
                 #expect(ChatModelFacts.load(for: card).canUseTools)
             }
-            #expect(TaskModels.seededModels(forTask: task).last == display)
+            let seeded = TaskModels.seededModels(forTask: task)
+            if kind == .vision {
+                #expect(seeded.suffix(2) == [display, "Qwen3.5 0.8B Vision"])
+            } else {
+                #expect(seeded.last == display)
+            }
             #expect(TaskModels.defaultModel(forTask: task, catalog: catalog, claimableModelIDs: claimable)
                     == TaskModels.defaultModel(forTask: task, catalog: withoutInkling, claimableModelIDs: claimable))
             let bridge = try #require(CatalogBridge.entry(for: display))

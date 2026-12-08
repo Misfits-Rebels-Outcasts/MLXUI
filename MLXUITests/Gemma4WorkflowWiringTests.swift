@@ -213,7 +213,7 @@ struct Gemma4WorkflowWiringTests {
         let catalog = try loadCatalog()
         let claimable = claimableIDs(catalog)
         #expect(TaskModels.models(forTask: "Describe Image")
-                == ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", Self.visionDisplay, "Inkling 2 Mini VQA"])
+                == ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", Self.visionDisplay, "Inkling 2 Mini VQA", "Qwen3.5 0.8B Vision"])
         #expect(TaskModels.defaultModel(forTask: "Describe Image", catalog: catalog, claimableModelIDs: claimable) == "LFM2-VL 1.6B")
         #expect(!TaskModels.models(forTask: "Describe Image").contains(Self.llmDisplay))
         let derived = TaskModels.derivedModels(for: "Describe Image", catalog: catalog, claimableModelIDs: claimable)

@@ -57,11 +57,16 @@ extension VLMStage {
     /// repo-slug already equals `hfModelID`'s, so this resolves to the identical path it
     /// always has.
     init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = VLMStage.defaultMaxTokens,
-         sampling: ChatGenerationSettings? = nil) {
-        let dir = VLMEngine.installedModelDirectory(hfModelID: hfModelID)
+         sampling: ChatGenerationSettings? = nil, modelDirectory: URL? = nil) {
+        let dir = modelDirectory ?? VLMEngine.installedModelDirectory(hfModelID: hfModelID)
+        var settings = sampling ?? .none
+        if hfModelID == Qwen35VisionCheckpoint.repository {
+            settings.maxTokens = min(settings.maxTokens ?? maxTokens, Self.defaultMaxTokens)
+        }
+        let generationSettings = settings
         self.init(id: "vlm.\(modelID)", name: "VLM (\(modelID))", prompt: prompt) { image, prompt in
             try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens,
-                                       sampling: sampling)
+                                       sampling: generationSettings)
         }
     }
 }
