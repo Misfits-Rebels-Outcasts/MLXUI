@@ -31,6 +31,9 @@ struct WanVideoRunView: View {
     @State private var numSteps       = 50
     @State private var resolution     = WanResolution.compact
     @State private var player: AVPlayer?
+    /// PA-3c: blank = random (today's call, `seed: nil`); digits only. Remembered per model.
+    @State private var seedText = ""
+    @State private var seedLoaded = false
 
     /// `model` is injectable so a test can host the finished-video state.
     init(modelDisplayName: String, modelID: String, model: WanRunModel? = nil) {
@@ -50,6 +53,7 @@ struct WanVideoRunView: View {
                     framesRow
                     stepsRow
                     resolutionRow
+                    seedRow
                     if model.isRunning { progressRow }
                     if let url = model.videoURL { videoSection(url) }
                     else if let img = model.thumbnail { thumbnailSection(img) }
@@ -161,6 +165,31 @@ struct WanVideoRunView: View {
         }
     }
 
+    private var seedRow: some View {
+        HStack(spacing: 8) {
+            Text("Seed").font(.caption).foregroundStyle(.secondary).frame(width: 40, alignment: .leading)
+            TextField("Seed (blank = random)", text: $seedText)
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 200)
+                .disabled(model.isRunning)
+            Button("Reset") { seedText = "" }
+                .controlSize(.small)
+                .disabled(model.isRunning || seedText.isEmpty)
+            Spacer()
+        }
+        .onAppear {
+            guard !seedLoaded else { return }
+            seedLoaded = true
+            seedText = WanSeedField.text(WanSeedField.store().load(modelID: modelID).seed)
+        }
+        .onChange(of: seedText) {
+            let digits = GenerationFieldParsing.digitsOnly(seedText)
+            if digits != seedText { seedText = digits; return }
+            guard seedLoaded else { return }
+            WanSeedField.store().save(ChatGenerationSettings(seed: WanSeedField.seed(from: seedText)), modelID: modelID)
+        }
+    }
+
     private var progressRow: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
@@ -227,7 +256,8 @@ struct WanVideoRunView: View {
             numSteps:       numSteps,
             numFrames:      numFrames,
             latH:           resolution.latH,
-            latW:           resolution.latW
+            latW:           resolution.latW,
+            seed:           WanSeedField.seed(from: seedText)
         )
     }
 
@@ -259,7 +289,8 @@ final class WanRunModel {
         numSteps:       Int,
         numFrames:      Int,
         latH:           Int = WanVideoEngine.latentH,
-        latW:           Int = WanVideoEngine.latentW
+        latW:           Int = WanVideoEngine.latentW,
+        seed:           UInt64? = nil
     ) {
         isRunning = true; progress = 0; progressLabel = "Starting…"
         thumbnail = nil; videoURL = nil; errorText = nil
@@ -277,6 +308,7 @@ final class WanRunModel {
                         numFrames:      numFrames,
                         latH:           latH,
                         latW:           latW,
+                        seed:           seed,
                         progress: { fraction, label in
                             Task { @MainActor in
                                 self.progress = fraction
@@ -304,4 +336,14 @@ final class WanRunModel {
             }
         }
     }
+}
+
+/// PA-3c: the Run UI's seed field. Blank, letters or overflow = nil = random, which is today's call (`seed: nil`).
+nonisolated enum WanSeedField {
+    static let prefix = "generation.video"
+    static func store(defaults: UserDefaults = .standard) -> GenerationSettingsStore {
+        GenerationSettingsStore(defaults: defaults, prefix: prefix)
+    }
+    static func seed(from text: String) -> UInt64? { GenerationFieldParsing.seed(text) }
+    static func text(_ seed: UInt64?) -> String { GenerationFieldParsing.text(seed) }
 }
