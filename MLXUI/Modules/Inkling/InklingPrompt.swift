@@ -36,23 +36,27 @@ nonisolated enum InklingPrompt {
         "<|message_\(role)|>" + recipient + kind + content + end
     }
 
+    /// The `tool_declare` system message for `tools`, or "" when there are none. `render` and the tool-token
+    /// budget (IK-4) both build it here, so what is counted is exactly what is tokenized.
+    static func declarationBlock(_ tools: [ToolSpec]) throws -> String {
+        guard !tools.isEmpty else { return "" }
+        let definitions: [[String: Any]] = try tools.map { tool in
+            let function = tool["function"] as? [String: any Sendable] ?? tool
+            guard let name = function["name"] as? String else { throw InklingError.invalidToolCall }
+            return [
+                "name": name, "type": tool["type"] as? String ?? "function",
+                "description": function["description"] as? String ?? "",
+                "parameters": function["parameters"] ?? [String: String](),
+            ]
+        }
+        return message("system", content: try json(definitions), recipient: "tool_declare",
+                       kind: "<|content_xml|>")
+    }
+
     /// Render the pinned template's short-conversation subset. The template uses
     /// Hugging Face's generation block and keyword arguments to tojson.
     static func render(_ messages: [Chat.Message], tools: [ToolSpec]?) throws -> String {
-        var prompt = ""
-        if let tools, !tools.isEmpty {
-            let definitions: [[String: Any]] = try tools.map { tool in
-                let function = tool["function"] as? [String: any Sendable] ?? tool
-                guard let name = function["name"] as? String else { throw InklingError.invalidToolCall }
-                return [
-                    "name": name, "type": tool["type"] as? String ?? "function",
-                    "description": function["description"] as? String ?? "",
-                    "parameters": function["parameters"] ?? [String: String](),
-                ]
-            }
-            prompt += message("system", content: try json(definitions), recipient: "tool_declare",
-                              kind: "<|content_xml|>")
-        }
+        var prompt = try declarationBlock(tools ?? [])
         let effort = message("system", content: "Thinking effort level: 0.1")
         var addedEffort = false
         for turn in messages {

@@ -860,6 +860,10 @@ final class ModelRunner {
             inklingImage = nil
         }
 
+        // IK-4: Inkling's tool budget counts with its own tokenizer; loaded (once) here, before the guard below re-checks the turn.
+        let inklingCounter: InklingToolBudget.Counter? = model.hfModelId == InklingEngine.repository
+            ? await InklingToolBudget.counter(directory: modelDir) : nil
+
         // SC-5a (gate D): ask before the turn if loading this model would stop keeping a served one ready. Cancel: the
         // turn doesn't start — nothing appended, nothing loaded, no error banner.
         let confirmed = isApple ? true : await confirmLoad(model, dir: modelDir)
@@ -929,18 +933,30 @@ final class ModelRunner {
         // (and, as the same rule, calculator, run_javascript, datetime) unless what the user typed calls for it (owner ruling
         // 2026-11-10); MLX is not gated. With Model Tools on (the Chat page) the policy also offers the model tools: budget
         // 6 for Apple Intelligence, 10 for MLX.
-        armedTools = ChatToolSet.select(enabled: armedTools, ChatToolSet.Request(
-            router: isApple ? .appleIntelligence : .mlx(hasVision: model.hfModelId == InklingEngine.repository),
-            modelToolsEnabled: turnAssets != nil, gateAmbiguousTools: isApple, prompt: trimmed,
-            runtime: toolRuntime, assets: turnAssets, turnAttachments: readyAttachments,
-            inlineBudgetTokens: toolHost?.inlineBudgetTokens ?? 1000,
-            foldersAttached: !(conversation?.attachedFolders.isEmpty ?? true))).tools
         let attachmentsNote = ChatAttachment.environmentNote(for: readyAttachments)
         let assetNote = ChatAttachment.assetNote(for: readyAttachments, assets: turnAssets)
         let instructions = environmentBlock(
             conversation: conversation, edition: edition, grants: grants,
             homePath: homePath, attachmentsNote: attachmentsNote, assetNote: assetNote,
             modelDirectory: modelDir)
+        // IK-4: Inkling reads 2,048 tokens in all, so its tools are budgeted by tokens against what the conversation
+        // already takes (instructions, history, this prompt, an image); the lowest-ranked tools go first. Every other
+        // router has no budget.
+        var toolTokenBudget: ChatToolSet.ToolTokenBudget?
+        if let inklingCounter {
+            var framed = history
+            if let instructions { framed.insert(.system(instructions), at: 0) }
+            framed.append(.user(modelPrompt))
+            toolTokenBudget = InklingToolBudget.budget(
+                messages: framed, hasImage: inklingImage != nil, count: inklingCounter)
+        }
+        armedTools = ChatToolSet.select(enabled: armedTools, ChatToolSet.Request(
+            router: isApple ? .appleIntelligence : .mlx(hasVision: model.hfModelId == InklingEngine.repository),
+            modelToolsEnabled: turnAssets != nil, gateAmbiguousTools: isApple, prompt: trimmed,
+            runtime: toolRuntime, assets: turnAssets, turnAttachments: readyAttachments,
+            inlineBudgetTokens: toolHost?.inlineBudgetTokens ?? 1000,
+            foldersAttached: !(conversation?.attachedFolders.isEmpty ?? true),
+            toolTokenBudget: toolTokenBudget)).tools
 
         currentTask = Task { [weak self] in
             guard let self else { return }
