@@ -911,7 +911,9 @@
           "description": "# Inkling 2 Mini (MLX 2-bit)\n\nThinking Machines Lab’s looped mixture-of-experts model, converted to MLX by VisualInference. The app supports short chats with one image, up to 2,048 prompt tokens and 256 generated tokens. The installed checkpoint uses 2-bit experts and mixed precision elsewhere. The publisher reports weaker image recognition at this quantization. This entry shares its download with the other Inkling 2 Mini entry. The RAM figure is a screening estimate.",
           "architecture": "Inkling2LoopForConditionalGeneration",
           "languages": [
-            "en"
+            "en",
+            "de",
+            "fr"
           ],
           "lastUpdated": "2026-12-08",
           "taskTags": [
@@ -1256,7 +1258,9 @@
           "description": "# Inkling 2 Mini (MLX 2-bit)\n\nThinking Machines Lab’s looped mixture-of-experts model, converted to MLX by VisualInference. The app supports short chats with one image, up to 2,048 prompt tokens and 256 generated tokens. The installed checkpoint uses 2-bit experts and mixed precision elsewhere. The publisher reports weaker image recognition at this quantization. This entry shares its download with the other Inkling 2 Mini entry. The RAM figure is a screening estimate.",
           "architecture": "Inkling2LoopForConditionalGeneration",
           "languages": [
-            "en"
+            "en",
+            "de",
+            "fr"
           ],
           "lastUpdated": "2026-12-08",
           "taskTags": [
