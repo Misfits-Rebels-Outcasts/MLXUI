@@ -46,9 +46,9 @@ nonisolated enum MusicGenEngine {
         prompt: String,
         modelID: String,
         maxSteps: Int = 250,
-        topK: Int = 250,
-        temperature: Float = 1.0,
-        guidanceScale: Float = 3.0,
+        topK: Int = MusicGenDefaults.topK,
+        temperature: Float = MusicGenDefaults.temperature,
+        guidanceScale: Float = MusicGenDefaults.guidanceScale,
         progress: @Sendable (Double) -> Void
     ) async throws -> AudioBuffer {
         let dir = ModelStore.shared.directory(forModelID: modelID)
