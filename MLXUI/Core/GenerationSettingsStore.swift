@@ -26,13 +26,18 @@ nonisolated enum GenerationKind: Sendable {
 
 nonisolated struct GenerationSettingsStore: @unchecked Sendable {
     private let defaults: UserDefaults
+    private let prefix: String
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    /// `prefix` keeps one Run UI's keys from colliding with another's (`generation.tts.<id>` for the MLXAudio TTS UI).
+    init(defaults: UserDefaults = .standard, prefix: String = "generation") {
+        self.defaults = defaults
+        self.prefix = prefix
+    }
 
-    static func key(for modelID: String) -> String { "generation.\(modelID)" }
+    static func key(for modelID: String, prefix: String = "generation") -> String { "\(prefix).\(modelID)" }
 
     func load(modelID: String) -> ChatGenerationSettings {
-        guard let data = defaults.data(forKey: Self.key(for: modelID)),
+        guard let data = defaults.data(forKey: Self.key(for: modelID, prefix: prefix)),
               let settings = try? JSONDecoder().decode(ChatGenerationSettings.self, from: data)
         else { return .none }
         return settings
@@ -41,10 +46,10 @@ nonisolated struct GenerationSettingsStore: @unchecked Sendable {
     func save(_ settings: ChatGenerationSettings, modelID: String) {
         if settings == .none { reset(modelID: modelID); return }
         guard let data = try? JSONEncoder().encode(settings) else { return }
-        defaults.set(data, forKey: Self.key(for: modelID))
+        defaults.set(data, forKey: Self.key(for: modelID, prefix: prefix))
     }
 
-    func reset(modelID: String) { defaults.removeObject(forKey: Self.key(for: modelID)) }
+    func reset(modelID: String) { defaults.removeObject(forKey: Self.key(for: modelID, prefix: prefix)) }
 
     /// What a Run UI hands the engine: stored ?? the repo's default, per field. Built-ins stay nil so the engine's own
     /// base applies; with nothing stored and no file this is `.none`.

@@ -23,6 +23,8 @@ struct MLXAudioTTSRunView: View {
     /// Reference clip for zero-shot cloning families (chatterbox).
     @State private var refAudioURL: URL?
     @State private var showAudioImporter = false
+    /// PA-3a: the Generation section's settings; `.none` keeps today's call (the model's own defaults).
+    @State private var sampling = ChatGenerationSettings.none
 
     private var presets: [String] { MLXAudioTTSVoices.presets(family: family) }
     private var usesReferenceAudio: Bool { MLXAudioTTSVoices.supportsReferenceAudio(family: family) }
@@ -41,6 +43,7 @@ struct MLXAudioTTSRunView: View {
             Divider()
             inputs
             voiceControl
+            TTSGenerationSection(modelID: modelID, settings: $sampling)
             Text(license ?? "License: see model page")
                 .font(.caption).foregroundStyle(.secondary)
             if model.isRunning { runningRow }
@@ -158,6 +161,7 @@ struct MLXAudioTTSRunView: View {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         let directory = MLXAudioTTSEngine.installedModelDirectory(id: modelID)
+        let sampling: ChatGenerationSettings? = self.sampling == .none ? nil : self.sampling
 
         if usesReferenceAudio {
             // Read the required reference clip (security-scoped). `canSynthesize` guarantees
@@ -174,7 +178,7 @@ struct MLXAudioTTSRunView: View {
                 TTSStage(id: "mlx-audio-tts.\(modelID)", name: "TTS (\(family))") { text in
                     try await MLXErrorGuard.guardedRun {
                         try await MLXAudioTTSEngine.synthesize(
-                            text, voice: nil, referenceAudio: refBuffer, modelDirectory: directory)
+                            text, voice: nil, referenceAudio: refBuffer, sampling: sampling, modelDirectory: directory)
                     }
                 }
             }
@@ -187,7 +191,7 @@ struct MLXAudioTTSRunView: View {
                 TTSStage(id: "mlx-audio-tts.\(modelID)", name: "TTS (\(family))") { text in
                     try await MLXErrorGuard.guardedRun {
                         try await MLXAudioTTSEngine.synthesize(
-                            text, voice: resolvedVoice, modelDirectory: directory)
+                            text, voice: resolvedVoice, sampling: sampling, modelDirectory: directory)
                     }
                 }
             }
