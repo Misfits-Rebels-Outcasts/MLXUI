@@ -12,6 +12,15 @@ import Foundation
 
 nonisolated enum ChatToolSet {
 
+    /// A token cap on the tool declarations a model can hold (IK-4). `nil` on a request = no cap, every router's
+    /// behaviour before this existed.
+    struct ToolTokenBudget: Sendable {
+        /// Tokens the declarations may use.
+        var limit: Int
+        /// Tokens the declarations of exactly these tools (in this order) cost, rendered the way the model's prompt will.
+        var declarationTokens: @Sendable ([any AgentTool]) -> Int
+    }
+
     struct Request: Sendable {
         var router: ToolExposurePolicy.Router
         /// Ruling D: on in the Chat page, off in the bench sheet.
@@ -30,11 +39,15 @@ nonisolated enum ChatToolSet {
         var inlineBudgetTokens: Int
         /// The chat has folders attached: the file tools lead the user's own tools, so a 10-tool MLX budget never cuts them.
         var foldersAttached = false
+        /// Drop the lowest-ranked tools (from the end) until the declarations fit. `nil` = keep what the policy picked.
+        var toolTokenBudget: ToolTokenBudget?
     }
 
     struct Selection {
         let tools: [any AgentTool]
         let output: ToolExposurePolicy.Output
+        /// Names the token budget removed, in the order they were dropped (last-ranked first). Empty without a budget.
+        var droppedForBudget: [String] = []
     }
 
     /// The tools for one turn. `enabled` is the user's enabled tools in registry order.
@@ -83,6 +96,10 @@ nonisolated enum ChatToolSet {
             }
             return byName[name]
         }
-        return Selection(tools: tools, output: output)
+        guard let budget = request.toolTokenBudget else { return Selection(tools: tools, output: output) }
+        var kept = tools
+        var dropped: [String] = []
+        while !kept.isEmpty, budget.declarationTokens(kept) > budget.limit { dropped.append(kept.removeLast().name) }
+        return Selection(tools: kept, output: output, droppedForBudget: dropped)
     }
 }
