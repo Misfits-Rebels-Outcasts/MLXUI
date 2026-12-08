@@ -14,6 +14,8 @@ struct GenerationSection: View {
     let modelID: String
     let modelDirectory: URL
     let kind: GenerationKind
+    /// The HF repo id when `modelID` is a catalog/slug id; Inkling is recognised by it (IK-Q1).
+    var hfModelID: String? = nil
     var store = GenerationSettingsStore()
 
     @State private var isExpanded = false
@@ -28,24 +30,47 @@ struct GenerationSection: View {
     @State private var seed = ""
 
     private var builtIn: GenerateParameters { kind.builtIn }
+    private var isInkling: Bool { Self.isInkling(modelID: hfModelID ?? modelID) }
+
+    static let allControls = ["Temperature", "Top P", "Top K", "Min P", "Repetition penalty", "Max tokens", "Seed"]
+    static let inklingControls = ["Temperature", "Max tokens"]
+
+    /// IK-Q1: Inkling honours only temperature and max tokens; the other sampling controls are not offered.
+    static func isInkling(modelID: String) -> Bool { InklingGeneration.isInkling(hfModelID: modelID) }
+
+    /// The control names shown for a model, in order.
+    static func visibleControls(modelID: String) -> [String] {
+        isInkling(modelID: modelID) ? inklingControls : allControls
+    }
 
     var body: some View {
         DisclosureGroup("Generation", isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: 8) {
                 field("Temperature", text: $temperature, range: "0–2",
-                      label: label(modelDefaults.temperature, builtIn.temperature))
-                field("Top P", text: $topP, range: "0.01–1",
-                      label: label(modelDefaults.topP, builtIn.topP))
-                field("Top K", text: $topK, range: "0–200, 0 = off",
-                      label: label(modelDefaults.topK, builtIn.topK))
-                field("Min P", text: $minP, range: "0–1, 0 = off",
-                      label: label(modelDefaults.minP, builtIn.minP))
-                field("Repetition penalty", text: $repetition, range: "1–2, 1 = off",
-                      label: label(modelDefaults.repetitionPenalty, builtIn.repetitionPenalty ?? 1))
-                field("Max tokens", text: $maxTokens, range: "1–32768",
-                      label: label(modelDefaults.maxTokens, builtIn.maxTokens ?? 0))
-                field("Seed", text: $seed, range: "digits; blank = random", label: nil)
-                if effectiveTemperature == 0 {
+                      label: label(modelDefaults.temperature,
+                                   isInkling ? InklingGeneration.defaultTemperature : builtIn.temperature))
+                if !isInkling {
+                    field("Top P", text: $topP, range: "0.01–1",
+                          label: label(modelDefaults.topP, builtIn.topP))
+                    field("Top K", text: $topK, range: "0–200, 0 = off",
+                          label: label(modelDefaults.topK, builtIn.topK))
+                    field("Min P", text: $minP, range: "0–1, 0 = off",
+                          label: label(modelDefaults.minP, builtIn.minP))
+                    field("Repetition penalty", text: $repetition, range: "1–2, 1 = off",
+                          label: label(modelDefaults.repetitionPenalty, builtIn.repetitionPenalty ?? 1))
+                }
+                if isInkling {
+                    field("Max tokens", text: $maxTokens, range: "1–\(InklingPrompt.maxOutputTokens)",
+                          label: label(modelDefaults.maxTokens.map { min($0, InklingPrompt.maxOutputTokens) },
+                                       InklingPrompt.maxOutputTokens))
+                    Text("Other sampling controls don't apply to this model.")
+                        .font(.caption2).foregroundStyle(.secondary)
+                } else {
+                    field("Max tokens", text: $maxTokens, range: "1–32768",
+                          label: label(modelDefaults.maxTokens, builtIn.maxTokens ?? 0))
+                    field("Seed", text: $seed, range: "digits; blank = random", label: nil)
+                }
+                if !isInkling && effectiveTemperature == 0 {
                     Text("top_p, top_k, min_p and seed have no effect at temperature 0.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
@@ -109,6 +134,12 @@ struct GenerationSection: View {
     /// Saves exactly what is typed (blank = nil), clamped; the text is left as typed.
     private func commit() {
         guard loaded else { return }
+        if isInkling {
+            store.save(ChatGenerationSettings(
+                temperature: GenerationFieldParsing.float(temperature, GenerationLimits.temperature),
+                maxTokens: GenerationFieldParsing.int(maxTokens, InklingGeneration.maxTokensRange)), modelID: modelID)
+            return
+        }
         store.save(ChatGenerationSettings(
             temperature: GenerationFieldParsing.float(temperature, GenerationLimits.temperature),
             topP: GenerationFieldParsing.float(topP, GenerationLimits.topP),
