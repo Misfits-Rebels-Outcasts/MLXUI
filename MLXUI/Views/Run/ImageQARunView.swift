@@ -28,18 +28,24 @@ struct ImageQARunView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
             Divider()
-            imageWell
-            promptField
-            GenerationSection(
-                modelID: modelID,
-                modelDirectory: VLMEngine.installedModelDirectory(hfModelID: hfModelID),
-                kind: .vlm)
-            Text(license ?? "License: see model page")
-                .font(.caption).foregroundStyle(.secondary)
-            if model.isRunning { runningRow }
-            if let answer = model.answer { resultView(answer) }
-            if let error = model.errorText { errorBar(error) }
-            Spacer(minLength: 0)
+            // PA-5: header, divider and footer stay pinned; an expanded Generation section scrolls instead of
+            // pushing the footer off the fixed-height sheet.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    imageWell
+                    promptField
+                    GenerationSection(
+                        modelID: modelID,
+                        modelDirectory: VLMEngine.installedModelDirectory(hfModelID: hfModelID),
+                        kind: .vlm)
+                    Text(license ?? "License: see model page")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if model.isRunning { runningRow }
+                    if let answer = model.answer { resultView(answer) }
+                    if let error = model.errorText { errorBar(error) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             footer
         }
         .padding(18)
