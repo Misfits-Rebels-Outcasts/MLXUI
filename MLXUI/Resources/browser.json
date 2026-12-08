@@ -887,6 +887,55 @@
           ],
           "descriptionSource": "curated",
           "summary": "Google's TranslateGemma 4B, an MLX 4-bit Gemma 3 fine-tune for translating text into any language its template names — about 2.2 GB, text only."
+        },
+        {
+          "id": "VisualInference--Inkling-2-Mini-MLX-2bit",
+          "family": "inkling2_loop",
+          "displayName": "Inkling 2 Mini 2-bit",
+          "paramSize": "26.4B",
+          "paramCountB": 26.4,
+          "modelType": "llm",
+          "source": "mlx",
+          "format": "mlx-2bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "VisualInference",
+          "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "ramGB": 14.6,
+          "downloadSizeGB": 9.758,
+          "contextWindow": 2304,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/VisualInference/Inkling-2-Mini-MLX-2bit/blob/7c24e179b60b7fbf2834ec09b6ffbe64765b754d/LICENSE",
+          "description": "# Inkling 2 Mini (MLX 2-bit)\n\nThinking Machines Lab’s looped mixture-of-experts model, converted to MLX by VisualInference. The app supports short chats with one image, up to 2,048 prompt tokens and 256 generated tokens. The installed checkpoint uses 2-bit experts and mixed precision elsewhere. The publisher reports weaker image recognition at this quantization. This entry shares its download with the other Inkling 2 Mini entry. The RAM figure is a screening estimate.",
+          "architecture": "Inkling2LoopForConditionalGeneration",
+          "languages": [
+            "en"
+          ],
+          "lastUpdated": "2026-12-08",
+          "taskTags": [
+            "text-generation"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "2-bit",
+              "format": "mlx-2bit",
+              "ramGB": 14.6,
+              "downloadSizeGB": 9.758,
+              "qualityPercent": 100,
+              "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "summary": "Local text and image chat with a 26.4B looped mixture-of-experts checkpoint."
         }
       ]
     },
@@ -1183,6 +1232,55 @@
           ],
           "descriptionSource": "mlx-community/gemma-4-e4b-it-4bit",
           "summary": "The vision half of Gemma 4 E4B's shared download, for asking questions about an image (image + text in, text out). Installing either entry installs both."
+        },
+        {
+          "id": "VisualInference--Inkling-2-Mini-MLX-2bit--vision",
+          "family": "inkling2_loop",
+          "displayName": "Inkling 2 Mini VQA",
+          "paramSize": "26.4B",
+          "paramCountB": 26.4,
+          "modelType": "vision",
+          "source": "mlx",
+          "format": "mlx-2bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "VisualInference",
+          "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "ramGB": 14.6,
+          "downloadSizeGB": 9.758,
+          "contextWindow": 2304,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/VisualInference/Inkling-2-Mini-MLX-2bit/blob/7c24e179b60b7fbf2834ec09b6ffbe64765b754d/LICENSE",
+          "description": "# Inkling 2 Mini (MLX 2-bit)\n\nThinking Machines Lab’s looped mixture-of-experts model, converted to MLX by VisualInference. The app supports short chats with one image, up to 2,048 prompt tokens and 256 generated tokens. The installed checkpoint uses 2-bit experts and mixed precision elsewhere. The publisher reports weaker image recognition at this quantization. This entry shares its download with the other Inkling 2 Mini entry. The RAM figure is a screening estimate.",
+          "architecture": "Inkling2LoopForConditionalGeneration",
+          "languages": [
+            "en"
+          ],
+          "lastUpdated": "2026-12-08",
+          "taskTags": [
+            "image-text-to-text"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "2-bit",
+              "format": "mlx-2bit",
+              "ramGB": 14.6,
+              "downloadSizeGB": 9.758,
+              "qualityPercent": 100,
+              "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "summary": "Local text and image chat with a 26.4B looped mixture-of-experts checkpoint."
         }
       ]
     },

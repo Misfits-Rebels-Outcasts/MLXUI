@@ -139,7 +139,11 @@ enum ModelFileSelector {
 
     /// Multi-repo snapshots with publisher checksums take precedence over filename inference.
     static func pinnedComponents(for modelID: String) -> [PinnedComponent]? {
-        modelID == TripoSplatCheckpoint.repository ? TripoSplatCheckpoint.components : nil
+        switch modelID {
+        case TripoSplatCheckpoint.repository: return TripoSplatCheckpoint.components
+        case InklingEngine.repository: return InklingCheckpoint.components
+        default: return nil
+        }
     }
 
     static func validatePinnedLayout(_ components: [PinnedComponent], in directory: URL) throws {

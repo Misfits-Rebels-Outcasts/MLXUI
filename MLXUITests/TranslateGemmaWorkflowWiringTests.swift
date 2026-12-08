@@ -328,8 +328,8 @@ struct TranslateGemmaWorkflowWiringTests {
         }
     }
 
-    @Test func theTranslatePoolIsExactlyGeneratePlusTranslateGemmaAndNoOtherTaskHasIt() {
-        #expect(TaskModels.models(forTask: "Translate") == TaskModels.models(forTask: "Generate") + [Self.display])
+    @Test func theTranslatePoolAddsTranslateGemmaToTheSharedLLMPool() {
+        #expect(TaskModels.models(forTask: "Translate") == sharedLLMPool(forTask: "Generate") + [Self.display])
         let others = ["Generate", "Summarize", "Answer", "Rewrite", "Draft", "Ask", "Title", "Critique", "Verify",
                       "Revise", "Merge", "Text to Table", "Transcribe", "Embed", "Speak", "Rerank"]
         for task in others {

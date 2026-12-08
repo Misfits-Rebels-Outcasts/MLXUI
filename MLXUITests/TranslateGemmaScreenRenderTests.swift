@@ -90,7 +90,8 @@ struct TranslateGemmaScreenRenderTests {
         #expect(image != nil)
         save(image, "after-browse-chat-text")
         let llm = try #require(state.browserData?.domains.first { $0.id == "llm" })
-        #expect(llm.allModels.last?.hfModelId == TranslateGemmaCatalogTests.hfID)
+        #expect(llm.allModels.suffix(2).map(\.hfModelId)
+                == [TranslateGemmaCatalogTests.hfID, InklingEngine.repository])
     }
 
     @Test func modelDetailShowsTheFactsAndLicenseNotice() throws {

@@ -107,7 +107,8 @@ struct CatFlowChatModuleTests {
         //        (forced alignment, owner decisions 2026-11-19, issue #13 decision 3), 60 → 61 after the rebase onto PF
         //        (issue #13 trap 8: whichever merges second bumps the counts). Same convention.
         // TripoSplat: + the mlx-community/tripo_splat_mlx `.splat` entry (Image to 3D), 61 → 62. Same convention.
-        #expect(entries.count == 62, "bundled catalog drifted: \(entries.count) entries")
+        // Inkling adds one chat and one vision card, 62 → 64.
+        #expect(entries.count == 64, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -139,8 +140,8 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 62)   // TripoSplat: 61 → 62 (mlx-community/tripo_splat_mlx `.splat`); FA-1: 60 → 61 (Qwen3-ForcedAligner 0.6B `.align`); PF-1: 59 → 60 (the openai/privacy-filter `.redact` entry); before it: MC2-1 + MC3-1 + MC4-1 + MC5-3a: 55 → 59 (the TranslateGemma 4B `.translate`, Depth Anything V2 Small `.depth`, Qwen3-VL Embedding 2B `.embedding` and ACE-Step 1.5 `.music` entries)
-        #expect(llmChecked == 14)   // MP1-1: Gemma 4 E4B is the 14th .llm entry (MM1: MiMo V2.6 9B was the 13th)
+        #expect(checked == 64)
+        #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }
 

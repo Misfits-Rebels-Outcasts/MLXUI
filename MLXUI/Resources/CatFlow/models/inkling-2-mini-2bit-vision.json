@@ -1,0 +1,20 @@
+{
+  "id": "VisualInference/Inkling-2-Mini-MLX-2bit",
+  "display": "Inkling 2 Mini VQA",
+  "kind": "local",
+  "engine": "mlx-vlm",
+  "tasks": [
+    "Describe Image"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 9.758,
+    "ram_gb": 14.6
+  },
+  "source": "https://huggingface.co/VisualInference/Inkling-2-Mini-MLX-2bit/tree/7c24e179b60b7fbf2834ec09b6ffbe64765b754d",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored. Shares the pinned 2-bit download across text and vision. Minimal reasoning, up to 2,048 input tokens and 256 output tokens."
+}

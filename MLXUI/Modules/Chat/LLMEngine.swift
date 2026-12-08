@@ -26,6 +26,10 @@ enum LLMEngine {
             throw StageError.modelNotInstalled(id: modelDir.lastPathComponent)
         }
         do {
+            if ModelContainerPool.modelTypeString(directory: modelDir, architecture: nil) == InklingEngine.architecture {
+                return try await InklingEngine.answer(prompt, directory: modelDir, pool: pool,
+                                                      maxTokens: maxTokens, temperature: temperature)
+            }
             // S1-1: weights come from the shared pool — loaded once, reused across rows, the
             // chat sheet and the Local Server — instead of a fresh `loadContainer` per call.
             // `footprintBytes` is the catalog `ramGB` when the caller has a `ModelEntry`; it is only the fallback for
