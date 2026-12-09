@@ -28,8 +28,8 @@ The binary check scans Mach-O symbols in the App Store bundle and verifies that 
 
 ## Replay
 
-1. In a new worktree at current `main`, run `bash <trial-worktree>/Tools/extract/extract.sh <trial-branch>`.
-2. Add the extraction script from the trial and commit the mechanical changes.
+1. In a new worktree at current `main`, run the extraction script from the first trial commit with the trial branch as its argument.
+2. Add that copy of the extraction script and commit the mechanical changes.
 3. Cherry-pick the integration and any follow-up code commits from the trial. Review the project-file diff against the target and package steps printed by the script.
 4. Build both schemes and the sample with the pinned dependencies. Re-run the suite and the binary check.
 
@@ -50,8 +50,24 @@ Both baseline app targets used Swift 5 mode with MainActor default isolation on 
 
 | Debug image | Baseline bytes | Trial bytes |
 | --- | ---: | ---: |
-| App Store debug dylib | 248,196,400 | Pending |
+| App Store debug dylib | 248,196,400 | 248,806,864 |
 | Pro debug dylib | 195,843,968 | 196,139,920 |
-| Host sample debug dylib | — | Pending |
+| Host sample debug dylib | — | 175,032,032 |
 
-Fresh-checkout replay at `bf17989` produced the same source tree as the integration commit, with 0.61 seconds for extraction and 0.12 seconds to apply the integration patch. Those timings exclude the checkout, Git bookkeeping and builds.
+The sample app occupied 189,528 KiB on disk before the temporary probe. The first process was observed 106 ms after requesting launch. It used 65,696 KiB RSS two seconds later. The launch measurement ends at process creation.
+
+Fresh-checkout replay at `bf17989` produced the same source tree. The extraction command took 0.61 seconds and applying the integration patch took 0.12 seconds. Those timings exclude the checkout, Git bookkeeping and builds.
+
+## Review status
+
+| Check | Result |
+| --- | --- |
+| App Store, Direct and HostSample Debug builds | Built with Xcode 27.2 on arm64. |
+| Edition isolation | The App Store binary scan found zero Direct-only symbols. The Pro build supplied the positive control. |
+| Full test suite | Both runs reported 6,187 tests in 756 suites. The catalog count assertion in `Qwen3VLEmbeddingCatalogTests` expects 65 entries and sees 66 on both revisions. |
+| Focused regression checks | The settings coverage, media-setting help, fixture sync and model-setting help suites passed in follow-up runs. The final model-setting run passed all 37 tests. |
+| Fixture integrity | `CatFlowFixtureSyncTests` passed from the trial worktree. The tracked fixtures and goldens have no diff. |
+| Sample workflow | A CLI-triggered probe of the sandboxed build loaded all 66 catalog entries, answered the bundled human row, and received a receipt with one completed row. |
+| Interactive smoke | The reviewer still needs to exercise Browse, installs, model Run UI and chat, AI Workflows, and Local Server in both apps, plus host chat and OCR with real weights. |
+
+The baseline test execution took 481 seconds and the first trial execution took 549 seconds. The initial baseline snapshot lacked the Git-ignored CLM fixture weights and exposed a test-path issue with the `/tmp` alias. The trial ran from its attached worktree with symlinks to the existing CLM fixture weights, and the CLM and path-scan suites passed there. The trial test run exposed stale source citations for code moved during the extraction. Follow-up commits updated the citations and reader paths while retaining the checks.
