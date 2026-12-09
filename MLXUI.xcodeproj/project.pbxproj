@@ -19,10 +19,6 @@
 			isa = PBXBuildFile;
 			productRef = F0612000000000000000000F /* MLXUIKit */;
 		};
-		F06120000000000000000010 /* MLXUIKit in Frameworks */ = {
-			isa = PBXBuildFile;
-			productRef = F06120000000000000000011 /* MLXUIKit */;
-		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,7 +90,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F06120000000000000000010 /* MLXUIKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -186,9 +181,6 @@
 				2041A3A22FECB7DD0090F7DA /* MLXUITests */,
 			);
 			name = MLXUITests;
-			packageProductDependencies = (
-				F06120000000000000000011 /* MLXUIKit */,
-			);
 			productName = MLXUITests;
 			productReference = 2041A3A12FECB7DD0090F7DA /* MLXUITests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -586,11 +578,6 @@
 			productName = MLXUIKitDirect;
 		};
 		F0612000000000000000000F /* MLXUIKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F06120000000000000000002 /* XCLocalSwiftPackageReference "." */;
-			productName = MLXUIKit;
-		};
-		F06120000000000000000011 /* MLXUIKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F06120000000000000000002 /* XCLocalSwiftPackageReference "." */;
 			productName = MLXUIKit;

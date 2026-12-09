@@ -38,8 +38,9 @@ cat <<'STEPS'
 Apply the integration commits and open MLXUI.xcodeproj in Xcode.
 For both app targets, set the synchronized source folder to MLXUIApp.
 Remove the old individual dependency products and package references.
-Add the repository root as a local package. Link MLXUIKit to MLXUI,
-MLXUI-Direct and MLXUITests. Link MLXUIKitDirect only to MLXUI-Direct.
+Add the repository root as a local package. Link MLXUIKit to MLXUI and
+MLXUI-Direct. Link MLXUIKitDirect only to MLXUI-Direct. MLXUITests
+imports MLXUIKit via the existing MLXUI test host.
 Keep the app identifiers, entitlements, test host and schemes.
 Build and test with automatic package resolution disabled to keep the lock.
 STEPS
