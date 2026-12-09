@@ -63,7 +63,7 @@ struct CatFlowRedactDocumentTests {
         let assets = GalleryLoader.bundledAssets(flowID: Self.flowID)
         #expect(assets.map(\.destination) == ["document.txt"])
         let name = (assets[0].source as NSString).deletingPathExtension
-        let url = try #require(Bundle.main.url(forResource: name, withExtension: "txt"))
+        let url = try #require(RuntimeResources.url(forResource: name, withExtension: "txt"))
         let text = try String(contentsOf: url, encoding: .utf8)
         // Decision 10: invented names, example.com addresses, 555 phone numbers; nothing real.
         #expect(text.contains("example.com") && text.contains("555"))

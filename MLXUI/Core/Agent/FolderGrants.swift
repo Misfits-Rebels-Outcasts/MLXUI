@@ -221,7 +221,6 @@ nonisolated enum FolderGrants {
 
 // MARK: - Scope helpers for readers that are not `String`
 
-#if !DIRECT_BUILD
 extension FolderGrants {
     /// The same scope handling as `withAccess`, for a read that returns something other than a
     /// model-facing string — CW-4's folder listing and CW-5's preview both need it.
@@ -255,4 +254,3 @@ extension FolderGrants {
         }
     }
 }
-#endif

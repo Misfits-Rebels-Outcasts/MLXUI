@@ -158,13 +158,13 @@ struct CatFlowWorkspaceTests {
 
     // MARK: - LY-9-FIX-1: flow 77's assets actually materialise (the smoke-97 regression)
 
-    /// A bundled asset's flat source name, resolved the way `Bundle.main.url(forResource:
+    /// A bundled asset's flat source name, resolved the way `RuntimeResources.url(forResource:
     /// withExtension:)` — and therefore the synchronized root group's flattened
     /// `Contents/Resources/` — actually looks it up: name and extension split apart.
     private func resolvesInBundle(_ flatName: String) -> Bool {
         let name = (flatName as NSString).deletingPathExtension
         let ext = (flatName as NSString).pathExtension
-        return Bundle.main.url(forResource: name, withExtension: ext) != nil
+        return RuntimeResources.url(forResource: name, withExtension: ext) != nil
     }
 
     @Test func ticketRouterBundledAssetsResolveInTheBundle() throws {

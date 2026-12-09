@@ -15,7 +15,7 @@ import Foundation
 import MLXLMCommon
 
 /// A callable tool exposed to the chat model. Conformers are `nonisolated` (see `PipelineStage`).
-protocol AgentTool: Sendable {
+package protocol AgentTool: Sendable {
     /// Function name the model calls (must be unique in a `ToolRegistry`).
     nonisolated var name: String { get }
     /// Human/model-facing description of what the tool does.
@@ -37,8 +37,8 @@ protocol AgentTool: Sendable {
 }
 
 extension AgentTool {
-    nonisolated var requiresApproval: Bool { false }
-    nonisolated var executionTimeout: TimeInterval? { nil }
+    package nonisolated var requiresApproval: Bool { false }
+    package nonisolated var executionTimeout: TimeInterval? { nil }
 
     /// OpenAI-style function schema (`{type:function, function:{name, description, parameters}}`)
     /// handed to the model as a `ToolSpec`.
@@ -70,11 +70,11 @@ extension ToolParameterType: @retroactive @unchecked Sendable {}
 
 /// Convenience typed accessors for reading `ToolCall` arguments inside `execute`.
 extension Dictionary where Key == String, Value == JSONValue {
-    func string(_ key: String) -> String? {
+    package func string(_ key: String) -> String? {
         if case .string(let s) = self[key] { return s }
         return nil
     }
-    func int(_ key: String) -> Int? {
+    package func int(_ key: String) -> Int? {
         switch self[key] {
         case .int(let i): return i
         case .double(let d): return Int(d)
@@ -88,7 +88,7 @@ extension Dictionary where Key == String, Value == JSONValue {
         default: return nil
         }
     }
-    func bool(_ key: String) -> Bool? {
+    package func bool(_ key: String) -> Bool? {
         if case .bool(let b) = self[key] { return b }
         return nil
     }

@@ -19,16 +19,18 @@ and is now the larger surface. A change to model support is usually *also* a cha
 can run — see "CAT Flow" below.
 
 - Platform: **macOS only**, deployment target **14.0**, set in `Config/Shared.xcconfig`.
+- Open `MLXUI.xcodeproj` for app development. The repository root also contains the local
+  `MLXUIKit` package used by both apps and the sample host.
 - **Two editions** (`Design/dual-distribution.md`):
 
   | Target | Product | Distribution | Sandbox | Flag |
   |---|---|---|---|---|
-  | `MLXUI` | "AI Browser" | Mac App Store | **yes** — app-sandbox, network.client, **network.server** (Local Server, loopback only), user-selected read-write, keychain-access-groups | `APPSTORE_BUILD` |
+  | `MLXUI` | "AI Browser" | Mac App Store | **yes** — app-sandbox, network.client, **network.server** (Local Server, loopback only), user-selected read-write, keychain-access-groups | — |
   | `MLXUI-Direct` | "AI Browser Pro" | Developer ID + notarized | **no** — Hardened Runtime only | `DIRECT_BUILD` |
 
-  The Direct edition compiles in the shell / filesystem / subprocess agent tools; the App Store
-  target never has those files in its membership, so the sandboxed binary cannot contain them.
-  `FlowKit/CapabilityGate.swift` refuses capability classes by channel at run time.
+  The Pro shell links `MLXUIKitDirect` and installs its capabilities at launch. The App Store
+  shell and embedded hosts link `MLXUIKit`. `FlowKit/CapabilityGate.swift` checks the installed
+  Direct capabilities at run time.
 - Build settings live in `Config/{Shared,AppStore,Direct}.xcconfig`, wired as each target's
   `baseConfigurationReference`. **A target-level setting in Xcode's editor overrides the
   xcconfig** — check there first when a setting doesn't take.
@@ -154,7 +156,7 @@ SegmentAnything, WanVideo, SeedVR2, Tools, Demo. Each registers itself in `App/M
 
 | File | Role |
 |---|---|
-| `MLXUIApp.swift` | `@main`. WindowGroup, loading/error/ready split, ⌘K command, `NavigationSplitView`. |
+| `App/MLXUIRootView.swift` | Shared app scene and embeddable root view. The entry point is `MLXUIApp/MLXUIApp.swift`. |
 | `App/ModelModules.swift` | Registers every `ModelModule` at launch. A port isn't wired until it's here. |
 | `State/AppState.swift` | Hub. Catalog, filters, sort, comparison, install/run wiring, filter persistence, gallery flows, `claimableModelIDs`. Defines `SidebarItem`, `SortOrder`, `InstalledModels`. |
 | `State/InstallManager.swift` | HF download engine. File resolution via `/api/models/{id}` siblings, sequential download w/ progress delegate, sharded-model detection, verify, atomic move, `installed.json` registry, Keychain token. |
@@ -372,7 +374,7 @@ Driven from inside Xcode. Prefer the `xcode-tools` MCP server:
   `Resources/CatFlow/models/`), so Xcode syncs them into the target.
 
 Tests: **`MLXUITests/`, ~109 files**, using the **Testing** framework (`import Testing`,
-`@testable import MLXUI`). Most are CAT Flow parity and golden tests. No XCUIAutomation UI tests
+`@testable import MLXUIKit`). Most are CAT Flow parity and golden tests. No XCUIAutomation UI tests
 yet. `scripts/sync-catflow-fixtures.sh` refreshes the parity corpus.
 
 ## Doc drift — code is ahead of / diverges from the docs

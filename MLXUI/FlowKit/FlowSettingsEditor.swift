@@ -16,14 +16,14 @@ import Foundation
 ///
 /// **FIX-2:** `quote` is the exact inverse of `FlowSettings.unquote` (escapes `\`, `"`, `\n`,
 /// `\t`), so `unquote("\"\(quote(x))\"") == x` for arbitrary `x`.
-nonisolated enum FlowSettingsEditor {
+package nonisolated enum FlowSettingsEditor {
 
     /// `parse_duration` — `timeout=<duration>` with no spec grammar: one or more
     /// `<number><unit>` runs back to back (`"10m"`, `"1h30m"`, `"500ms"`), units
     /// `{ms, s, m, h}`, no whitespace (CFM-R10-FIX-4 — `TimeInterval("30s")` is nil, so
     /// every corpus-style duration silently meant "no timeout"). Ported from
     /// `engines/agent.py::parse_duration`.
-    static func parseDuration(_ text: String) -> TimeInterval? {
+    package static func parseDuration(_ text: String) -> TimeInterval? {
         let regex = NSRegularExpression.compiled(#"(\d+(?:\.\d+)?)(ms|s|m|h)"#)
         let units: [String: TimeInterval] = ["ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0]
         var total: TimeInterval = 0

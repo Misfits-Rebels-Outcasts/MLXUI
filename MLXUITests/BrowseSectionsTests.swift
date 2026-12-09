@@ -7,7 +7,7 @@ import Foundation
 struct BrowseSectionsTests {
 
     private func browser() throws -> BrowserData {
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         return try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
     }
 

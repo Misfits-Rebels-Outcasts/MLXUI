@@ -213,14 +213,14 @@ struct ChatInspectorView: View {
                     .foregroundStyle(.secondary)
                 Button("Re-grant…") {
                     // Direct attaches; the App Store edition grants (CW-2's rename, B6).
-                    #if DIRECT_BUILD
-                    FolderAccessPanel.presentAndAttach(using: runner)
-                    #else
-                    // Grant **and** re-attach: the row is only useful once both hold. The panel
-                    // opens at the stale folder, so the user re-picks where they were (M2).
-                    FolderAccessPanel.presentAndGrant(
-                        using: runner, attachAfterGrant: true, startingAt: path)
-                    #endif
+                    if !CapabilityGate.isAppStoreBuild {
+                        FolderAccessPanel.presentAndAttach(using: runner)
+                    } else {
+                        // Grant **and** re-attach: the row is only useful once both hold. The panel
+                        // opens at the stale folder, so the user re-picks where they were (M2).
+                        FolderAccessPanel.presentAndGrant(
+                            using: runner, attachAfterGrant: true, startingAt: path)
+                    }
                 }
                 .buttonStyle(.link)
                 .font(.caption2)

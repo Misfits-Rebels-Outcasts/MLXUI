@@ -46,11 +46,7 @@ enum ConversationExportPanel {
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String
         let appVersion = build.map { "\(version) (\($0))" } ?? version
-        #if APPSTORE_BUILD
-        let edition = "AI Browser"
-        #else
-        let edition = "AI Browser Pro"
-        #endif
+        let edition = CapabilityGate.isAppStoreBuild ? "AI Browser" : "AI Browser Pro"
         return ConversationExportContext(
             modelDisplayName: modelDisplayName,
             appVersion: appVersion,

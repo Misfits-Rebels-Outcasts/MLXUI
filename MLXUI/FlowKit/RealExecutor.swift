@@ -166,40 +166,23 @@ nonisolated struct RealExecutor: FlowExecutor {
         deciderDetailBox.detail = nil
 
         // CFM-R10-Direct (FIX-2): a row naming a `transforms:` entry runs that script fenced —
-        // in the Direct build only. The App Store build compiles the fence out and refuses
-        // (canRun refuses these flows earlier; this is defense in depth).
+        // through the optional Direct implementation. Repeat the earlier canRun refusal here.
         if let transform = transforms[row.task ?? ""] {
-            #if DIRECT_BUILD
-            // FIX-1 belt-and-suspenders: even if the compile-time guard were ever removed,
-            // the runtime channel gate still refuses.
-            if CapabilityGate.isAppStoreBuild {
+            guard let direct = DirectCapabilities.current else {
                 throw FlowError.stageFailure(row: path,
                                              message: "the App Store build refuses \(row.task ?? "a transform") — distribute it directly instead.")
             }
-            return try FencedRunner.runTransform(transform, row: row, inputs: inputs,
-                                                 workspace: workspace, flowID: flowID,
-                                                 blobDirectory: blobDirectory)
-            #else
-            throw FlowError.stageFailure(row: path,
-                                         message: "the App Store build refuses \(row.task ?? "a transform") — distribute it directly instead.")
-            #endif
+            return try direct.runTransform(transform, row, inputs, workspace, flowID, blobDirectory)
         }
         // CFM-R10-Direct: `Improvise` runs its instruction as a fenced shell command in the
         // flow's improvise workdir, snapshotted for undo — Direct build only.
         if row.task == "Improvise" {
-            #if DIRECT_BUILD
-            // FIX-1 belt-and-suspenders: same runtime channel gate.
-            if CapabilityGate.isAppStoreBuild {
+            guard let direct = DirectCapabilities.current else {
                 throw FlowError.stageFailure(row: path,
                                              message: "the App Store build refuses Improvise — distribute it directly instead.")
             }
-            let output = try FencedRunner.runImprovise(settings: row.settings,
-                                                       workspace: workspace, flowID: flowID)
+            let output = try direct.runImprovise(row.settings, workspace, flowID)
             return Asset(items: [Item(kind: .text, value: output, path: nil, sourceText: nil)])
-            #else
-            throw FlowError.stageFailure(row: path,
-                                         message: "the App Store build refuses Improvise — distribute it directly instead.")
-            #endif
         }
         if row.task == "Ask Human" || row.task == "Human Input" {
             let s = FlowSettings(row.settings)

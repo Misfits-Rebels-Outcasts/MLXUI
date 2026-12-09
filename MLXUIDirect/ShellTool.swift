@@ -14,6 +14,7 @@
 //
 
 import Foundation
+import MLXUIKit
 import MLXLMCommon
 
 nonisolated struct ShellTool: AgentTool {

@@ -100,7 +100,7 @@ struct BasicExpansionInputsTests {
 
     /// No metadata leaks a username or local path.
     @Test func leavePolicyPdfCarriesNoLocalPathOrUsername() throws {
-        let url = try #require(Bundle.main.url(forResource: "16-AskADocument-leave-policy", withExtension: "pdf"))
+        let url = try #require(RuntimeResources.url(forResource: "16-AskADocument-leave-policy", withExtension: "pdf"))
         let raw = String(decoding: try Data(contentsOf: url), as: UTF8.self)
         #expect(!raw.contains("/Users/") && !raw.contains("chinpinboo"))
     }

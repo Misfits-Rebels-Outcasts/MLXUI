@@ -145,7 +145,7 @@ struct CatFlowSaveToolsTests {
     }
 
     private func makeCatalog() throws -> [ModelEntry] {
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let browser = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
         return browser.domains.flatMap { $0.allModels }
     }

@@ -478,12 +478,14 @@ final class ChatController {
     /// `false` only when the user declined the served-load question (see `ModelRunner.send`).
     @discardableResult
     func send(_ text: String, attachments: [URL] = [], from surface: ChatSurface,
-              generation: ChatGenerationSettings = .none) async -> Bool {
+              generation: ChatGenerationSettings = .none,
+              hostInstructions: String? = nil) async -> Bool {
         guard holder == surface, let model = models[surface] else { return true }
         if !runner.isRunning { startedBy = surface }
         // MT4-2 (ruling D): Model Tools are on in the Chat page and off in the bench sheet.
         runner.modelToolsEnabled = Self.modelToolsEnabled(for: surface)
-        return await runner.send(text, attachments: attachments, for: model, generation: generation)
+        return await runner.send(text, attachments: attachments, for: model, generation: generation,
+                                 hostInstructions: hostInstructions)
     }
 
     /// PA-2: the Generation section's settings apply to the bench sheet only; the Chat page (and Home) stay on `.none`.

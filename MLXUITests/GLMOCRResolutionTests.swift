@@ -104,7 +104,7 @@ struct GLMOCRResolutionTests {
     /// The silent failure R1 was told to look for: an `XcodeWrite` that never synced the
     /// manifest into the app target. `Bundle.main` resolves to `MLXUI.app` here because
     /// `MLXUITests` is host-app-hosted (`TEST_HOST` in the project settings) — see the
-    /// precedent at `Bundle.main.url(forResource: "browser", …)` in `CatFlowNotRunnableTests`.
+    /// precedent at `RuntimeResources.url(forResource: "browser", …)` in `CatFlowNotRunnableTests`.
     @Test func glmOCRManifestLoadsFromTheBundle() throws {
         let manifest = try #require(CuratedManifest.load(manifestFile: "glm-ocr-4bit.json"))
         #expect(manifest.id == "mlx-community/GLM-OCR-4bit")

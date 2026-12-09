@@ -287,7 +287,7 @@ struct CatFlowRowSourcesTests {
             let workspace = FlowWorkspace(root: root)
             // A seeded Read row gets its sample, exactly as `add(task:)` copies it in.
             if let assets = SampleSeed.seedAssets(for: task),
-               let sourceDir = Bundle.main.resourceURL {
+               let sourceDir = RuntimeResources.resourceURL {
                 try? workspace.prepare(flowID: "rp1", sourceDir: sourceDir, bundledAssets: assets)
             }
 

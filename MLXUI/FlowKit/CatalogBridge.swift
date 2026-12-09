@@ -782,8 +782,8 @@ nonisolated struct CuratedManifest: Codable, Sendable, Equatable {
         // resource copy flattens it to the top of `Contents/Resources/` — every curated
         // manifest ships there, not under a `CatFlow/models` subdirectory. Confirmed against
         // the built product for every existing manifest, not just this one.
-        guard let url = bundle.url(forResource: (manifestFile as NSString).deletingPathExtension,
-                                   withExtension: "json"),
+        guard let url = RuntimeResources.url(forResource: (manifestFile as NSString).deletingPathExtension,
+                                   withExtension: "json", bundle: bundle),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(CuratedManifest.self, from: data)
     }
@@ -899,7 +899,7 @@ nonisolated extension CuratedManifest {
     /// every `Resources/` subdirectory flattens to, per
     /// `PBXFileSystemSynchronizedRootGroup`).
     static func installedManifests(bundle: Bundle = RuntimeResources.bundle) -> [CuratedManifest] {
-        let urls = bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []
+        let urls = RuntimeResources.manifestURLs(in: bundle)
         return installedManifests(manifestURLs: urls)
     }
 
@@ -929,7 +929,7 @@ nonisolated extension CuratedManifest {
     /// luna.json` / `deepseek-v4-flash.json` each name one (`anthropic` / `openai` /
     /// `deepseek`) — no longer `[]`, per journal `2026-260`.
     static func installedCredentialNames(bundle: Bundle = RuntimeResources.bundle) -> [String] {
-        installedCredentialNames(manifestURLs: bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? [])
+        installedCredentialNames(manifestURLs: RuntimeResources.manifestURLs(in: bundle))
     }
 
     /// WA-4 — the curated manifests as a `FlowRegistry`, the input `FlowValidator.checkFlow`

@@ -108,7 +108,7 @@ nonisolated enum BundledWorkspaces {
         for file in meta.files {
             let dest = dir.appendingPathComponent(file.destination)
             if fm.fileExists(atPath: dest.path) { continue }
-            guard let src = bundle.url(forResource: file.resource, withExtension: file.ext) else {
+            guard let src = RuntimeResources.url(forResource: file.resource, withExtension: file.ext, bundle: bundle) else {
                 throw BundledWorkspaceError.missingResource("\(file.resource).\(file.ext)")
             }
             try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)

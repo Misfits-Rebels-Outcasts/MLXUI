@@ -34,7 +34,7 @@ struct TripoSplatInstallTests {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = ModelStore(baseDirectory: folder)
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let catalog = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
         let model = try #require(catalog.domains.flatMap(\.allModels).first { $0.hfModelId == TripoSplatCheckpoint.repository })
         let installer = InstallManager(store: store)

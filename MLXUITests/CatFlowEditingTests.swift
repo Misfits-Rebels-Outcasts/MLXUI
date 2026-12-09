@@ -1509,7 +1509,7 @@ struct CatFlowEditingTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let ws = FlowWorkspace(root: root.appendingPathComponent("workspaces"))
-        let sourceDir = GalleryLoader.resourcesDirectory ?? Bundle.main.resourceURL!
+        let sourceDir = GalleryLoader.resourcesDirectory ?? RuntimeResources.resourceURL!
 
         let ingestDoc = try GalleryLoader.loadDocument(flowID: "16-IngestFolder")
         let docChatDoc = try GalleryLoader.loadDocument(flowID: "18-DocChat")

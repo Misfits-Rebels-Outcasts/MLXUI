@@ -27,17 +27,14 @@ struct RunChatView: View {
 
     // The statics below stay on `RunChatView` (callers and tests name it); they live in `ChatView`.
 
-    #if !DIRECT_BUILD
     static func grantCandidates(
         attached: [String], granted: [String] = FolderGrants.grantedPaths()
     ) -> [String] {
         ChatView.grantCandidates(attached: attached, granted: granted)
     }
-    #else
     static func recentFolderCandidates(attached: [String]) -> [String] {
         ChatView.recentFolderCandidates(attached: attached)
     }
-    #endif
 
     static func uniquelySpelled(_ paths: [String]) -> [String] { ChatView.uniquelySpelled(paths) }
 

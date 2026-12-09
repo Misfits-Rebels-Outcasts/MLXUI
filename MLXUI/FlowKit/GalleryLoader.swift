@@ -33,11 +33,7 @@ nonisolated struct GalleryFlowMetadata: Codable, Identifiable, Hashable, Sendabl
 /// Loads the bundled gallery: `_metadata.json` for the list, and a `FlowDocument` + the raw
 /// `.cat` text on demand.
 ///
-/// **Resource layout note.** The Xcode `PBXFileSystemSynchronizedRootGroup` flattens
-/// `MLXUI/Resources/Gallery/**` into the app bundle's `Contents/Resources/` root (no
-/// `Gallery/` subdirectory survives — verified on the built `.app`). The gallery's
-/// filenames are globally unique (`01-SpokenSummary…`, `08-PolicyDiff…`, `21-PhotoWebPrep…`),
-/// so lookups by name work fine without a subdirectory.
+/// Package resources preserve the gallery directory tree.
 nonisolated enum GalleryLoader {
     /// The three (or however many ship) gallery flows, in gallery order.
     static func loadMetadata() -> [GalleryFlowMetadata] {
@@ -60,7 +56,7 @@ nonisolated enum GalleryLoader {
 
     /// The raw `.cat` file text, verbatim — what the user reads in the disclosure.
     /// Resolves both `.cat` and `.catpipeline` (the three model-space flows ship as the
-    /// latter; the flattened bundle keeps both extensions).
+    /// latter; both extensions are packaged).
     static func rawCatText(flowID: String) throws -> String {
         for ext in ["cat", "catpipeline"] {
             if let url = RuntimeResources.url(forResource: flowID, withExtension: ext) {
@@ -330,8 +326,7 @@ nonisolated enum GalleryLoader {
         }
     }
 
-    /// The app bundle's `Contents/Resources/` directory, where the flattened gallery
-    /// resources live (or `nil` if the bundle is malformed).
+    /// The package resource root passed to the workspace asset copier.
     static var resourcesDirectory: URL? {
         RuntimeResources.resourceURL
     }
