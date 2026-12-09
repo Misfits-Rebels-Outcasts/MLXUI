@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct Qwen35VisionTests {
     nonisolated static let hfID = "mlx-community/Qwen3.5-0.8B-4bit"

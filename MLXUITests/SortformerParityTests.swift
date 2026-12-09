@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP4-3a: the parity scaffold for the Sortformer diarization golden. Everything here is TEST TARGET ONLY: the clip, its
 /// ground truth and the golden live in `MLXUITests/ModelPack/` and are read through `#filePath`, never from the app bundle.

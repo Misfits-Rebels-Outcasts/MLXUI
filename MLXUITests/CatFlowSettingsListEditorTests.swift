@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RT-4 (`RSI/DelegateRowTextBacklog.md`) — the Settings list, made honest: source order
 /// instead of a `test`-prefixed accessor, a per-key control shape, `separator`'s escape

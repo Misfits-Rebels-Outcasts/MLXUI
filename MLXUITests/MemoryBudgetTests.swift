@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// S1-1b — one shared `MemoryBudget` for `ModelContainerPool` (here its generic core,
 /// `ResidentPool`) and `EngineCache`: own LRU first, then the other cache's LRU, never over

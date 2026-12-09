@@ -3,7 +3,7 @@ import Testing
 import CoreGraphics
 import MLX
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-4/MC4-5 — real-weights tests for Qwen3-VL Embedding 2B, plus the two dispatch pins that
 /// need no weights. Owner/lead-run, gated on the 4-bit checkpoint: skipped unless

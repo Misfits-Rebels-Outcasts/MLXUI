@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-9 — the window loop (`SAMAudioEngine.runWindows`) tested through its seam, with a fake in place of
 /// `SAMAudio.separate`: no weights, runs in the normal suite. Covers Stop between windows, the per-window seeded noise

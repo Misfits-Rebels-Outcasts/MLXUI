@@ -8,7 +8,7 @@
 
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 @Suite("CWFIX3 denylist-only policy")
 struct CWFIX3DenylistTests {

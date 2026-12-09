@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R5-1: the Python conformance corpus + goldens are synced into
 /// `Fixtures/CatFlow/` (repo root, outside any target) by

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-2 (gate C) — a served model that is resident is kept ready: `ResidentPool.pin`, who may push a pinned idle
 /// model out (Chat, a Run window, a flow; and the server only for a model that is not itself kept ready), and the

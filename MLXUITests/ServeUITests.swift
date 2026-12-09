@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S1-5 — the Local Server UI's logic: gate-driven policy (pure), the controller's
 // toggle → settings → server intent, the Connect snippets.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-2-3 — verifies the `mlx-community/Qwen3.5-9B-MLX-4bit` catalog entry (`qwen3_5`,
 /// `modelType: llm`) decodes and resolves to the LLM run path, matching the

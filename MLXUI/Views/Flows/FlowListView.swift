@@ -665,7 +665,7 @@ struct FlowListView: View {
             let target = try FlowEditRoute.duplicateAndEdit(
                 flowID: flowID, title: display.title, document: doc,
                 workspace: FlowWorkspace.shared,
-                sourceDir: GalleryLoader.resourcesDirectory ?? Bundle.main.resourceURL ?? .init(fileURLWithPath: "/"))
+                sourceDir: GalleryLoader.resourcesDirectory ?? RuntimeResources.resourceURL ?? .init(fileURLWithPath: "/"))
             appState.route.append(.editor(target))
         } catch {
             appState.openCatFlowError = "Couldn't copy '\(display.title)' into your flows folder — the flow stays read-only."

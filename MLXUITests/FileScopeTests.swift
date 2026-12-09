@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-1 (and its CW-A fix) — the conversation's folder scope: the interim rule (C6), the two
 /// `@TaskLocal` paths that carry it into the file tools, and the scoped tools end to end against a

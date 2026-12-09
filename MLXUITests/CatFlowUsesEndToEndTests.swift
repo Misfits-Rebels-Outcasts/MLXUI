@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R17-5 — `uses:` becomes reachable end to end. A workspace directory (siblings in one
 /// folder) is the first thing that can produce a `uses:` graph the app actually runs, so this

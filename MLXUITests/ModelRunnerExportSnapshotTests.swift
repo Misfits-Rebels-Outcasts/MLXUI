@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CX-2 — `ModelRunner.exportSnapshot(for:)`, the one place the export reads a conversation
 /// from. Exports are always taken through it because the stored copy can be a turn behind the

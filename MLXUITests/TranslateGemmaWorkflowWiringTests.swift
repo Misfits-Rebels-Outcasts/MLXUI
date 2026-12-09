@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-6 — TranslateGemma 4B in AI Workflows: the `Translate` row only. A `CatalogBridge` row (`.same`, explicit
 /// `.llm`), an MLXUI-authored curated manifest, `taskExtraKinds["Translate"] = [.translate]`, the pool appended last, and

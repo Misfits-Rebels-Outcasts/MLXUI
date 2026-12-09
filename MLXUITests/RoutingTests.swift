@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers M2 routing: `ModelEntry.runnerKind` normalization (incl. catalog mislabel
 /// overrides) and `StageFactory`'s install + RAM gates. See RSI/evals/eval-plan.md G2.

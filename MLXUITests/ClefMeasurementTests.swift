@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CF-5b's measurement row (the contract's "measure on the owner's Mac"): load time and
 /// `Memory.peakMemory`, the number that matters on unified memory — RSS undercounts it (CL-4b's

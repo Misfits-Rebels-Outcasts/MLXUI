@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-7 group f — the vision tools: `Detect Edges` (Sobel + Canny hysteresis, no
 /// model) and `Detect Pose` (Apple Vision — the stick-figure renderer is pinned by tests).

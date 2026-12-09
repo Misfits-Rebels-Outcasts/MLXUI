@@ -4,7 +4,7 @@ import MLX
 import MLXNN
 import MLXRandom
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3f, rule 13b: the Klein DiT on the REAL installed weights, opt-in and measurement-only (no accuracy claim: there is no diffusers golden here; see
 // Flux2KleinRealDiTGoldenTests for that). Needs the installed `transformer/` (header check: Klein3eHeader) AND TEST_RUNNER_MLXUI_TEST_KLEIN_DIT_BITS set to

@@ -1,7 +1,7 @@
 import Foundation
 import Jinja
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-4 — the TranslateGemma module with no weights: claim/routing, the structured request shape, the pure prompt
 /// renderer (against the pinned template fixture), detection, the refusal paths, the stage seam and the SDK's

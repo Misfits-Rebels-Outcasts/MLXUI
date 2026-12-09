@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R5-3: `FlowValidator` (port of `core/validator.py`) reproduces the check
 /// goldens — `[Issue{row, code, message}]` with the dotted-path row name and the exact

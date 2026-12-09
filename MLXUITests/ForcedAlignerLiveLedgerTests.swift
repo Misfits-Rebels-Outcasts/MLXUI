@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import AVFoundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-R23: the app's own ledger, `MemoryBudget.shared`, read during real alignments on both app paths and held against
 /// the process footprint measured over the same run.

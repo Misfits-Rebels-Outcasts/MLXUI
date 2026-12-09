@@ -3,7 +3,7 @@ import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-6 — the module wiring (claim, registry, stage), the input limits, the orientation case (Trap 6), the
 /// main-actor probe (Trap 7), determinism and the PNG contract. The real-weights tests are opt-in

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KC-5.2 — the Providers pane splits credential names by manifest `kind`.
 struct CredentialGroupsTests {

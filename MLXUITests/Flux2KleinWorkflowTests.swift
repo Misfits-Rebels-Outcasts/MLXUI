@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP7-W: FLUX.2 Klein 4B reachable from AI Workflows. Wording of the cap sentence (owner-ruled 2026-11-01), the by-name refusals in `RealExecutor.stageConfig`, the flow lease
 /// estimate, the bridge row + verbatim manifest, and the four tables. No weights load here.

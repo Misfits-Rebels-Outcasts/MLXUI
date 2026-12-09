@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R11-0c + CFM-R11-0b — the four newly-ported `Read *` tools and the sample seeding
 /// that makes a freshly-added `Read *` row run with no further input.

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import MLX
 import MLXAudioSTS
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-4 — the real-weights tests for SAM-Audio Base (KICKBOX rule 13b, rule 17c). Owner/lead-run, gated on the weights
 /// (about 5.9 GB): skipped unless `MLXUI_TEST_SAMAUDIO_DIR` points at an installed copy — normally a `/private/tmp` copy,

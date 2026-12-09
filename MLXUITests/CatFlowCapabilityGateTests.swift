@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R5-6: the `code`/`improvise` door refuses to run under `APPSTORE_BUILD`.
 /// The MLXUI test host builds against `Config/AppStore.xcconfig` (which defines

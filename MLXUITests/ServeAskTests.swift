@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-5a (gate D) — ask before pushing out a served model: the pure check's truth table, the confirmer (Load anyway
 /// unpins, evicts and loads; Cancel changes nothing), and the surfaces that must go through it — chat and a Run window

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R17-FIX-1 — removing a *bundled* workspace used to delete its directory and then
 /// `reloadWorkspaces()` re-materialised it one screen later, silently destroying the index

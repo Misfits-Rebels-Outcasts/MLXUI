@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S3-2 — `POST /v1/messages` (non-streaming) and `POST /v1/messages/count_tokens`.
 

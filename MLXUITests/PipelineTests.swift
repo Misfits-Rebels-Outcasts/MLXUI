@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers M4 `Pipeline`: `validate()` adjacency checks, end-to-end threading, the
 /// per-stage event sequence, and failure propagation. See RSI/evals/eval-plan.md G2.

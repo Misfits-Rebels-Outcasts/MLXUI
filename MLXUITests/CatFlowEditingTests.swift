@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftUI
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R8 + CFM-R8-FIX — the editing engine's identity contract and the step picker. The
 /// QR8 attack surface is delete and reorder in every order: a reference must never be

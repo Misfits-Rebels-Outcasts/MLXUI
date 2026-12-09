@@ -3,7 +3,7 @@ import AVFoundation
 import ImageIO
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BS-4 (`RSI/DelegateBasicShowcaseBacklog.md`): Basic flows 9-13 with the **real** models, end to end through the real
 /// interpreter and `RealExecutor`, with peak footprint recorded.

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R17-1: `FlowScope` splits `flowID`'s two jobs — **identity** (run seed,
 /// `On Flow` matching, run records) and **location** (`workspace` + `locationID`, the key

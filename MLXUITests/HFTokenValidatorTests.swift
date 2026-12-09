@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the pure HF token validation/normalization gating the Settings Save button (T2).
 struct HFTokenValidatorTests {

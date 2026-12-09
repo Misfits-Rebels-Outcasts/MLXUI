@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// HC-3 (ruling F): Home is the launch screen and shows the Chat page, so what the page does on first appearance and
 /// on a re-selection of Home must equal what it did when Chat was a sidebar item. On a first appearance

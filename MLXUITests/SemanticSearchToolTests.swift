@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG4b — `semantic_search` + the on-disk `SemanticIndex`. Ranking, document parsing, result
 /// formatting, and Codable round-trip are pure and tested synchronously; the embedding call and

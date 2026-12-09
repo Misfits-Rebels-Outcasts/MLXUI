@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3f: the DiT built from the REAL weights (bf16, 3c `loadDecoder`) against the Python oracle's `stage_b.safetensors`. Owner-run, skipped
 /// by default (`TEST_RUNNER_MLXUI_TEST_ACESTEP=1`, the model folder, and `<ORACLE>/<prompt>/stage_b.safetensors`). For steps 0 and 7 it feeds

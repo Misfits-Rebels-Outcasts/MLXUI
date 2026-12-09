@@ -1,7 +1,7 @@
 import Foundation
 import Jinja
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP1-3-FIX-1 — `ChatTemplateSanitizer.applyingCommentWhitespaceControl` applies Jinja's `-` on comment tags
 /// (`{#- … -#}`), which swift-jinja 2.3.6 ignores (upstream: `huggingface/swift-jinja`,

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-3f -- speech to text uses the model card's recipe ("Perform ASR." system turn, audio alone, sequential generation). The
 /// measurements behind it are in journal 2026-614: with the old prompt the model answered clips under ~15 s with a chatty

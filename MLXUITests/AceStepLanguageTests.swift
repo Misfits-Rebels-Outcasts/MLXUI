@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-T-lang (owner ruling, 2026-11-21): the Run screen's lyric-language picker is English, Chinese, German, French and Other, and the code it picks reaches the prompt verbatim.
 /// "de" and "fr" are in upstream's `VALID_LANGUAGES` (`acestep/constants.py`).

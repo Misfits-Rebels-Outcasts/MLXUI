@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG0 — the agent core: `AgentTool` schema building and `AgentSession.dispatch`
 /// (approval / budget / unknown-tool / error capture). Model-free: `dispatch` is exercised

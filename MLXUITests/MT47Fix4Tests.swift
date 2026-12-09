@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-7-FIX-4: A1 (run_shell cue), B (one-of model-tool inputs, ocr_image cue), C (speak voice), D (install card joins a running
 /// download), E (an asset whose file is gone keeps its provenance). Helpers are prefixed `F4`.

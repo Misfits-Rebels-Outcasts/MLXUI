@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SET-3's G2 seam and G4 regression guard (`RSI/DelegateSettingsBacklog.md`) — a newly
 /// ported tool that isn't placed in an `AgentToolGroup` family, or isn't named in the §8 copy

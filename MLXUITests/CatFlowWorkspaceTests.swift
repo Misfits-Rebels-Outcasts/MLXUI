@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R1-4: `FlowWorkspace` (working directory, first-run asset copy, path
 /// security boundary, Reveal in Finder) and `GalleryLoader`. The workspace is constructed

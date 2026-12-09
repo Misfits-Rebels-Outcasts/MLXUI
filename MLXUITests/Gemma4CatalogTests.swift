@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP1-1 (`RSI/DelegateModelPackBacklog.md`): Gemma 4 E4B is two catalog entries — Chat & Text and
 /// Vision & OCR — over one `mlx-community/gemma-4-e4b-it-4bit` install (MP-0 E, ruled 2026-10-21).

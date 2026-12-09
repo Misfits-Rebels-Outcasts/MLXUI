@@ -41,7 +41,7 @@ nonisolated struct GalleryFlowMetadata: Codable, Identifiable, Hashable, Sendabl
 nonisolated enum GalleryLoader {
     /// The three (or however many ship) gallery flows, in gallery order.
     static func loadMetadata() -> [GalleryFlowMetadata] {
-        guard let url = Bundle.main.url(forResource: "_metadata", withExtension: "json"),
+        guard let url = RuntimeResources.url(forResource: "_metadata", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode(GalleryMetadataRoot.self, from: data) else {
             return []
@@ -63,7 +63,7 @@ nonisolated enum GalleryLoader {
     /// latter; the flattened bundle keeps both extensions).
     static func rawCatText(flowID: String) throws -> String {
         for ext in ["cat", "catpipeline"] {
-            if let url = Bundle.main.url(forResource: flowID, withExtension: ext) {
+            if let url = RuntimeResources.url(forResource: flowID, withExtension: ext) {
                 return try String(contentsOf: url, encoding: .utf8)
             }
         }
@@ -333,7 +333,7 @@ nonisolated enum GalleryLoader {
     /// The app bundle's `Contents/Resources/` directory, where the flattened gallery
     /// resources live (or `nil` if the bundle is malformed).
     static var resourcesDirectory: URL? {
-        Bundle.main.resourceURL
+        RuntimeResources.resourceURL
     }
 
     private struct GalleryMetadataRoot: Decodable {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RIFE-3d: SDK claim rules, the stage's honest refusal, and the registry. Needs no weights.
 @MainActor

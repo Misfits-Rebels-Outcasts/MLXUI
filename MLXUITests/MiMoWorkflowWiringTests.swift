@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MM-W — "MiMo V2.6 9B" is reachable from AI Workflows: a `CatalogBridge` row (`.same`, explicit
 /// `.llm`), the MLXUI-authored curated manifest `mimo-v2.6-9b-optiq-4bit.json`, and a last-slot

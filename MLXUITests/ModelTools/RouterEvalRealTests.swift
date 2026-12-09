@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-6 — the real-router passes of the eval. OPT-IN: both tests skip in the normal suite.
 ///

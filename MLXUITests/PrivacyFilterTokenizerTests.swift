@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Shared access to the checked-in Privacy Filter reference corpus and to an installed checkpoint for
 /// the decode-side suites (PF-4/PF-6).

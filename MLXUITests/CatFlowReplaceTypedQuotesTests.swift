@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AS-5 (`RSI/DelegateAddSettingContracts.md`) — owner ruling AS-R10 (Boo, 2026-11-29): "Replace's `find` and `with` fields
 /// keep exactly what is typed". Typographic quotes are not straightened there, and (amendment 1) `find` keeps no-break

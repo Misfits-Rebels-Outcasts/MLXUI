@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-2: the `CatalogBridge` display-name → installable-model table and its
 /// two-sided golden tests. See `RSI/DelegateMergeBacklog.md` CFM-R2-2.

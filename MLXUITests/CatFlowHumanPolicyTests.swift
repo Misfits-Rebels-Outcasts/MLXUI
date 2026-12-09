@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase HU — a human row's waiting policy is authorable from the inspector, not just a
 /// hand-edit of the `.cat` text.

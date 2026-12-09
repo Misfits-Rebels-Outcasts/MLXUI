@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXAudioSTT
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP2-3: the Parakeet module's resolution and install selection, with no weights needed.
 /// The real load and the main-actor probe are in `ParakeetRealLoadTests.swift` (gated on the install).

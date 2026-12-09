@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-W -- "LFM2.5-Audio 1.5B" is reachable from AI Workflows as a `Transcribe` and a `Speak` model
 /// (`RSI/DelegateModelPackBacklog.md` MP6-W; MP-0 I). One `CatalogBridge` row (`.same`), one MLXUI-authored curated manifest listing both

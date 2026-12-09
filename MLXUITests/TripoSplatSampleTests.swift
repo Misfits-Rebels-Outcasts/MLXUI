@@ -1,7 +1,7 @@
 import Foundation
 import SceneKit
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // TS-S2: the Run model's bundled example. The assets are read from the checkout's Resources/Samples, the files the app bundles.
 @MainActor

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-10 (SPEC-Q238 / SPEC-Q239, owner rulings R1 and R11): `Identify Speakers` and `Clean Audio`. The four tables, the no-settings
 /// refusals (E723 / E724), the table shaping, and execution through stub stages (no weights).

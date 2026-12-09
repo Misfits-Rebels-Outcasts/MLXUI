@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// TB1 — verifies the `prism-ml/Ternary-Bonsai-27B-mlx-2bit` catalog entry (`qwen3_5`)
 /// decodes and resolves to the LLM run path. The architecture is supported natively by the

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CF-2 (`RSI/DelegateClefBacklog.md`) — the `mlx-community/clef-flash-4bit` catalog entry and its
 /// gap flag. No runner exists until CF-5b, so nothing may claim the entry yet: Clef shares

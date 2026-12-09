@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-7 — the footprint measurement for TranslateGemma 4B. It **measures**; it changes no `ramGB`, limit or booking
 /// (`ramGB` 4.1 and the `.translate` booking come from `TranslateGemmaSmokeTests`' worst-input phase, MC2-11, R2). Shape: `SAMAudioFootprintTests` /

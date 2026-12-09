@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R17-2 — `WorkspaceStore`: the workspaces root beside `flows/`. Mirrors
 /// `UserFlowStore`'s shape with the **opposite** cardinality (one or more `.cat` per

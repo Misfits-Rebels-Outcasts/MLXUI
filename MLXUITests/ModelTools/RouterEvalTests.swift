@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-6 — the CI half of the router eval: no model, no network, deterministic. The eval data is well formed, the policy offers
 /// the expected tool for every case it should, the example arguments validate, the harness scores a scripted router correctly

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CF-7 — the third `DecisionEngine` conformer, exercised through the real `execute(...)` entry point
 /// with a fake `askClef` (never a real 6 GB checkpoint), mirroring `CLMDeciderTests`/`LayaDeciderTests`.

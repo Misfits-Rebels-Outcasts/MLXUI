@@ -1,7 +1,7 @@
 import Foundation
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 @Suite(.enabled(if: ModelSmoke.enabled(VoxCPM2Checkpoint.repository)))
 @MainActor

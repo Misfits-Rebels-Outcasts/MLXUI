@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-5 — the Run screen and the Browse surfaces render without crashing, and the PR's UI evidence is captured from
 /// the real views: `ImageRenderer` on the app's own `BrowseView`, `ModelDetailView` and `SAMAudioRunView` (the

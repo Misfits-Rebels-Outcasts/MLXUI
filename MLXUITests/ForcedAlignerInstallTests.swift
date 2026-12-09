@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXAudioSTT
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-2, trap 1 — the aligner shares Qwen3-ASR's install side effect: on first load `Qwen3ForcedAlignerModel
 /// .fromModelDirectory` calls `Qwen3ASRModel.generateTokenizerJSONIfMissing`, which writes `tokenizer.json` beside the

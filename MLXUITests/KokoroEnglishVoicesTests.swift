@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-6 (SH-F43): a Kokoro voice of another language would make mlx-audio-swift download that language's speech files from
 /// huggingface.co the first time it is used. `KokoroEngine.synthesize` refuses such a voice by name before anything else, and the

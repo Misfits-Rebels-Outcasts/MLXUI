@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXRandom
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-3a -- the real-weights tests for LFM2.5-Audio 1.5B (KICKOFF rule 13b, rule 17c). Owner/lead-run, gated on the weights
 /// (about 1.73 GB): skipped unless `mlx-community--LFM2.5-Audio-1.5B-6bit/.installed` exists under the directory this process

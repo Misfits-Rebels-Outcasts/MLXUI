@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3c: the real-weights load of every group the port reads, with memory numbers. Owner-run, skipped by default.
 /// Opt in with `MLXUI_TEST_ACESTEP=1` (the host sees it as `TEST_RUNNER_MLXUI_TEST_ACESTEP=1`); the folder defaults to the

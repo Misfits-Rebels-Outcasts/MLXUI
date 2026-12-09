@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase RM — remote models (Claude, GPT, DeepSeek), entirely mock-driven at the network
 /// boundary (`ProviderAvailability.executorOverride`) — no test

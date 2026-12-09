@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3g: the sampler and DCW. Tiny tier replays upstream's recorded 8-step run (`mc5_dit_tiny.safetensors`: injected noise, DCW on and off)
 /// through the 3f tiny DiT. No real weights, no RNG parity.

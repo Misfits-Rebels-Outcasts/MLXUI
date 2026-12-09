@@ -3,7 +3,7 @@ import MLX
 import MLXGuidedGeneration
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-1-3 — the structured-output wiring that needs no weights: the grant's lease rules (ruling AS), the pipeline's ordering
 // (compile before any queue place) and every exit path, the AX allow-list, and the pure ending/finish rules. The real-model

@@ -1,5 +1,5 @@
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-2-1 -- the `{columns, rows}` table the two paths are compared on: its canonical serialization (owner ruling 2026-10-25:
 // "identical" = the table matches after canonical serialization) and the comparison that names the first differing cell.

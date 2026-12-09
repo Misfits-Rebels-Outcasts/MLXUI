@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R13-1 — the `uses:` graph walk is a port of `core/uses.py::_resolve_level`, not the
 /// old reach-and-swallow chain. The golden comes from `catflow check --json` (regenerate via

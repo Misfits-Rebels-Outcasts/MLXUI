@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// WA-6 — the regression bed the six false-yellow-row reports never had
 /// (`RSI/DelegateWorkspaceAdvisoryBacklog.md`). Opens **every** flow in **both** bundled

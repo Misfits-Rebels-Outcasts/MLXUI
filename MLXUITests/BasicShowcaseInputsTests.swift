@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BS-2 (`RSI/DelegateBasicShowcaseBacklog.md`, R4): the sample inputs for Basic flows 9, 10, 12, 13
 /// materialise from the built bundle under their bare names, with the pinned bytes.

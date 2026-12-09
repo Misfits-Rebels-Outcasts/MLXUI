@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-6 — span reconstruction, whitespace trimming, non-overlap selection and redaction.
 ///

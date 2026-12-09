@@ -4,7 +4,7 @@ import Foundation
 import MLX
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct InklingTests {
     @Test func parsesFramedAnswerAndToolWithoutLeakingReasoning() throws {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-5 — `FileTouchIndex` (C14): which files a chat touched, derived from the `ToolActivity` cards
 /// it already persists. Pure, so it needs no runner and no model. Never `AgentAuditLog` — that log

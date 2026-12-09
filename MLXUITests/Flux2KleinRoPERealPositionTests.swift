@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3d-FIX-1: Flux2KleinRoPE at the positions the real model uses (every text position 0...511, a full 64 x 64 image grid), real axes [32, 32, 32, 32],
 // theta 2000, against a Double-precision CPU reference computed here. Owner ruling (Boo, 2026-10-31): the float32 gap is accepted, no change; this test

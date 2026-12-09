@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// DSB-1 — the bundled `browser.json` lays every domain out in exactly one Browse section,
 /// and the decision models have a section of their own ("Deciders"), not Infrastructure.

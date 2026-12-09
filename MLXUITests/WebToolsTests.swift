@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG2 — `fetch_url` tool. Network I/O isn't exercised here (offline CI + the AG0-b async-suite
 /// anomaly); instead the pure, synchronous helpers that hold the risk — URL validation, size

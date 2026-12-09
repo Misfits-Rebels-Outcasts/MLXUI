@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-3b live check — the new numbers on a real model, through the real route, pipeline, queue and `MLXChatBackend`.
 /// **Gated on env**, one process (cold first), run the host unsandboxed:

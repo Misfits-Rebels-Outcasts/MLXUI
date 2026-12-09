@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Pins the pooled output shape of `FluxCLIPEncoder` after the EOS pooling was rewritten from a
 /// bare-Int / `MLXArray` subscript (a 0-d `Gather`, which aborts under Metal API Validation —

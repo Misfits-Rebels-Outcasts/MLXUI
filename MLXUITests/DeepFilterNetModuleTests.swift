@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import AVFoundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP5-3a: the DeepFilterNet module's resolution, claim, stage, resampling, chunk plan, WAV output, limit hook and error paths,
 /// with no weights needed. The real load, the main-actor probe and the measurements are in `DeepFilterNetRealLoadTests.swift`

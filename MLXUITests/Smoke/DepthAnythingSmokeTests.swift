@@ -4,7 +4,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AM-T — Depth Anything V2 Small (`depth-anything/Depth-Anything-V2-Small-hf`), owner rulings R10 / R15 (MC3-12): the
 /// depth map of `sample-image.png` and of a synthetic near-square scene (size = input, 8-bit grayscale, not constant,

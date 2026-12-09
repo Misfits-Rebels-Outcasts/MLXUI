@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R10-Events — trigger arming. `On File` / `On Schedule` / `On Flow` flows are now
 /// runnable; the `FlowArmSession` arms them and fires the flow with an occurrence the

@@ -3,7 +3,7 @@ import Foundation
 import AVFoundation
 import MLXAudioCodecs
 import MLXAudioSTS
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-4: the SAM-Audio module's resolution, claim, stage, resampling, window plan, crossfade, limit, load path (Trap 1)
 /// and error paths, with no weights. The real load, the main-actor probe and the footprint measurement are in

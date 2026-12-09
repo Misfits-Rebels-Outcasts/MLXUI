@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-4 (SH-F24, SH-F25; SPEC-Q267): a negative `top_k` on Keyword Search and Rerank is refused by name, before the row
 /// ranks anything, instead of trapping in `prefix`. `0`, a positive number and an absent `top_k` behave as before; a

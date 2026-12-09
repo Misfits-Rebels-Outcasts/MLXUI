@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R4-1: the six new §2 text instant tools (Split, Filter, Dedupe, Count,
 /// Join Text, Template) + Diff (CFM-R4-2) ported from `tools/text.py`, and the full

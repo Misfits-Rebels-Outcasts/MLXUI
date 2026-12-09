@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RIFE-3a: the IFNet port. The op tests need no weights; `RIFERealLoad` tests run when `MLXUI_TEST_RIFE_DIR=<folder with
 /// config.json + model.safetensors>` (passed as `TEST_RUNNER_MLXUI_TEST_RIFE_DIR`) or the model is installed. A skipped run does not count.

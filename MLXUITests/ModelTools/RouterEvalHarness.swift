@@ -1,6 +1,6 @@
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MT4-6 — the router eval harness (journal 2026-731).
 //

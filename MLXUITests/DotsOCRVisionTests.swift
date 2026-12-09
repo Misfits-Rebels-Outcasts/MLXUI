@@ -2,7 +2,7 @@
 /*
 import Testing
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SUP-3 slice 3 (pure): the `dots_vit` conv-weight `sanitize`. No MLX GPU eval here, so it's safe
 /// to run in parallel — the MLX *compute* smoke lives in `DotsOCRMLXTests` (serialized).

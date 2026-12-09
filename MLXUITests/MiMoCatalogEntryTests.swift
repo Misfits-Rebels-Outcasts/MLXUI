@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MM1 — the bundled catalog carries `mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit` as
 /// "MiMo V2.6 9B": a text-only `qwen3_5` LLM next to `Qwen3.5-9B` in Chat & Text. Numbers are from

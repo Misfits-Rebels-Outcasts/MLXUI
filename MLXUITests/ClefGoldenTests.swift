@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CF-5a's hard gate (rule 8): the goldens `RSI/notes/clef/make-goldens.py` produced with the
 /// **reference** `clef_mlx.py` — `Fixtures/Clef/prompt.json`, `Fixtures/Clef/head.json` and

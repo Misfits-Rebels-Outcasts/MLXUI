@@ -5,7 +5,7 @@ import Foundation
 import MLX
 import MLXRandom
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SD-ENG2 — VAE decoder shape test + the PyTorch→MLX conv-weight sanitize both SDXL conv
 /// modules need. Serialized like `DeepSeekOCRMLXTests` (MLX default stream isn't parallel-safe).

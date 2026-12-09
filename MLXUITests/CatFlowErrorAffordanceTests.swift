@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase FIX, FIX-3 (`RSI/DelegateFixItBacklog.md`) — the rule that stops the next feature
 /// reintroducing the pattern this whole phase exists to fix: a message promising an action

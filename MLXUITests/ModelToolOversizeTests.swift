@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT1-3 (owner ruling 2026-11-08, MT1-1 review): for every model `CapabilityResolver` can return for
 /// `generate_image`, an 8192x8192 request is refused by the stage/SDK **before any weights load**, through

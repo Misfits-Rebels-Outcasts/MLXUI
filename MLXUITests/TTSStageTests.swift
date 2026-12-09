@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the TTS stage logic (backlog K1a) via an injected synthesizer — no model
 /// download. The real Kokoro path (`KokoroEngine`) is exercised by human runtime smoke.

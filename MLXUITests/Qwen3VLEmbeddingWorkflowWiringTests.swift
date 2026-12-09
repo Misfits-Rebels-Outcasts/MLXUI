@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-8 — "Qwen3-VL Embedding 2B" is reachable from AI Workflows for `Embed` (text only, decision
 /// 7): one `CatalogBridge` row (`.same`, explicit `modelType: .embedding`), one MLXUI-authored

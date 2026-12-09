@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-7 for issue #13: the `.align` footprint, measured through the Run path's own shape — `phys_footprint`
 /// (`task_info(TASK_VM_INFO)`, what Activity Monitor and jetsam count) sampled every 20 ms, plus MLX's own counters.

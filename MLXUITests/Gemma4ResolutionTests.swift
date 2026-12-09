@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Jinja
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP1-3 (`RSI/DelegateModelPackBacklog.md`) — Gemma 4 E4B is SUPPORTED: `gemma4` is registered in
 /// mlx-swift-lm 3.31.4's LLM *and* VLM factories, so there is no port. These tests pin the wiring around

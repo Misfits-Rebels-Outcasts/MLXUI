@@ -4,7 +4,7 @@ import ImageIO
 import SceneKit
 import Testing
 import UniformTypeIdentifiers
-@testable import MLXUI
+@testable import MLXUIKit
 
 // TS-S1: builds the candidates for the bundled TripoSplat sample. Opt-in, real weights, unsandboxed host.
 // Phase `generate` makes three 1024 x 1024 candidates with FLUX.2 Klein 4B; phase `reconstruct` runs TripoSplat

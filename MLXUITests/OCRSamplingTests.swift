@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // PA-6 — OCR transcription samples at temperature 0; image Q&A keeps the engine default.
 

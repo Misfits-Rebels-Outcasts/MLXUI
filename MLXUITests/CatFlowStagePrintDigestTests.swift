@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-FIX-6 (SPEC-Q259; owner ruling F1, Boo, 2026-11-22): the `Stage Print` id of a PDF ignores `/CreationDate`, `/ModDate` and the
 /// trailer `/ID`, identically to the Python. The byte rule is the synced golden `goldens/check/q259_pdf_digest.json`.

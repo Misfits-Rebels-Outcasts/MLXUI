@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-1 (SH-F19, SH-F20; SPEC-Q265): `Save Images` refuses a `naming` that doesn't make a plain file name, before it
 /// creates, copies or trashes anything. Every test works in its own temporary folder.

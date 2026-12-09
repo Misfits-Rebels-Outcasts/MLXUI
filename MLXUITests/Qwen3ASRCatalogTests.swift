@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP3-1: the Qwen3-ASR 1.7B (8-bit) catalog entry. Pins its facts (from the pinned HF files,
 /// RSI/notes/modelpack/hf/mlx-community_Qwen3-ASR-1.7B-8bit @ a8379a2e) and proves its `family`

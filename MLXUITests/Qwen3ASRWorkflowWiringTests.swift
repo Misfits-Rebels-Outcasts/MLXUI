@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP3-W — "Qwen3-ASR 1.7B" is reachable from AI Workflows (`RSI/DelegateModelPackBacklog.md` MP3-W; MP-0 ruled
 /// 2026-10-21): one `CatalogBridge` row (`.same`), one MLXUI-authored curated manifest, and a

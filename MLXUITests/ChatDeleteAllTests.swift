@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CP-2: Delete All Conversations. Helpers `CP2*`.
 @MainActor

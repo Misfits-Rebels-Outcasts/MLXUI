@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RT-3 (`RSI/DelegateRowTextBacklog.md`) — the remaining Tier-1 rows, first two sub-commits:
 /// the diffusion prompt (`Generate Image`/`Generate Sound`/`Generate Video`, all read the same

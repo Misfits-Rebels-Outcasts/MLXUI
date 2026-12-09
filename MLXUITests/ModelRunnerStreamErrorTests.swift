@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MLX-ERR-3 (owner rulings R-ME3-1/R-ME3-2, 2026-10-12) — an MLX error mid-conversation must show
 /// in the chat **and stop the turn**, not be logged and ignored.

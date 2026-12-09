@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PC-1 — the prompt-cache store and its place in the shared `MemoryBudget`. Pure logic: the
 /// snapshot is a fake, so no model is needed (the real-model equivalence tests are PC-2's).

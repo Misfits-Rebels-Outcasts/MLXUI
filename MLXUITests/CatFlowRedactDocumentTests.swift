@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF follow-up (owner ruling R2b, Boo, 2026-11-24): the Basic Gallery flow "Redact a Document" — Read Text → Redact → Save Text.
 /// Gallery number 89 (the next free one), shelf slot 20, file `20-RedactDocument`. Also pins E725 (SPEC-Q252), the check-25 refusal

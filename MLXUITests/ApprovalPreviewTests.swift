@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// EF-3 (D10) — the pure formatter behind the approval sheet. The sheet's own layout is verified
 /// by build + smoke (rows EF-S1/S4); this covers exactly what it will render.

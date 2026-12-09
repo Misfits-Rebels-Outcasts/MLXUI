@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import AVFoundation
 import MLXAudioSTT
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-5 for issue #13: the pure `text,start,end` / SRT / VTT writers and the cue rule (decision 7), and the module
 /// wiring — claim (trap 3), stage shape, resolution, and the 16 kHz/limit contract with no weights needed. The real load,

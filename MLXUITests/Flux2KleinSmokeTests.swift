@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-W, smoke row 139 (AUTO), OPT-IN, real weights. Every check prints one `SMOKE|139|<check>|PASS|FAIL|INFO|<detail>` line (the format `model-smoke.sh` counts), the footprints print
 // `FOOTPRINT|<label>|<base MiB>|<peak MiB>|<after MiB>|<detail>`, and the pictures for the owner print `REVIEW|139|<file>|<what to judge>`.

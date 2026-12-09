@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KG-1 (R34, `RSI/DelegateKokoroG2PBacklog.md`): `InstallManager` installs Kokoro's English G2P files
 /// (`beshkenadze/kitten-tts-g2p`: `us_bart.safetensors`, `us_bart_config.json`, `us_gold.json`, `us_silver.json`) into

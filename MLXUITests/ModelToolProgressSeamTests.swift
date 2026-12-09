@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT1-3b: the progress seam. Every helper is prefixed `MT13b`.
 nonisolated final class MT13bBox<T: Sendable>: @unchecked Sendable {

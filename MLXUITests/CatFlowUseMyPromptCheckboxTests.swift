@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RP-5 (`RSI/DelegateRowPortsBacklog.md`, owner 2026-10-20) — "Use my prompt" is a checkbox on
 /// the three Generate rows, derived from the file every time (no stored flag), on by default

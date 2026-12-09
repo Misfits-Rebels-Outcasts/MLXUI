@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// DA-9 (`RSI/DelegateDeciderBacklog.md`, journal `2026-246`) — SPEC-Q214.
 ///

@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SET-1's G2 seam (`RSI/DelegateSettingsBacklog.md`) — `SettingsPane` gained `CaseIterable`,
 /// `title`, `systemImage`, and a `String` raw value when Settings became a real window with a

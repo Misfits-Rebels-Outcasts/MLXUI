@@ -1,6 +1,6 @@
 import Foundation
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Reading a generated golden through the port's own parser keeps the fixture's number kinds (`int`
 /// vs `float`) and object order intact — which is exactly what the port must reproduce. Shared by

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-5-3 (`RSI/DelegateMoCBacklog.md`) — `installed.json` migration and launch
 /// reconciliation.

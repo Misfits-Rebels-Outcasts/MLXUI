@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R10-FIX-3 — the thirteen door checks (E109–E112, E118, E407–E409, E114–E117, E119)
 /// that were defined in `ErrorCatalog` and never emitted. The Swift validator is pinned

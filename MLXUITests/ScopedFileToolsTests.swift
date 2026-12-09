@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG5 — scoped file tools + `FolderGrants`. Pure parts (store round-trip, covering-grant
 /// matcher, search walk + formatting, tool specs) are tested here; security-scoped bookmark

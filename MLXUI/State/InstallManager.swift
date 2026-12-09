@@ -399,7 +399,7 @@ final class InstallManager {
             if let components = pinnedComponents(hfModelId) {
                 try ModelFileSelector.validatePinnedLayout(components, in: downloadDir)
                 for name in ModelFileSelector.bundledNotices(for: hfModelId) {
-                    guard let source = Bundle.main.url(forResource: name + "-LICENSE", withExtension: "txt") else {
+                    guard let source = RuntimeResources.url(forResource: name + "-LICENSE", withExtension: "txt") else {
                         throw InstallError.downloadFailed("Missing bundled license for " + name)
                     }
                     try FileManager.default.copyItem(at: source, to: downloadDir.appendingPathComponent(source.lastPathComponent))

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT1-1 — drift tests for `ModelToolSpec` (`RSI/DelegateModelToolsBacklog.md`).
 struct ModelToolSpecTests {

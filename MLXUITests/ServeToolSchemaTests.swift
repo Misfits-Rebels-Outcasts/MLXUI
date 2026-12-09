@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S3-5b part 2 — tool schemas with JSON `null`s (the cause of the six unrenderable runpod tools).
 

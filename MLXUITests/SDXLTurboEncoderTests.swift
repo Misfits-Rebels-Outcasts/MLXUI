@@ -3,7 +3,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SD-ENG1 — shape/construction tests for the SDXL text encoders. Instantiate each encoder
 /// with **unloaded** (random-init) weights, feed `[1, 77]` int32 token ids, and assert the

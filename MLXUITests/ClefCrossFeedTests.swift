@@ -6,7 +6,7 @@ import MLXLMCommon
 import MLXNN
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// **CF-5b-FIX-3 — isolate the long-state defect to the backbone or our head.**
 ///

@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AM-T, MC5-T part 1: ACE-Step 1.5 turbo (`ACE-Step/Ace-Step1.5`), smoke row 155 (AUTO; the REVIEW row is 156). OPT-IN, real weights, run only through the runner:
 ///

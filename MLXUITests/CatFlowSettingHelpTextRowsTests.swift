@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import CoreGraphics
 import Vision
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SH-2 (`RSI/DelegateSettingHelpContracts.md`) — help for the text and table rows, `Redact` `only` and `Align` `lang`:
 /// the real offline reader accepts every sample and does with it what the help says; the defaults that were literals

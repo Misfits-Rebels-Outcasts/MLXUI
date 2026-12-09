@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-1 step 5 — what a preload buys on a real model: the first request's time to first token, cold (the pool loads
 /// it) against preloaded (`ModelContainerPool.preload` first), through the real `MLXChatBackend`. **Gated on env**,

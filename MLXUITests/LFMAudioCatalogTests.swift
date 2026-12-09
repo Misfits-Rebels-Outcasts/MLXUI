@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-1: the LFM2.5-Audio 1.5B catalog entry and the new `voice` kind. Facts are from the pinned HF files
 /// (RSI/notes/modelpack/hf/mlx-community_LFM2.5-Audio-1.5B-6bit @ c875bcf). Until MP6-3 registers a module the model

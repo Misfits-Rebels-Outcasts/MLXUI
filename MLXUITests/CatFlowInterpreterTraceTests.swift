@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R7-1: `FlowInterpreter` reproduces the Python's run traces byte-for-byte. The
 /// conformance corpus's `trace.events` (22 `mlxflow 0.4` flows) are the ground truth — the

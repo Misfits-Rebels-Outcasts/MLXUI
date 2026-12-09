@@ -1,7 +1,7 @@
 import Foundation
 import PDFKit
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// WW4-2-1 -- proves the SPEC-Q237 parity harness itself, with mock engines. These tests make no claim about whether the
 /// Q35 loop and a grammar one-shot agree on a real model; that is WW4-2-2's experiment.

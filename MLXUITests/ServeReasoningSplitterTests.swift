@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S2-3 — the reasoning split, on raw text, byte-exact.
 //

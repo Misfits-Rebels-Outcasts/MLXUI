@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT3-FIX-4 — "Continue with X" is offered only for a model whose window fits the unanswered message.
 @MainActor

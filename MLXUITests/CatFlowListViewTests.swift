@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R6-2: the flow list renders the serializer's canonical lines ("rows read like
 /// the file") — the English one-line descriptions and the hand-computed reference labels are

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CD-DEBUG-1 — the DEBUG-only `-ChatForceAppleUnavailable YES` launch argument.
 @Suite("ChatForceAppleUnavailable")

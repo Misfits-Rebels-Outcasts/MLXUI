@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-1-3 — verifies the `mlx-community/GLM-OCR-4bit` catalog entry (`glm_ocr`) decodes and
 /// resolves to the OCR run path. The architecture is registered natively by the pinned

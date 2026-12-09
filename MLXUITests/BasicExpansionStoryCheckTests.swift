@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BX-4 follow-up: flow 17's story check (owner ruling, Boo, 2026-11-14) proven on fixtures, no model needed.
 struct BasicExpansionStoryCheckTests {

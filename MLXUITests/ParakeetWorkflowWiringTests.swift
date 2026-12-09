@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP2-W — "Parakeet TDT 0.6B v3" is reachable from AI Workflows (`RSI/DelegateModelPackBacklog.md` MP2-W; owner
 /// rulings V and AE, 2026-10-24): one `CatalogBridge` row (`.same`), one MLXUI-authored curated manifest, and a

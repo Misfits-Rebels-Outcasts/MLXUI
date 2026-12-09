@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RP-4 (`RSI/DelegateRowPortsBacklog.md`, owner 2026-10-20: "Just quietly add the blank line.")
 /// Picking a single `(n)` that isn't the row above, while the row above would also fit, sets

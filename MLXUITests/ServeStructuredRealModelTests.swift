@@ -4,7 +4,7 @@ import MLXGuidedGeneration
 import MLXLMCommon
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-1-3 — the owner-run real-model checks (KICKOFF 13b), through the real `MLXChatBackend`, one family per invocation:
 //

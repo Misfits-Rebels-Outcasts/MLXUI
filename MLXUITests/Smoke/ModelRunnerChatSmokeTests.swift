@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BCC-3a (`RSI/DelegateBufferCacheBacklog.md`, owner ruling R22): a 20-turn scripted chat on the **real** `ModelRunner` path
 /// (`prepare` -> `send` -> the streaming `AgentSession` the chat sheet uses; not the Local Server), to measure what MLX's

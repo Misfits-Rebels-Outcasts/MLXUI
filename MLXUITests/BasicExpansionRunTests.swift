@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BX-3 (`RSI/DelegateBasicExpansionBacklog.md`): each of Basic flows 14-18 runs end to end through the
 /// real interpreter, the real `RealExecutor` and the real file tools (Read Text / Read Image / Read PDF /

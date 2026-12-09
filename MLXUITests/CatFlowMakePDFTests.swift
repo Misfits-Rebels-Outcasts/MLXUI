@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import CoreGraphics
 import PDFKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-8 — `Make PDF` (SPEC-Q255). Structure only, read back through PDFKit: page count, page
 /// size, recovered text, image placement (rendered, non-white bounds), table order, title.

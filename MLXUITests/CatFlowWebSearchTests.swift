@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase WS — Web Search (Tavily/Brave), entirely mock-driven at the network boundary:
 /// every test here exercises `WebSearchWireFormat`'s pure request/response mapping or

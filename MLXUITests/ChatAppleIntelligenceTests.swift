@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT3-3 — Apple Intelligence in the Chat page: the model menu row, the default router (ruling C), the banners, and the runner
 /// wiring through `AppleFoundationRouter` (fixture chatter, no device).

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-5: the 16 bundled frame files' byte-identity (SHA-256 pinned against the
 /// Python's `src/catflow/frames/`, the Swift mirror of `test_frames_doc_sync.py`) and the

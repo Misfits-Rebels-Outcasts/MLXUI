@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FV-3 (`RSI/DelegateFrameViewBacklog.md`) — the warning for the five framed tasks whose
 /// frame text never reads `{settings}` at all (`Answer`, `Revise`, `Verify`, `Think`) or reads

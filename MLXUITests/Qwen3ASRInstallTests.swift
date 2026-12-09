@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXAudioSTT
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP3-3, readme T5 -- Qwen3-ASR writes into its own model folder. On first load `Qwen3ASRModel.fromModelDirectory`
 /// calls `generateTokenizerJSONIfMissing`, which writes `tokenizer.json` beside the weights (the repo ships none), built

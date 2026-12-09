@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase FIX, FIX-2 (`RSI/DelegateFixItBacklog.md`) — the pre-run setup pass now asks every
 /// row, not only `.model` ones, whether it needs setup — routed to a **non-blocking**

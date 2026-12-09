@@ -5,7 +5,7 @@ import MLXGuidedGeneration
 import MLXLMCommon
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// WW4-1-1's measurement row (design note: "every cost number is a thing WW4-1 must measure"). Prints `GRAMMAR-MEASURE …` lines
 /// for the journal; the assertions are only sanity — the numbers are machine-dependent and belong in prose. Uses the installed

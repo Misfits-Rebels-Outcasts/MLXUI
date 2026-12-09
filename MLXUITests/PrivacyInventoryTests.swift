@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SET-5's G2 seam (`RSI/DelegateSettingsBacklog.md`) — this is the test that keeps the
 /// Privacy pane's disclosure honest as the catalog grows: every off-machine bundled manifest

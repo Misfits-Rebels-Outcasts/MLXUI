@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PC-2 — the pure parts: when the cache may run, and where it checkpoints. (The real-model
 /// equivalence tests are in `PromptCacheRealModelTests`.)

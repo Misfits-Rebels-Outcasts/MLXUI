@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import SceneKit
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 @Suite(.enabled(if: ModelSmoke.enabled("mlx-community/tripo_splat_mlx")), .serialized)
 @MainActor

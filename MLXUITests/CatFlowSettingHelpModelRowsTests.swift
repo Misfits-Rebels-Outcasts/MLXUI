@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SH-4 (`RSI/DelegateSettingHelpContracts.md`) — help for the model rows: every key *Add a setting…* offers on any
 /// (task, model) has it, its numbers come from the row's manifest or the code that decides them, every sample is taken

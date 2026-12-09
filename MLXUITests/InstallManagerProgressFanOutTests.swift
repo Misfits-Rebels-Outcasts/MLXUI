@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-5-4 (`RSI/DelegateMoCBacklog.md`) — the progress UI fans out. One download now feeds
 /// two cards: both must show its progress, and starting an install from either must not

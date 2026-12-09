@@ -9,7 +9,7 @@ nonisolated enum FrameRenderer {
     /// Load `frames/<name>.frame.txt` from the app bundle, verbatim (no rendering).
     /// Mirrors `engines/llm.py::load_frame`. The synchronized root group flattens
     /// `CatFlow/frames/` into `Contents/Resources/`, so the lookup is by flat name.
-    static func loadFrame(named name: String, bundle: Bundle = .main) throws -> String {
+    static func loadFrame(named name: String, bundle: Bundle = RuntimeResources.bundle) throws -> String {
         guard let url = bundle.url(forResource: name, withExtension: "frame.txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else {
             throw FrameError.missingFrame(name: name)

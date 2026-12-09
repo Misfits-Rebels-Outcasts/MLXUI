@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP4-3a: the pure half of the diarization feature, no model needed.
 struct SpeakerSegmentsTests {

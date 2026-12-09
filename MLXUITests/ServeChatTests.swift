@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import MLX
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S1-3 — `POST /v1/chat/completions`: dialect, token pipeline, queue, route, wire.
 

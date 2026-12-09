@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT3-FIX-2 — the context meter counts what the router sends.
 @MainActor

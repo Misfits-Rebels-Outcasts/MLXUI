@@ -1,7 +1,7 @@
 import CryptoKit
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3a: the ACE-Step 1.5 catalog entry. Facts are from the pinned HF repo
 /// (`ACE-Step/Ace-Step1.5` @ 19671f4, tree and api captured 2026-11-21 under

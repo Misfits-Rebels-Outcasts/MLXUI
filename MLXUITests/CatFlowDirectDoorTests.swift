@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R10-Direct — the Direct-build doors. The MLXUI test scheme is the **App Store** tier
 /// (`APPSTORE_BUILD`) and its host app is itself sandboxed, so `sandbox-exec` can't apply a

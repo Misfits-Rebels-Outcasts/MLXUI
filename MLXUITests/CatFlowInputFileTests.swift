@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FIP-1 — the input counterpart to `FlowSavedFile`: which file (or index directory) a
 /// `Read *` row will actually read when the flow runs, honoring the upstream-wins-else

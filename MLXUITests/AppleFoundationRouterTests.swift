@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import FoundationModels
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT3-2 — `AppleFoundationRouter`, entirely fixture-driven (no device): the seam is replaced by a scripted chatter.
 /// The owner-run real tests at the bottom run only with `TEST_RUNNER_MLXUI_TEST_REAL_AFM=1` and Apple Intelligence ready.

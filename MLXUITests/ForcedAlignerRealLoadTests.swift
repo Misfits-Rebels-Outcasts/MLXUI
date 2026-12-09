@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import MLX
 import MLXAudioSTT
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-4/FA-5 for issue #13 — the real-weights half. **Opt-in, never run just because the model is installed** (the
 /// `SAMAudioRealLoadTests` rule): both `MLXUI_TEST_ALIGN=1` (reaches the host as `TEST_RUNNER_MLXUI_TEST_ALIGN=1` through

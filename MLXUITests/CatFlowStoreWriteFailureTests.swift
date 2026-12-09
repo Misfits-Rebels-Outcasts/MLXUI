@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SQLite3
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-3 (SH-F22, SH-F23): a JSON `replace` puts the new record at the end instead of writing over the record after the
 /// match, and a SQLite statement the store can't prepare fails the row with "couldn't prepare SQL" instead of closing the

@@ -1,7 +1,7 @@
 import Foundation
 import SceneKit
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 @MainActor
 struct TripoSplatWorkflowTests {

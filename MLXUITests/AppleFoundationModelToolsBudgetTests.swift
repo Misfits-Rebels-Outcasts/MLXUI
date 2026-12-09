@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-2 — the Apple Intelligence tool-token budget (1,500, enforced by `AppleFoundationRouter`) with the MODEL TOOLS in the
 /// set. Owner-run, real Apple Intelligence (`TEST_RUNNER_MLXUI_TEST_REAL_AFM=1`); skips otherwise. The model tools run against a

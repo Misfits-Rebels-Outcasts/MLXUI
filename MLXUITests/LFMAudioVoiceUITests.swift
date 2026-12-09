@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-3b: the microphone configuration, the hold-to-talk recorder's rules, the Voice chat view-model and the "nothing is
 /// persisted" and "never asked at launch" structure. No microphone, no speaker, no model: fakes for the permission, the capture

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R5-2: `CatParser` (port of `core/parser.py`) reproduces the Python
 /// parse trees for every conformance flow, byte-for-byte against the `tree` object of

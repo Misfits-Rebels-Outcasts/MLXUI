@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-5b (gate D) — a flow row asks before its model load would stop keeping a served model ready. The executor's gate
 /// throws a `ServedLoadQuestion`, the interpreter parks the run on it like a human row, the session shows it (and the

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-7 — `Save File` (SPEC-Q253) and `Replace` (SPEC-Q254): the Swift ports of catflow-mlx's
 /// ER-1 rows. Refusal wording is pinned by the synced `er1_refusals.json` golden; the rest is

@@ -3,7 +3,7 @@ import CoreImage
 import ImageIO
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// WW3-1 — the real load of "Gemma 4 E4B Vision" on mlx-swift-lm 3.32.3. 3.31.4's MLXVLM `Gemma4`
 /// declared `k_proj`/`v_proj` on the KV-shared layers (24-41) the checkpoint does not ship, so the

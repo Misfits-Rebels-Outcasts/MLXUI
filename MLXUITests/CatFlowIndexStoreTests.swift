@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-6 — the retrieval cluster (`Store Index` / `Read Index` / `Retrieve` / `Keyword
 /// Search`), tested against the Python-generated golden index (`Fixtures/CatFlow/tools/

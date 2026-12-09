@@ -4,7 +4,7 @@ import Testing
 import MLX
 import MLXRandom
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SUP-3 slices 3–4 MLX compute smoke, **serialized**: MLX's default stream isn't safe under Swift
 /// Testing's parallel execution (concurrent GPU eval traps with SIGTRAP), so all DotsOCR tests that

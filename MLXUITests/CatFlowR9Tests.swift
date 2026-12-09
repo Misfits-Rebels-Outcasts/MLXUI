@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R9 — the row inspector's editing, and the QR9 gate ("settings must survive a parse →
 /// edit → serialize round-trip unchanged"). Covers the byte-preserving settings editor, the

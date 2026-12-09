@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3b: what the ACE-Step 1.5 install downloads, the "no runner yet" flag, and the bundled `silence_latent`.
 @MainActor

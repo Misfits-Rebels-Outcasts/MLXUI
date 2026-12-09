@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // PA-3b — MusicGen sampling: constants, resolution, persistence.
 

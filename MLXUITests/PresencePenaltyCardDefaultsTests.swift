@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // PA-5 — presence penalty end to end, the model-card defaults layer, and the Qwen3.5 0.8B Vision stage's sampling.
 

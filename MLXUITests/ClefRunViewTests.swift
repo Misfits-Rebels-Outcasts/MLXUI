@@ -1,6 +1,6 @@
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CF-6 — `clefRunCriteria` (`Views/Run/ClefRunView.swift`): the pure screen-state → `ClefJSON`
 /// builder, tested directly rather than through the view. It feeds the same call

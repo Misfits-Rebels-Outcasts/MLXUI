@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-5-FIX-2 (`RSI/DelegateMoCBacklog.md`) — `install()` refuses to re-download what is
 /// already on disk. Independent of the read-path keying (`InstallManagerRepoReadPathTests`):

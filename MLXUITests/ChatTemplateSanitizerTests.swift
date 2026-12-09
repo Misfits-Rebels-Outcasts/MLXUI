@@ -1,7 +1,7 @@
 import Foundation
 import Jinja
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// The Bonsai tool-call fix (journal 2026-64). `ChatSession` restarts its tool loop with only
 /// the tool-result message (the rest of the chat lives in the KV cache); strict Qwen3.5-style

@@ -4,7 +4,7 @@ import MLX
 import MLXNN
 import MLXRandom
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3f: the Klein single-stream block, the whole MMDiT forward and the streamed loader.
 // Parity: diffusers 0.37.1 `Flux2Transformer2DModel` on g3f_dit_stack.safetensors (tiny, fp32: 3 double + 3 single blocks; `mid.*` after EVERY block, `out.pred`).

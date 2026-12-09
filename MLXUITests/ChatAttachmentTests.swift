@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-3 — the attachment model, the C11 budget decision and the model-facing rendering. Pure: no
 /// model, no files. The importer's file work is `AttachmentImporterTests`; OCR needs a model and is

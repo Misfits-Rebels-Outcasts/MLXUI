@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-5 — the image path: preprocessing through the public `Qwen3VLProcessor` (Trap 4), DeepStack
 /// and interleaved M-RoPE (Trap 3), and parity against the official bf16 reference. Shares the

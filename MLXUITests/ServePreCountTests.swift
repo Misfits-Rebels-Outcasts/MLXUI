@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S2-6 (R23) — the context window a checkpoint declares, and the 400 that says a prompt doesn't fit.
 //

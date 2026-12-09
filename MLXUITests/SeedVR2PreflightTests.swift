@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW2-3-8 — the SeedVR2 pre-flight (owner ruling 2026-10-23, journal 2026-560): an image the VAE decode can't fit is
 // refused before anything loads, with a plain message. Calibrated on the measured branch ceiling (18 GiB Mac, 2×, padded

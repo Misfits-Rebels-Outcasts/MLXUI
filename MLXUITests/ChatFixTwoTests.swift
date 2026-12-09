@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CD-FIX-2 — the no-model Download control, the fresh chat after the first install, and the equal-height grid's column rule.
 @MainActor

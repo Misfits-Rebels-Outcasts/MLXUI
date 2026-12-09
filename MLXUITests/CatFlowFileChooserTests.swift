@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FILE-1 (`RSI/DelegateDeciderBacklog.md`) — the row Properties file chooser. The chooser
 /// copies a pick into the flow folder (R11-0b, so a zipped flow still runs). Once the panel

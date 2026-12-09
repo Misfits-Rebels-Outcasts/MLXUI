@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct HomeStatusLineTests {
     private let line = HomeStatusLine(chipName: "Apple M2 Max", formattedRAM: "32 GB", formattedDisk: "512 GB", macOSVersion: "15.1")

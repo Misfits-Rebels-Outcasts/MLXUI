@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3e: the Klein double-stream block against diffusers 0.37.1 on the tiny fp32 golden g3a_transformer.safetensors (weights `w.transformer_blocks.0.*`,
 // inputs `in.*`, block output `mid.double_0_txt` / `mid.double_0_img`). The tiny config has ONE double layer, so "block 0" and "block N-1" are the same block.

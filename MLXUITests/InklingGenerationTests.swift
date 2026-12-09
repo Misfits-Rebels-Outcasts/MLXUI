@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// IK-Q1: Inkling honours only temperature and max tokens (max tokens clamped to 256).
 struct InklingGenerationTests {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG3 — compute tools (`run_javascript`, `calculator`, `datetime`, clipboard). The pure static
 /// helpers hold the logic and are tested synchronously; the runaway-loop time limit and live

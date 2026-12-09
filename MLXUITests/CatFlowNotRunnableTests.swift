@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-FIX-1 — the not-runnable surface, now driven by the **live** gates
 /// (`FlowRunnability.refusalReason` = `FlowRunner.canRun` + the model preflight), never a

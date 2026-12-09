@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3d: the Klein MMDiT front end against diffusers 0.37.1 on the tiny fp32 golden (g3d_embedders.safetensors, made by embedders_goldens.py with
 // g3a_transformer.safetensors' own weights, never edited). Each piece prints its measured error (EMBPARITY lines) before the floor below it was set.

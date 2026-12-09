@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import os
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KC-2 — presence is cached in memory; `KeychainHelper.save`/`delete` keep the cache current.
 /// Throwaway UUID accounts only; no secret contents are read, logged or asserted.

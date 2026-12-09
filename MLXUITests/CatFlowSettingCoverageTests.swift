@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AS-4 (`RSI/DelegateAddSettingContracts.md`) — *Add a setting…* stays in step with the code that reads settings: every
 /// task is accounted for, the reader sources are scanned so a new or removed read fails here, strict rows refuse a key

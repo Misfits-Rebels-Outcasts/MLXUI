@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Observation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-5 (issue #13 decision 7): the Run screen's view-model — Stop, and the two refusals it makes before any work.
 /// No weights: the stage is a stub.

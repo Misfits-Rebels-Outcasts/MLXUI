@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SET-1 (`RSI/DelegateDeciderBacklog.md`) — the app now binds an `engines.llm.*` row's
 /// `key=value` settings against its serving manifest's schema, fills omitted keys from the

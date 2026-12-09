@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-9 (SPEC-Q252, owner ruling 2026-11-18) — the `Redact` row in AI Workflows: the four tables, the curated manifest,
 /// and `RealExecutor.runModel`'s `.redact` branch with its `only=` subset and its refusals. No weights are loaded; the

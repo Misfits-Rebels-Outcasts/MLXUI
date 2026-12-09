@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CL-4a golden test — `CLMHeadPair` against `Fixtures/CLM/heads.json` (provenance in
 /// `Fixtures/CLM/PROVENANCE.md`). Loads the real, shipped heads weights from
