@@ -18,6 +18,7 @@ struct CatFlowSettingCoverageTests {
         let file: String          // relative to `MLXUI/`
         let keys: [String]
         init(_ file: String, _ keys: [String]) { self.file = "FlowKit/" + file; self.keys = keys }
+        init(direct file: String, _ keys: [String]) { self.file = "../MLXUIDirect/" + file; self.keys = keys }
         init(view file: String, _ keys: [String]) { self.file = "Views/Flows/" + file; self.keys = keys }
     }
 
@@ -72,7 +73,7 @@ struct CatFlowSettingCoverageTests {
             "Store Write": [Reader(store, StoreTool.storeWriteKeys)],
             "Ask Human": human,
             "Human Input": human,
-            "Improvise": [Reader("FencedRunner.swift", FlowValidator.improviseSettingKeys)],
+            "Improvise": [Reader(direct: "FencedRunner.swift", FlowValidator.improviseSettingKeys)],
             "On File": [Reader(view: "FlowArmSession.swift", FlowArmSession.onFileSettingKeys), budget],
             "On Schedule": [Reader(view: "FlowArmSession.swift", FlowArmSession.onScheduleSettingKeys), budget],
             "On Flow": [budget],

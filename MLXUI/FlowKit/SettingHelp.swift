@@ -2591,7 +2591,7 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "Flux2KleinRunSettings.defaultSize"),
             examples: ["768", "1024"],
             knownIssues: ["A size enormously beyond the listed range can close the app instead of being refused."],
-            readAt: [read(executorFile, width ? 1464 : 1465, key),
+            readAt: [read(executorFile, width ? 1447 : 1448, key),
                      ReadSite(file: kleinSDKFile, line: width ? 39 : 40, token: "config.\(key) ??"),
                      ReadSite(file: kleinSDKFile, line: 105, token: "Int64((busiest")])
     }

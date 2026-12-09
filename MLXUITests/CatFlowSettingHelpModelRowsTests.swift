@@ -755,8 +755,8 @@ struct CatFlowSettingHelpModelRowsTests {
             #expect(told == expected, "\(entry.name)")
         }
         let executor = try source("FlowKit/RealExecutor.swift").components(separatedBy: "\n")
-        #expect(executor[1230].contains("prompt = DeciderFrame.flatTexts(inputs)"))
-        #expect(executor[1235].contains("executor.generate(instructions: \"\", prompt: prompt"))
+        #expect(executor[1213].contains("prompt = DeciderFrame.flatTexts(inputs)"))
+        #expect(executor[1218].contains("executor.generate(instructions: \"\", prompt: prompt"))
     }
 
     @Test func aSubstituteSaysWhatLoads() throws {
