@@ -12,9 +12,9 @@ symbols() {
     [[ -d "$bundle/Contents/MacOS" ]] || return 2
     while IFS= read -r -d '' binary; do
         if file -b "$binary" | grep 'Mach-O' >/dev/null; then
-            xcrun nm -a "$binary" | xcrun swift-demangle
+            xcrun nm -a -j "$binary" | awk -v direct="$pattern" '$0 == "_main" || $0 ~ direct'
         fi
-    done < <(find "$bundle/Contents" -type f -print0)
+    done < <(find "$bundle/Contents" -type f -perm +111 -print0)
 }
 
 store_symbols=$(symbols "$1")

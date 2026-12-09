@@ -602,11 +602,11 @@ struct CatFlowSettingHelpModelRowsTests {
     }
 
     @Test(arguments: [
-        ("FlowKit/RealExecutor.swift", 1198,
+        ("FlowKit/RealExecutor.swift", 1181,
          "return resolved[\"max_tokens\"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens"),
-        ("FlowKit/RealExecutor.swift", 1359,
+        ("FlowKit/RealExecutor.swift", 1342,
          "let speed = Float(settings.value(for: \"speed\") ?? \"\") ?? Self.defaultSpeakSpeed"),
-        ("FlowKit/RealExecutor.swift", 1385,
+        ("FlowKit/RealExecutor.swift", 1368,
          "let language = settings.value(for: \"lang\") ?? Self.defaultTranscribeLanguage"),
         ("Modules/SeedVR2/SeedVR2SDK.swift", 21,
          "SeedVR2Stage(modelID: model.id, scale: config.scale ?? Self.defaultScale)"),
