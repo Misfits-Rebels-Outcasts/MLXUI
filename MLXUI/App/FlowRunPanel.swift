@@ -26,7 +26,11 @@ public struct FlowRunPanel: View {
                 }
             }
             if let receipt {
-                Text("\(receipt.completedRows) rows completed.")
+                if receipt.completedRows == 1 {
+                    Text("1 row completed.")
+                } else {
+                    Text("\(receipt.completedRows) rows completed.")
+                }
                 ForEach(Array(receipt.textOutputs.enumerated()), id: \.offset) { _, text in
                     Text(text).textSelection(.enabled)
                 }

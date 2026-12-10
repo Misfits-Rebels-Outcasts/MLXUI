@@ -20,7 +20,10 @@ can run — see "CAT Flow" below.
 
 - Platform: **macOS only**, deployment target **14.0**, set in `Config/Shared.xcconfig`.
 - Open `MLXUI.xcodeproj` for app development. The repository root also contains the local
-  `MLXUIKit` package used by both apps and the sample host.
+  `MLXUIKit` package used by both apps and the sample host. Close `MLXUI.xcodeproj`
+  before opening `Samples/HostSample/HostSample.xcodeproj` in Xcode, and close the
+  sample before switching back. Keeping both projects open can make the second
+  build fail with `Missing package product 'MLXUIKit'`.
 - Declare new resource folders in the `resources` list in `Package.swift`. Use
   `RuntimeResources` to look up packaged files, and keep their basenames unique.
   The package forbids `Bundle.main` except for the documented host-version read in
@@ -419,7 +422,8 @@ Known inconsistencies in the tree itself — fix or rule on them, don't propagat
 - **Qwen3-ASR, the forced aligner and GLM-OCR abort under Xcode with Metal API Validation on** (an MLX bug, fixed in mlx
   0.32.4; GLM-OCR stops in `GlmOcr.getRopeIndex` → `Gather::eval_gpu` with `setBytes … bytes argument cannot be nil`,
   seen 2026-12-08 in the PA smoke run); turn validation off in the scheme (Run → Diagnostics) to debug them, or launch
-  the built app outside Xcode. The fix is untested here. The upgrade
+  the built app outside Xcode. The shared `HostSample` scheme disables Metal API Validation
+  for its Run action. The fix in the newer MLX version is untested here. The upgrade
   is its own stream (owner ruling 46, Boo, 2026-11-28: "The mlx-swift 0.33 / mlx-swift-lm upgrade is not approved
   now.").
 - **`StageConfig` now carries `seed` / `width` / `height` / `steps`** (CFM-R16-1) and `quantize`

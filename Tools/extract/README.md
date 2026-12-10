@@ -1,6 +1,6 @@
 # MLXUIKit embedded runtime trial
 
-The trial starts at PipelineStudio `bf17989`. Open `MLXUI.xcodeproj` for either shipping app and `Samples/HostSample/HostSample.xcodeproj` for the independent sandboxed host. The host links the repository root as a local package and uses its own bundle identifier and container.
+The trial starts at PipelineStudio `bf17989`. Open `MLXUI.xcodeproj` for either shipping app and `Samples/HostSample/HostSample.xcodeproj` for the independent sandboxed host. The host links the repository root as a local package and uses its own bundle identifier and container. Close one project before opening the other in Xcode. Keeping both open can make the second build fail with `Missing package product 'MLXUIKit'`.
 
 ## Build and review
 
@@ -68,7 +68,7 @@ Fresh-checkout replay at `bf17989` produced the same source tree. The extraction
 | Focused regression checks | The settings coverage, media-setting help, fixture sync and model-setting help suites passed in follow-up runs. The final model-setting run passed all 37 tests. |
 | Fixture integrity | `CatFlowFixtureSyncTests` passed from the trial worktree. The tracked fixtures and goldens have no diff. |
 | Sample workflow | A CLI-triggered probe of the sandboxed build loaded all 66 catalog entries, answered the bundled human row, and received a receipt with one completed row. |
-| Interactive smoke | The reviewer still needs to exercise Browse, installs, model Run UI and chat, AI Workflows, and Local Server in both apps, plus host chat and OCR with real weights. |
+| Interactive smoke | Accepted by Boo on 2026-12-10 for `eb4df02`. Both editions built and launched. Browse, install, the VoxCPM2 Run UI, chat with a model tool, gallery flow 19 and Local Server startup passed. Pro showed its file and shell tools, and App Store omitted them. All four HostSample tabs passed, with OCR run outside Xcode. Boo waived the Local Server request check for this merge. |
 
 The baseline test execution took 481 seconds and the first trial execution took 549 seconds. The initial baseline snapshot lacked the Git-ignored CLM fixture weights and exposed a test-path issue with the `/tmp` alias. The trial ran from its attached worktree with symlinks to the existing CLM fixture weights, and the CLM and path-scan suites passed there. The trial test run exposed stale source citations for code moved during the extraction. Follow-up commits updated the citations and reader paths while retaining the checks.
 
@@ -79,4 +79,11 @@ The baseline test execution took 481 seconds and the first trial execution took 
 - The sandboxed HostSample Debug build passed with the explicit runtime initializer.
 - **Release scan passed.** Xcode 27.2 built the arm64 App Store and Pro schemes in the standard Release configuration. Running the checker on both Release app bundles found zero Direct-only symbols in the App Store app and found Direct symbols in the Pro positive control. The App Store executable was 156,259,232 bytes.
 
-The merge still requires the interactive smoke rows and the owner's catalog-count fix on `main`.
+## Smoke follow-ups on 2026-12-10
+
+The shared `HostSample` Run action disables Metal API Validation to avoid the
+GLM-OCR crash observed with validation enabled. The workflow receipt uses singular
+wording for one completed row.
+
+Boo accepted the interactive smoke rows. The merge requires the owner’s
+catalog-count fix on `main`.
