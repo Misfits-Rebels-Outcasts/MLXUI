@@ -301,7 +301,12 @@ Unit tests run without weights. These run on real weights and **skip** unless yo
 
 ## House rules
 
-- **No new or upgraded Swift packages**, no `Package.resolved` changes, no package wiring in `project.pbxproj`, no
+- **MLXUI is a Swift package, `MLXUIKit`** (root `Package.swift`, built from `MLXUI/` in place; both apps are thin
+  shells). So: tests use `@testable import MLXUIKit`; a new resource **folder** needs an entry in `Package.swift`'s
+  `resources:` and packaged file names must stay unique; look packaged files up with `RuntimeResources`, never
+  `Bundle.main`; code only the Pro edition may contain goes in `MLXUIDirect/`. `RuntimePackagingTests` checks the
+  middle two. Open `MLXUI.xcodeproj` (not the folder), and not at the same time as `Samples/HostSample`.
+- **No new or upgraded Swift packages**, no dependency or pin changes in `Package.swift`, no `Package.resolved` changes, no package wiring in `project.pbxproj`, no
   entitlement, Keychain or network-client changes. These need the owner's approval; propose them on the issue.
 - Before pushing, `git diff main --stat -- '*.pbxproj'` should be empty. Builds can bump `CURRENT_PROJECT_VERSION`; revert it.
 - **Extend tests; never weaken or edit existing expectations, goldens or fixtures.** Never edit `Fixtures/CatFlow/`,
