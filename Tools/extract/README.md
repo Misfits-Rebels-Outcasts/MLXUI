@@ -71,3 +71,12 @@ Fresh-checkout replay at `bf17989` produced the same source tree. The extraction
 | Interactive smoke | The reviewer still needs to exercise Browse, installs, model Run UI and chat, AI Workflows, and Local Server in both apps, plus host chat and OCR with real weights. |
 
 The baseline test execution took 481 seconds and the first trial execution took 549 seconds. The initial baseline snapshot lacked the Git-ignored CLM fixture weights and exposed a test-path issue with the `/tmp` alias. The trial ran from its attached worktree with symlinks to the existing CLM fixture weights, and the CLM and path-scan suites passed there. The trial test run exposed stale source citations for code moved during the extraction. Follow-up commits updated the citations and reader paths while retaining the checks.
+
+## Review follow-up on 2026-12-10
+
+- The App Store Debug target ran `Tools/extract/check-edition-binaries.sh` against its launcher and Debug dylib under Xcode's script sandbox. Both images passed. The checker also refused a Mach-O with a Direct marker and a missing input.
+- The focused Debug runs passed 71 tests across eight suites. They covered the sole host-version bundle read, unique basenames in the 301-file resource bundle, refusal to resolve a duplicate basename, one process AppState, the App Store capability gate, and existing resource and launch regressions.
+- The sandboxed HostSample Debug build passed with the explicit runtime initializer.
+- **Release scan passed.** Xcode 27.2 built the arm64 App Store and Pro schemes in the standard Release configuration. Running the checker on both Release app bundles found zero Direct-only symbols in the App Store app and found Direct symbols in the Pro positive control. The App Store executable was 156,259,232 bytes.
+
+The merge still requires the interactive smoke rows and the owner's catalog-count fix on `main`.

@@ -42,6 +42,7 @@ enum ConversationExportPanel {
     static func context(
         modelDisplayName: String, exportedAt: Date = Date()
     ) -> ConversationExportContext {
+        // Read the host app's version for the export header. The package bundle has its own metadata.
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String

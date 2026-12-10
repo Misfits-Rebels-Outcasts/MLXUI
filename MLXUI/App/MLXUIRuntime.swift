@@ -2,10 +2,12 @@ import Foundation
 
 @MainActor
 public final class MLXUIRuntime {
-    let appState = AppState()
+    private static let processAppState = AppState()
+    let appState: AppState
 
     public init() {
-        Self.prepareProcess()
+        _ = Self.processSetup
+        appState = Self.processAppState
     }
 
     /// Register actions on this runtime's chat. Existing built-in names are reserved.
@@ -30,10 +32,6 @@ public final class MLXUIRuntime {
         if appState.browserData == nil, appState.loadError == nil {
             appState.loadBrowserData()
         }
-    }
-
-    static func prepareProcess() {
-        _ = processSetup
     }
 
     private static let processSetup: Void = {

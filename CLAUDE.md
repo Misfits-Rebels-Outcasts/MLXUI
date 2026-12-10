@@ -21,6 +21,11 @@ can run — see "CAT Flow" below.
 - Platform: **macOS only**, deployment target **14.0**, set in `Config/Shared.xcconfig`.
 - Open `MLXUI.xcodeproj` for app development. The repository root also contains the local
   `MLXUIKit` package used by both apps and the sample host.
+- Declare new resource folders in the `resources` list in `Package.swift`. Use
+  `RuntimeResources` to look up packaged files, and keep their basenames unique.
+  The package forbids `Bundle.main` except for the documented host-version read in
+  `ConversationExportPanel`.
+- Put code that only Pro may contain in `MLXUIDirect/`.
 - **Two editions** (`Design/dual-distribution.md`):
 
   | Target | Product | Distribution | Sandbox | Flag |

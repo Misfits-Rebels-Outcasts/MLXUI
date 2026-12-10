@@ -21,7 +21,7 @@ nonisolated struct FlowScope: Sendable {
     /// `identity` for a plain flow; the workspace id for a workspace flow.
     let locationID: String
     /// The flow's own `.cat` text. `FlowSeed.runSeed` is a pure function of it, so a
-    /// workspace flow — whose text is **not** in `Bundle.main` — still derives the right
+    /// workspace flow outside the packaged gallery still derives the right
     /// seed. `nil` falls back to the bundled gallery text keyed on `identity` (the
     /// pre-R17 behaviour for every `flows/` flow).
     let flowText: String?

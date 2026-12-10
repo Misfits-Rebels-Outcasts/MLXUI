@@ -192,6 +192,7 @@
 				207EF29F2FEB616500A0AC5F /* Sources */,
 				207EF2A02FEB616500A0AC5F /* Frameworks */,
 				207EF2A12FEB616500A0AC5F /* Resources */,
+				F06120000000000000000020 /* Check App Store binary */,
 			);
 			buildRules = (
 			);
@@ -274,6 +275,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F06120000000000000000020 /* Check App Store binary */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"$(SRCROOT)/Config/AppStoreBinaryScan-$(CONFIGURATION).xcfilelist",
+			);
+			inputPaths = (
+				"$(SRCROOT)/Tools/extract/check-edition-binaries.sh",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Check App Store binary";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -e\nif [[ \"$CONFIGURATION\" == Debug ]]; then\n    \"$SCRIPT_INPUT_FILE_0\" --app-store-images \"$SCRIPT_INPUT_FILE_1\" \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/$EXECUTABLE_NAME.debug.dylib\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		2032034D301B7DB30003B32E /* Sources */ = {

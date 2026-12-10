@@ -13,24 +13,14 @@ public struct MLXUIAppScene: Scene {
     @AppStorage("flowShowsKindRail") private var showsKindRail = true
 
 
-    @State private var appState = AppState()
+    @State private var runtime = MLXUIRuntime()
+    private var appState: AppState { runtime.appState }
 
-    /// AFM-FOLLOWUP-1: the **one** place the real app opts into reading the actual
-    /// `SystemLanguageModel` — everywhere else sees a deterministic "absent"
-    /// `AppleFoundationAvailability` by default, "mock by default" applied to the OS itself.
-    ///
-    /// **`MLXUIApp.init()` is *not* a safe "only in a real launch" signal on its own** — a
-    /// macOS app's unit test bundle runs *inside* the app process as its test host, so
-    /// `@main` fires and this initializer runs even under `xcodebuild test`. Guarded on
-    /// `TestEnvironment.isRunningTests` (the KEY review's request: one named place for this
-    /// check, not a raw environment lookup repeated at every call site).
-    public init() {
-        MLXUIRuntime.prepareProcess()
-    }
+    public init() {}
 
     public var body: some Scene {
         WindowGroup {
-            MLXUIRootView(appState: appState)
+            MLXUIRootView(runtime: runtime)
         }
         .windowResizability(.contentMinSize)   // min from content, no max clamp
         .defaultSize(width: 1400, height: 900)
@@ -75,16 +65,9 @@ public struct MLXUIRootView: View {
     @State private var appState: AppState
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
-    public init() {
-        self.init(runtime: MLXUIRuntime())
-    }
-
+    /// Pass the same runtime used by the host's other MLXUI surfaces.
     public init(runtime: MLXUIRuntime) {
-        self.init(appState: runtime.appState)
-    }
-
-    init(appState: AppState) {
-        _appState = State(initialValue: appState)
+        _appState = State(initialValue: runtime.appState)
     }
 
     public var body: some View {

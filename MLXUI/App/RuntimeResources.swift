@@ -4,34 +4,51 @@ nonisolated enum RuntimeResources {
     static let bundle = Bundle.module
     static var resourceURL: URL? { bundle.resourceURL }
 
-    // Existing gallery and workspace manifests name assets by their unique basenames.
-    // Index the packaged tree once so those manifests can keep their original names.
-    private static let files: [String: URL] = {
-        guard let root = bundle.resourceURL,
-              let enumerator = FileManager.default.enumerator(
-                at: root, includingPropertiesForKeys: [.isRegularFileKey],
-                options: [.skipsHiddenFiles, .skipsPackageDescendants])
-        else { return [:] }
+    // Gallery and workspace manifests address packaged files by basename.
+    private static let index = FileIndex(root: resourceURL)
+    static var duplicateFileNames: [String] { index.duplicates.sorted() }
 
-        var files: [String: URL] = [:]
-        for case let url as URL in enumerator {
-            guard (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
-            else { continue }
-            files[url.lastPathComponent] = url
+    nonisolated struct FileIndex {
+        private var files: [String: URL] = [:]
+        private(set) var duplicates: Set<String> = []
+
+        init(root: URL?) {
+            guard let root,
+                  let entries = FileManager.default.enumerator(
+                    at: root, includingPropertiesForKeys: [.isRegularFileKey])
+            else { return }
+
+            for case let url as URL in entries {
+                guard (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
+                else { continue }
+
+                let name = url.lastPathComponent
+                guard !duplicates.contains(name) else { continue }
+                if files.removeValue(forKey: name) != nil {
+                    duplicates.insert(name)
+                } else {
+                    files[name] = url
+                }
+            }
         }
-        return files
-    }()
 
-    static func file(named name: String, in directory: URL) -> URL {
-        if directory == resourceURL, let packaged = files[name] {
-            return packaged
+        subscript(name: String) -> URL? {
+            files[name]
+        }
+    }
+
+    static func file(named name: String, in directory: URL) -> URL? {
+        if directory == resourceURL {
+            return index[name]
         }
         return directory.appendingPathComponent(name)
     }
 
     static func url(forResource name: String, withExtension ext: String, bundle: Bundle = bundle) -> URL? {
-        bundle.url(forResource: name, withExtension: ext)
-            ?? (bundle == Self.bundle ? files["\(name).\(ext)"] : nil)
+        if bundle == Self.bundle {
+            return index["\(name).\(ext)"]
+        }
+        return bundle.url(forResource: name, withExtension: ext)
     }
 
     static func manifestURLs(in bundle: Bundle) -> [URL] {

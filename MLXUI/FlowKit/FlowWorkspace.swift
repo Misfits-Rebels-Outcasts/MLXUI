@@ -50,7 +50,7 @@ package nonisolated struct FlowWorkspace: Sendable {
 
         guard let sourceDir else { return }
         for asset in bundledAssets {
-            let src = RuntimeResources.file(named: asset.source, in: sourceDir)
+            guard let src = RuntimeResources.file(named: asset.source, in: sourceDir) else { continue }
             let dest = dir.appendingPathComponent(asset.destination)
             if fm.fileExists(atPath: dest.path) { continue }        // copy only what's missing
             guard fm.fileExists(atPath: src.path) else { continue }  // asset not shipped
