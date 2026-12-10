@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers `SortOrder.comparator` — the predicate driving the Browse list ordering.
 struct SortOrderTests {

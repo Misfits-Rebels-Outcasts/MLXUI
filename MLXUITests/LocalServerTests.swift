@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import Darwin
 import FlyingSocks
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MARK: - Pure pieces (no sockets)
 

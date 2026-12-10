@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RP-3 (`RSI/DelegateRowPortsBacklog.md`, owner ruling 2026-10-20, "go with your cheaper
 /// version") — a fed Generate row ignores its typed prompt; the Step tab says so and offers

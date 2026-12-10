@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MG-CAT1 — verifies the `jasonvassallo/mlx-musicgen-small` catalog entry (float32 music
 /// model) decodes, routes to the `.music` RunnerKind, and carries **no** `ModelSupport` gap.

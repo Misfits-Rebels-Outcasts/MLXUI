@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3e: the condition encoder built from the REAL weights (bf16, the 3c reader) against the Python oracle's stage-a dump. Owner-run,
 /// skipped by default (`TEST_RUNNER_MLXUI_TEST_ACESTEP=1`, the model folder, and `<ORACLE>/<prompt>/stage_a.safetensors`; same env as 3d).

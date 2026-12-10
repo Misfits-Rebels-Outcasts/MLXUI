@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftUI
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R8 + CFM-R8-FIX — the editing engine's identity contract and the step picker. The
 /// QR8 attack surface is delete and reorder in every order: a reference must never be
@@ -1509,7 +1509,7 @@ struct CatFlowEditingTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let ws = FlowWorkspace(root: root.appendingPathComponent("workspaces"))
-        let sourceDir = GalleryLoader.resourcesDirectory ?? Bundle.main.resourceURL!
+        let sourceDir = GalleryLoader.resourcesDirectory ?? RuntimeResources.resourceURL!
 
         let ingestDoc = try GalleryLoader.loadDocument(flowID: "16-IngestFolder")
         let docChatDoc = try GalleryLoader.loadDocument(flowID: "18-DocChat")

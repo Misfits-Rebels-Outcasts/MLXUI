@@ -3,7 +3,7 @@ import CoreGraphics
 import ImageIO
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct TripoSplatMatteTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["TRIPOSPLAT_WEIGHTS"] != nil))

@@ -9,7 +9,7 @@ PRODUCT_NAME = MLXUI Pro
 PRODUCT_BUNDLE_IDENTIFIER = net.connectcode.mlxui-pro
 // TODO(dual-distribution.md §5): ship a distinct "AppIcon-Direct" set so the two
 // editions don't have identical Dock icons when installed side by side. Until that
-// art exists, both editions use the one "AppIcon" set in MLXUI/Assets.xcassets —
+// art exists, both editions use the one "AppIcon" set in MLXUIApp/Assets.xcassets —
 // naming a missing set here just fails the asset-catalog compile.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 
@@ -29,10 +29,7 @@ CODE_SIGN_ENTITLEMENTS = MLXUI/MLXUI-Direct.entitlements
 // provisions Apple Development for a non-export build. The export step is where
 // the distribution identity belongs.
 
-// ── Feature flags ──
-// DIRECT_BUILD compiles in ProcessShell + the shell/file agent tools. The
-// App Store target never sees these files (target membership) and never
-// evaluates this flag, so the sandboxed binary cannot contain them.
+// Only the Pro shell imports the optional Direct package product.
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) DIRECT_BUILD
 
 // ── TCC purpose strings ──

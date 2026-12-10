@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP5-3g: the Run UI's cleanup must leave the main actor. `SWIFT_APPROACHABLE_CONCURRENCY` makes a `nonisolated async` call run on
 /// its caller's actor, so a stage awaited from the `@MainActor` run model's `Task` ran its synchronous window loop on the main

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT1-2 — `CapabilityResolver` is pure; these run on the real catalog plus small fixtures.
 struct CapabilityResolverTests {

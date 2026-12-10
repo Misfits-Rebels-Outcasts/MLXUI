@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-2 for issue #13: the Qwen3-ForcedAligner catalog entry, the new `align` kind, the pinned HF file list and the
 /// download selection. Facts come from `mlx-community/Qwen3-ForcedAligner-0.6B-8bit` at revision

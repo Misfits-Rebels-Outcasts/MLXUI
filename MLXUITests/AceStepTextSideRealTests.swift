@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3d: the real text side against the lead's Python oracle (`<ORACLE>/<prompt>/stage_a.safetensors`). Owner-run, skipped by
 /// default: needs `MLXUI_TEST_ACESTEP=1` (host: `TEST_RUNNER_MLXUI_TEST_ACESTEP=1`), the model folder (default the oracle copy,

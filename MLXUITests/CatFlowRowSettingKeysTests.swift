@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AS-2 (`RSI/DelegateAddSettingContracts.md`) — tool, human, Improvise and trigger rows offer exactly the keys their
 /// readers read, in menu order (AS-R3), and the stale entries are gone (AS-R4). Strict readers accept every key offered.

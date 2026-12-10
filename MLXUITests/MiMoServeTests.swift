@@ -2,7 +2,7 @@ import Foundation
 import Jinja
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MM-S — "MiMo V2.6 9B" on the Local Server. Every call here is implementer's call, pending owner
 /// confirmation (the backlog contract says so); the evidence is the checkpoint's own files pinned in

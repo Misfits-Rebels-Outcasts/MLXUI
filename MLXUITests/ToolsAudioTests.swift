@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers M5 Tools_Audio: WAV header correctness, file read→write round-trip, the
 /// resampler, and the Read/Resample/Save stages. See RSI/evals/eval-plan.md G2.

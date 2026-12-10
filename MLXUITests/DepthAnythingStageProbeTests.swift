@@ -2,7 +2,7 @@ import Foundation
 import CoreGraphics
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-11 — where does the non-MLX memory go? Footprint (`phys_footprint`) and MLX active/cache after each stage of
 /// the Run path, one phase per process. Opt-in: `MLXUI_TEST_DEPTH=1`, `MLXUI_TEST_DEPTH_DIR`, `MLXUI_TEST_DEPTH_PROBE=1`.

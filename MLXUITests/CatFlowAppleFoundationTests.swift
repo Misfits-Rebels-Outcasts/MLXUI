@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase AFM — Apple Foundation Models as a selectable model, entirely mock-driven (the real
 /// device path is excluded from CI, same convention as MLX's model-test marker).

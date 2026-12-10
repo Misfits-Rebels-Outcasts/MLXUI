@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 @MainActor
 struct TripoSplatCatalogTests {
     @Test func imageTo3DEntryHasThePublishedCheckpointsAndNotices() throws {
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let catalog = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
         let section = try #require(catalog.sidebarSections.first { $0.id == "images-videos" })
         #expect(section.domainIds.contains("image-to-3d"))
@@ -21,7 +21,7 @@ struct TripoSplatCatalogTests {
         #expect(model.benchmarks == nil)
         #expect(model.variants?.count == 1)
         for notice in ["TripoSplat", "DINOv3", "BiRefNet", "FLUX2"] {
-            let url = try #require(Bundle.main.url(forResource: notice + "-LICENSE", withExtension: "txt"))
+            let url = try #require(RuntimeResources.url(forResource: notice + "-LICENSE", withExtension: "txt"))
             #expect(try String(contentsOf: url, encoding: .utf8).count > 500)
         }
         #expect(model.modelType == .splat)

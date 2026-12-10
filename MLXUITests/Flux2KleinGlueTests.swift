@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3a: the Klein glue math, checked against diffusers 0.37.1 on tiny random-init modules (fixtures in
 // MLXUITests/Fixtures/Flux2Klein, made by tiny_goldens.py, never edited to pass) plus values from the real pipeline functions.

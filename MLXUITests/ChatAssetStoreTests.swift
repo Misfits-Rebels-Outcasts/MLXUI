@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT1-3 checkpoint (a): the per-conversation asset store and the `@TaskLocal` host.
 @Suite struct ChatAssetStoreTests {

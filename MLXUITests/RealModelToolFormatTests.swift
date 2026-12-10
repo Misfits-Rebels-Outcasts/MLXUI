@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW2-2-FIX-1 — the tool-call format each installed catalog chat model really loads with.
 //

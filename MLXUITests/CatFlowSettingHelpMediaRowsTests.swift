@@ -4,7 +4,7 @@ import AppKit
 import AVFoundation
 import ImageIO
 import SQLite3
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SH-3 (`RSI/DelegateSettingHelpContracts.md`) — help for the image, video, vision, calc, file, store and index rows,
 /// the human rows, `Improvise` and the triggers, and for the keys bundled flows write that no menu offers: the offline

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RP-1 (`RSI/DelegateRowPortsBacklog.md`, owner ruling G1, 2026-10-19) — `RowSources` is the
 /// one table behind the empty-flow picker and the row-1 warning, and it must not claim a row
@@ -287,7 +287,7 @@ struct CatFlowRowSourcesTests {
             let workspace = FlowWorkspace(root: root)
             // A seeded Read row gets its sample, exactly as `add(task:)` copies it in.
             if let assets = SampleSeed.seedAssets(for: task),
-               let sourceDir = Bundle.main.resourceURL {
+               let sourceDir = RuntimeResources.resourceURL {
                 try? workspace.prepare(flowID: "rp1", sourceDir: sourceDir, bundledAssets: assets)
             }
 

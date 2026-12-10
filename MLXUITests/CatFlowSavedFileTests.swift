@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// The Save-row preview resolution (CFM-R11-2 UX): the inspector can present a `Save *` row's
 /// written file, resolved against the flow's working folder.

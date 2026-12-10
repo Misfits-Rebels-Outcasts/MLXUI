@@ -6,7 +6,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 @Suite("MT1FIX1 asset advertising")
 struct MT1FIX1AssetAdvertisingTests {

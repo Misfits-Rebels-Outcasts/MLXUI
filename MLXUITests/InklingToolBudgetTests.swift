@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// IK-4: Inkling's tool declarations are budgeted by tokens so a default-tools chat fits its 2,048-token input.
 struct InklingToolBudgetTests {

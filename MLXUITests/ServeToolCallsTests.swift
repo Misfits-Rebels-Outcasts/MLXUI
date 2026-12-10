@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S2-2 — the wire side of tool calls: decoding a client's `tools` / `tool_choice` / tool history,
 // and encoding `tool_calls` back out. Route behaviour lives in `ServeChatTests` (where the route

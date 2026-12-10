@@ -1,6 +1,6 @@
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct LayaModelTests {
     // MARK: layaSanitizeWeights (model.py::sanitize_weights)

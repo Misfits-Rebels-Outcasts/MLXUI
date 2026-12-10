@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-FIX-2: the editor (Duplicate & Edit) must not mark a staged row "can't complete". The run path already serves `.staged`
 /// (`FlowRunner.rowClassRefusal` is nil for it; `TaskAvailability` is `.available`); the editor's own hand list was never told.

@@ -206,7 +206,7 @@ struct OCRRunView: View {
 
     /// Load the bundled sample image (bytes read + forced decode, like the drop path).
     private func loadSample() {
-        guard let url = Bundle.main.url(forResource: Self.sampleResource, withExtension: "png") else {
+        guard let url = RuntimeResources.url(forResource: Self.sampleResource, withExtension: "png") else {
             model.errorText = "Sample image \(Self.sampleResource).png is missing from the app bundle."
             return
         }

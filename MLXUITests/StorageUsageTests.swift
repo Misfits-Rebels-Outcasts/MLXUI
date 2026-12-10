@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SET-6's G2 seam (`RSI/DelegateSettingsBacklog.md`) — `ModelStore.directorySize(at:)`, the
 /// pure, `nonisolated` function behind the Models pane's storage row. No main-actor work: the

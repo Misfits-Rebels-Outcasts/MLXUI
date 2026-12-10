@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S1-5f — Apple guideline 5.1.2(i): explicit consent before a third-party provider key is saved.
 

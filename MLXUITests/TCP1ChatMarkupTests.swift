@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// TCP-1 (`RSI/backlog.md`) — plain chat replies were silently losing `>` before `<`: any
 /// reply containing HTML / XML / SVG / JSX. Cause is the defect diagnosed in `2026-230` —

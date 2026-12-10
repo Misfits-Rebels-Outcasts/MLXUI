@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP1-W — "Gemma 4 E4B" and "Gemma 4 E4B Vision" are reachable from AI Workflows: two `CatalogBridge`
 /// rows (`.same`, explicit `.llm` / `.vision`, both pinned to the one shared repo), two MLXUI-authored curated

@@ -777,13 +777,13 @@ nonisolated struct CuratedManifest: Codable, Sendable, Equatable {
         self.resources = resources
     }
 
-    static func load(bundle: Bundle = .main, manifestFile: String) -> CuratedManifest? {
+    static func load(bundle: Bundle = RuntimeResources.bundle, manifestFile: String) -> CuratedManifest? {
         // The `Resources/CatFlow/models/` group is a synchronized folder, and Xcode's
         // resource copy flattens it to the top of `Contents/Resources/` — every curated
         // manifest ships there, not under a `CatFlow/models` subdirectory. Confirmed against
         // the built product for every existing manifest, not just this one.
-        guard let url = bundle.url(forResource: (manifestFile as NSString).deletingPathExtension,
-                                   withExtension: "json"),
+        guard let url = RuntimeResources.url(forResource: (manifestFile as NSString).deletingPathExtension,
+                                   withExtension: "json", bundle: bundle),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(CuratedManifest.self, from: data)
     }
@@ -898,8 +898,8 @@ nonisolated extension CuratedManifest {
     /// The production entry point: every top-level `.json` in the app bundle (where
     /// every `Resources/` subdirectory flattens to, per
     /// `PBXFileSystemSynchronizedRootGroup`).
-    static func installedManifests(bundle: Bundle = .main) -> [CuratedManifest] {
-        let urls = bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []
+    static func installedManifests(bundle: Bundle = RuntimeResources.bundle) -> [CuratedManifest] {
+        let urls = RuntimeResources.manifestURLs(in: bundle)
         return installedManifests(manifestURLs: urls)
     }
 
@@ -919,7 +919,7 @@ nonisolated extension CuratedManifest {
         return (search.sorted(), provider.subtracting(search).sorted())
     }
 
-    static func credentialGroups(bundle: Bundle = .main) -> (search: [String], provider: [String]) {
+    static func credentialGroups(bundle: Bundle = RuntimeResources.bundle) -> (search: [String], provider: [String]) {
         credentialGroups(manifests: installedManifests(bundle: bundle))
     }
 
@@ -928,8 +928,8 @@ nonisolated extension CuratedManifest {
     /// decode is shared rather than duplicated). As of RM, `claude-sonnet-4.json` / `gpt-5.6-
     /// luna.json` / `deepseek-v4-flash.json` each name one (`anthropic` / `openai` /
     /// `deepseek`) — no longer `[]`, per journal `2026-260`.
-    static func installedCredentialNames(bundle: Bundle = .main) -> [String] {
-        installedCredentialNames(manifestURLs: bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? [])
+    static func installedCredentialNames(bundle: Bundle = RuntimeResources.bundle) -> [String] {
+        installedCredentialNames(manifestURLs: RuntimeResources.manifestURLs(in: bundle))
     }
 
     /// WA-4 — the curated manifests as a `FlowRegistry`, the input `FlowValidator.checkFlow`
@@ -940,7 +940,7 @@ nonisolated extension CuratedManifest {
     /// carries the `constrained_decoding` capability `FlowManifest.capabilityBool` reads, and
     /// that read is a `FlowLint` (`lintRemoteDeciderUnconstrained`), never a `FlowIssue` —
     /// outside anything `checkFlow` returns.
-    static func installedFlowRegistry(bundle: Bundle = .main) -> DirectoryFlowRegistry {
+    static func installedFlowRegistry(bundle: Bundle = RuntimeResources.bundle) -> DirectoryFlowRegistry {
         let manifests = installedManifests(bundle: bundle).map { m in
             FlowManifest(id: m.id, display: m.display, kind: m.kind ?? "", engine: m.engine ?? "",
                         tasks: m.tasks ?? [], capabilities: [:])

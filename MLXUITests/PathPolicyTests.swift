@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// `PathPolicy` — the allowlist/denylist gate every filesystem-touching agent tool
 /// passes through. The tools themselves ship only in the direct-download edition

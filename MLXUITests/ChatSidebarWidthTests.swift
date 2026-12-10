@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct ChatSidebarWidthTests {
     @Test(arguments: [

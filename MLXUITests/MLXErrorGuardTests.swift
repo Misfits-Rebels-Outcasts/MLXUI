@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MLX-ERR-1 (journal `2026-466`, backlog BG-8) — an MLX error must never kill the app.
 ///

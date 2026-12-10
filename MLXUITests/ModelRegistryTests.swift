@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Tests for the model registry / AIUI template path (`plan-whisper-aiui.md`).
 /// W1 covers `ClaimScore` ordering; W3 adds Whisper size mapping + registry resolution.

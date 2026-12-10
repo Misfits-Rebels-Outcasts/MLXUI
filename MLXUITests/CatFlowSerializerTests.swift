@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R6-1: `CatSerializer` — a faithful port of `core/fmt.py::render`. The 8
 /// `goldens/fmt/*.fmt.cat` fixtures reproduce byte-for-byte from `parse → serialize`; the

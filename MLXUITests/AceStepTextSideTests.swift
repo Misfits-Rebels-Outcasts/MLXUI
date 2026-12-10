@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3d: the ACE-Step text side. Formatting and the projector need nothing; the tokenizer golden needs only the real
 /// `Qwen3-Embedding-0.6B/tokenizer.json` (run-if-present, light); the encoder's loading path is proved on a tiny synthetic

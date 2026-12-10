@@ -92,7 +92,7 @@ nonisolated enum BundledWorkspaces {
     /// is left absent so a removed bundled workspace does not resurrect on the next reload
     /// (CFM-R17-FIX-1).
     static func prepareAll(into workspace: FlowWorkspace, removed: Set<String> = [],
-                           bundle: Bundle = .main) {
+                           bundle: Bundle = RuntimeResources.bundle) {
         for meta in all where !removed.contains(meta.id) {
             try? prepare(meta, workspace: workspace, bundle: bundle)
         }
@@ -101,14 +101,14 @@ nonisolated enum BundledWorkspaces {
     /// Copy `meta`'s flow files into `workspaces/<id>/` if they aren't already there.
     /// **Idempotent** — a file the user has since edited is left alone (only missing files
     /// are written), matching `FlowWorkspace.prepare`.
-    static func prepare(_ meta: Meta, workspace: FlowWorkspace, bundle: Bundle = .main) throws {
+    static func prepare(_ meta: Meta, workspace: FlowWorkspace, bundle: Bundle = RuntimeResources.bundle) throws {
         let fm = FileManager.default
         let dir = workspace.directory(for: meta.id)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         for file in meta.files {
             let dest = dir.appendingPathComponent(file.destination)
             if fm.fileExists(atPath: dest.path) { continue }
-            guard let src = bundle.url(forResource: file.resource, withExtension: file.ext) else {
+            guard let src = RuntimeResources.url(forResource: file.resource, withExtension: file.ext, bundle: bundle) else {
                 throw BundledWorkspaceError.missingResource("\(file.resource).\(file.ext)")
             }
             try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)

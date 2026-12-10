@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-FIX-7 (owner, Boo, 2026-11-23): when `Make PDF`'s result is served from the flow's saved results, the file on disk is the cache's
 /// `<row>.<i>.file.<hash>.bin` copy; the `Stage Print` outbox entry must still be labelled with the row's real name. The entry's id is

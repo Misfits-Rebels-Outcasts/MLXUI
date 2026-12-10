@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// R63 — a loaded model's weights are booked at their real size (safetensors on disk × the measured load factor),
 /// by one function that every LLM load goes through.

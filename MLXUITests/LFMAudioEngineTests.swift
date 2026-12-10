@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-3a: the LFM2.5-Audio engine's logic with a mock backend (no weights), the stages, the SDK claim and the rate proofs.
 /// The real-weights tests are in `LFMAudioRealLoadTests.swift`.

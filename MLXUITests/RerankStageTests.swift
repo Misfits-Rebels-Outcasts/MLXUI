@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-3-3 (`RSI/DelegateMoCBacklog.md`) — `RerankStage`'s orchestration, ported from the
 /// shape `catflow-mlx/tests/test_engines_rerank.py` uses: stub the scorer, assert the

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-FIX-1 — the not-runnable surface, now driven by the **live** gates
 /// (`FlowRunnability.refusalReason` = `FlowRunner.canRun` + the model preflight), never a
@@ -11,7 +11,7 @@ struct CatFlowNotRunnableTests {
     /// The real catalog (the app's `browser.json`) and installed set, so the preflight
     /// verdicts are the app's.
     private func catalog() throws -> [ModelEntry] {
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let browser = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
         return browser.domains.flatMap { $0.allModels }
     }

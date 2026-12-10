@@ -1,7 +1,7 @@
 import Foundation
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Multiple chat conversations: the persisted model, the disk store, the title derivation,
 /// and the transcript → `Chat.Message` history mapping that rehydrates `ChatSession`.

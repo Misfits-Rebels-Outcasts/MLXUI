@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import Observation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Stands in for the load and the forward pass inside the gate. A call whose transcript has a `hold` stays in flight
 /// until the test opens it (deaf to cancellation, as `generate` is); any other suspends briefly. Counts how many are in

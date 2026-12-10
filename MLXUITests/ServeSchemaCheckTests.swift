@@ -3,7 +3,7 @@ import MLXGuidedGeneration
 import MLXLMCommon
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-1-2 — ServeSchemaCheck and the structured-output 400s. Pure: no model, no server, no dialect parsing.
 

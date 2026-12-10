@@ -1,11 +1,9 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
-/// Covers CFM-R5-6: the `code`/`improvise` door refuses to run under `APPSTORE_BUILD`.
-/// The MLXUI test host builds against `Config/AppStore.xcconfig` (which defines
-/// `APPSTORE_BUILD`), so `CapabilityGate.isAppStoreBuild` is true here — the tests assert
-/// the gate is live and `FlowRunner.canRun` surfaces its refusal verbatim.
+/// The App Store test host starts without Direct capabilities. These tests verify its
+/// `code` and `improvise` refusals, including the wording returned by `FlowRunner.canRun`.
 struct CatFlowCapabilityGateTests {
 
     // MARK: - The message, byte-for-byte
@@ -26,7 +24,7 @@ struct CatFlowCapabilityGateTests {
 
     @Test func testHostIsAppStoreBuild() {
         #expect(CapabilityGate.isAppStoreBuild,
-                "the MLXUI test host builds with Config/AppStore.xcconfig, so APPSTORE_BUILD must be defined")
+                "The App Store test host must start without Direct capabilities.")
     }
 
     // MARK: - canRun refuses a flagged flow under the store build

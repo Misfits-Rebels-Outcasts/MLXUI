@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 extension SplitMix64: RandomNumberGenerator {}
 

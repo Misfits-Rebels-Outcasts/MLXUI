@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// DA-11 (`RSI/DelegateDeciderBacklog.md`) — thinking suppression for the flow-row LLM
 /// primitives, ported from `catflow-mlx` `engines/llm.py:324-354` (`_render_chat_prompt`'s

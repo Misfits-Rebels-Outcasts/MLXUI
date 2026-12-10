@@ -158,32 +158,32 @@ final class FilePreviewScope {
             self.didStart = false
             return
         }
-        #if DIRECT_BUILD
-        self.url = file
-        self.didStart = false
-        #else
-        guard let grant = FolderGrants.grant(covering: file.path, in: FolderGrants.load()),
-              !grant.bookmark.isEmpty
-        else { return nil }
-        var isStale = false
-        guard let scoped = try? URL(
-            resolvingBookmarkData: grant.bookmark,
-            options: .withSecurityScope,
-            relativeTo: nil,
-            bookmarkDataIsStale: &isStale)
-        else { return nil }
-        let started = scoped.startAccessingSecurityScopedResource()
-        self.url = scoped
-        self.didStart = started
-        #endif
+        if !CapabilityGate.isAppStoreBuild {
+            self.url = file
+            self.didStart = false
+        } else {
+            guard let grant = FolderGrants.grant(covering: file.path, in: FolderGrants.load()),
+                  !grant.bookmark.isEmpty
+            else { return nil }
+            var isStale = false
+            guard let scoped = try? URL(
+                resolvingBookmarkData: grant.bookmark,
+                options: .withSecurityScope,
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale)
+            else { return nil }
+            let started = scoped.startAccessingSecurityScopedResource()
+            self.url = scoped
+            self.didStart = started
+        }
     }
 
     /// The URL to hand to Quick Look or `NSWorkspace` — the resolved one, so the scope applies.
     var scopedURL: URL { url }
 
     deinit {
-        #if !DIRECT_BUILD
-        if didStart { url.stopAccessingSecurityScopedResource() }
-        #endif
+        if CapabilityGate.isAppStoreBuild {
+            if didStart { url.stopAccessingSecurityScopedResource() }
+        }
     }
 }

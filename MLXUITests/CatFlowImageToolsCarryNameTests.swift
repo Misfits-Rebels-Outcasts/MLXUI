@@ -3,7 +3,7 @@ import Foundation
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-9b (SH-Q18, SPEC-Q270): the image tools hand their output on carrying the source photo's name, so `Save Images`' `{name}` is
 /// "rot", not the tool's scratch `img-<uuid>`, after Resize, Watermark and the rest. Temporary folders and `FlowCacheStore(root:)` only.

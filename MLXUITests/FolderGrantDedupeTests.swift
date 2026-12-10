@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-FIX-3 — one button per real folder. Temp dirs, a symlink, an injected defaults suite.
 @MainActor

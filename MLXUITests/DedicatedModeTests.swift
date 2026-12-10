@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // SC-6 / SC-7 (gates F, G, H — implementer's call, pending owner confirmation): the runtime-adjustable budget,
 // Dedicated server mode's transitions and persistence, and the one admission check every model load asks.

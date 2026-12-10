@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP5-3g off-main gate (owner ruling 2026-10-26). `PipelineStage.run` became `nonisolated` (49a891c), so a flow step, which used to
 /// hop to the main actor to start, now runs where `FlowRunner`'s task runs: the pool. Qwen3-ASR, Sortformer and Parakeet were only

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S3-3 / S3-3b — `POST /v1/responses`, non-streaming and streaming (no store yet).
 

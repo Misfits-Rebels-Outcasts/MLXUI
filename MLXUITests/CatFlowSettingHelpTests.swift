@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import AppKit
 import SwiftUI
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SH-1 (`RSI/DelegateSettingHelpContracts.md`) — setting help: every key *Add a setting…* offers has help or is on a
 /// list that only shrinks; every citation holds against the source; every sample passes `FlowValidator` (owner ruling

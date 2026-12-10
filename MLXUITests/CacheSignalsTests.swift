@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CACHE-SIGNALS-1 — `CachingExecutor` used to forward none of `lastTag`/`lastTimeoutFlag`/
 /// `lastProviderDeciderFlag`/`lastStaged`/`lastDeciderDetail` from its wrapped executor:

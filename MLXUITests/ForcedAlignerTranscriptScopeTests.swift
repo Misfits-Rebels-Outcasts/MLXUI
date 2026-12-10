@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-R16 — the transcript is run input: no `StageConfig` carries it, and no stage but the aligner's sees it.
 ///

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT2-5: the sheet's "Open in Chat" hand-over. Helpers are prefixed `MT25`. Serialized: the gate override is global.
 @MainActor

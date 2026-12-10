@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-2b — every model load is on the budget and holds a lease while in use: Run windows (the registry sheet and the
 /// OCR / Whisper rebuilds), the VLM weights, Laya and CLM — and the DEBUG-only launch override that makes a

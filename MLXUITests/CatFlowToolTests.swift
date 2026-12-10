@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-4: the four instant tools as `AssetStage`s, round-tripping through a temp
 /// workspace, with the CFM-R1-4 path boundary re-asserted at this layer. See

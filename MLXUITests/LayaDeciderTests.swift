@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// LY-7 (`RSI/DelegateLayaBacklog.md`, Phase LY-B) — `RealExecutor.runDecisionDecider`
 /// (renamed from `runLayaDecider` by CL-6, `RSI/DelegateCLMBacklog.md` §CL-0 gate C, once CLM

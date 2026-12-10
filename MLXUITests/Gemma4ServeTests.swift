@@ -2,7 +2,7 @@ import Foundation
 import Jinja
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP1-S (`RSI/DelegateModelPackBacklog.md`) — "Gemma 4 E4B" on the Local Server. Every decision here is
 /// **implementer's call, pending owner confirmation**; the evidence is in `RSI/journal/2026-543-mp1-s-gemma4-serve.md`.

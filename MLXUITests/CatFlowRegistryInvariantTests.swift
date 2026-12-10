@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// WA-4 — `mlxflow check` loads the curated registry unconditionally
 /// (`catflow-mlx/src/catflow/cli/check.py:62`); the Swift app didn't (`AppState.swift`,

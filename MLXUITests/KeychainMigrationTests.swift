@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Security
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KC-3 — data-protection keychain + lazy migration from the legacy login keychain.
 /// Legacy items are planted with raw `SecItem*` calls under a UUID account and a throwaway

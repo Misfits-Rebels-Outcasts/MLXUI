@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-T-mem: where the process footprint sits above MLX's own counters while ACE-Step loads. OPT-IN, real weights, run by the lead (never in the normal suite: it needs
 /// `MLXUI_TEST_ACESTEP_DIR`, which is unset there, so it skips). It runs the engine three times on a 10 s instrumental song: `clearCache-only` (the MC5-T run-1 behaviour), `sync-at-boundaries` (MC5-T-mem) and `relief-and-sync` (MC5-T-mem2: plus `malloc_zone_pressure_relief` after each load and release), and prints one `LOADPROFILE` line per engine event and one per mode:

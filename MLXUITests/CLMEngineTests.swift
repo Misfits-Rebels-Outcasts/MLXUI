@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CL-4b golden test — `CLMEngine.answer` against `Fixtures/CLM/answers.json` (provenance in
 /// `Fixtures/CLM/PROVENANCE.md`): 24 real questions from the owner's MLXCLM parity corpus,

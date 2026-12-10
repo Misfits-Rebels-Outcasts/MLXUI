@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the pure disk-space pre-flight logic gating model installs (backlog T1).
 struct DiskSpaceTests {

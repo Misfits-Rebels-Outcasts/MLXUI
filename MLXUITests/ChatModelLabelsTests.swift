@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT3-FIX-1 — the header subtitle and the per-answer model badge.
 @MainActor

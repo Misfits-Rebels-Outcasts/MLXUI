@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S3.1c — a model's most recent system-boundary snapshot is protected from displacement by other snapshots.
 

@@ -4,7 +4,7 @@ import Foundation
 import MLX
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct InklingTests {
     @Test func parsesFramedAnswerAndToolWithoutLeakingReasoning() throws {
@@ -34,7 +34,7 @@ struct InklingTests {
     }
 
     @MainActor @Test func exactCatalogCardsShareOnePinnedInstallAndKeepWorkflowDefaults() throws {
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let catalog = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
             .domains.flatMap(\.allModels)
         let withoutInkling = catalog.filter { $0.hfModelId != InklingEngine.repository }

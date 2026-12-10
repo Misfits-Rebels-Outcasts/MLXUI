@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R1-1: registering `ChatModule` so LLM models answer to the registry.
 /// The chat sheet keeps working exactly as before — this only makes the *registry*

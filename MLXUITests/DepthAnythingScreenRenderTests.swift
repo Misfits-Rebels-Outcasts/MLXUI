@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import AppKit
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-6 — the PR's UI evidence: captures of the app's own views (`ImageRenderer`, the `SAMAudioScreenRenderTests`
 /// method) at a fixed size in the light theme. Set `DP4D_SHOTS=<dir>` to write the PNGs the PR carries.

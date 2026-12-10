@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SD-CAT1 — verifies the `stabilityai/sdxl-turbo` catalog entry (fp16 imagegen model)
 /// decodes and resolves to the `.image` run path with **no** `ModelSupport` gap. The

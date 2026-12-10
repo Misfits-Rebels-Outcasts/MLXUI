@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FIP-2 — `FlowInputAdvisory` renders `FlowInputFile` (FIP-1) as the same
 /// `FlowPreflight.RowAdvisory` shape the UI already treats as a non-blocking banner. Owner

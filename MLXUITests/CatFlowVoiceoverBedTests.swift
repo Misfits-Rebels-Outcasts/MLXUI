@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R4-3: `8-VoiceoverBed` (was `65-VoiceoverBed`; BG-3 renamed it and moved it
 /// to the Basic Gallery) — `Generate Sound` (MusicGen) → `Save Audio`. The

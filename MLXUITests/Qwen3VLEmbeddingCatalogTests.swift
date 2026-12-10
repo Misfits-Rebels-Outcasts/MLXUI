@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-1: the Qwen3-VL Embedding 2B catalog entry. Facts are from the pinned mlx-community repo
 /// (`mlx-community/Qwen3-VL-Embedding-2B-4bit` @ c713a965, fetched 2026-11-07) and the issue's

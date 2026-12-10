@@ -10,8 +10,8 @@ nonisolated enum TripoSplatSample {
     /// What the sample shows, for the file name line ("Sample: <subject>").
     static let subject = "potted succulent"
     static let recordCount = 65_536
-    static var imageURL: URL? { Bundle.main.url(forResource: imageResource, withExtension: "png") }
-    static var splatURL: URL? { Bundle.main.url(forResource: splatResource, withExtension: "splat") }
+    static var imageURL: URL? { RuntimeResources.url(forResource: imageResource, withExtension: "png") }
+    static var splatURL: URL? { RuntimeResources.url(forResource: splatResource, withExtension: "splat") }
 }
 
 nonisolated enum TripoSplatRunError: LocalizedError {

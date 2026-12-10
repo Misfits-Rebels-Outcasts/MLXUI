@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-4 — `FolderListing`: one level of a folder for the inspector's disclosure tree, plus the
 /// grant-aware wrapper the view calls. No model, no runner: a temp directory and the injected seam

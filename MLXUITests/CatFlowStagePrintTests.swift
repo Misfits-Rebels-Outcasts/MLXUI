@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import CryptoKit
 import UniformTypeIdentifiers
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-11 (SPEC-Q258, owner rulings R8 and R10): `Stage Print`. Staging, the idempotent id, the PDF-by-magic-bytes rule, the image types,
 /// the E722 refusals, the approval path through an injected fake print panel (no test opens a real one), and the entitlement.

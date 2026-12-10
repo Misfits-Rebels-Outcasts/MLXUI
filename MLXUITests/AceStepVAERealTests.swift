@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3h: the VAE decoder from the REAL weights (3c `loadVAEDecoder`, f16 compute, chunk 256 / overlap 64) against the oracle's `stage_c.safetensors`.
 /// Owner-run, skipped by default. Case `2s`: `vae.latents_2s_in` [1,64,50] -> `vae.audio_2s_out` [1,2,96000]. Case `full`: `vae.latents_in`

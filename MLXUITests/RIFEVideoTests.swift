@@ -4,7 +4,7 @@ import CoreVideo
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RIFE-3c: the video pipeline. The planner/limit tests need nothing; the end-to-end tests need the weights (see `RIFERealLoad`).
 enum RIFETestVideo {

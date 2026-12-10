@@ -3,7 +3,7 @@ import Foundation
 import Testing
 import MLX
 import MLXAudioSTS
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-9 (E) — the window-length comparison table, real weights. Skipped unless the R5 opt-in is set
 /// (`TEST_RUNNER_MLXUI_TEST_SAMAUDIO=1`, see `SAMAudioRealLoad.optedIn`) **and** `TEST_RUNNER_MLXUI_TEST_SAMAUDIO_TABLE=1`

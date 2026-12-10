@@ -1,6 +1,6 @@
 import Foundation
+import MLXUIKit
 
-#if DIRECT_BUILD
 /// CFM-R10-Direct — the Direct-build doors, fenced by `sandbox-exec` (ported from
 /// `catflow-mlx/src/catflow/engines/agent.py`). `Improvise` rows and `transforms:` scripts run
 /// a shell command confined to a workdir by the Seatbelt profile below — the actual OS-level
@@ -341,4 +341,3 @@ nonisolated enum FencedRunner {
         }
     }
 }
-#endif

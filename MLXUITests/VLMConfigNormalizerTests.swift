@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// `VLMConfigNormalizer` fills the Qwen2.5-VL special-token ids that olmOCR-2's verbose
 /// `config.json` omits (only `vision_token_id` survives its serialization), so the stock

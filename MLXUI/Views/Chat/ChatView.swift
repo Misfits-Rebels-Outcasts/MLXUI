@@ -13,6 +13,7 @@ struct ChatView: View {
     let initialModel: ModelEntry
     /// The sheet's "Done". `nil` on a surface that has nothing to dismiss.
     var onDone: (() -> Void)?
+    var hostInstructions: String? = nil
 
     @Environment(AppState.self) private var appState
     /// The composer's draft lives in the controller (so it can outlive this view), one per surface.
@@ -919,9 +920,9 @@ struct ChatView: View {
                         && pendingFiles.isEmpty)
                 }
             }
-            #if DIRECT_BUILD
-            shellReachNote
-            #endif
+            if !CapabilityGate.isAppStoreBuild {
+                shellReachNote
+            }
         }
         .padding(12)
         .onGeometryChange(for: Double.self, of: { Double($0.size.width) }) { composerWidth = $0 }
@@ -1034,32 +1035,32 @@ struct ChatView: View {
                 pickFiles()
             }
             Button("Add folder…") {
-                #if DIRECT_BUILD
-                FolderAccessPanel.presentAndAttach(using: runner)
-                #else
-                FolderAccessPanel.presentAndGrant(using: runner)
-                #endif
+                if !CapabilityGate.isAppStoreBuild {
+                    FolderAccessPanel.presentAndAttach(using: runner)
+                } else {
+                    FolderAccessPanel.presentAndGrant(using: runner)
+                }
             }
             Divider()
-            #if DIRECT_BUILD
-            let candidates = Self.recentFolderCandidates(attached: runner.activeAttachedFolders)
-            if candidates.isEmpty {
-                Text("No recently used folders")
+            if !CapabilityGate.isAppStoreBuild {
+                let candidates = Self.recentFolderCandidates(attached: runner.activeAttachedFolders)
+                if candidates.isEmpty {
+                    Text("No recently used folders")
+                } else {
+                    ForEach(candidates, id: \.self) { path in
+                        Toggle(isOn: attachBinding(path)) { Text(Self.folderLabel(path, among: candidates)) }
+                    }
+                }
             } else {
-                ForEach(candidates, id: \.self) { path in
-                    Toggle(isOn: attachBinding(path)) { Text(Self.folderLabel(path, among: candidates)) }
+                let candidates = Self.grantCandidates(attached: runner.activeAttachedFolders)
+                if candidates.isEmpty {
+                    Text("No folders granted yet")
+                } else {
+                    ForEach(candidates, id: \.self) { path in
+                        Toggle(isOn: attachBinding(path)) { Text(Self.folderLabel(path, among: candidates)) }
+                    }
                 }
             }
-            #else
-            let candidates = Self.grantCandidates(attached: runner.activeAttachedFolders)
-            if candidates.isEmpty {
-                Text("No folders granted yet")
-            } else {
-                ForEach(candidates, id: \.self) { path in
-                    Toggle(isOn: attachBinding(path)) { Text(Self.folderLabel(path, among: candidates)) }
-                }
-            }
-            #endif
         } label: {
             Image(systemName: "plus")
         }
@@ -1073,11 +1074,9 @@ struct ChatView: View {
 
     /// What this chat could use right now, in the order the "+" menu lists it.
     private var folderCandidates: [String] {
-        #if DIRECT_BUILD
-        Self.recentFolderCandidates(attached: runner.activeAttachedFolders)
-        #else
-        Self.grantCandidates(attached: runner.activeAttachedFolders)
-        #endif
+        return CapabilityGate.isAppStoreBuild
+            ? Self.grantCandidates(attached: runner.activeAttachedFolders)
+            : Self.recentFolderCandidates(attached: runner.activeAttachedFolders)
     }
 
     /// The composer's hint, above the message box. Disappears the moment a folder is attached,
@@ -1145,11 +1144,11 @@ struct ChatView: View {
 
     private var addFolderButton: some View {
         Button {
-            #if DIRECT_BUILD
-            FolderAccessPanel.presentAndAttach(using: runner)
-            #else
-            FolderAccessPanel.presentAndGrant(using: runner, attachAfterGrant: true)
-            #endif
+            if !CapabilityGate.isAppStoreBuild {
+                FolderAccessPanel.presentAndAttach(using: runner)
+            } else {
+                FolderAccessPanel.presentAndGrant(using: runner, attachAfterGrant: true)
+            }
         } label: {
             HStack(spacing: 3) {
                 Image(systemName: "plus")
@@ -1256,7 +1255,6 @@ struct ChatView: View {
         .disabled(runner.isRunning)
     }
 
-    #if DIRECT_BUILD
     /// G4 — Direct's shell can reach anywhere, so the scope is guidance. Say so plainly rather than
     /// letting the chips imply a boundary that isn't there.
     @ViewBuilder
@@ -1267,24 +1265,20 @@ struct ChatView: View {
                 .foregroundStyle(.secondary)
         }
     }
-    #endif
 
     /// The "+" list: every granted folder (App Store), attached ones first.
-    #if !DIRECT_BUILD
     static func grantCandidates(
         attached: [String], granted: [String] = FolderGrants.grantedPaths()
     ) -> [String] {
         let rest = granted.filter { !FolderGrants.contains(attached, $0) }
         return uniquelySpelled(attached.filter { FolderGrants.contains(granted, $0) } + rest)
     }
-    #else
     /// The "+" list in Direct (C9): the recent-folders MRU, attached ones first.
     static func recentFolderCandidates(attached: [String]) -> [String] {
         let recent = ModelRunner.recentFolders()
         let rest = recent.filter { !FolderGrants.contains(attached, $0) }
         return uniquelySpelled(attached + rest)
     }
-    #endif
 
     /// `paths` with every later spelling of an already-listed folder dropped (CW-FIX-3).
     static func uniquelySpelled(_ paths: [String]) -> [String] {
@@ -1323,7 +1317,8 @@ struct ChatView: View {
             // PA-2: only the bench sheet passes the Generation section's settings; the Chat page stays on today's defaults.
             let generation = ChatController.effectiveGeneration(
                 for: surface, modelID: model.id, directory: ModelStore.shared.directory(forModelID: model.id))
-            let accepted = await controller.send(text, attachments: files, from: surface, generation: generation)
+            let accepted = await controller.send(text, attachments: files, from: surface, generation: generation,
+                                                 hostInstructions: hostInstructions)
             if let draft = Self.restoredDraft(accepted: accepted, typed: typed, files: files,
                                               currentPrompt: prompt, currentFiles: pendingFiles) {
                 prompt = draft.prompt

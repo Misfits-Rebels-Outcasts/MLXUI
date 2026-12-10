@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3c, rule 13b: the Klein text encoder on the REAL installed weights, opt-in. Gated on `text_encoder/model-00001-of-00002.safetensors` being present:
 // TEST_RUNNER_MLXUI_TEST_KLEIN_DIR (folder with text_encoder/ and tokenizer/), else the Direct store's mlx-community--FLUX.2-klein-4B-bf16.

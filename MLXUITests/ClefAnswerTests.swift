@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// `ClefAnswer` — the port of `clef_mlx.py::systemone_answer` (`:520–539`). The three things that
 /// differ from CLM 8B are the whole point (readme T8, port map §4), so each has a test here:

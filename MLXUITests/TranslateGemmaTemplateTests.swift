@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Jinja
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-3 — the language table and the chat template, against the pinned files in `Fixtures/TranslateGemma/`.
 ///

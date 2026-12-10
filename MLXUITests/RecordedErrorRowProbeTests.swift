@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW2-3-8 — "a recorded MLX error becomes a row error, never a read", probed per engine against the real weights
 // (owner ruling 2026-10-23, journal 2026-560).

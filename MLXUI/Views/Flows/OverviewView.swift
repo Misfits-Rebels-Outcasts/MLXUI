@@ -169,7 +169,7 @@ struct OverviewView: View {
     /// A bundled diagram (mlx-workflow.png / dag.png), centered within the column.
     private func overviewImage(_ name: String) -> some View {
         Group {
-            if let url = Bundle.main.url(forResource: name, withExtension: "png"),
+            if let url = RuntimeResources.url(forResource: name, withExtension: "png"),
                let image = NSImage(contentsOf: url) {
                 Image(nsImage: image)
                     .resizable()

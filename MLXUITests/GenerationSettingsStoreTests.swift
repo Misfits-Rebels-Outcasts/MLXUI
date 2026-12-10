@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // PA-2 — persistence, resolution order and field parsing for the Generation section.
 

@@ -44,6 +44,7 @@ enum ChatNoModelDownload: Equatable {
 }
 
 struct ChatPageView: View {
+    var hostInstructions: String? = nil
     @Environment(AppState.self) private var appState
     /// CD-4: what the tools would be, shown read-only before a chat model exists (the same table as the CD-2 grid).
     @State private var capabilityStatuses: [String: ModelToolStatus] = [:]
@@ -51,7 +52,8 @@ struct ChatPageView: View {
     var body: some View {
         Group {
             if let model = appState.chat.model(for: .page) {
-                ChatView(surface: .page, initialModel: model, onDone: nil)
+                ChatView(surface: .page, initialModel: model, onDone: nil,
+                         hostInstructions: hostInstructions)
             } else {
                 emptyState
             }

@@ -1,13 +1,13 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// DSB-1 — the bundled `browser.json` lays every domain out in exactly one Browse section,
 /// and the decision models have a section of their own ("Deciders"), not Infrastructure.
 struct BrowseSectionsTests {
 
     private func browser() throws -> BrowserData {
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         return try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
     }
 

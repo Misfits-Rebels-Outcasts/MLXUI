@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import MLX
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-2a step 5 — the real-model repeat of SC-0's pool and `EngineCache` cases, plus the F15 case (a server request's
 /// working set versus a model a flow row is still generating with). **Gated on env**, one case per process so MLX

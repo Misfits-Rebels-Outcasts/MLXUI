@@ -2,7 +2,7 @@ import AppKit
 import ImageIO
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 @Suite(.enabled(if: ModelSmoke.enabled(Qwen35VisionTests.hfID)))
 @MainActor

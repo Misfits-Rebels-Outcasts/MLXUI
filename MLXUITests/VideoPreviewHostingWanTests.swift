@@ -1,7 +1,7 @@
 import Testing
 import AppKit
 import SwiftUI
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// See `VideoPreviewHostingTests`: the Wan result screen, with a finished video, in a real window.
 @MainActor

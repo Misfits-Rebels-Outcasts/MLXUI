@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT5-1: a chat's model-tool trace → a `.cat`. The three goldens under `Fixtures/ModelTools/` are asserted byte-for-byte
 /// (`CatSerializer`'s output is the truth), and every saved document must re-parse (model compared per row, F-5) and pass

@@ -2,7 +2,7 @@ import Foundation
 import MLXLMCommon
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// `HFTokenizerLoader`'s fallback for a `tokenizer_class` the pinned swift-transformers doesn't
 /// register (journal `2026-496`): Clef Flash declares `Qwen3_5Tokenizer`, and without this the app

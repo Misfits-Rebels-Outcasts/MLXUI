@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // TEMPLATE — the shape of a per-model AM-T suite, shown for an LLM chat model. Copy to
 // MLXUITests/Smoke/Gemma3_1BSmokeTests.swift, rename, set hfID / display / rows, and keep only the parts that apply.

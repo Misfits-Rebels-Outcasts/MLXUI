@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT5-2: when "Save as workflow" is on, what the hand-off makes on disk, and that the editor opens on a flow it will let
 /// the user save (the editor's own validator, against the installed registry).

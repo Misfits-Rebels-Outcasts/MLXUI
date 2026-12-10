@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-5 — `Save Image` / `Save Images` / `Save Video`: file-backed results land in the
 /// flow folder at the resolved path, atomically, with the Python's status sentences.
@@ -145,7 +145,7 @@ struct CatFlowSaveToolsTests {
     }
 
     private func makeCatalog() throws -> [ModelEntry] {
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let browser = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
         return browser.domains.flatMap { $0.allModels }
     }

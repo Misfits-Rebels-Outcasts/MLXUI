@@ -104,6 +104,7 @@ final class ModelRunner {
     /// set is the build default with the user's persisted toggles applied (AG6b-2) — mutate it
     /// through `setToolEnabled(_:for:)` so the choice sticks across launches.
     let availableTools: [any AgentTool] = ModelRunner.defaultTools()
+    var hostTools: [HostToolAdapter] = []
     private(set) var enabledToolNames: Set<String> = AgentToolSettings.load()
         .enabledToolNames(defaults: ModelRunner.defaultEnabledToolNames())
 
@@ -254,11 +255,7 @@ final class ModelRunner {
         // See Design/dual-distribution.md.
         // The sandboxed edition gets the same file-tool names scoped to
         // user-granted folders instead (AG5 — security-scoped bookmarks).
-        #if DIRECT_BUILD
-        tools.append(contentsOf: DirectTools.all())
-        #else
-        tools.append(contentsOf: ScopedFileTools.all())
-        #endif
+        tools.append(contentsOf: DirectCapabilities.current?.tools() ?? ScopedFileTools.all())
         return tools
     }
 
@@ -268,11 +265,7 @@ final class ModelRunner {
     /// first launch. Per-call approval still gates them once enabled.
     static func defaultEnabledToolNames() -> Set<String> {
         var names = Set(defaultTools().map(\.name))
-        #if DIRECT_BUILD
-        names.subtract(DirectTools.disabledByDefault)
-        #else
-        names.subtract(ScopedFileTools.disabledByDefault)
-        #endif
+        names.subtract(DirectCapabilities.current?.disabledByDefault ?? ScopedFileTools.disabledByDefault)
         return names
     }
 
@@ -478,15 +471,15 @@ final class ModelRunner {
         let path = url.path
         guard let index = conversations.firstIndex(where: { $0.id == activeConversationID })
         else { return }
-        #if !DIRECT_BUILD
-        if FolderGrants.grant(covering: path, in: FolderGrants.load()) == nil {
-            grantFolderAccess(to: url)
-            // B5: if the grant did not take (the panel's bookmark could not be created, say),
-            // attaching would put a chip on a folder every tool then filters out. Refuse instead;
-            // `grantFolderAccess` has already set `errorMessage`.
-            guard FolderGrants.grant(covering: path, in: FolderGrants.load()) != nil else { return }
+        if CapabilityGate.isAppStoreBuild {
+            if FolderGrants.grant(covering: path, in: FolderGrants.load()) == nil {
+                grantFolderAccess(to: url)
+                // B5: if the grant did not take (the panel's bookmark could not be created, say),
+                // attaching would put a chip on a folder every tool then filters out. Refuse instead;
+                // `grantFolderAccess` has already set `errorMessage`.
+                guard FolderGrants.grant(covering: path, in: FolderGrants.load()) != nil else { return }
+            }
         }
-        #endif
         recordAttachment(path, at: index)
     }
 
@@ -500,9 +493,9 @@ final class ModelRunner {
             conversations[index].workingFolder = conversations[index].attachedFolders.first
         }
         persistConversation(at: index)
-        #if DIRECT_BUILD
-        Self.recordRecentFolder(path)
-        #endif
+        if !CapabilityGate.isAppStoreBuild {
+            Self.recordRecentFolder(path)
+        }
     }
 
     /// Attach a path that is already granted (the "+" menu's one-click list, or a test).
@@ -545,7 +538,6 @@ final class ModelRunner {
         ConversationStore.save(conversations[index], in: conversationDirectory)
     }
 
-    #if DIRECT_BUILD
     private static let recentFoldersKey = "chatRecentFolders"
 
     /// Direct has no grants, so "+" lists a most-recently-used set instead (C9, ≤ 8 paths).
@@ -558,7 +550,6 @@ final class ModelRunner {
         recent.insert(path, at: 0)
         defaults.set(Array(recent.prefix(8)), forKey: recentFoldersKey)
     }
-    #endif
 
     private func startNewConversation(modelID: String) {
         let conversation = Conversation(modelID: modelID)
@@ -589,9 +580,9 @@ final class ModelRunner {
     /// there is one, and the plain call when there is not.
     static func scopedCopier() -> (URL, URL, Int) throws -> URL {
         { source, directory, ordinal in
-            #if DIRECT_BUILD
-            return try AttachmentImporter.copy(source, into: directory, ordinal: ordinal)
-            #else
+            if !CapabilityGate.isAppStoreBuild {
+                return try AttachmentImporter.copy(source, into: directory, ordinal: ordinal)
+            }
             let grants = FolderGrants.load()
             guard FolderGrants.grant(covering: source.path, in: grants) != nil else {
                 return try AttachmentImporter.copy(source, into: directory, ordinal: ordinal)
@@ -607,7 +598,6 @@ final class ModelRunner {
                 throw CocoaError(.fileReadNoPermission)
             }
             return copied
-            #endif
         }
     }
 
@@ -635,15 +625,10 @@ final class ModelRunner {
     /// gets rather than a second guess at it.
     func currentEnvironmentBlock(for model: ModelEntry) -> String? {
         let conversation = conversations.first { $0.id == activeConversationID }
-        #if DIRECT_BUILD
-        let edition = FileScope.Edition.direct
-        let grants: [FolderGrant] = []
-        let homePath: String? = FileManager.default.homeDirectoryForCurrentUser.path
-        #else
-        let edition = FileScope.Edition.appStore
-        let grants = FolderGrants.load()
-        let homePath: String? = nil
-        #endif
+        let isAppStore = CapabilityGate.isAppStoreBuild
+        let edition: FileScope.Edition = isAppStore ? .appStore : .direct
+        let grants = isAppStore ? FolderGrants.load() : []
+        let homePath = isAppStore ? nil : FileManager.default.homeDirectoryForCurrentUser.path
         return environmentBlock(
             conversation: conversation, edition: edition, grants: grants,
             homePath: homePath, attachmentsNote: nil, modelDirectory: modelDirectory(for: model))
@@ -742,7 +727,8 @@ final class ModelRunner {
     /// can give the composer back what it cleared. Every other exit — sent, ignored, failed — is `true`.
     @discardableResult
     func send(_ prompt: String, attachments: [URL] = [], for model: ModelEntry,
-              generation generationSettings: ChatGenerationSettings = .none) async -> Bool {
+              generation generationSettings: ChatGenerationSettings = .none,
+              hostInstructions: String? = nil) async -> Bool {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         // M1: a file on its own is a turn — "what is in this file?" needs no typed text. The text
         // check that used to live here now runs *after* the import, against what actually arrived.
@@ -886,20 +872,16 @@ final class ModelRunner {
         let modelPrompt = ChatAttachment.prompt(text: trimmed, attachments: readyAttachments)
 
         // Snapshot the enabled tools for this turn (Sendable to hand to the nonisolated session).
-        var armedTools = availableTools.filter { enabledToolNames.contains($0.name) }
+        var armedTools: [any AgentTool] = hostInstructions == nil ? [] : hostTools.map { $0 as any AgentTool }
+        armedTools += availableTools.filter { enabledToolNames.contains($0.name) }
 
         // CW-2: the scope is the conversation's attached folders (G1), rebuilt on *every* turn so a
         // revoke or a detach takes effect on the next message.
         let conversation = conversations.first { $0.id == activeConversationID }
-        #if DIRECT_BUILD
-        let edition = FileScope.Edition.direct
-        let grants: [FolderGrant] = []
-        let homePath: String? = FileManager.default.homeDirectoryForCurrentUser.path
-        #else
-        let edition = FileScope.Edition.appStore
-        let grants = FolderGrants.load()
-        let homePath: String? = nil
-        #endif
+        let isAppStore = CapabilityGate.isAppStoreBuild
+        let edition: FileScope.Edition = isAppStore ? .appStore : .direct
+        let grants = isAppStore ? FolderGrants.load() : []
+        let homePath = isAppStore ? nil : FileManager.default.homeDirectoryForCurrentUser.path
         let fileScope = FileScope.forConversation(
             attached: conversation?.attachedFolders ?? [],
             workingFolder: conversation?.effectiveWorkingFolder,
@@ -935,10 +917,13 @@ final class ModelRunner {
         // 6 for Apple Intelligence, 10 for MLX.
         let attachmentsNote = ChatAttachment.environmentNote(for: readyAttachments)
         let assetNote = ChatAttachment.assetNote(for: readyAttachments, assets: turnAssets)
-        let instructions = environmentBlock(
+        let environment = environmentBlock(
             conversation: conversation, edition: edition, grants: grants,
             homePath: homePath, attachmentsNote: attachmentsNote, assetNote: assetNote,
             modelDirectory: modelDir)
+        let instructions = hostInstructions.flatMap { $0.isEmpty ? nil : $0 }.map { instructions in
+            [instructions, environment].compactMap { $0 }.joined(separator: "\n\n")
+        } ?? environment
         // IK-4: Inkling reads 2,048 tokens in all, so its tools are budgeted by tokens against what the conversation
         // already takes (instructions, history, this prompt, an image); the lowest-ranked tools go first. Every other
         // router has no budget.
@@ -1121,7 +1106,8 @@ final class ModelRunner {
 
     /// The gate decision for an approval-required tool, from its persisted policy.
     private func approvalDecision(for tool: any AgentTool) -> ApprovalDecision {
-        agentToolSettings.decision(for: tool.name)
+        if let host = tool as? HostToolAdapter { return host.requiresApproval ? .prompt : .autoApprove }
+        return agentToolSettings.decision(for: tool.name)
     }
 
     // MARK: - Tool enable / budget / audit (AG6b-2)

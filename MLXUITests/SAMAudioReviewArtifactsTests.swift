@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-R — writes the listening sets for the owner's `review.html`. Gated: the R5 opt-in, the weights (see
 /// `SAMAudioRealLoad.directory`) **and** `MLXUI_TEST_SAMAUDIO_REVIEW_OUT=<dir>`; it writes nothing into the repo. Needs a host that

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CL-4a golden test — `CLMSchema` against `Fixtures/CLM/schema.json` (provenance in
 /// `Fixtures/CLM/PROVENANCE.md`: the real, vendored `clm_mlx.schema.build_pairs`, run against

@@ -199,7 +199,7 @@ nonisolated enum PNGEncoder {
 }
 
 /// FlowKit-stage errors. Error voice: name the row, one plain sentence, imply the fix.
-nonisolated enum FlowError: Error, CustomStringConvertible, Equatable {
+package nonisolated enum FlowError: Error, CustomStringConvertible, Equatable {
     case badInputCardinality(row: String, expected: String, got: Int)
     case unsupportedKind(row: String, kind: Kind)
     case missingInlineValue(row: String, kind: Kind)
@@ -227,7 +227,7 @@ nonisolated enum FlowError: Error, CustomStringConvertible, Equatable {
     /// sentence ("file unreadable") — shown verbatim, with no further "Row N" prefixing.
     case missingInput(row: String, message: String)
 
-    var description: String {
+    package var description: String {
         switch self {
         case .badInputCardinality(let row, let expected, let got):
             return "\(row) needs \(expected), but got \(got) — check what feeds it."

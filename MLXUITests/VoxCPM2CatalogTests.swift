@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 @MainActor
 struct VoxCPM2CatalogTests {

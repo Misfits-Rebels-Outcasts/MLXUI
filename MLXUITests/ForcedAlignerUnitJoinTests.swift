@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-R3 — the join the Japanese parity comparison uses. Test-only: the engine and the app keep the library's split.
 ///

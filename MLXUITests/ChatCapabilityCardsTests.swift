@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CD-1 — `ChatCapabilityCards` is pure; these use small fixtures and the real `ModelToolSpec.modelTools`.
 @MainActor

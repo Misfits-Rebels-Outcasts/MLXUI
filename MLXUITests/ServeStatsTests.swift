@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-3 — the serving numbers (gate E): measured once in `ServePipeline` for every dialect, aggregated by the pure
 /// `ServeStats.summary`, and carrying no content (Serve rule 13).

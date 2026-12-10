@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase FIX, FIX-1 (`RSI/DelegateFixItBacklog.md`) — the one header-flag repair serving
 /// E103/E109/E118/E120/E604. Every one of those five messages ends "(fmt will do this for

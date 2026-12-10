@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import ImageIO
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the R5 pre-parsed-JSON retirement (CFM-FIX-5 / M11): the bundled gallery ships
 /// `.cat` text only (no `*.parse.json` in the app bundle), and `CatParser` reproduces every

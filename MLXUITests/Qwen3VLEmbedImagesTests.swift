@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-6 — the Images tab's run model, exercised with stub embedders (no weights, no MLX):
 /// ranking by cosine similarity, the 200-image cap, an unreadable image skipped with a note,

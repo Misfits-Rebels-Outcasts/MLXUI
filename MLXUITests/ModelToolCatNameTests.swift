@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT1-3: display names a saved `.cat` cannot write. The parser reads a lowercase-leading name or one with an
 /// extension-like dotted token as settings, so the row has no model (DA-8). Model Tools therefore builds its one-row

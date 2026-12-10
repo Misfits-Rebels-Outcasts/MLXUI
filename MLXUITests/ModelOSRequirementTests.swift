@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW2-3-7 — Kokoro is shown dimmed with "needs macOS 15" on macOS < 15 (owner ruling 2026-10-23, the WW6 "show it, don't
 // fail it" rule), because MLXAudioThread needs TaskExecutor (macOS 15+) and Kokoro's `generate` returns an array the

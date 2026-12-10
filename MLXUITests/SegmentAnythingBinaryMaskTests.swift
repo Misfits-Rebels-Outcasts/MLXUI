@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R15-1(b) — the flow boundary: the `Segment` stage must emit a **binary** mask
 /// (white = mask, black = background, nothing of the source photo survives — the

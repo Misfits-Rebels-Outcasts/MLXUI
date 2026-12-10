@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// The aligner's Run sheet view in a window's `.sheet(item:)`, over a `LeasingStage` as the app's `RunSheetHost` hands
 /// it, driven through its own buttons and keys. `RunSheetHost` itself, the module registry and the engine are not in it.

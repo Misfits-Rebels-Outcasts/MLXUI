@@ -4,7 +4,7 @@ import Testing
 import Foundation
 import MLX
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MG-ENG2 — shape tests for the bespoke EnCodec decoder port. A synthetic `[T, 4]` int32 code
 /// sequence decodes to a `[T × 640]` mono float32 waveform (32 kHz codec, hop 8·5·4·4 = 640).

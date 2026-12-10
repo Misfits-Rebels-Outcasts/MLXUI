@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R3-1: the `CacheKey` port of `core/cache.py::cache_key` (same ingredients,
 /// field order, `\x1f` join, canonical settings), the `FlowSeed` port of `core/seeds.py`

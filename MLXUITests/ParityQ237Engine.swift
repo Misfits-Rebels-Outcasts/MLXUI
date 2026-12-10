@@ -1,5 +1,5 @@
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-2-1 -- the engine seam of the SPEC-Q237 parity experiment. The harness (`ParityQ237Harness.swift`) never touches a
 // model; it talks to a `ParityEngine`. WW4-2-1 plugs in `ScriptedParityEngine` (below); WW4-2-2 plugs in real engines behind

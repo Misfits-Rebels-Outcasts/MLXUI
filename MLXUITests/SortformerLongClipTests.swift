@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP4-3b: the long-clip policy (offline up to 60 s, streaming to 3,583 s, a sentence past that), the speaker renumbering and
 /// the streaming chunking. Pure: no model. The model-backed halves are `SortformerSyntheticRunTests` (tiny model, streaming

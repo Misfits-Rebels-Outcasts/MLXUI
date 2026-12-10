@@ -37,23 +37,23 @@ struct ToolsSettingsView: View {
                 }
             }
 
-            #if !DIRECT_BUILD
-            Section("File access") {
-                // CW-2 copy: granting here or from the chat's "+" are the same act, and a chat
-                // only sees the folders added to it.
-                Text("Grant a folder here or with + in a chat. A chat can only use the folders added to it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                ForEach(runner.folderGrantPaths, id: \.self) { path in
-                    HStack {
-                        Text(path)
-                        Spacer()
-                        Button("Revoke") { runner.revokeFolderAccess(path: path) }
+            if CapabilityGate.isAppStoreBuild {
+                Section("File access") {
+                    // CW-2 copy: granting here or from the chat's "+" are the same act, and a chat
+                    // only sees the folders added to it.
+                    Text("Grant a folder here or with + in a chat. A chat can only use the folders added to it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    ForEach(runner.folderGrantPaths, id: \.self) { path in
+                        HStack {
+                            Text(path)
+                            Spacer()
+                            Button("Revoke") { runner.revokeFolderAccess(path: path) }
+                        }
                     }
+                    Button("Grant Folder Access…") { FolderAccessPanel.presentAndGrant(using: runner) }
                 }
-                Button("Grant Folder Access…") { FolderAccessPanel.presentAndGrant(using: runner) }
             }
-            #endif
 
             Section("Limits") {
                 Text("How many tools a model may call while answering once. Lower is safer and faster; higher lets it finish longer jobs without stopping.")

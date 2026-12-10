@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R1-2: the ported `Kind`/`Shape`/`Item`/`Asset` type system from
 /// `catflow-mlx/src/catflow/core/{kinds,shapes,assets}.py`. The `singleCompatible` /

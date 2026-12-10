@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers M3 `LLMStage`: pure prompt composition and stage behavior with a mock
 /// generator (no model load). See RSI/evals/eval-plan.md G2.

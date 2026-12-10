@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R17-6 — `ask_your_docs` ships `16-IngestFolder` + `18-DocChat` as one workspace
 /// sharing `library.index`. It carries **no prebuilt index** — `Ingest.cat` builds it from

@@ -266,8 +266,8 @@ nonisolated enum AceStepSilenceLatent {
     static let timbreFrames = 750
 
     /// The bundled raw f32 `[15000, 64]` resource (`MLXUI/Resources/AceStep/silence_latent_f32.bin`, R6).
-    static func load(bundle: Bundle = .main) throws -> MLXArray {
-        guard let url = bundle.url(forResource: "silence_latent_f32", withExtension: "bin") else {
+    static func load(bundle: Bundle = RuntimeResources.bundle) throws -> MLXArray {
+        guard let url = RuntimeResources.url(forResource: "silence_latent_f32", withExtension: "bin", bundle: bundle) else {
             throw AceStepWeightsError.missingFile("silence_latent_f32.bin")
         }
         return try load(url: url)

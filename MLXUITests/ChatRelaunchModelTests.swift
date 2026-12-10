@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-7-FIX-3: on relaunch the page reopens on the model the chat last ran on, not the default router's pick.
 @MainActor

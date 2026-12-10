@@ -3,7 +3,7 @@ import CoreGraphics
 import SwiftUI
 import AppKit
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-5: "Ask in Chat" from the Run UIs. The result becomes a file, the Chat page starts a new conversation with it
 /// waiting in the composer, and the ordinary send path registers it as asset `a1`. Helpers are prefixed `MT45`.

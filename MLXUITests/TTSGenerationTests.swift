@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXAudioCore
-@testable import MLXUI
+@testable import MLXUIKit
 
 // PA-3a — opt-in sampling for the MLXAudio TTS engine.
 

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FH-4 (`RSI/DelegateOutputViewerBacklog.md`) — one case per `FlowFlagStatus`, built from
 /// real parsed flows where the backlog names one, a synthetic minimal case otherwise.

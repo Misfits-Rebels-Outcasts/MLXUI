@@ -548,7 +548,7 @@ final class AppState {
     // ── Load ──
     func loadBrowserData() {
         // Load the curated MVP catalog (browser.json).
-        guard let url = Bundle.main.url(forResource: "browser", withExtension: "json") else {
+        guard let url = RuntimeResources.url(forResource: "browser", withExtension: "json") else {
             loadError = "browser.json not found in bundle"
             return
         }

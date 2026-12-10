@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers M6 Tools_Text: `TemplatePrompt`/`TemplatePromptStage` and the `TextChunker`
 /// sentence/chunk utilities. See RSI/evals/eval-plan.md G2.

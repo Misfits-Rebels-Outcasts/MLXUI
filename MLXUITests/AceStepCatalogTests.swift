@@ -1,7 +1,7 @@
 import CryptoKit
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3a: the ACE-Step 1.5 catalog entry. Facts are from the pinned HF repo
 /// (`ACE-Step/Ace-Step1.5` @ 19671f4, tree and api captured 2026-11-21 under
@@ -147,7 +147,7 @@ struct AceStepCatalogTests {
     /// The bundle (both targets) carries the same files when the test host has them.
     @Test func noticeResourcesAreInTheAppBundle() {
         for name in ["NOTICE", "StabilityAICommunityLicense"] {
-            #expect(Bundle.main.url(forResource: name, withExtension: "txt") != nil
+            #expect(RuntimeResources.url(forResource: name, withExtension: "txt") != nil
                     || Bundle(for: BundleToken.self).url(forResource: name, withExtension: "txt") != nil, "\(name).txt must be bundled")
         }
     }
@@ -156,8 +156,8 @@ struct AceStepCatalogTests {
     /// MC5-T-notice item 3: the model-page disclosure shows the BUNDLED files verbatim, collapsed by default, on ACE-Step only.
     @Test func licenceNoticesDisclosureShowsTheBundledFiles() throws {
         let bundle = Bundle(for: BundleToken.self)
-        let host = Bundle.main
-        let b = host.url(forResource: "NOTICE", withExtension: "txt") != nil ? host : bundle
+        let host = RuntimeResources.bundle
+        let b = RuntimeResources.url(forResource: "NOTICE", withExtension: "txt") != nil ? host : bundle
         let sections = AceStepLicenceNotices.sections(bundle: b)
         #expect(sections.map(\.title) == ["Notice", "Stability AI Community License"])
         let noticeBytes = try bundledResource("NOTICE.txt")

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 // BCC-1 (R18, `RSI/DelegateBufferCacheBacklog.md`): the flow and Run-window paths hold the Local Server's 1 GiB MLX buffer-cache cap
 // (`ServeMLXMemory`) while they run. BCC-0 measured flow 9 at 12.9 GiB of cache against a 1.9 GiB live peak, with `cacheLimit` at

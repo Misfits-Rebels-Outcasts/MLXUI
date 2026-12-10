@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-2: the Privacy Filter catalog entry, its About text, and the pinned download list. Facts come from the official
 /// `openai/privacy-filter` repo at revision `7ffa9a043d54d1be65afb281eddf0ffbe629385b` (HF API, fetched 2026-11-18; see

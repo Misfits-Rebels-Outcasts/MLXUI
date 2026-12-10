@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R3-2: the content-addressed `FlowCacheStore` (put/get round-trip, blob
 /// sharing, LRU eviction, clear) with an injectable temp root — the real Application

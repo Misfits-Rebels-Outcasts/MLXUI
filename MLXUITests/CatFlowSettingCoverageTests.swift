@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AS-4 (`RSI/DelegateAddSettingContracts.md`) — *Add a setting…* stays in step with the code that reads settings: every
 /// task is accounted for, the reader sources are scanned so a new or removed read fails here, strict rows refuse a key
@@ -18,6 +18,7 @@ struct CatFlowSettingCoverageTests {
         let file: String          // relative to `MLXUI/`
         let keys: [String]
         init(_ file: String, _ keys: [String]) { self.file = "FlowKit/" + file; self.keys = keys }
+        init(direct file: String, _ keys: [String]) { self.file = "../MLXUIDirect/" + file; self.keys = keys }
         init(view file: String, _ keys: [String]) { self.file = "Views/Flows/" + file; self.keys = keys }
     }
 
@@ -72,7 +73,7 @@ struct CatFlowSettingCoverageTests {
             "Store Write": [Reader(store, StoreTool.storeWriteKeys)],
             "Ask Human": human,
             "Human Input": human,
-            "Improvise": [Reader("FencedRunner.swift", FlowValidator.improviseSettingKeys)],
+            "Improvise": [Reader(direct: "FencedRunner.swift", FlowValidator.improviseSettingKeys)],
             "On File": [Reader(view: "FlowArmSession.swift", FlowArmSession.onFileSettingKeys), budget],
             "On Schedule": [Reader(view: "FlowArmSession.swift", FlowArmSession.onScheduleSettingKeys), budget],
             "On Flow": [budget],
@@ -273,7 +274,7 @@ struct CatFlowSettingCoverageTests {
             .filter { $0.hasSuffix(".swift") }.map { "FlowKit/" + $0 }
         try #require(found.count > 60, "the scan found too few files: \(found.count)")
         var scan = Scan()
-        for file in found + ["Views/Flows/FlowArmSession.swift"] {
+        for file in found + ["Views/Flows/FlowArmSession.swift", "../MLXUIDirect/FencedRunner.swift"] {
             let one = try Self.scan(source: String(contentsOf: app.appendingPathComponent(file), encoding: .utf8))
             if !one.reads.isEmpty { scan.reads[file] = one.reads }
             if !one.dynamic.isEmpty { scan.dynamic[file] = one.dynamic }
@@ -317,7 +318,7 @@ struct CatFlowSettingCoverageTests {
         "FlowKit/DeciderFrame.swift": ["key"],             // `{settings.KEY}` in a decider frame (none has one: AS-3 test)
         "FlowKit/FrameRenderer.swift": ["key"],            // `{settings.KEY}` in a frame; only Translate's `to`
         "FlowKit/EngineCache.swift": ["directory.path"],   // not a settings read
-        "FlowKit/FencedRunner.swift": ["param.name"],      // a transform's own declared params
+        "../MLXUIDirect/FencedRunner.swift": ["param.name"],      // a transform's own declared params
         "FlowKit/FlowSeed.swift": ["seedKey"],             // `seed`, by constant
         "FlowKit/RealExecutor.swift": ["$0",               // Estimate Depth's refusal list
                                        "key"],             // the `number` closure, whose calls are literal

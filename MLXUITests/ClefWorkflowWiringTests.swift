@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CF-8 — the AM-W wiring for Clef Flash: the bridge row, the curated manifest, and the three decider
 /// pools. The "exactly three pools" and "Laya is still the default" checks are the CF-1/C1 contract

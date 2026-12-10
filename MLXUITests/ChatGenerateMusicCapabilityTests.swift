@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-T-chat: what the chat `generate_music` tool does with ACE-Step 1.5 and MusicGen, as `CapabilityResolver.status` decides it today (owner-approved F6 rule: walk the pool in preference
 /// order, keep what FITS this Mac by the same `ramGB <= RAM` rule Browse dims by, take the first INSTALLED one, else offer the first fitting download). Pool order is ACE-Step first (MC5-D).

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Round-trips the Codable layer that decodes `browser.json`. Uses inline fixtures so the
 /// test never depends on the bundled catalog resource being reachable from the test bundle.

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-7-FIX-4 (D): after a cancel, a download's queued progress updates must not put the model back to "downloading"
 /// (Browse showed it frozen at the last byte count until the user clicked Cancel there). Stub network, no real traffic.

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S3-5b part 1 — a chat-template render failure is a clear 400 (code `template_error`) before the head,
 // never S2-6's fail-open and never a generic `generation_failed`.

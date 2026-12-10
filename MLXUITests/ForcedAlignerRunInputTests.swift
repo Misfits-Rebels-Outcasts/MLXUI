@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// What reached the engine seam, and what the ledger said at that moment.
 private nonisolated final class EngineSeam: @unchecked Sendable {

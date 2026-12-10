@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CX-1 — the pure conversation exporter: Markdown shape, reasoning folding, tool cards,
 /// JSON round-trip and filename sanitising. The save panel and the buttons are CX-2, verified

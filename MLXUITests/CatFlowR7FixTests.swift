@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Pins the CFM-R7-FIX divergences the conformance corpus doesn't cover — each is a real
 /// behavior the reviewer confirmed against the Python reference (items 5–13 + the minors),

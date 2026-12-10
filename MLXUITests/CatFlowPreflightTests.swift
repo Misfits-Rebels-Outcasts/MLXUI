@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-7: model preflight — resolve a flow's model rows through `CatalogBridge`
 /// into installed / to-download / blocked buckets, and the RAM check (max, not sum). See

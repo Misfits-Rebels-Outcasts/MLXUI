@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 @MainActor
 struct InklingInstallTests {
@@ -9,7 +9,7 @@ struct InklingInstallTests {
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
-        let url = try #require(Bundle.main.url(forResource: "browser", withExtension: "json"))
+        let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let models = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
             .domains.flatMap(\.allModels)
         let model = try #require(models.first { $0.hfModelId == InklingEngine.repository && $0.modelType == .vision })

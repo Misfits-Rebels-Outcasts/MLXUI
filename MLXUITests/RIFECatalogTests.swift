@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RIFE-1: the RIFE 4.25 catalog entry and the new `interpolate` kind. Facts are from the HF repo
 /// (mlx-community/RIFE-4.25 @ 6b650eaa, fetched 2026-10-28). Until RIFE-3d registers a module the model installs but

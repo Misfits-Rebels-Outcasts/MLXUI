@@ -3,7 +3,7 @@ import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-8 — the AI Workflows wiring: `Estimate Depth` is a served task, its pool is Depth Anything V2 Small,
 /// gallery flow 62's "Depth Pro" row resolves to it with a shown substitution, settings are refused by name,

@@ -3,7 +3,7 @@ import Foundation
 import AppKit
 import SwiftUI
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-4 fixtures shared by the chip, listing and hosting suites.
 enum MT44Fixtures {

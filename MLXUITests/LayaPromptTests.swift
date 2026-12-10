@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// A tiny, deterministic tokenizer — one token id per whitespace-separated word — so tests
 /// can predict exact token counts and marker positions without a real vocabulary.

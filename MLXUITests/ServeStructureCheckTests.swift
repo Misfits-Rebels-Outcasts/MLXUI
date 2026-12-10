@@ -3,7 +3,7 @@ import MLXGuidedGeneration
 import MLXLMCommon
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-1-2 — ServeStructure, ServeStructureCheck: the three 400s, the GrammarError mapping, and ruling AO's no-op for
 // {"type": "text"}. Pure: no model, no server wiring, no dialect parsing (WW4-1-4).

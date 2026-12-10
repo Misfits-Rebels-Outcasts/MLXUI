@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-T-book (owner, 2026-11-21): ACE-Step books its memory from the shared `MemoryBudget` on BOTH paths, with one figure. The figure is not a new constant: it is the unmeasured-kind rule
 /// `max(files x 1.10, catalog ramGB)` (`ModelLoadProfile.charge`, via `EngineCache.footprint(of:)`), which gives 10.9 GiB (the catalog's `ramGB`) for the installed no-LM folder (about 6.3 GB of

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PC-3 — what the prompt cache shows: `usage.prompt_tokens_details.cached_tokens`, "reused N" and
 /// "cache fell back" in the request log, the pane's line, and the counters behind it.

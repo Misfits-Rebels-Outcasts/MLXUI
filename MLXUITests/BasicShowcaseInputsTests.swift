@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BS-2 (`RSI/DelegateBasicShowcaseBacklog.md`, R4): the sample inputs for Basic flows 9, 10, 12, 13
 /// materialise from the built bundle under their bare names, with the pinned bytes.
@@ -90,7 +90,7 @@ struct BasicShowcaseInputsTests {
 
     /// No metadata leaks a username or local path.
     @Test func invoicePdfCarriesNoLocalPathOrUsername() throws {
-        let url = try #require(Bundle.main.url(forResource: "12-InvoiceToSpreadsheet-invoice", withExtension: "pdf"))
+        let url = try #require(RuntimeResources.url(forResource: "12-InvoiceToSpreadsheet-invoice", withExtension: "pdf"))
         let raw = String(decoding: try Data(contentsOf: url), as: UTF8.self)
         #expect(!raw.contains("/Users/") && !raw.contains("chinpinboo"))
     }

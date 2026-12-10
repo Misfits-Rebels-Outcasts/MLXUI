@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-4 — the availability truth. The load-bearing test is the cross-check: enumerate
 /// the catalog and assert `TaskAvailability` agrees with `RealExecutor`'s actual dispatch for

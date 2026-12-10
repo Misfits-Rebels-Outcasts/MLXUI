@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AS-1 (`RSI/DelegateAddSettingContracts.md`) — *Add a setting…*: an empty field at once and nothing written until it is
 /// typed in (AS-R2), the two keys whose empty value is real (AS-R1, SPEC-Q262), field places that hold still during one

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-2 (SH-F21; SPEC-Q266): `Store Index` replaces only an index, an empty folder or a file at `name`. A name that is the
 /// flow's own folder, or a folder that holds something other than an index, is refused before anything moves. Every test

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-2c — every non-LLM load books its real size (`ModelLoadProfile`), not the catalog's `ramGB`; and the flow
 /// editor shows a failed row's sentence.

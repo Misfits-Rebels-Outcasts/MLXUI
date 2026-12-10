@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3h: the VAE decoder against upstream's tiny-config output (`Fixtures/MC5/mc5_vae_tiny.safetensors`), the tiling plan, cancellation and
 /// strict names. Weights go through the real 3c `convertVAE`. No real weights.

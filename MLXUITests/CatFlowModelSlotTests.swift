@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase MS — `ModelSlot` makes "a model MLXUI can run that is not a download" a first-class
 /// thing, with **zero visible behaviour change** for every model that ships today (backlog

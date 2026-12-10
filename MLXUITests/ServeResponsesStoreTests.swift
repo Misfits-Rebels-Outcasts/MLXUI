@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S3-3c — the `previous_response_id` store on `POST /v1/responses`.
 

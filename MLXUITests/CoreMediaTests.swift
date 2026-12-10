@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the `Core` media contracts (M1): `Media.kind` routing, `MediaKind`
 /// completeness, `AudioBuffer` round-trip, and the `PipelineStage.require` guard.

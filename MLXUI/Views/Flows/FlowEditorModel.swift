@@ -102,7 +102,7 @@ final class FlowEditorModel {
     var sampleSourceDir: URL?
 
     init(name: String, flowID: String = UUID().uuidString, document: FlowDocument? = nil,
-         workspace: FlowWorkspace = .shared, sampleSourceDir: URL? = Bundle.main.resourceURL,
+         workspace: FlowWorkspace = .shared, sampleSourceDir: URL? = RuntimeResources.resourceURL,
          savedText: String? = nil, isSharedWorkspaceFolder: Bool? = nil, savedURL: URL? = nil) {
         self.name = name
         self.flowID = flowID

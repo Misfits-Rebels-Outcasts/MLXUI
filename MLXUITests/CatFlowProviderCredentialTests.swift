@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KEY-2/KEY-3 — the manifest-driven credential scan (`CuratedManifest
 /// .installedCredentialNames`), the Keychain-backed readiness helper

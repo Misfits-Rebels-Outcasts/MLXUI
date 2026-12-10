@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RP-3-FIX-1 (owner go-ahead 2026-10-20) — `Row.chainBreak` is the blank line above **this**
 /// row (CatSerializer, FlowValidator:1061/1226, parser, interpreter). "The row above feeds me"

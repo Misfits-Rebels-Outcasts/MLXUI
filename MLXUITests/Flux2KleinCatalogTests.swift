@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP7-2: the FLUX.2 Klein 4B catalog entry, its install file set, and the guarantees that hold until the Klein module exists
 /// (MP7-3h / MP7-4): the FLUX.1 engine must not claim it, Browse flags it "no runner yet", and no workflow resolves it as

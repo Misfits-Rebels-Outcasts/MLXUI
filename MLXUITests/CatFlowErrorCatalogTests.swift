@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R5-4: `ErrorCatalog` + `fill(code:values:isV08:)` ported from
 /// `catflow-mlx/src/catflow/core/errors_catalog.py`. Every ⚠/⚑ wording must be

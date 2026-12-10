@@ -1,0 +1,74 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+let swiftSettings: [SwiftSetting] = [
+    .defaultIsolation(MainActor.self),
+    .swiftLanguageMode(.v5),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("InferSendableFromCaptures"),
+    .enableUpcomingFeature("DisableOutwardActorInference"),
+    .enableUpcomingFeature("GlobalActorIsolatedTypesUsability"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+]
+
+let package = Package(
+    name: "MLXUIKit",
+    platforms: [.macOS(.v14)],
+    products: [
+        .library(name: "MLXUIKit", targets: ["MLXUIKit"]),
+        .library(name: "MLXUIKitDirect", targets: ["MLXUIKitDirect"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.32.3"),
+        .package(url: "https://github.com/ml-explore/mlx-swift-lm", exact: "3.32.3"),
+        .package(url: "https://github.com/Blaizzy/mlx-audio-swift", revision: "5c4c12b699234f55d1816dfdb36f7016086a49bb"),
+        .package(url: "https://github.com/argmaxinc/WhisperKit.git", exact: "1.0.0"),
+        .package(url: "https://github.com/swhitty/FlyingFox", exact: "0.26.2"),
+        .package(path: "Vendor/PaddleOCRVL"),
+    ],
+    targets: [
+        .target(
+            name: "MLXUIKit",
+            dependencies: [
+                .product(name: "MLX", package: "mlx-swift"),
+                .product(name: "MLXFast", package: "mlx-swift"),
+                .product(name: "MLXNN", package: "mlx-swift"),
+                .product(name: "MLXLLM", package: "mlx-swift-lm"),
+                .product(name: "MLXLMCommon", package: "mlx-swift-lm"),
+                .product(name: "MLXVLM", package: "mlx-swift-lm"),
+                .product(name: "MLXEmbedders", package: "mlx-swift-lm"),
+                .product(name: "MLXGuidedGeneration", package: "mlx-swift-lm"),
+                .product(name: "MLXAudioCore", package: "mlx-audio-swift"),
+                .product(name: "MLXAudioCodecs", package: "mlx-audio-swift"),
+                .product(name: "MLXAudioSTT", package: "mlx-audio-swift"),
+                .product(name: "MLXAudioSTS", package: "mlx-audio-swift"),
+                .product(name: "MLXAudioTTS", package: "mlx-audio-swift"),
+                .product(name: "MLXAudioVAD", package: "mlx-audio-swift"),
+                .product(name: "WhisperKit", package: "WhisperKit"),
+                .product(name: "FlyingFox", package: "FlyingFox"),
+                .product(name: "PaddleOCRVL", package: "PaddleOCRVL"),
+            ],
+            path: "MLXUI",
+            exclude: [
+                "MLXUI.entitlements", "MLXUI-AppStore.entitlements", "MLXUI-Direct.entitlements",
+            ],
+            resources: [
+                .process("Assets.xcassets"),
+                .process("Resources/browser.json"),
+                .process("Modules/Inkling/LICENSE-APACHE-2.0.txt"),
+                .copy("Resources/Gallery"), .copy("Resources/BasicGallery"),
+                .copy("Resources/Workspaces"), .copy("Resources/CatFlow"),
+                .copy("Resources/Samples"), .copy("Resources/AceStep"),
+                .copy("Resources/TripoSplat"), .copy("Resources/Overview"),
+            ],
+            swiftSettings: swiftSettings
+        ),
+        .target(
+            name: "MLXUIKitDirect",
+            dependencies: ["MLXUIKit", .product(name: "MLXLMCommon", package: "mlx-swift-lm")],
+            path: "MLXUIDirect",
+            swiftSettings: swiftSettings
+        ),
+    ]
+)

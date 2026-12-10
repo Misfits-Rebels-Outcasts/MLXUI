@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG6b — per-tool approval policy. The policy model, gate decision, mutation, and persistence
 /// round-trip are pure and tested synchronously; the wrench-menu UI is verified by build + smoke.

@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CD-FIX-3 — the long-name composer label and the progress text before the total is known.
 @MainActor

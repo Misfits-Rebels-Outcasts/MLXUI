@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MB-1 — the check-then-wait race in `MemoryBudget.reserve` / `reserveWorkingSet`.
 ///

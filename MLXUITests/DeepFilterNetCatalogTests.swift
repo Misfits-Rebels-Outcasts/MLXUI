@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP5-1: the DeepFilterNet 3 catalog entry and the new `enhance` kind. Facts are from the pinned HF files
 /// (RSI/notes/modelpack/hf/mlx-community_DeepFilterNet-mlx @ 220d5dfb). Until MP5-3 registers a module the model

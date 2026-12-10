@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3c: the Klein Qwen3 tap encoder against diffusers 0.37.1 on the tiny fp32 golden (g3c_textencoder.safetensors, never edited), plus the loader's
 // streaming rules. The tiny config has hidden 16, so it cannot be quantized (MLX affine groups start at 32); the quantized path is exercised by the

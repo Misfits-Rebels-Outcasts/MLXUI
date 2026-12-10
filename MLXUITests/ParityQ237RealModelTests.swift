@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-2-2 -- the owner-run real-model half of the SPEC-Q237(c) parity experiment (KICKOFF rules 8 and 16). One checkpoint per
 // run, one family per invocation (the owner's Mac has 19 GB), exactly like `ServeStructuredRealModelTests`:

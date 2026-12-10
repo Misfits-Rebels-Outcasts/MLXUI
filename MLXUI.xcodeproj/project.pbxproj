@@ -7,30 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0718A3D6A9E337B70A0A4ACC /* FlyingFox in Frameworks */ = {isa = PBXBuildFile; productRef = 7581BDCDEF9D6AC66DEB05B6 /* FlyingFox */; };
-		200CDC22308E1435004C1587 /* MLXAudioSTS in Frameworks */ = {isa = PBXBuildFile; productRef = 200CDC21308E1435004C1587 /* MLXAudioSTS */; };
-		200CDC24308E1441004C1587 /* MLXAudioSTS in Frameworks */ = {isa = PBXBuildFile; productRef = 200CDC23308E1441004C1587 /* MLXAudioSTS */; };
-		20320350301B7DB30003B32E /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 20320345301B7DB30003B32E /* WhisperKit */; };
-		20320351301B7DB30003B32E /* MLXVLM in Frameworks */ = {isa = PBXBuildFile; productRef = 2032034A301B7DB30003B32E /* MLXVLM */; };
-		20320352301B7DB30003B32E /* PaddleOCRVL in Frameworks */ = {isa = PBXBuildFile; productRef = 2032034C301B7DB30003B32E /* PaddleOCRVL */; };
-		20320353301B7DB30003B32E /* MLXEmbedders in Frameworks */ = {isa = PBXBuildFile; productRef = 2032034B301B7DB30003B32E /* MLXEmbedders */; };
-		20320355301B7DB30003B32E /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = 20320343301B7DB30003B32E /* MLXLLM */; };
-		20320356301B7DB30003B32E /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = 20320341301B7DB30003B32E /* MLX */; };
-		203CC01D2FF0E29F007A6D30 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 203CC01C2FF0E29F007A6D30 /* WhisperKit */; };
-		20913E352FF390DC0005E86D /* MLXVLM in Frameworks */ = {isa = PBXBuildFile; productRef = 20913E342FF390DC0005E86D /* MLXVLM */; };
-		209C6F2D308DE8DB003AC759 /* MLXAudioVAD in Frameworks */ = {isa = PBXBuildFile; productRef = 209C6F2C308DE8DB003AC759 /* MLXAudioVAD */; };
-		209C6F2F308DE8E6003AC759 /* MLXAudioVAD in Frameworks */ = {isa = PBXBuildFile; productRef = 209C6F2E308DE8E6003AC759 /* MLXAudioVAD */; };
-		20AACD442FEBC4C50098B372 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = B00000030001FEB616500 /* MLX */; };
-		20AACD452FEBC4C50098B372 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = B00000040001FEB616500 /* MLXLLM */; };
-		20B366A22FF3373F00682B99 /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = 20B366A12FF3373F00682B99 /* MLXAudioTTS */; };
-		20E10626308C6FDD00EDD404 /* MLXGuidedGeneration in Frameworks */ = {isa = PBXBuildFile; productRef = 20E10625308C6FDD00EDD404 /* MLXGuidedGeneration */; };
-		20E10628308C6FEF00EDD404 /* MLXGuidedGeneration in Frameworks */ = {isa = PBXBuildFile; productRef = 20E10627308C6FEF00EDD404 /* MLXGuidedGeneration */; };
-		20ED052A2FF2A3C6009036F2 /* MLXAudioSTT in Frameworks */ = {isa = PBXBuildFile; productRef = 20ED05292FF2A3C6009036F2 /* MLXAudioSTT */; };
-		20F5D7BF2FF61BCF005F7423 /* PaddleOCRVL in Frameworks */ = {isa = PBXBuildFile; productRef = 20F5D7BE2FF61BCF005F7423 /* PaddleOCRVL */; };
-		20FAFC272FF4866E00DC6CCD /* MLXEmbedders in Frameworks */ = {isa = PBXBuildFile; productRef = 20FAFC262FF4866E00DC6CCD /* MLXEmbedders */; };
-		20FF10C53089E5A10020BA09 /* MLXAudioSTT in Frameworks */ = {isa = PBXBuildFile; productRef = 20FF10C43089E5A10020BA09 /* MLXAudioSTT */; };
-		20FF10C73089E5B30020BA09 /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = 20FF10C63089E5B30020BA09 /* MLXAudioTTS */; };
-		C468348EB515C71477067511 /* FlyingFox in Frameworks */ = {isa = PBXBuildFile; productRef = 1B6BACEF19D0F63DEF97E9B2 /* FlyingFox */; };
+		F0612000000000000000000A /* MLXUIKit in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = F0612000000000000000000B /* MLXUIKit */;
+		};
+		F0612000000000000000000C /* MLXUIKitDirect in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = F0612000000000000000000D /* MLXUIKitDirect */;
+		};
+		F0612000000000000000000E /* MLXUIKit in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = F0612000000000000000000F /* MLXUIKit */;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -81,6 +69,11 @@
 			path = Design;
 			sourceTree = "<group>";
 		};
+		F06120000000000000000001 /* MLXUIApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MLXUIApp;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,18 +81,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				20320350301B7DB30003B32E /* WhisperKit in Frameworks */,
-				20FF10C73089E5B30020BA09 /* MLXAudioTTS in Frameworks */,
-				20FF10C53089E5A10020BA09 /* MLXAudioSTT in Frameworks */,
-				20320351301B7DB30003B32E /* MLXVLM in Frameworks */,
-				200CDC24308E1441004C1587 /* MLXAudioSTS in Frameworks */,
-				20E10628308C6FEF00EDD404 /* MLXGuidedGeneration in Frameworks */,
-				20320352301B7DB30003B32E /* PaddleOCRVL in Frameworks */,
-				20320353301B7DB30003B32E /* MLXEmbedders in Frameworks */,
-				20320355301B7DB30003B32E /* MLXLLM in Frameworks */,
-				20320356301B7DB30003B32E /* MLX in Frameworks */,
-				0718A3D6A9E337B70A0A4ACC /* FlyingFox in Frameworks */,
-				209C6F2F308DE8E6003AC759 /* MLXAudioVAD in Frameworks */,
+				F0612000000000000000000A /* MLXUIKit in Frameworks */,
+				F0612000000000000000000C /* MLXUIKitDirect in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -114,18 +97,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				20B366A22FF3373F00682B99 /* MLXAudioTTS in Frameworks */,
-				203CC01D2FF0E29F007A6D30 /* WhisperKit in Frameworks */,
-				20913E352FF390DC0005E86D /* MLXVLM in Frameworks */,
-				20F5D7BF2FF61BCF005F7423 /* PaddleOCRVL in Frameworks */,
-				200CDC22308E1435004C1587 /* MLXAudioSTS in Frameworks */,
-				20E10626308C6FDD00EDD404 /* MLXGuidedGeneration in Frameworks */,
-				20FAFC272FF4866E00DC6CCD /* MLXEmbedders in Frameworks */,
-				20ED052A2FF2A3C6009036F2 /* MLXAudioSTT in Frameworks */,
-				20AACD452FEBC4C50098B372 /* MLXLLM in Frameworks */,
-				20AACD442FEBC4C50098B372 /* MLX in Frameworks */,
-				C468348EB515C71477067511 /* FlyingFox in Frameworks */,
-				209C6F2D308DE8DB003AC759 /* MLXAudioVAD in Frameworks */,
+				F0612000000000000000000E /* MLXUIKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -147,6 +119,7 @@
 				2087814E2FECF603004B3FBE /* RSI */,
 				20AACD812FEBC4E10098B372 /* Design */,
 				207EF2A52FEB616500A0AC5F /* MLXUI */,
+				F06120000000000000000001 /* MLXUIApp */,
 				2041A3A22FECB7DD0090F7DA /* MLXUITests */,
 				207EF2A42FEB616500A0AC5F /* Products */,
 				20AACD862FEBC5AA0098B372 /* CLAUDE.md */,
@@ -180,23 +153,12 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				207EF2A52FEB616500A0AC5F /* MLXUI */,
-				2098BCAB301B835900CA4BBC /* Apps */,
+				F06120000000000000000001 /* MLXUIApp */,
 			);
 			name = "MLXUI-Direct";
 			packageProductDependencies = (
-				20320341301B7DB30003B32E /* MLX */,
-				20320343301B7DB30003B32E /* MLXLLM */,
-				20320345301B7DB30003B32E /* WhisperKit */,
-				2032034A301B7DB30003B32E /* MLXVLM */,
-				2032034B301B7DB30003B32E /* MLXEmbedders */,
-				2032034C301B7DB30003B32E /* PaddleOCRVL */,
-				7581BDCDEF9D6AC66DEB05B6 /* FlyingFox */,
-				20FF10C43089E5A10020BA09 /* MLXAudioSTT */,
-				20FF10C63089E5B30020BA09 /* MLXAudioTTS */,
-				20E10627308C6FEF00EDD404 /* MLXGuidedGeneration */,
-				209C6F2E308DE8E6003AC759 /* MLXAudioVAD */,
-				200CDC23308E1441004C1587 /* MLXAudioSTS */,
+				F0612000000000000000000B /* MLXUIKit */,
+				F0612000000000000000000D /* MLXUIKitDirect */,
 			);
 			productName = MLXUI;
 			productReference = 2032035B301B7DB30003B32E /* MLXUI Pro.app */;
@@ -230,28 +192,18 @@
 				207EF29F2FEB616500A0AC5F /* Sources */,
 				207EF2A02FEB616500A0AC5F /* Frameworks */,
 				207EF2A12FEB616500A0AC5F /* Resources */,
+				F06120000000000000000020 /* Check App Store binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				207EF2A52FEB616500A0AC5F /* MLXUI */,
+				F06120000000000000000001 /* MLXUIApp */,
 			);
 			name = MLXUI;
 			packageProductDependencies = (
-				B00000030001FEB616500 /* MLX */,
-				B00000040001FEB616500 /* MLXLLM */,
-				203CC01C2FF0E29F007A6D30 /* WhisperKit */,
-				20ED05292FF2A3C6009036F2 /* MLXAudioSTT */,
-				20B366A12FF3373F00682B99 /* MLXAudioTTS */,
-				20913E342FF390DC0005E86D /* MLXVLM */,
-				20FAFC262FF4866E00DC6CCD /* MLXEmbedders */,
-				20F5D7BE2FF61BCF005F7423 /* PaddleOCRVL */,
-				1B6BACEF19D0F63DEF97E9B2 /* FlyingFox */,
-				20E10625308C6FDD00EDD404 /* MLXGuidedGeneration */,
-				209C6F2C308DE8DB003AC759 /* MLXAudioVAD */,
-				200CDC21308E1435004C1587 /* MLXAudioSTS */,
+				F0612000000000000000000F /* MLXUIKit */,
 			);
 			productName = MLXUI;
 			productReference = 207EF2A32FEB616500A0AC5F /* MLXUI.app */;
@@ -286,12 +238,7 @@
 			mainGroup = 207EF29A2FEB616500A0AC5F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				B00000010001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift" */,
-				B00000020001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
-				203CC0132FF0DFAA007A6D30 /* XCRemoteSwiftPackageReference "WhisperKit" */,
-				20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */,
-				20F5D7BD2FF61BCF005F7423 /* XCLocalSwiftPackageReference "Vendor/PaddleOCRVL" */,
-				E9F5B8A1FB68ED44DDCDC445 /* XCRemoteSwiftPackageReference "FlyingFox" */,
+				F06120000000000000000002 /* XCLocalSwiftPackageReference "." */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 207EF2A42FEB616500A0AC5F /* Products */;
@@ -328,6 +275,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F06120000000000000000020 /* Check App Store binary */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"$(SRCROOT)/Config/AppStoreBinaryScan-$(CONFIGURATION).xcfilelist",
+			);
+			inputPaths = (
+				"$(SRCROOT)/Tools/extract/check-edition-binaries.sh",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Check App Store binary";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -e\nif [[ \"$CONFIGURATION\" == Debug ]]; then\n    \"$SCRIPT_INPUT_FILE_0\" --app-store-images \"$SCRIPT_INPUT_FILE_1\" \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/$EXECUTABLE_NAME.debug.dylib\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		2032034D301B7DB30003B32E /* Sources */ = {
@@ -614,197 +582,27 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		20F5D7BD2FF61BCF005F7423 /* XCLocalSwiftPackageReference "Vendor/PaddleOCRVL" */ = {
+		F06120000000000000000002 /* XCLocalSwiftPackageReference "." */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Vendor/PaddleOCRVL;
+			relativePath = ".";
 		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		20320342301B7DB30003B32E /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ml-explore/mlx-swift";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.32.3;
-			};
-		};
-		20320344301B7DB30003B32E /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 3.32.3;
-			};
-		};
-		20320346301B7DB30003B32E /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/argmaxinc/WhisperKit.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
-		};
-		203CC0132FF0DFAA007A6D30 /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/argmaxinc/WhisperKit.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
-		};
-		20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Blaizzy/mlx-audio-swift";
-			requirement = {
-				kind = revision;
-				revision = 5c4c12b699234f55d1816dfdb36f7016086a49bb;
-			};
-		};
-		B00000010001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ml-explore/mlx-swift";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.32.3;
-			};
-		};
-		B00000020001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 3.32.3;
-			};
-		};
-		E9F5B8A1FB68ED44DDCDC445 /* XCRemoteSwiftPackageReference "FlyingFox" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/swhitty/FlyingFox";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.26.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
-		1B6BACEF19D0F63DEF97E9B2 /* FlyingFox */ = {
+		F0612000000000000000000B /* MLXUIKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E9F5B8A1FB68ED44DDCDC445 /* XCRemoteSwiftPackageReference "FlyingFox" */;
-			productName = FlyingFox;
+			package = F06120000000000000000002 /* XCLocalSwiftPackageReference "." */;
+			productName = MLXUIKit;
 		};
-		200CDC21308E1435004C1587 /* MLXAudioSTS */ = {
+		F0612000000000000000000D /* MLXUIKitDirect */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioSTS;
+			package = F06120000000000000000002 /* XCLocalSwiftPackageReference "." */;
+			productName = MLXUIKitDirect;
 		};
-		200CDC23308E1441004C1587 /* MLXAudioSTS */ = {
+		F0612000000000000000000F /* MLXUIKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioSTS;
-		};
-		20320341301B7DB30003B32E /* MLX */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20320342301B7DB30003B32E /* XCRemoteSwiftPackageReference "mlx-swift" */;
-			productName = MLX;
-		};
-		20320343301B7DB30003B32E /* MLXLLM */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20320344301B7DB30003B32E /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXLLM;
-		};
-		20320345301B7DB30003B32E /* WhisperKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20320346301B7DB30003B32E /* XCRemoteSwiftPackageReference "WhisperKit" */;
-			productName = WhisperKit;
-		};
-		2032034A301B7DB30003B32E /* MLXVLM */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20320344301B7DB30003B32E /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXVLM;
-		};
-		2032034B301B7DB30003B32E /* MLXEmbedders */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20320344301B7DB30003B32E /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXEmbedders;
-		};
-		2032034C301B7DB30003B32E /* PaddleOCRVL */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = PaddleOCRVL;
-		};
-		203CC01C2FF0E29F007A6D30 /* WhisperKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 203CC0132FF0DFAA007A6D30 /* XCRemoteSwiftPackageReference "WhisperKit" */;
-			productName = WhisperKit;
-		};
-		20913E342FF390DC0005E86D /* MLXVLM */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B00000020001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXVLM;
-		};
-		209C6F2C308DE8DB003AC759 /* MLXAudioVAD */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioVAD;
-		};
-		209C6F2E308DE8E6003AC759 /* MLXAudioVAD */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioVAD;
-		};
-		20B366A12FF3373F00682B99 /* MLXAudioTTS */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioTTS;
-		};
-		20E10625308C6FDD00EDD404 /* MLXGuidedGeneration */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B00000020001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXGuidedGeneration;
-		};
-		20E10627308C6FEF00EDD404 /* MLXGuidedGeneration */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B00000020001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXGuidedGeneration;
-		};
-		20ED05292FF2A3C6009036F2 /* MLXAudioSTT */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioSTT;
-		};
-		20F5D7BE2FF61BCF005F7423 /* PaddleOCRVL */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = PaddleOCRVL;
-		};
-		20FAFC262FF4866E00DC6CCD /* MLXEmbedders */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B00000020001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXEmbedders;
-		};
-		20FF10C43089E5A10020BA09 /* MLXAudioSTT */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioSTT;
-		};
-		20FF10C63089E5B30020BA09 /* MLXAudioTTS */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 20ED05282FF2A3C6009036F2 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
-			productName = MLXAudioTTS;
-		};
-		7581BDCDEF9D6AC66DEB05B6 /* FlyingFox */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E9F5B8A1FB68ED44DDCDC445 /* XCRemoteSwiftPackageReference "FlyingFox" */;
-			productName = FlyingFox;
-		};
-		B00000030001FEB616500 /* MLX */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B00000010001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift" */;
-			productName = MLX;
-		};
-		B00000040001FEB616500 /* MLXLLM */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B00000020001FEB616500 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXLLM;
+			package = F06120000000000000000002 /* XCLocalSwiftPackageReference "." */;
+			productName = MLXUIKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

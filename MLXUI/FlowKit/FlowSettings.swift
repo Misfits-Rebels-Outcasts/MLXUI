@@ -9,7 +9,7 @@ import Foundation
 /// the Python tokenizer byte-for-byte.
 ///
 /// A bare `;` between tokens is a no-op delimiter, never data (P5-NA-06).
-nonisolated struct FlowSettings {
+package nonisolated struct FlowSettings {
     private let pairs: [String: String]
     private let multiPairs: [String: [String]]
     private let bare: [String]
@@ -23,7 +23,7 @@ nonisolated struct FlowSettings {
         orderedKeys.map { ($0, pairs[$0] ?? "") }
     }
 
-    init(_ raw: String?) {
+    package init(_ raw: String?) {
         let text = raw ?? ""
         var pairs: [String: String] = [:]
         var multiPairs: [String: [String]] = [:]
@@ -104,12 +104,12 @@ nonisolated struct FlowSettings {
     }
 
     /// `Settings.first_bare()` — the first no-`=` token, or nil.
-    func firstBare() -> String? {
+    package func firstBare() -> String? {
         bare.first
     }
 
     /// `Settings.get(key, default)` — the last value of `key`.
-    func value(for key: String, default defaultValue: String? = nil) -> String? {
+    package func value(for key: String, default defaultValue: String? = nil) -> String? {
         pairs[key] ?? defaultValue
     }
 

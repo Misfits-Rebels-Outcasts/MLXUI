@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RT-5 (`RSI/DelegateRowTextBacklog.md`) — the no-dead-ends backstop: `FlowEditorModel
 /// .setRowText` writes a row's raw settings string outright, but refuses a commit that makes

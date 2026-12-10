@@ -6,7 +6,7 @@ import MLX
 import MLXRandom
 import Testing
 import UniformTypeIdentifiers
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3h, rule 13b, OPT-IN: the staged Klein engine on the REAL installed model. Unsandboxed host (reads ~/Library/Application Support/AI Browser, or
 // TEST_RUNNER_MLXUI_TEST_KLEIN_DIR). Nothing is downloaded; the installed folder is only read. ONE of these per process, with the Klein app CLOSED (`pgrep -fl MLXUI` empty).

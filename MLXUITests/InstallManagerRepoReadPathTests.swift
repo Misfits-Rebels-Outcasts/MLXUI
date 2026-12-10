@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-5-FIX-1 (`RSI/DelegateMoCBacklog.md`) — the installed-state **read** path resolves by
 /// repo, matching where `downloadModel` **writes** the `.installed` marker.

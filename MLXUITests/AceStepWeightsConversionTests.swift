@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3c: the ACE-Step weight conversions against upstream's own output (`Fixtures/MC5/mc5_convert_tiny.safetensors`,
 /// provenance in `Fixtures/MC5/PROVENANCE.md`: real checkpoint tensors sliced on dim 0, and `ace-step/ACE-Step-1.5` @ ca1e85f's

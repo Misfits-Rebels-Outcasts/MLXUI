@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-1: the `TaskCatalog` data port of `catflow-mlx/src/catflow/catalog/tasks.py`
 /// (CATALOG 106 + DECIDER_TASKS 6 = allTasks 112) and `catalog/families.py`. Counts,

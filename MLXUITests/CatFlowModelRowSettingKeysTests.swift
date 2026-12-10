@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Returns a fixed result for any input, so a row's whole dispatch runs without weights.
 nonisolated private struct AS3Stub: PipelineStage {

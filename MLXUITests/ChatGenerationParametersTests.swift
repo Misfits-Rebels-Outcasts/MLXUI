@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // PA-1 — opt-in sampling plumbing leaves today's parameters untouched.
 

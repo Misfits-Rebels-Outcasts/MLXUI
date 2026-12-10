@@ -3,7 +3,7 @@ import Testing
 import Cmlx
 import MLXAudioTTS
 @testable import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW2-3-5 — pin mlx-swift 0.32's thread-bound streams (owner ruling 2026-10-23; journal 2026-557).
 //

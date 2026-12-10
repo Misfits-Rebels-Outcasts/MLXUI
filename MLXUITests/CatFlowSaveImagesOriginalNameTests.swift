@@ -3,7 +3,7 @@ import Foundation
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-9 (SM-FX-3; SPEC-Q269): `Save Images` takes `{name}` and `{ext}` from the picture's original file when the run cache handed the
 /// row a `<row>.<i>.<kind>.<hash>.bin` copy, instead of saving `bild_1.bin`. Every test works in its own temporary folder, with its own

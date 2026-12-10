@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-4: the Run screen's isolation must leave the main actor, for the reasons MP5-3g recorded for audio cleanup —
 /// `SWIFT_APPROACHABLE_CONCURRENCY` makes a `nonisolated async` call run on its caller's actor, so a stage awaited from

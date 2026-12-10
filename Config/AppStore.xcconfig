@@ -16,8 +16,3 @@ CODE_SIGN_ENTITLEMENTS = MLXUI/MLXUI-AppStore.entitlements
 // future save-to-disk stage) writes to a user-chosen URL, which fails under
 // `readonly`. See Design/dual-distribution.md § "Divergence hazards".
 ENABLE_USER_SELECTED_FILES = readwrite
-
-// ── Feature flags ──
-// APPSTORE_BUILD gates anything that must not ship in the sandboxed edition
-// (shell tools, Sparkle, links to the direct download).
-SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) APPSTORE_BUILD

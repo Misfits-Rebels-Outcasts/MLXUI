@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3i: the SDK's claim, its by-name refusals, the stage contract, and the module registration.
 struct AceStepModuleTests {

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-1: the TranslateGemma 4B catalog entry and the new `translate` routing kind. Facts are from the pinned
 /// `mlx-community/translategemma-4b-it-4bit` revision `5788ec08c047f3f2e17808101b8d9566ac930d58` (fetched 2026-11-04).

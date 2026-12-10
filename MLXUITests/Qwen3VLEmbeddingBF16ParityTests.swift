@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4 review follow-up (issue #8) — the bf16 probe. The shipped 4-bit checkpoint only reaches
 /// cosine 0.89-0.94 against the official bf16 reference (a quantization limit, floors ruled on

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Q38-2 — verifies the `lukaskremla/Qwen3.8-27B-3bit-MLX` catalog entry (`qwen3_5`,
 /// `modelType: llm`, `format: mlx-3bit`) decodes and resolves to the LLM run path, matching the

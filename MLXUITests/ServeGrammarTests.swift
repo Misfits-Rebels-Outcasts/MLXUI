@@ -3,7 +3,7 @@ import MLX
 import MLXGuidedGeneration
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-1-1 — the grammar pieces, on a fake one-character-per-token vocabulary and the REAL xgrammar (no weights).
 // Design note: RSI/notes/claude-code/wwdc26/ww4-design.md. Nothing here touches the server.

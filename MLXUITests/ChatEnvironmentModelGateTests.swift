@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-FIX (owner, 2026-10-26): "Models whose template ignores tools get no environment block."
 /// The gate is `ModelRunner.environmentBlock`, keyed on the installed `config.json`'s `model_type`

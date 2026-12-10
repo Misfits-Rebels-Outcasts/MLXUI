@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import MLX
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MARK: - WAN 2.1 shape tests
 // All tests use toy configs (small dims) and random weights — no real checkpoints required.

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SH-4 (`RSI/DelegateSettingHelpContracts.md`) — help for the model rows: every key *Add a setting…* offers on any
 /// (task, model) has it, its numbers come from the row's manifest or the code that decides them, every sample is taken
@@ -602,11 +602,11 @@ struct CatFlowSettingHelpModelRowsTests {
     }
 
     @Test(arguments: [
-        ("FlowKit/RealExecutor.swift", 1198,
+        ("FlowKit/RealExecutor.swift", 1181,
          "return resolved[\"max_tokens\"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens"),
-        ("FlowKit/RealExecutor.swift", 1359,
+        ("FlowKit/RealExecutor.swift", 1342,
          "let speed = Float(settings.value(for: \"speed\") ?? \"\") ?? Self.defaultSpeakSpeed"),
-        ("FlowKit/RealExecutor.swift", 1385,
+        ("FlowKit/RealExecutor.swift", 1368,
          "let language = settings.value(for: \"lang\") ?? Self.defaultTranscribeLanguage"),
         ("Modules/SeedVR2/SeedVR2SDK.swift", 21,
          "SeedVR2Stage(modelID: model.id, scale: config.scale ?? Self.defaultScale)"),
@@ -755,8 +755,8 @@ struct CatFlowSettingHelpModelRowsTests {
             #expect(told == expected, "\(entry.name)")
         }
         let executor = try source("FlowKit/RealExecutor.swift").components(separatedBy: "\n")
-        #expect(executor[1230].contains("prompt = DeciderFrame.flatTexts(inputs)"))
-        #expect(executor[1235].contains("executor.generate(instructions: \"\", prompt: prompt"))
+        #expect(executor[1213].contains("prompt = DeciderFrame.flatTexts(inputs)"))
+        #expect(executor[1218].contains("executor.generate(instructions: \"\", prompt: prompt"))
     }
 
     @Test func aSubstituteSaysWhatLoads() throws {

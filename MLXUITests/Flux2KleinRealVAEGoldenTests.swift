@@ -3,7 +3,7 @@ import MLX
 import MLXNN
 import MLXRandom
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3g, TASK B: this port's VAE decoder on the REAL checkpoint against diffusers 0.37.1 on CPU, from a file the OWNER makes with
 // RSI/notes/claude-code/modelpack/klein-ref/real_vae_goldens.py (not committed, not run by the implementer). TEST_RUNNER_MLXUI_TEST_KLEIN_VAE_GOLDEN_DIR names the

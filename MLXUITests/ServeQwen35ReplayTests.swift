@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW2-3-3 — replay of the SV-8 failure on Qwen3.5-9B, with no model.
 //

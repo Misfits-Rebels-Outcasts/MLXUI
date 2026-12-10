@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import MLX
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3f: the DiT against upstream's own tiny-config output (`Fixtures/MC5/mc5_dit_tiny.safetensors`: torch weights, the torch forward
 /// `fwd.out.vt_torch` and the native-MLX forward `fwd.out.vt_mlx`). Weights go through the real 3c `convertDecoder`. No real weights.

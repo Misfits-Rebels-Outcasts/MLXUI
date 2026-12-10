@@ -1,7 +1,7 @@
 import Testing
 import SwiftUI
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 // SC-4d — the polished Local Server screen renders for running / stopped / failed without crashing, in both
 // colour schemes and at a narrow (~700 pt) width. Set SC4D_SHOTS to a directory to also write the PNGs.

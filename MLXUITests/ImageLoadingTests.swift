@@ -1,6 +1,6 @@
 import Testing
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers `ImageLoader.downscaled` — the VLM/OCR input pixel cap that prevents the
 /// vision-attention OOM (journal/2026-39).

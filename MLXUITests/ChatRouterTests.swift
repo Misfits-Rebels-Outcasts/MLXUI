@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT3-1 — the `ChatRouter` protocol shape and `MLXChatRouter`'s event mapping. Model-free: the router's
 /// session factory is replaced by a fake session that runs a real `AgentSession.dispatch` for each scripted

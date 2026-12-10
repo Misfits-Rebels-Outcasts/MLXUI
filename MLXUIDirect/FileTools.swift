@@ -15,6 +15,7 @@
 //
 
 import Foundation
+import MLXUIKit
 import MLXLMCommon
 
 /// The Direct edition's file scope. No bookmarks are involved: the working folder is a sensible

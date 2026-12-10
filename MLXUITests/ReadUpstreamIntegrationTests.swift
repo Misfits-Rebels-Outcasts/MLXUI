@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// READ-UPSTREAM-1 — end-to-end coverage for the fix: `Read Text`/`Read Audio`/`Read Video`/
 /// `Read Index` now check an upstream item of the matching kind before falling back to

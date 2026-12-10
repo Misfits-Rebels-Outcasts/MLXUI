@@ -3,7 +3,7 @@ import Foundation
 import MLXLMCommon
 import ImageIO
 import UniformTypeIdentifiers
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Records every row a model tool runs (the seam MT1-3 tests read) and answers from `respond`.
 nonisolated final class MT13Executor: FlowExecutor, @unchecked Sendable {

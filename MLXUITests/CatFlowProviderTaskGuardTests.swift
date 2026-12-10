@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FX-5 (SH-F42; SPEC-Q268): a row that names a provider model is sent only when its task is a frame task, Generate or a
 /// decider. Any other task is refused by name before the readiness check and before a prompt is built, so a Redact row

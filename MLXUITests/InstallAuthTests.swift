@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the gated-model auth mapping (backlog T3): the HF API status → `InstallError`
 /// translation that drives the `needsAuth` install state + Settings routing.

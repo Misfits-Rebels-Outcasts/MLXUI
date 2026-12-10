@@ -670,6 +670,11 @@ Two schemes are available:
 
 Select your preferred scheme, pick **My Mac**, and press ⌘R.
 
+If you’re trying the embedded sample in `Samples/HostSample/HostSample.xcodeproj`,
+close `MLXUI.xcodeproj` before opening it. Close the sample project before switching
+back. Keeping both projects open in Xcode can make the second build fail with
+`Missing package product 'MLXUIKit'`.
+
 ### First run
 
 1. The app opens with a catalog of 59 models organized by category

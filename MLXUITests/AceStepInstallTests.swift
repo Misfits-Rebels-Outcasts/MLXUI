@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3b: what the ACE-Step 1.5 install downloads, the "no runner yet" flag, and the bundled `silence_latent`.
 @MainActor
@@ -155,7 +155,7 @@ struct AceStepInstallTests {
     static let channels = 64
 
     private func resourceData() throws -> Data {
-        let url = try #require(Bundle.main.url(forResource: "silence_latent_f32", withExtension: "bin"),
+        let url = try #require(RuntimeResources.url(forResource: "silence_latent_f32", withExtension: "bin"),
                                "silence_latent_f32.bin must be in the app bundle")
         return try Data(contentsOf: url)
     }

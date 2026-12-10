@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import AVFoundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-7 group e — the AVFoundation subset: Read Video, Extract Frame, Extract Audio,
 /// Trim, Mux. A tiny real video (20 frames + silence) is generated with AVAssetWriter, so

@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-6 — the footprint measurement for SAM-Audio Base. It **measures**; it changes no `ramGB`, limit or budget (the
 /// maintainers set `ramGB` from their own smoke run). Shape: `LFMAudioFootprintTests` / the DeepFilterNet harness —

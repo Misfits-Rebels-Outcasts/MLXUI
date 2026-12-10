@@ -371,7 +371,7 @@ struct WorkspaceListView: View {
             let target = try FlowEditRoute.copyIntoWorkspace(
                 flowID: entry.flowID, title: entry.title, document: doc,
                 workspaceID: workspace.workspaceID, workspace: workspaceFileSystem,
-                sourceDir: GalleryLoader.resourcesDirectory ?? Bundle.main.resourceURL ?? URL(fileURLWithPath: "/"))
+                sourceDir: GalleryLoader.resourcesDirectory ?? RuntimeResources.resourceURL ?? URL(fileURLWithPath: "/"))
             appState.reloadWorkspaces()
             appState.route.append(.editor(target))
         } catch {

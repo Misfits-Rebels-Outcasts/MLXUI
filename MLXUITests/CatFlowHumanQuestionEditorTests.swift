@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RT-2 (`RSI/DelegateRowTextBacklog.md`) — `Ask Human`/`Human Input` get their question back:
 /// an `.instructionBox`-shaped control, labelled "What should the person be asked?", written

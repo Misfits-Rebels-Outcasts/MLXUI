@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-0 — an MLX chat send is refused before the load when the message (plus the history prefilled with it) cannot fit
 /// the model's usable window; Apple Intelligence is not gated here; below the limit nothing changes.

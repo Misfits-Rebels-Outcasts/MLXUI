@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CL-5-FIX-1 — `clmRunCriteria` (`Views/Run/CLMRunView.swift`): the pure screen-state →
 /// `CLMJSON` builder, tested directly rather than through the view. Feeds its output into

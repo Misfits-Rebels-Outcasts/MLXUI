@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// S-FIX-2 — the reproduction (ruling AZ). Opt-in: `TEST_RUNNER_MLXUI_REPRO_DEEP_BODY=<levels>` (and optionally
 /// `TEST_RUNNER_MLXUI_REPRO_PATH=/v1/messages`), one depth per process because a stack overflow kills the host.

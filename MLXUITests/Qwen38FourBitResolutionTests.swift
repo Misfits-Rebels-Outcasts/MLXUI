@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Q38-5 — the official `mlx-community/Qwen3.8-27B-4bit` catalog entry (Phase B of
 /// `RSI/DelegateQwen38Backlog.md`), ruled by the owner 2026-10-03 at Q38-A: **C1** (`ramGB` 26.0

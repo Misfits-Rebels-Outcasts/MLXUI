@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXAudioSTT
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP2-3 — the real load of Parakeet TDT 0.6B v3 (KICKOFF rule 13b) and the main-actor probe (rule 17c,
 /// owner ruling K, 2026-10-24). Owner-run, gated on the weights (2.51 GB; one real model at a time).

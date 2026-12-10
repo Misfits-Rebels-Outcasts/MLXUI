@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-5-1 (`RSI/DelegateMoCBacklog.md`) — storage keyed by repo, not by card.
 /// `ModelStore` gains `directory(forHFModelID:)`; every existing call site must resolve to

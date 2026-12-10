@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// S1-1 — `ModelContainerPool`: one owner of loaded LLM weights. The LRU / single-flight core
 /// (`ResidentPool`) is tested with plain values (a real `ModelContainer` can't be fabricated);

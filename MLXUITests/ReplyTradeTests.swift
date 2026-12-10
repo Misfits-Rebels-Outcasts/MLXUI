@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S3.1b — a request trades unused reply room for a prompt-cache snapshot, without ever reserving more.
 

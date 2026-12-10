@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-2 — attaching folders to a conversation: the runner's attach/detach/working-folder API, the
 /// persistence trap (`saveActiveConversation` only writes when `items` changed), and the C5 text

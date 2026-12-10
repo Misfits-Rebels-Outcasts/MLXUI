@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-T-fix (c): cancelling a one-row ACE-Step flow mid-run, through the executor path, on the tiny checkpoint, tears the engine down and returns MLX's memory to the baseline.
 @Suite(.serialized)

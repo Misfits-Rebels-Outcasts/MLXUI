@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-4-3 (`RSI/DelegateMoCBacklog.md`) — `Modules/Rerank/`: engine, SDK, registration.
 struct RerankModuleTests {

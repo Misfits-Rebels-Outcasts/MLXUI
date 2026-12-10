@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-7 group c — the entity tools: `Append Row` and `Merge Record` (a key join).
 struct CatFlowEntityToolsTests {

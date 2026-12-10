@@ -6,7 +6,7 @@ import CoreGraphics
 import MLX
 import MLXRandom
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SUP-2 MLX compute smoke, **serialized** (MLX's default stream isn't safe under Swift Testing's
 /// parallelism — SIGTRAP). Shape-only assertions; numeric parity is the human run-smoke (slice 8).

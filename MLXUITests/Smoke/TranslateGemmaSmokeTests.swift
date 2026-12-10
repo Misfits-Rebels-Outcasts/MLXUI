@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AM-T — TranslateGemma 4B (`mlx-community/translategemma-4b-it-4bit`), owner ruling R8 (MC2-11): install, the four fixed
 /// language pairs, determinism, a clean stop, one flow row through `CachingExecutor(RealExecutor)`, and memory at the

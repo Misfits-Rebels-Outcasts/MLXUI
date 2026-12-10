@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import MLXEmbedders
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CL-4b golden test — `CLMEncoder` against `Fixtures/CLM/{tokens,embeddings}.json`
 /// (provenance in `Fixtures/CLM/PROVENANCE.md`). Needs the real encoder weights at

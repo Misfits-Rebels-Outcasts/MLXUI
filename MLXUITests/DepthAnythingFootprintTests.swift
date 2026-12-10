@@ -5,7 +5,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-7 — the footprint measurement for Depth Anything V2 Small. It **measures**; it changes no `ramGB`
 /// (the maintainers set that from their own run). Shape: `SAMAudioFootprintTests` / the DeepFilterNet

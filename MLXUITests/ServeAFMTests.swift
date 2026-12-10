@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import FoundationModels
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S1-4 — the Apple Foundation Models backend: snapshot→delta, multi-turn assembly, error and
 // readiness mapping, the route, and a gated real-AFM test.

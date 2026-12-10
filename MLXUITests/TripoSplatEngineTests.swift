@@ -4,7 +4,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct TripoSplatEngineTests {
     private var fixtures: URL {

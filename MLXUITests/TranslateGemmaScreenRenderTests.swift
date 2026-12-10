@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-5 — the Translate screen and the model's Browse surfaces render without crashing, and the PR's visual evidence is
 /// captured from the **real views** with `ImageRenderer` (the `SAMAudioScreenRenderTests` / `ServerScreenRenderTests`

@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import MLXLMCommon
 import Tokenizers
-@testable import MLXUI
+@testable import MLXUIKit
 
 // PC-2 — real-model equivalence (ruling B1, lengthened): cache-on against cache-off at
 // `temperature: 0`, answers of ≥ 256 tokens, through the real `MLXChatBackend`.

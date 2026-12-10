@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-FIX-4 -- the inspector's viewer choice (logic level; the view itself is owner-checked).
 struct InspectorViewerTests {
