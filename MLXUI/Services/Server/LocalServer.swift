@@ -37,7 +37,6 @@ final class LocalServer {
     @ObservationIgnored private let listenPortOverride: UInt16?
     @ObservationIgnored private let served: ServedSetBox
     @ObservationIgnored private let environment: ServeEnvironment
-    @ObservationIgnored private let portBox = PortBox()
     @ObservationIgnored private var servers: [HTTPServer] = []
     @ObservationIgnored private var runTasks: [Task<Void, Never>] = []
     /// Bumped by `stop()` so a `start()` suspended mid-bind notices and tears itself down.
@@ -82,6 +81,10 @@ final class LocalServer {
         generation += 1
         let myGeneration = generation
         let requestedPort = listenPortOverride ?? UInt16(settings.port)
+
+        // The socket can accept requests before the startup task observes the bind.
+        // A fixed port is already known. With port 0, publish the kernel's assignment after binding.
+        let portBox = PortBox(port: requestedPort)
 
         // 1. IPv4 — required.
         let handler = LocalServerHandler(port: { [portBox] in portBox.value }, environment: environment)
@@ -131,7 +134,6 @@ final class LocalServer {
         servers = []
         runTasks = []
         ipv6Active = false
-        portBox.value = 0
         status = .stopped
         environment.responseStore.removeAll()            // S3-3c: stored conversations never outlive the server
         for server in stopping { await server.stop(timeout: 1) }
@@ -193,10 +195,13 @@ final class LocalServer {
     }
 }
 
-/// The port the guard compares `Host` against, set once the IPv4 listener reports it.
+/// The port the guard compares `Host` against for this listener generation.
 nonisolated private final class PortBox: @unchecked Sendable {
     private let lock = NSLock()
-    private var port: UInt16 = 0
+    private var port: UInt16
+
+    init(port: UInt16) { self.port = port }
+
     var value: UInt16 {
         get { lock.lock(); defer { lock.unlock() }; return port }
         set { lock.lock(); port = newValue; lock.unlock() }

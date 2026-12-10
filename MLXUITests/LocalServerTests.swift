@@ -450,6 +450,26 @@ struct LocalServerIntegrationTests {
         #expect(String(data: health, encoding: .utf8) == #"{"status":"ok"}"#)
     }
 
+    @Test func theFirstRequestToAFixedPortUsesTheConfiguredHost() async throws {
+        LocalServerGate.overrideForTesting = true
+        defer { LocalServerGate.overrideForTesting = nil }
+        let port = Wire.freePort()
+        let server = makeServer(port: port)
+
+        // A caller that already knows the port can connect while start() is still binding.
+        let firstStatus = Task.detached { () -> Int? in
+            for _ in 0..<200 {
+                if let reply = Wire.get("/v1/models", port: port) { return reply.status }
+                try? await Task.sleep(for: .milliseconds(5))
+            }
+            return nil
+        }
+        await server.start()
+        defer { Task { await server.stop() } }
+        let status = try #require(await firstStatus.value)
+        #expect(status == 200)
+    }
+
     @Test func withTheGateOffStartDoesNotBind() async {
         LocalServerGate.overrideForTesting = false
         defer { LocalServerGate.overrideForTesting = nil }
