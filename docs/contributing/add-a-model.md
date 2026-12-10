@@ -242,7 +242,16 @@ This makes `.cat` flow rows able to use the model. `CLAUDE.md` § "Four tables" 
      accident);
    - the name is last in each pool;
    - the manifest loads from the bundle.
-6. **A task or setting the CAT Flow language doesn't define** isn't added here. Say so in the PR. The maintainers take it
+6. **Setting help.** Each setting a Step can take has a "?" explainer in `MLXUI/FlowKit/SettingHelp.swift`. If your
+   model makes a new setting offered on a row, add its entry there (Swift; the default read from the reader's constant;
+   examples that pass `FlowValidator`; non-English examples in German or French; `readAt` pointing at the line that reads
+   it). Keep `SettingHelpCatalog.todo` empty. Run the `CatFlowSettingHelp*Tests` suites; if your change moved a line they
+   cite, update the line number, never the token.
+7. **Home chat.** Home chat uses a model only through `ModelToolSpec.all` (`MLXUI/Core/ModelTools/ModelToolSpec.swift`).
+   If the task already has a spec, add a test that `CapabilityResolver.orderedCandidates` includes your model and its
+   first candidate is unchanged. If it has none, don't add one: draft it in the PR's Questions (name, description with no
+   model name, input/output, params) and the maintainers decide.
+8. **A task or setting the CAT Flow language doesn't define** isn't added here. Say so in the PR. The maintainers take it
    to the language spec. Never add a `TaskCatalog` row yourself.
 
 ### AM-S — Local Server (chat LLMs only; others skip)
