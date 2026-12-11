@@ -13,9 +13,10 @@ struct CatFlowTaskCatalogTests {
     @Test func catalogCounts() {
         // PF-9 (SPEC-Q252, owner ruling 2026-11-18): the `Redact` text task joins CATALOG (+1, a `.model` task), 114 → 115 (`allTasks` 120 → 121, `.model` 46 → 47).
         // FA-6 (issue #13 decision 8): the `Align` row joins the catalog (+1, a `.model` task), 115 → 116 (`allTasks` 121 → 122, `.model` 47 → 48), rebased onto PF (trap 8).
-        #expect(TaskCatalog.catalog.count == 116)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
+        // CH-9 (issue #15 decision 9, SPEC-Q253): the `Forecast` row joins the catalog (+1, a `.model` task), 116 → 117 (`allTasks` 122 → 123, `.model` 48 → 49), rebased onto FA (trap 12).
+        #expect(TaskCatalog.catalog.count == 117)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
         #expect(TaskCatalog.deciderTasks.count == 6)
-        #expect(TaskCatalog.allTasks().count == 122)
+        #expect(TaskCatalog.allTasks().count == 123)
     }
 
     @Test func noDuplicateTaskNames() {
@@ -29,9 +30,10 @@ struct CatFlowTaskCatalogTests {
         let histogram = Dictionary(grouping: TaskCatalog.allTasks(), by: \.taskClass)
             .mapValues(\.count)
         // PF-9: `Redact` is a `.model` task, 46 → 47. FA-6 (issue #13 decision 8): `Align` is a `.model` task, 47 → 48.
+        // CH-9 (issue #15 decision 9, SPEC-Q253): `Forecast` is a `.model` task, 48 → 49.
         #expect(histogram == [
             .instant: 60,  // ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + 2 barcodes
-             .model: 48, .net: 5, .trigger: 3,
+             .model: 49, .net: 5, .trigger: 3,
             .human: 2, .staged: 3, .agent: 1,
         ])
     }

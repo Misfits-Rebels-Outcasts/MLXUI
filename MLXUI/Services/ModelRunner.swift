@@ -1219,6 +1219,9 @@ final class ModelRunner {
         case .align:
             // FA-1: unreachable in practice once FA-5 registers ForcedAlignerModule (same as .depth above).
             showUnsupported("Forced alignment", model)
+        case .forecast:
+            // CH-1: unreachable in practice once CH-7 registers Chronos2Module (same as .depth above).
+            showUnsupported("Time series forecasting", model)
         }
     }
 

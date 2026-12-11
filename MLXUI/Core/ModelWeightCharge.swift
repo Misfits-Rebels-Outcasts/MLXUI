@@ -168,6 +168,19 @@ nonisolated enum ModelLoadProfile {
         // booking at or above that peak." So the catalog `ramGB` is 6.6. This row's 6.649 GB is above the 6.538 GB peak and
         // is unchanged. `ForcedAlignerEngine` reserves that sum on the ledger for each run (FA-R20); `EngineCache` books 0.
         case .align:    return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 5_250_000_000, measured: true)
+        // CH-8 (GitHub issue #15): Chronos-2 time-series forecasting, `phys_footprint` peak of the whole Run path
+        // (request construction → installed-checkpoint load → one forward pass → the decision-5 table; 20 ms sampler,
+        // test host baseline included) on 2026-12-01, fresh process per phase, production engine on the published fp32
+        // weights (477,930,472 B): the worst case decision 7 allows — 8,192 values at horizon 1,024 (64 output patches) —
+        // peaked at 1,401 MB = 1.401 GB (wall 0.12 s); fixture (a) at horizon 12 peaked at 0.653 GB (wall 0.09 s) and
+        // fixture (b) at horizon 64 at 0.711 GB (wall 0.06 s). The files' charge is 525,723,519 B (x 1.10), so the
+        // growth above the weights is 875,108,481 B, rounded up to 0.05 GB = 0.90 GB. Booking = 1.4257 GB, above the
+        // highest measured peak, so it is never under-booked; the catalog `ramGB` is unchanged (the maintainers set it
+        // from their own run). Implements the per-call working-set form the `.enhance`/`.interpolate` rows use rather
+        // than a factor over the files (the peak is activations and the input table, not weights). Chronos2Engine books
+        // this sum for each run (StageBooksOwnWeights; EngineCache books 0).
+        // Implementer's call, pending owner confirmation.
+        case .forecast: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 900_000_000, measured: true)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         }
     }

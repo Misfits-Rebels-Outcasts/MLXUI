@@ -127,11 +127,13 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
 
     /// A new served model task must be added to `otherRows`. Not listed: tasks the executor doesn't serve (`Edit Image`,
     /// `Inpaint`, the latent rows, …), and a decider on a `.decision` model, which asks its engine directly and builds no
-    /// stage (the six deciders are driven on an LLM).
+    /// stage (the six deciders are driven on an LLM). `Forecast` (CH-9, issue #15 decision 9) joins the exemption beside
+    /// `Align` for the same reason: `RealExecutor` builds `Chronos2Stage` directly rather than through `makeModelStage`, so
+    /// it never reaches this file's stage-build probe (its own row path is covered by `Chronos2WorkflowWiringTests`).
     @Test func everyServedModelTaskIsCovered() {
         let served = TaskCatalog.allTasks().map(\.name)
             .filter { TaskModels.runnerKind(forTask: $0) != nil && TaskModels.isServedByExecutor($0) }
-        let covered = Set(Self.otherRows.map(\.task)).union(["Align"])
+        let covered = Set(Self.otherRows.map(\.task)).union(["Align", "Forecast"])
         #expect(Set(served) == covered)
     }
 

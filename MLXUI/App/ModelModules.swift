@@ -69,5 +69,9 @@ let installedModules: [ModelModule.Type] = [
     // family only, so the Qwen3-ASR SDK's `qwen3-asr` claim never takes it (and this one takes nothing else).
     // Before `ChatModule`, which stays last.
     ForcedAlignerModule.self,
+    // CH-7 (issue #15): Chronos-2 time-series forecasting — the only `.forecast` module; claims the `chronos-2`
+    // family only (Trap 11: by family, never by architecture — the checkpoint says `model_type: t5`).
+    // Before `ChatModule`, which stays last.
+    Chronos2Module.self,
     ChatModule.self,
 ]
