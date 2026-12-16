@@ -795,8 +795,8 @@ struct CatFlowSettingHelpMediaRowsTests {
         ("FlowKit/Tools/IndexStoreTools.swift", 401, "topK = Self.defaultTopK"),
         ("FlowKit/Tools/StoreTools.swift", 195,
          "let mode = s.value(for: \"mode\", default: Self.defaultWriteMode) ?? Self.defaultWriteMode"),
-        ("Views/Flows/FlowArmSession.swift", 261, "_settleSeconds = settings.value(for: \"settle\").flatMap { durationSeconds($0) } ?? Self.defaultSettleSeconds"),
-        ("Views/Flows/FlowArmSession.swift", 287, "let pattern = _pattern ?? Self.defaultFilePattern"),
+        ("Views/Flows/FlowArmSession.swift", 242, "let settle = settings.value(for: \"settle\").flatMap { durationSeconds($0) } ?? Self.defaultSettleSeconds"),
+        ("Views/Flows/FlowArmSession.swift", 278, "let pattern = filePattern ?? Self.defaultFilePattern"),
     ]
 
     /// The whole line, so the constant is on the same path and the literal is gone. `RangeTool.defaultStep` has two
@@ -1670,11 +1670,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         var all: [String] { lock.withLock { names } }
     }
 
-    /// Never disarmed: `disarm` closes the watched folder's descriptor, and the watch's cancel handler closes the same
-    /// number again later, by when another open file may hold it, such as the next test's watched folder.
-    private static var watching: [FlowArmSession] = []
-
-    /// Arms the trigger, then waits: the folder watch starts on its own queue, and a change before that is missed.
+    /// Give the dispatch source time to start before writing the first file.
     private func armed(_ settings: String, task: String = "On File") async throws
         -> (FlowArmSession, Fired, URL, Bool) {
         let (ws, dir) = try workspace()
@@ -1683,9 +1679,9 @@ struct CatFlowSettingHelpMediaRowsTests {
         let document = FlowDocument(version: "0.8", headerKeyword: "mlxflow",
                                     rows: [Row(task: task, settings: settings)])
         let isArmed = session.arm(flowID: Self.flow, doc: document, workspace: ws) {
+            #expect(Thread.isMainThread)
             fired.add($0.path?.lastPathComponent ?? "-")
         }
-        Self.watching.append(session)
         try await settle(500)
         return (session, fired, dir, isArmed)
     }
@@ -1701,7 +1697,8 @@ struct CatFlowSettingHelpMediaRowsTests {
     }
 
     @Test func onFileWatchesItsFolderAndEveryChangeRunsTheNewestMatch() async throws {
-        let (_, fired, dir, isArmed) = try await armed("eingang; pattern=*.pdf")
+        let (session, fired, dir, isArmed) = try await armed("eingang; pattern=*.pdf")
+        defer { session.disarm() }
         #expect(isArmed)
         let folder = dir.appendingPathComponent("eingang")
         #expect(FileManager.default.fileExists(atPath: folder.path), "created when missing")
@@ -1722,14 +1719,16 @@ struct CatFlowSettingHelpMediaRowsTests {
 
     @Test func onFileWithoutAFolderInsideTheFlowIsNotArmed() async throws {
         for settings in ["pattern=*.pdf", "path=../x", "/tmp"] {
-            let (_, _, _, isArmed) = try await armed(settings)
+            let (session, _, _, isArmed) = try await armed(settings)
+            defer { session.disarm() }
                 #expect(!isArmed, "\(settings)")
         }
     }
 
     @Test(arguments: ["settle=1h", "settle=1500ms", "settle=bald"])
     func anUnreadableSettleMeansNoWait(setting: String) async throws {
-        let (_, fired, dir, _) = try await armed("eingang; \(setting)")
+        let (session, fired, dir, _) = try await armed("eingang; \(setting)")
+        defer { session.disarm() }
         try drop("a.pdf", into: dir.appendingPathComponent("eingang"))
         // No settle time means no wait; the allowance is for the folder event itself.
         for _ in 0..<40 where fired.all.isEmpty {
@@ -1740,7 +1739,8 @@ struct CatFlowSettingHelpMediaRowsTests {
 
     @Test(arguments: ["settle=2", "settle=2s"])
     func eachChangeWaitsAndStartsItsOwnRun(setting: String) async throws {
-        let (_, fired, dir, _) = try await armed("eingang; \(setting)")
+        let (session, fired, dir, _) = try await armed("eingang; \(setting)")
+        defer { session.disarm() }
         let folder = dir.appendingPathComponent("eingang")
         try drop("a.pdf", into: folder)
         try await settle(800)
@@ -1753,14 +1753,37 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(fired.all.count >= 2 && Set(fired.all) == ["b.pdf"], "\(fired.all)")
     }
 
+    @Test func settlingFileChangeIsDiscardedWhenSessionRearms() async throws {
+        let (session, original, dir, isArmed) = try await armed("eingang; settle=2")
+        defer { session.disarm() }
+        try #require(isArmed)
+        try drop("old.pdf", into: dir.appendingPathComponent("eingang"))
+        try await settle(500)
+
+        let replacement = dir.appendingPathComponent("replacement")
+        try FileManager.default.createDirectory(at: replacement, withIntermediateDirectories: true)
+        try drop("new.pdf", into: replacement)
+        let document = FlowDocument(version: "0.8", headerKeyword: "mlxflow",
+                                    rows: [Row(task: "On File", settings: "replacement")])
+        let fired = Fired()
+        try #require(session.arm(flowID: Self.flow, doc: document, workspace: FlowWorkspace(root: dir.deletingLastPathComponent())) {
+            fired.add($0.path?.lastPathComponent ?? "-")
+        })
+        try await settle(2000)
+        #expect(original.all.isEmpty)
+        #expect(fired.all.isEmpty)
+    }
+
     @Test func onScheduleNeedsAtAndEveryOnlyWordsItsSentence() async throws {
         let without = try await armed("every=hour", task: "On Schedule")
+        defer { without.0.disarm() }
         #expect(!without.3)
         for (every, sentence) in [("day", "Run every morning at 06:30 (trigger)"),
                                   ("hour", "Run every hour (trigger)"),
                                   ("week", "Run week at 06:30 (trigger)")] {
             let (session, _, _, isArmed) = try await armed("every=\(every); at=06:30", task: "On Schedule")
-                #expect(isArmed)
+            defer { session.disarm() }
+            #expect(isArmed)
             #expect(session.armedDescription == sentence)
         }
     }

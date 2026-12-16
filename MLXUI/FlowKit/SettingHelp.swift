@@ -1921,9 +1921,9 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["eingang", "belege/neu"],
             knownIssues: ["A folder outside the flow's folder, such as `../x`, isn't watched, without a message."],
             readAt: [read(settingsFile, 103, "path"),
-                     ReadSite(file: armFile, line: 231, token: "guard let rawPath = settings"),
-                     ReadSite(file: armFile, line: 235, token: "createDirectory(at: folder"),
-                     ReadSite(file: armFile, line: 289, token: "matching.sorted")])
+                     ReadSite(file: armFile, line: 230, token: "guard let rawPath = settings"),
+                     ReadSite(file: armFile, line: 234, token: "createDirectory(at: folder"),
+                     ReadSite(file: armFile, line: 280, token: "matching.sorted")])
     }
 
     static let everyChange = "Any change in the folder, a file that doesn't match included, starts a run again with "
@@ -1941,9 +1941,9 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "FlowArmSession.defaultFilePattern"),
             examples: ["*.pdf", "scan-*.jpg"],
             knownIssues: [everyChange],
-            readAt: [read(armFile, 262, "pattern"),
-                     ReadSite(file: armFile, line: 287, token: "defaultFilePattern"),
-                     ReadSite(file: armFile, line: 363, token: "func glob")])
+            readAt: [read(armFile, 241, "pattern"),
+                     ReadSite(file: armFile, line: 278, token: "defaultFilePattern"),
+                     ReadSite(file: armFile, line: 359, token: "func glob")])
     }
 
     static var onFileSettle: SettingHelp {
@@ -1959,9 +1959,9 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["10s", "5m"],
             knownIssues: ["Hours (`1h`), `ms` and anything else that can't be read mean no wait, without a message.",
                           "Several changes in a row start several runs, which can all take the same file."],
-            readAt: [read(armFile, 261, "settle"),
-                     ReadSite(file: armFile, line: 272, token: "asyncAfter"),
-                     ReadSite(file: armFile, line: 358, token: "hasSuffix(\"m\")")])
+            readAt: [read(armFile, 242, "settle"),
+                     ReadSite(file: armFile, line: 266, token: "asyncAfter"),
+                     ReadSite(file: armFile, line: 354, token: "hasSuffix(\"m\")")])
     }
 
     static var onScheduleAt: SettingHelp {
@@ -1976,10 +1976,10 @@ nonisolated private extension SettingHelpCatalog {
                             + "`06:30pm` means 06:00.",
                           "The run repeats every 24 hours, so after the clocks change it comes an hour off until the "
                             + "flow is armed again."],
-            readAt: [read(armFile, 299, "at"),
-                     ReadSite(file: armFile, line: 304, token: "interval: 86400"),
-                     ReadSite(file: armFile, line: 339, token: "split(separator: \":\")"),
-                     ReadSite(file: armFile, line: 340, token: "parts.first ?? 0")])
+            readAt: [read(armFile, 291, "at"),
+                     ReadSite(file: armFile, line: 296, token: "interval: 86400"),
+                     ReadSite(file: armFile, line: 335, token: "split(separator: \":\")"),
+                     ReadSite(file: armFile, line: 336, token: "parts.first ?? 0")])
     }
 
     static let neverFires = "Arming `On Flow` has no effect: the app never tells it that another flow has finished."
@@ -1998,7 +1998,7 @@ nonisolated private extension SettingHelpCatalog {
             knownIssues: ["The limit isn't enforced."] + (onFlow ? [neverFires] : []),
             readAt: [ReadSite(file: validatorFile, line: 1856, token: "max_runs"),
                      ReadSite(file: validatorFile, line: 1861, token: "reMaxRuns.firstMatch")]
-                + (onFlow ? [ReadSite(file: armFile, line: 200, token: "func notifyFlowCompleted")] : []))
+                + (onFlow ? [ReadSite(file: armFile, line: 199, token: "func notifyFlowCompleted")] : []))
     }
 }
 
@@ -2014,16 +2014,16 @@ nonisolated private extension SettingHelpCatalog {
     static var onFlowStatus: UnofferedSettingHelp {
         UnofferedSettingHelp(
             text: "Nothing reads `status`: `On Flow` takes only the other flow's name. " + neverFires,
-            readAt: [ReadSite(file: armFile, line: 173, token: "flowName = s.firstBare()"),
-                     ReadSite(file: armFile, line: 200, token: "func notifyFlowCompleted")])
+            readAt: [ReadSite(file: armFile, line: 174, token: "flowName = s.firstBare()"),
+                     ReadSite(file: armFile, line: 199, token: "func notifyFlowCompleted")])
     }
 
     static var onScheduleEvery: UnofferedSettingHelp {
         UnofferedSettingHelp(
             text: "`every` changes only the sentence the app shows for the trigger. The armed flow runs once a day at "
                 + "`at`, whatever `every` says.",
-            readAt: [read(armFile, 328, "every"),
-                     ReadSite(file: armFile, line: 304, token: "interval: 86400")])
+            readAt: [read(armFile, 324, "every"),
+                     ReadSite(file: armFile, line: 296, token: "interval: 86400")])
     }
 
     static var ragQueryTopK: UnofferedSettingHelp {
