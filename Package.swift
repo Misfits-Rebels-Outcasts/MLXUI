@@ -22,12 +22,25 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.32.3"),
         .package(url: "https://github.com/ml-explore/mlx-swift-lm", exact: "3.32.3"),
-        .package(url: "https://github.com/Blaizzy/mlx-audio-swift", revision: "5c4c12b699234f55d1816dfdb36f7016086a49bb"),
+        .package(url: "https://github.com/Misfits-Rebels-Outcasts/mlx-audio-swift", exact: "0.1.6-mlxui.1"),
         .package(url: "https://github.com/argmaxinc/WhisperKit.git", exact: "1.0.0"),
         .package(url: "https://github.com/swhitty/FlyingFox", exact: "0.26.2"),
-        .package(path: "Vendor/PaddleOCRVL"),
+        .package(url: "https://github.com/huggingface/swift-transformers", exact: "1.3.3"),
     ],
     targets: [
+        .target(
+            name: "PaddleOCRVL",
+            dependencies: [
+                .product(name: "MLX", package: "mlx-swift"),
+                .product(name: "MLXNN", package: "mlx-swift"),
+                .product(name: "MLXRandom", package: "mlx-swift"),
+                .product(name: "MLXFast", package: "mlx-swift"),
+                .product(name: "Tokenizers", package: "swift-transformers"),
+                .product(name: "Hub", package: "swift-transformers"),
+            ],
+            path: "Vendor/PaddleOCRVL/Sources/PaddleOCRVL",
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
         .target(
             name: "MLXUIKit",
             dependencies: [
@@ -47,7 +60,7 @@ let package = Package(
                 .product(name: "MLXAudioVAD", package: "mlx-audio-swift"),
                 .product(name: "WhisperKit", package: "WhisperKit"),
                 .product(name: "FlyingFox", package: "FlyingFox"),
-                .product(name: "PaddleOCRVL", package: "PaddleOCRVL"),
+                "PaddleOCRVL",
             ],
             path: "MLXUI",
             exclude: [
