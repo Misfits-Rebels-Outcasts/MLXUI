@@ -22,9 +22,10 @@
     {
       "identity" : "mlx-audio-swift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Blaizzy/mlx-audio-swift",
+      "location" : "https://github.com/Misfits-Rebels-Outcasts/mlx-audio-swift",
       "state" : {
-        "revision" : "5c4c12b699234f55d1816dfdb36f7016086a49bb"
+        "revision" : "5c4c12b699234f55d1816dfdb36f7016086a49bb",
+        "version" : "0.1.6-mlxui.1"
       }
     },
     {

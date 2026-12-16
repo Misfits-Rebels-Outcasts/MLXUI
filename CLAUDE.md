@@ -356,7 +356,7 @@ Remote Swift Packages (Xcode-managed):
 |---|---|---|
 | `ml-explore/mlx-swift` | 0.32.3 | breaking API changes have shipped in patch releases |
 | `ml-explore/mlx-swift-lm` | 3.32.3 | provides `MLX`, `MLXLLM`, `MLXVLM`, `MLXEmbedders` |
-| `Blaizzy/mlx-audio-swift` | revision `5c4c12b` | `MLXAudioSTT`, `MLXAudioTTS` — tags ≤ v0.1.2 pin mlx-swift-lm 2.x |
+| `Misfits-Rebels-Outcasts/mlx-audio-swift` | `0.1.6-mlxui.1` (exact) | Fork of `Neywa-Labs/mlx-audio-swift` (formerly `Blaizzy/mlx-audio-swift`), at revision `5c4c12b`. Switch to upstream only when it publishes a tag at or after that commit. |
 | `argmaxinc/WhisperKit` | 1.0.0 | CoreML ASR, **superseded** by the MLX path; still linked |
 | `swhitty/FlyingFox` | 0.26.2 | HTTP server for the Local Server (MIT, no external deps; approved 2026-09-27, see `RSI/policies.md`). Wired into both app targets. |
 
