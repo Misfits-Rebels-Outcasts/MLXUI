@@ -159,7 +159,7 @@ struct CatFlowSettingCoverageTests {
         "Read Images": .omits("path"),    // File section: Tools/ReadTools.swift:78
         "Read Files": .omits("path"),     // File section: Tools/ReadTools.swift:78
         "Save Images": .omits("path"),    // File name box: Tools/SaveImageTools.swift:26
-        "On Schedule": .omits("every"),   // only words the header; the timer is daily: Views/Flows/FlowArmSession.swift:328
+        "On Schedule": .omits("every"),   // only words the header; the timer is daily: Views/Flows/FlowArmSession.swift:324
         "Speak": .omits("voice"),         // a model whose manifest declares nothing: RealExecutor.swift:1337
         "Generate Image": .omits("seed"), // a model with no manifest: RealExecutor.swift:1436
     ]
