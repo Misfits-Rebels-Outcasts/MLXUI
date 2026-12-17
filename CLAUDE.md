@@ -364,8 +364,9 @@ Remote Swift Packages (Xcode-managed):
 Swift 5 defaults and the root's exact `swift-transformers` 1.3.3 pin. The upstream
 package hard-pins conflicting versions (`RSI/journal/2026-42`).
 
-Transitive pins that matter when something conflicts: `swift-huggingface` 0.9.0,
-`swift-numerics`, `swift-syntax`, `swift-collections`.
+Transitive pins that matter when something conflicts: `swift-jinja` 2.5.2,
+`swift-huggingface` 0.13.0, `EventSource` 1.6.1, `swift-asn1` 1.8.1,
+`swift-collections` 1.7.8, `swift-crypto` 4.5.2, `swift-numerics`, and `swift-syntax`.
 
 **Adding or upgrading any of these requires explicit owner approval**, recorded in `policies.md`.
 MLX requires Apple Silicon to run models.

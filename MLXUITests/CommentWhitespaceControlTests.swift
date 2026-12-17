@@ -110,6 +110,9 @@ struct CommentWhitespaceControlTests {
         ("no dashes: left alone", "A\n{# c #}\nB", "A\nB"),
         ("comment at both ends", "{#- c -#}\n x \n{#- d -#}", "x"),
         ("a `{#` inside a string literal is not a comment", "{{ '{#- not -#}' }}\n{#- real -#}\nZ", "{#- not -#}Z"),
+        ("a quoted opening delimiter with no real comment", "{{ '{#- literal' }}", "{#- literal"),
+        ("a quoted closing delimiter in a block", ##"{% set marker = "literal -#}" %}{{ marker }}"##, "literal -#}"),
+        ("an escaped quote before a quoted delimiter", ##"{{ '\'{#- literal -#}' }}"##, "'{#- literal -#}"),
         ("dict literal before a comment", "{{ {'a': 1}['a'] }}  {#- c -#}  {{ 2 }}", "12"),
         ("after a block tag", "{% if true %}\nX\n{% endif %}\n\n{#- c -#}\n  Y", "X\nY"),
         ("adjacent comments", "a {#- c -#}  {#- d -#} b", "ab"),
@@ -137,7 +140,7 @@ struct CommentWhitespaceControlTests {
 
     @Test func templatesWithoutADashedCommentAreReturnedAsNil() {
         for source in ["plain text", "{{ x }}", "{% if a %}b{% endif %}", "A\n{# plain comment #}\nB",
-                       "{{ '{#- in a string -#}' }}", "{% raw %}{#- raw -#}{% endraw %}"] {
+                       "{% raw %}{#- raw -#}{% endraw %}"] {
             #expect(ChatTemplateSanitizer.applyingCommentWhitespaceControl(source) == nil, "\(source)")
             #expect(ChatTemplateSanitizer.sanitized(source) == nil, "\(source)")
         }
