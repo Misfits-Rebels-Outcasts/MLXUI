@@ -1,0 +1,16 @@
+[
+  {
+    "name": "sample_status",
+    "description": "Read the sample host's local status.",
+    "parameters": {},
+    "requiresApproval": false
+  },
+  {
+    "name": "sample_receipt",
+    "description": "Create a demonstration receipt after approval.",
+    "parameters": {
+      "label": "The label to print on the receipt"
+    },
+    "requiresApproval": true
+  }
+]

@@ -152,7 +152,7 @@ FlowKit ─ the CAT Flow runtime: parser, validator, interpreter, executors, cac
 Services ─ ModelRunner (MLX chat + agent sessions) · KeychainHelper (in InstallManager.swift)
 Normalization ─ DataNormalizer (license / architecture / task-tag display strings)
 Resources ─ browser.json · Gallery/ (bundled .cat flows) · Workspaces/ (bundled multi-flow workspaces) · CatFlow/{frames,models}
-Vendor ─── PaddleOCRVL (local SPM package)
+Vendor ─── PaddleOCRVL (internal target in the root Swift package)
 ```
 
 **Modules** (`MLXUI/Modules/`) — Chat, VLM, OCR, DotsOCR, DeepSeekOCR, PaddleOCR, Whisper,
@@ -360,15 +360,33 @@ Remote Swift Packages (Xcode-managed):
 | `argmaxinc/WhisperKit` | 1.0.0 | CoreML ASR, **superseded** by the MLX path; still linked |
 | `swhitty/FlyingFox` | 0.26.2 | HTTP server for the Local Server (MIT, no external deps; approved 2026-09-27, see `RSI/policies.md`). Wired into both app targets. |
 
-Local package: **`Vendor/PaddleOCRVL`** — MIT, vendored rather than added remotely because every
-upstream version hard-pins conflicting `mlx-swift` / `swift-transformers` versions
-(`RSI/journal/2026-42`). That is the template for any future package with an incompatible pin.
+**`Vendor/PaddleOCRVL`** is a vendored MIT target in the root package. It uses
+Swift 5 defaults and the root's exact `swift-transformers` 1.3.3 pin. The upstream
+package hard-pins conflicting versions (`RSI/journal/2026-42`).
 
-Transitive pins that matter when something conflicts: `swift-transformers` 1.3.3,
-`swift-huggingface` 0.9.0, `swift-numerics`, `swift-syntax`, `swift-collections`.
+Transitive pins that matter when something conflicts: `swift-huggingface` 0.9.0,
+`swift-numerics`, `swift-syntax`, `swift-collections`.
 
 **Adding or upgrading any of these requires explicit owner approval**, recorded in `policies.md`.
 MLX requires Apple Silicon to run models.
+
+## Versions and hosts
+
+- Hosts pin an MLXUIKit version and update it deliberately after running their
+  own tests. The runtime has no dependency on its hosts.
+- Plain semver tags identify the package (`0.1.0`). App tags use
+  `app-<version>` (`app-0.35`). Maintainers tag the package from the commit
+  shipped on the Mac App Store. Between app releases, cut a patch only for a host
+  fix and preserve host-visible behavior.
+- Before 1.0, a minor release can break host integrations. Start each release
+  note in `RUNTIME_CHANGES.md` with that rule and record the supported `.cat`
+  header version, toolchain requirements, and tested pins.
+- Run the host fixtures in `Fixtures/Hosts/` before every runtime tag. Publish
+  only fixtures the host is willing to share. Business logic and personas belong
+  in the host repository.
+- For future mlx-audio-swift updates, sync the fork from upstream, tag the
+  chosen commit `<next>-mlxui.<n>`, bump the manifest's exact version, then run
+  the offline audio workflow and every audio model's smoke test.
 
 ## Build & validate
 
