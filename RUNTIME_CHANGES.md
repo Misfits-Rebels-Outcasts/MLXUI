@@ -1,6 +1,6 @@
 # MLXUIKit runtime changes
 
-## 0.1.0 (unreleased)
+## 0.1.0 / app 0.35 (unreleased)
 
 Before 1.0, a minor release may break host integrations.
 
@@ -9,6 +9,12 @@ Before 1.0, a minor release may break host integrations.
 - **Changed** — The package builds the vendored PaddleOCRVL sources as an internal
   target and pins swift-transformers at 1.3.3. The mlx-audio-swift fork tag
   names the audio revision already used by MLXUI.
+- **Changed** — Both Xcode lock files move EventSource 1.4.1 → 1.6.1,
+  swift-asn1 1.7.1 → 1.8.1, swift-collections 1.6.0 → 1.7.8,
+  swift-crypto 4.5.0 → 4.5.2, swift-huggingface 0.9.0 → 0.13.0, and
+  swift-jinja 2.3.6 → 2.5.2. A fresh versioned host matched all 16 shared pins.
+- **Fixed** — The chat template sanitizer preserves quoted text such as
+  `{#- literal -#}` when Swift Jinja 2.5.2 applies whitespace control to comments.
 - **Breaking changes** — None to the public runtime API in this release.
 
 ### Host requirements
@@ -30,18 +36,18 @@ These are the app's current lock-file pins.
 
 | Dependency | Version |
 | --- | --- |
-| `eventsource` | 1.4.1 |
+| `eventsource` | 1.6.1 |
 | `flyingfox` | 0.26.2 |
 | `mlx-audio-swift` | `0.1.6-mlxui.1` (fork, revision `5c4c12b`) |
 | `mlx-swift` | 0.32.3 |
 | `mlx-swift-lm` | 3.32.3 |
 | `swift-argument-parser` | 1.8.2 |
-| `swift-asn1` | 1.7.1 |
+| `swift-asn1` | 1.8.1 |
 | `swift-atomics` | 1.3.1 |
-| `swift-collections` | 1.6.0 |
-| `swift-crypto` | 4.5.0 |
-| `swift-huggingface` | 0.9.0 |
-| `swift-jinja` | 2.3.6 |
+| `swift-collections` | 1.7.8 |
+| `swift-crypto` | 4.5.2 |
+| `swift-huggingface` | 0.13.0 |
+| `swift-jinja` | 2.5.2 |
 | `swift-nio` | 2.101.2 |
 | `swift-numerics` | 1.1.1 |
 | `swift-syntax` | 603.0.2 |
@@ -60,8 +66,8 @@ resolved the host, and Xcode 27.3 built it with
 `-disableAutomaticPackageResolution`. The host's lock file was unchanged
 by the build.
 
-A host resolves its own transitive dependencies. Compared with the
-MLXUI.xcodeproj lock at `36d117c`, the scratch host selected these pins.
+A host resolves its own transitive dependencies. This historical comparison
+shows what the scratch host selected at `36d117c` before the six updates above.
 
 | Package | MLXUI app lock | Scratch host lock |
 | --- | --- | --- |
@@ -80,3 +86,6 @@ Both resolved the mlx-audio-swift fork at `0.1.6-mlxui.1`, revision
 `5c4c12b699234f55d1816dfdb36f7016086a49bb`. The two locks also spelled
 the swift-transformers URL with and without `.git`. Both resolved the
 same version and revision.
+
+Before tagging a later release, rerun the LRV-3 scratch-host recipe and
+report any drift. Moving the app's pins again requires a new owner ruling.
