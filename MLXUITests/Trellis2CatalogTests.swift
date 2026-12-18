@@ -40,9 +40,10 @@ struct Trellis2CatalogTests {
         #expect(variant.ramGB == model.ramGB)
     }
 
+    /// AM4e routes the entry to the mesh engine; Install and Run stay off until AM5 registers the module with its Run UI.
     @Test func installAndRunStayUnavailableUntilThePort() throws {
         let model = try entry()
-        #expect(model.runnerKind == .unsupported)
+        #expect(model.runnerKind == .mesh)
         #expect(ModelSupport.unsupportedReason(for: model) != nil)
         #expect(ModelSupport.installationUnavailableReason(for: model) != nil)
     }

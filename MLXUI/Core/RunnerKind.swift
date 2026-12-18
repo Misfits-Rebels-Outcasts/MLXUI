@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -43,7 +43,7 @@ nonisolated extension ModelEntry {
         case .interpolate:   return .interpolate     // video → video at 2x/4x the frame rate (RIFE); engine lives in Modules/RIFE (RIFE-3). Not .upscale: that is SeedVR2's dispatch.
         case .separate:      return .separate        // audio + a description → isolated sound + everything else; engine lives in Modules/SAMAudio (MC1)
         case .splat:         return .splat
-        case .mesh:          return .unsupported     // image → textured GLB mesh (TRELLIS.2); no engine until AM4e adds Modules/Trellis2
+        case .mesh:          return .mesh            // image → textured GLB mesh; engine lives in Modules/Trellis2 (AM4e)
         case .depth:         return .depth           // image → grayscale relative-depth map; engine lives in Modules/DepthAnything (MC3)
         case .redact:        return .redact          // text → same text with PII spans replaced by placeholders; engine lives in Modules/PrivacyFilter (PF-1)
         case .align:         return .align           // audio + the transcript → a time-coded table; engine lives in Modules/ForcedAligner (FA-1)

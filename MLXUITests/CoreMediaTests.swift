@@ -23,8 +23,8 @@ struct CoreMediaTests {
     // MARK: MediaKind
 
     @Test func mediaKindsHaveStableRawValues() {
-        #expect(MediaKind.allCases.count == 5)
-        #expect(Set(MediaKind.allCases.map(\.rawValue)) == ["text", "audio", "image", "embedding", "splat"])
+        #expect(MediaKind.allCases.count == 6)
+        #expect(Set(MediaKind.allCases.map(\.rawValue)) == ["text", "audio", "image", "embedding", "splat", "mesh"])
     }
 
     // MARK: AudioBuffer round-trip
