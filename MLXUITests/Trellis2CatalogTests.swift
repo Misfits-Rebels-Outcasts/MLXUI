@@ -24,8 +24,8 @@ struct Trellis2CatalogTests {
         #expect(model.modelType == .mesh)
         #expect(model.architecture == "TRELLIS.2")
         #expect(model.license == "MIT / DINOv3")
-        // The 512-pipeline file set at revision a1cc385, not the whole 11.25 GB repository.
-        #expect(model.downloadSizeGB == 6.673)
+        // AM3: the pinned components (512-pipeline set at a1cc385 + TripoSplat's BiRefNet), not the 11.25 GB repository.
+        #expect(model.downloadSizeGB == 7.117)
         // The measured peak of the Python reference, pending AM-T's native measurement.
         #expect(model.ramGB == 15.4)
         #expect(model.ramGB >= model.downloadSizeGB)
@@ -45,14 +45,14 @@ struct Trellis2CatalogTests {
         #expect(model.runnerKind == .unsupported)
         #expect(ModelSupport.unsupportedReason(for: model) != nil)
         #expect(ModelSupport.installationUnavailableReason(for: model) != nil)
-        // Without its pinned components the installer would fetch the whole repository, RMBG-2.0 included.
-        #expect(ModelFileSelector.pinnedComponents(for: Self.hfID) == nil)
     }
 
-    @Test func installRequestIsIgnoredWhileUnavailable() throws {
+    /// AM3: the installer refuses a held-back model only when it has no pinned components (it would list the whole
+    /// repository, RMBG-2.0 included). With the pins it may install, which is what the scratch-store test drives.
+    @Test func installerRefusesTheHeldBackModelWithoutPins() throws {
         let model = try entry()
         let manager = InstallManager(store: ModelStore(baseDirectory: FileManager.default.temporaryDirectory
-            .appendingPathComponent("trellis2-am1-" + UUID().uuidString)))
+            .appendingPathComponent("trellis2-am3-" + UUID().uuidString)), pinnedComponents: { _ in nil })
         manager.install(model)
         #expect(manager.modelStates[model.id] == nil)
     }
@@ -87,7 +87,7 @@ extension Trellis2CatalogTests {
         #expect(e.paramSize == "4B")
         #expect(e.summary?.isEmpty == false)
         #expect(DataNormalizer.normalizeArchitecture(e.architecture) == "TRELLIS.2")
-        #expect(DataNormalizer.downloadSize(gb: e.downloadSizeGB) == "6.7 GB")
+        #expect(DataNormalizer.downloadSize(gb: e.downloadSizeGB) == "7.1 GB")
     }
 
     /// The combined licence line shows whole; the substring pass would otherwise read "mit" and drop DINOv3.
