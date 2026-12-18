@@ -25,6 +25,7 @@ namespace detail {
 struct Array {
   std::string dtype;
   std::vector<long> shape;  // Py_ssize_t
+  std::vector<long> strides;  // bytes, C-contiguous; filled by PyObject_GetBuffer
   void *data = nullptr;
   std::size_t itemsize = 0;
   std::shared_ptr<void> owner;
@@ -185,7 +186,11 @@ inline int PyObject_GetBuffer(PyObject *object, Py_buffer *view, int) {
   view->itemsize = static_cast<Py_ssize_t>(object->array.itemsize);
   view->ndim = static_cast<int>(object->array.shape.size());
   view->shape = object->array.shape.data();
-  view->strides = nullptr;
+  // Upstream's read_matrix_value falls back to a row stride of 0 for a rank-1 buffer without strides, so report them.
+  auto &array = object->array;
+  array.strides.assign(array.shape.size(), static_cast<long>(array.itemsize));
+  for (std::size_t axis = array.shape.size(); axis-- > 1;) array.strides[axis - 1] = array.strides[axis] * array.shape[axis];
+  view->strides = array.strides.data();
   return 0;
 }
 inline void PyBuffer_Release(Py_buffer *) {}
