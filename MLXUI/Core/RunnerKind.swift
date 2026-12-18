@@ -43,6 +43,7 @@ nonisolated extension ModelEntry {
         case .interpolate:   return .interpolate     // video → video at 2x/4x the frame rate (RIFE); engine lives in Modules/RIFE (RIFE-3). Not .upscale: that is SeedVR2's dispatch.
         case .separate:      return .separate        // audio + a description → isolated sound + everything else; engine lives in Modules/SAMAudio (MC1)
         case .splat:         return .splat
+        case .mesh:          return .unsupported     // image → textured GLB mesh (TRELLIS.2); no engine until AM4e adds Modules/Trellis2
         case .depth:         return .depth           // image → grayscale relative-depth map; engine lives in Modules/DepthAnything (MC3)
         case .redact:        return .redact          // text → same text with PII spans replaced by placeholders; engine lives in Modules/PrivacyFilter (PF-1)
         case .align:         return .align           // audio + the transcript → a time-coded table; engine lives in Modules/ForcedAligner (FA-1)

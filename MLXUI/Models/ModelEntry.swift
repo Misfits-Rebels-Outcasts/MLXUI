@@ -5,7 +5,7 @@ nonisolated enum ModelSource: String, Codable {
 }
 
 nonisolated enum ModelType: String, Codable {
-    case llm, asr, tts, embedding, vision, ocr, video, image, music, segmentation, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, depth, redact, align, splat
+    case llm, asr, tts, embedding, vision, ocr, video, image, music, segmentation, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, depth, redact, align, splat, mesh
     var sfSymbol: String {
         switch self {
         case .llm: "bubble.left.and.bubble.right"
@@ -29,6 +29,7 @@ nonisolated enum ModelType: String, Codable {
         case .depth: "cube.transparent"   // MC3-1: monocular depth estimation (Depth Anything V2 Small), owner 2026-11-06
         case .redact: "eye.slash"   // PF-1: PII detection + redaction (OpenAI Privacy Filter; owner decisions 2026-11-18)
         case .splat: "cube"
+        case .mesh: "cube.fill"   // TRELLIS.2 AM1: photo → textured mesh (GLB); TR-0 ruling, Boo, 2026-12-18
         case .align: "captions.bubble"   // FA-1: word-level timestamps for a known transcript (Qwen3-ForcedAligner), owner 2026-11-19
         }
     }

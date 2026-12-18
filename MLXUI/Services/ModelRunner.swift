@@ -1239,6 +1239,9 @@ final class ModelRunner {
         case .align:
             // FA-1: unreachable in practice once FA-5 registers ForcedAlignerModule (same as .depth above).
             showUnsupported("Forced alignment", model)
+        case .mesh:
+            // TRELLIS.2 AM1: no module yet; the ModelSupport gap keeps Install and Run disabled until AM4e.
+            showUnsupported("3D mesh reconstruction", model)
         }
     }
 
