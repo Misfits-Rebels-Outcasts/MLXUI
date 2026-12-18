@@ -57,6 +57,15 @@ int sk_build_mlx_qem_topology(int64_t vertex_count, const int32_t *faces, int64_
 int sk_apply_mlx_qem_collapse_batch(const float *vertices, int64_t vertex_count, const int32_t *faces,
                                     int64_t face_count, const int32_t *selected_edges, int64_t edge_count,
                                     const uint8_t *boundary_vertices, sk_arrays *out);
+
+/// `uv.py`'s `make_reference_uvs` (`xatlas-equivalent-native`): cone clustering → chart growth → LSCM parameterization →
+/// texel shelf packing. `faces` int64. Returns chart_ids (int64 `face_count`) and corner_uvs (float64 `face_count·3 × 2`),
+/// stats prefixed by stage.
+int sk_reference_uvs(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                     int64_t texture_resolution, double pack_padding_texels, sk_arrays *out);
+/// `uv_quality_metrics` on a UV mesh (`uvs` float32 `vertex_count × 2`, `chart_ids` int64 or NULL); stats only.
+int sk_uv_quality_metrics(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                          const float *uvs, const int64_t *chart_ids, sk_arrays *out);
 void sk_arrays_free(sk_arrays *out);
 
 #ifdef __cplusplus

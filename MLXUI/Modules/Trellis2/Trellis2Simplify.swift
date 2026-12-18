@@ -136,7 +136,8 @@ nonisolated enum Trellis2Simplify {
         return (v, f)
     }
 
-    private static func read(_ out: sk_arrays, status: Int32) throws -> [String: Any] {
+    /// The named arrays of an `sk_arrays` result, copied into Swift arrays by dtype (`stats` is under `"stats"`).
+    static func read(_ out: sk_arrays, status: Int32) throws -> [String: Any] {
         guard status == 0 else {
             throw Trellis2SpatialKit.Failure(message: out.error.map { String(cString: $0) } ?? "unknown SpatialKit error")
         }
@@ -152,8 +153,14 @@ nonisolated enum Trellis2Simplify {
             case "float32": arrays[name] = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: Float.self), count: count))
             case "int32": arrays[name] = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: Int32.self), count: count))
             case "uint8": arrays[name] = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: count))
+            case "int64": arrays[name] = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: Int64.self), count: count))
+            case "float64": arrays[name] = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: Double.self), count: count))
             default: continue
             }
+        }
+        if let json = out.stats_json, let data = String(cString: json).data(using: .utf8),
+           let stats = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            arrays["stats"] = stats
         }
         return arrays
     }

@@ -11,6 +11,8 @@
 
 #include "mesh_processing.hpp"
 #include "mlx_qem_topology.hpp"
+#include "uv_metrics.hpp"
+#include "uv_unwrap.hpp"
 #include "remesh.hpp"
 
 namespace {
@@ -170,6 +172,47 @@ int sk_apply_mlx_qem_collapse_batch(const float *vertices, int64_t vertex_count,
         borrowed(faces, face_count, "int32", sizeof(int32_t)),
         borrowed(selected_edges, edge_count, "int32", sizeof(int32_t), 2),
         borrowed(boundary_vertices, vertex_count, "uint8", sizeof(uint8_t), 0));
+  });
+}
+
+int sk_reference_uvs(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                     int64_t texture_resolution, double pack_padding_texels, sk_arrays *out) {
+  return run_arrays(out, [&] {
+    // uv.py make_reference_uvs: the four stages at the reference settings (bindings.cpp defaults where it passes none).
+    nb::object v = borrowed(vertices, vertex_count, "float32", sizeof(float));
+    nb::object f = borrowed(faces, face_count, "int64", sizeof(int64_t));
+    nb::dict stage_a = mlx_spatialkit::compute_uv_charts(v, f, 90.0 * 3.14159265358979323846 / 180.0, 0, 1, 1.0, 0.1,
+                                                         0.0001);
+    nb::dict grown = mlx_spatialkit::grow_uv_charts(v, f, stage_a["chart_ids"], 2.0, 2.0, 0.01, 6.0, 4.0, 0.5, 1, 1.25,
+                                                    0.0, 0.0);
+    nb::dict parameterized = mlx_spatialkit::parameterize_uv_charts(v, f, grown["chart_ids"], 1.25, 3, 5);
+    nb::dict packed = mlx_spatialkit::pack_uv_charts(f, parameterized["chart_ids"], parameterized["corner_uvs"],
+                                                     texture_resolution, pack_padding_texels, true, true);
+    nb::dict stats;
+    const std::pair<const char *, nb::dict *> stages[] = {
+        {"compute_charts.", &stage_a}, {"grow_charts.", &grown}, {"parameterize.", &parameterized}, {"pack.", &packed}};
+    for (const auto &[prefix, stage] : stages) {
+      for (const auto &[key, value] : stage->entries()) {
+        if (value.node().kind != Kind::array) stats[(std::string(prefix) + key).c_str()] = value;
+      }
+    }
+    nb::dict result;
+    result["chart_ids"] = parameterized["chart_ids"];
+    result["corner_uvs"] = packed["corner_uvs"];
+    result["stats"] = stats;
+    return result;
+  });
+}
+
+int sk_uv_quality_metrics(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                          const float *uvs, const int64_t *chart_ids, sk_arrays *out) {
+  return run_arrays(out, [&] {
+    nb::dict result;
+    result["stats"] = mlx_spatialkit::uv_quality_metrics(
+        borrowed(vertices, vertex_count, "float32", sizeof(float)), borrowed(faces, face_count, "int64", sizeof(int64_t)),
+        borrowed(uvs, vertex_count, "float32", sizeof(float), 2),
+        chart_ids == nullptr ? nb::object::none() : borrowed(chart_ids, face_count, "int64", sizeof(int64_t), 0));
+    return result;
   });
 }
 

@@ -51,6 +51,9 @@ template <typename T> constexpr const char *dtype_of() {
   else static_assert(sizeof(T) == 0, "unsupported dtype");
 }
 
+/// The one None, so upstream's `object.ptr() != Py_None` works (defined after `object`).
+Node *none_node();
+
 }  // namespace detail
 
 class object {
@@ -72,12 +75,26 @@ class object {
     return result;
   }
 
+  static object none() {
+    object result;
+    result.node_ = std::shared_ptr<detail::Node>(detail::none_node(), [](detail::Node *) {});
+    return result;
+  }
+  bool is_none() const { return node_->kind == detail::Node::Kind::none; }
+
   detail::Node *ptr() const { return node_.get(); }
   const detail::Node &node() const { return *node_; }
 
  protected:
   std::shared_ptr<detail::Node> node_;
 };
+
+namespace detail {
+inline Node *none_node() {
+  static Node none;
+  return &none;
+}
+}  // namespace detail
 
 class dict : public object {
  public:
@@ -169,6 +186,7 @@ template <> inline tuple cast<tuple>(const object &value) {
 
 // The buffer-protocol subset `mesh_common::BufferView` uses: contiguous arrays only.
 using PyObject = nanobind::detail::Node;
+#define Py_None (nanobind::detail::none_node())
 using Py_ssize_t = long;
 struct Py_buffer {
   void *buf = nullptr;
