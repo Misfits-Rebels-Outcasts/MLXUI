@@ -13,6 +13,9 @@
 #include "mlx_qem_topology.hpp"
 #include "uv_metrics.hpp"
 #include "uv_unwrap.hpp"
+#include "glb_writer.hpp"
+#include "inpaint.hpp"
+#include "texture_bake.hpp"
 #include "remesh.hpp"
 
 namespace {
@@ -26,6 +29,16 @@ nb::object borrowed(const void *data, int64_t rows, const char *dtype, std::size
   array.shape = cols > 0 ? std::vector<long>{static_cast<long>(rows), cols} : std::vector<long>{static_cast<long>(rows)};
   array.data = const_cast<void *>(data);
   array.itemsize = itemsize;
+  return nb::object::array(std::move(array));
+}
+
+nb::object borrowed_image(const void *data, int64_t height, int64_t width, int64_t channels) {
+  nb::detail::Array array;
+  array.dtype = "uint8";
+  array.shape = channels > 0 ? std::vector<long>{static_cast<long>(height), static_cast<long>(width), static_cast<long>(channels)}
+                             : std::vector<long>{static_cast<long>(height), static_cast<long>(width)};
+  array.data = const_cast<void *>(data);
+  array.itemsize = 1;
   return nb::object::array(std::move(array));
 }
 
@@ -126,9 +139,10 @@ int run_arrays(sk_arrays *out, const std::function<nb::dict()> &body) {
       sk_array &item = out->items[out->count++];
       item.name = copy_string(name);
       item.dtype = copy_string(array->dtype);
+      if (array->shape.size() > 3) throw std::runtime_error("SpatialKit: result array rank above 3");
       item.ndim = static_cast<int32_t>(array->shape.size());
       std::size_t elements = 1;
-      for (std::size_t axis = 0; axis < array->shape.size() && axis < 2; ++axis) {
+      for (std::size_t axis = 0; axis < array->shape.size() && axis < 3; ++axis) {
         item.shape[axis] = array->shape[axis];
         elements *= static_cast<std::size_t>(array->shape[axis]);
       }
@@ -212,6 +226,49 @@ int sk_uv_quality_metrics(const float *vertices, int64_t vertex_count, const int
         borrowed(vertices, vertex_count, "float32", sizeof(float)), borrowed(faces, face_count, "int64", sizeof(int64_t)),
         borrowed(uvs, vertex_count, "float32", sizeof(float), 2),
         chart_ids == nullptr ? nb::object::none() : borrowed(chart_ids, face_count, "int64", sizeof(int64_t), 0));
+    return result;
+  });
+}
+
+int sk_bake_pbr_texture(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                        const float *uvs, const int32_t *texture_coordinates, const float *texture_attributes,
+                        int64_t voxel_count, int64_t texture_size, const double origin[3], double voxel_size,
+                        int64_t decode_resolution, int64_t max_texture_pixels, const float *source_vertices,
+                        int64_t source_vertex_count, const int64_t *source_faces, int64_t source_face_count,
+                        sk_arrays *out) {
+  return run_arrays(out, [&] {
+    return mlx_spatialkit::bake_pbr_texture_metal(
+        borrowed(vertices, vertex_count, "float32", sizeof(float)), borrowed(faces, face_count, "int64", sizeof(int64_t)),
+        borrowed(uvs, vertex_count, "float32", sizeof(float), 2),
+        borrowed(texture_coordinates, voxel_count, "int32", sizeof(int32_t), 4),
+        borrowed(texture_attributes, voxel_count, "float32", sizeof(float), 6), texture_size,
+        nb::make_tuple(origin[0], origin[1], origin[2]), voxel_size, decode_resolution, 0, 0, 0, 0.08,
+        max_texture_pixels, borrowed(source_vertices, source_vertex_count, "float32", sizeof(float)),
+        borrowed(source_faces, source_face_count, "int64", sizeof(int64_t)), "knn", 8, 12.0, true, true, false, false);
+  });
+}
+
+int sk_telea_inpaint(const uint8_t *image, int64_t height, int64_t width, int64_t channels, const uint8_t *mask,
+                     int32_t radius, sk_arrays *out) {
+  return run_arrays(out, [&] {
+    nb::dict result;
+    result["image"] = mlx_spatialkit::telea_inpaint(borrowed_image(image, height, width, channels == 1 ? 0 : channels),
+                                                    borrowed_image(mask, height, width, 0), radius);
+    return result;
+  });
+}
+
+int sk_textured_glb_payload(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                            const float *uvs, const uint8_t *base_color_rgba, const uint8_t *metallic_roughness,
+                            int64_t texture_size, const char *generator, const char *mesh_name,
+                            const char *material_name, sk_arrays *out) {
+  return run_arrays(out, [&] {
+    nb::dict result;
+    result["payload"] = mlx_spatialkit::textured_glb_payload(
+        borrowed(vertices, vertex_count, "float32", sizeof(float)), borrowed(faces, face_count, "int64", sizeof(int64_t)),
+        borrowed(uvs, vertex_count, "float32", sizeof(float), 2),
+        borrowed_image(base_color_rgba, texture_size, texture_size, 4),
+        borrowed_image(metallic_roughness, texture_size, texture_size, 3), generator, mesh_name, material_name);
     return result;
   });
 }

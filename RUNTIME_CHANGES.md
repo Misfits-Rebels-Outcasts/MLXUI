@@ -15,8 +15,8 @@ Before 1.0, a minor release may break host integrations.
   swift-jinja 2.3.6 → 2.5.2. A fresh versioned host matched all 16 shared pins.
 - **Added** — A local C++ target `SpatialKit` vendors the MIT mesh-export code of
   `appautomaton/mlx-spatial` (`native/spatialkit/`, commit `35b3768`) for TRELLIS.2. It adds no
-  remote package, product or pin, links only the C++ standard library, and sets the package's C++
-  standard to C++20. Its licence and provenance are in `Vendor/SpatialKit/`.
+  remote package, product or pin, links only the C++ standard library and the system Foundation and Metal
+  frameworks (the texture bake), and sets the package's C++ standard to C++20. Its licence and provenance are in `Vendor/SpatialKit/`.
 - **Fixed** — The chat template sanitizer preserves quoted text such as
   `{#- literal -#}` when Swift Jinja 2.5.2 applies whitespace control to comments.
 - **Breaking changes** — None to the public runtime API in this release.

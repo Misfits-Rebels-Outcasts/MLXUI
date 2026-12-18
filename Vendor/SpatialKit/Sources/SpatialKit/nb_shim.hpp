@@ -173,9 +173,34 @@ inline object getattr(const object &value, const char *name) {
 
 inline object str(const object &value) { return value; }
 
+template <typename... Args> tuple make_tuple(Args &&...values) {
+  tuple result;
+  (result.push_back(object(std::forward<Args>(values))), ...);
+  return result;
+}
+
+/// A byte string, held as a rank-1 uint8 array the C bridge copies out.
+class bytes : public object {
+ public:
+  bytes(const char *data, std::size_t size) {
+    auto owned = std::make_shared<std::vector<uint8_t>>(data, data + size);
+    detail::Array array;
+    array.dtype = "uint8";
+    array.shape = {static_cast<long>(size)};
+    array.data = owned->data();
+    array.itemsize = 1;
+    array.owner = owned;
+    node_->kind = detail::Node::Kind::array;
+    node_->array = std::move(array);
+  }
+};
+
 template <typename T> T cast(const object &value);
 template <> inline std::string cast<std::string>(const object &value) { return value.node().string; }
 template <> inline int64_t cast<int64_t>(const object &value) { return value.node().integer; }
+template <> inline double cast<double>(const object &value) {
+  return value.node().kind == detail::Node::Kind::integer ? static_cast<double>(value.node().integer) : value.node().real;
+}
 template <> inline tuple cast<tuple>(const object &value) {
   tuple result;
   for (const auto &item : value.node().items) result.push_back(item);
