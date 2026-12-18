@@ -113,7 +113,8 @@ nonisolated enum TripoSplatImage {
         return rgb.asType(.float32) / 255
     }
 
-    private static func resize(_ pixels: [UInt8], from input: (Int, Int), to output: (Int, Int)) throws -> [UInt8] {
+    /// PIL's Lanczos (radius 3) on 4-channel bytes, per axis with 8-bit rounding between passes. TRELLIS.2 reuses it.
+    static func resize(_ pixels: [UInt8], from input: (Int, Int), to output: (Int, Int)) throws -> [UInt8] {
         if input == output { return pixels }
         // The reference resamples each axis with a radius-three Lanczos kernel,
         // rounding to 8-bit after the horizontal pass. Its alpha bounding box
