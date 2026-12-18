@@ -75,6 +75,7 @@ final class InstallManager {
     // MARK: - Public
 
     func install(_ model: ModelEntry, onComplete: @escaping (String) -> Void = { _ in }) {
+        guard ModelSupport.installationUnavailableReason(for: model) == nil else { return }
         if pinnedComponents(model.hfModelId) != nil,
            modelStates[model.id] == .installed, !hasCompleteInstall(model.hfModelId) {
             modelStates[model.id] = .idle

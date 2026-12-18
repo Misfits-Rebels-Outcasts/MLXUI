@@ -113,7 +113,8 @@ struct AceStepInstallTests {
     }
 
     /// MC5-3i removed the "no runner yet" gap: the entry is no longer flagged, and neither is anything else in the catalog
-    /// (TripoSplat joined unflagged once its native runner passed, 0c24e78).
+    /// (TripoSplat joined unflagged once its native runner passed, 0c24e78). TRELLIS.2 is catalogued flagged from AM1
+    /// until its module registers at AM4e (`RSI/DelegateTrellis2Backlog.md`); remove it here then.
     @Test func noLongerFlaggedAsHavingNoRunner() throws {
         let e = try entry()
         #expect(ModelSupport.unsupportedReason(for: e) == nil)
@@ -121,7 +122,7 @@ struct AceStepInstallTests {
             URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("MLXUI/Resources/browser.json")))).domains.flatMap { $0.allModels }
         let flagged = all.filter { ModelSupport.unsupportedReason(for: $0) != nil }.map(\.hfModelId)
-        #expect(flagged.isEmpty, "nothing is flagged: \(flagged)")
+        #expect(flagged == ["appautomaton/trellis2-mlx-8bit"], "only TRELLIS.2 is flagged: \(flagged)")
     }
 
     /// Only the ACE-Step module captures the entry (MC5-3i); MusicGen's claim still needs "musicgen" in the ids.

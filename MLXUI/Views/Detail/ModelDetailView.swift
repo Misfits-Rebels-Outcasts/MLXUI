@@ -220,6 +220,8 @@ struct ModelDetailView: View {
                         Label("Install", systemImage: "arrow.down.circle").frame(minWidth: 120)
                     }
                     .buttonStyle(.borderedProminent)
+                    .disabled(ModelSupport.installationUnavailableReason(for: model) != nil)
+                    .help(ModelSupport.installationUnavailableReason(for: model) ?? "")
                 }
             }
             Spacer(minLength: 0)

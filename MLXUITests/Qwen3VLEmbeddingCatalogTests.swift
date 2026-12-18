@@ -29,8 +29,8 @@ struct Qwen3VLEmbeddingCatalogTests {
         // FA-1 (issue #13 decision 1, trap 8): + Qwen3 Aligner 0.6B, 60 → 61
         // TripoSplat: + mlx-community/tripo_splat_mlx, 61 → 62
         // Inkling: + one chat and one vision card, 62 → 64.
-        // Qwen3.5 0.8B Vision: 64 → 65. VoxCPM2 4-bit: 65 → 66.
-        #expect(all.count == 66, "every MC4-1/MC4-8 step appends one entry (MC5-3a: 58 → 59; PF-1: 59 → 60; FA-1: 60 → 61; TripoSplat: 61 → 62; Inkling: 62 → 64; Qwen3.5 0.8B Vision: 64 → 65; VoxCPM2: 65 → 66); the count guard lives in CatFlowChatModuleTests")
+        // Qwen3.5 0.8B Vision: 64 → 65. VoxCPM2 4-bit: 65 → 66. TRELLIS.2: 66 → 67.
+        #expect(all.count == 67, "every MC4-1/MC4-8 step appends one entry (MC5-3a: 58 → 59; PF-1: 59 → 60; FA-1: 60 → 61; TripoSplat: 61 → 62; Inkling: 62 → 64; Qwen3.5 0.8B Vision: 64 → 65; VoxCPM2: 65 → 66; TRELLIS.2: 66 → 67); the count guard lives in CatFlowChatModuleTests")
         #expect(try entry().id == "mlx-community--Qwen3-VL-Embedding-2B-4bit")
     }
 

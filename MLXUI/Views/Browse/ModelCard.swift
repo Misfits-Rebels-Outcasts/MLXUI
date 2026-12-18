@@ -179,6 +179,8 @@ struct ModelCard: View {
                             .font(.caption).fontWeight(.medium).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent).controlSize(.small)
+                    .disabled(ModelSupport.installationUnavailableReason(for: model) != nil)
+                    .help(ModelSupport.installationUnavailableReason(for: model) ?? "")
                 }
             }
         }
