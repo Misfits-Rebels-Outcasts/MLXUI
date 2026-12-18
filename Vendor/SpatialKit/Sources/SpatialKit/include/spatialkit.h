@@ -33,6 +33,32 @@ int sk_unify_face_orientations(const float *vertices, int64_t vertex_count, cons
 /// Frees what a call put in `out` and zeroes it.
 void sk_result_free(sk_result *out);
 
+/// A named array a call returns: `dtype` is "float32", "int32", "int64" or "uint8"; rank 1 or 2.
+typedef struct sk_array {
+  char *name;
+  char *dtype;
+  int32_t ndim;
+  int64_t shape[2];
+  void *data;
+} sk_array;
+
+/// Every array an entry point returns, by name, plus its stats JSON or an error.
+typedef struct sk_arrays {
+  sk_array *items;
+  int64_t count;
+  char *stats_json;
+  char *error;
+} sk_arrays;
+
+/// The MLX QEM simplifier's CPU halves (`mlx_qem_topology.cpp`). `faces` int32 `face_count × 3`.
+/// Topology returns faces, edges, edge_face_counts, boundary_vertices, vertex_face_offsets, vertex_faces,
+/// vertex_edge_offsets, vertex_edges. The collapse returns vertices (float32) and faces (int32).
+int sk_build_mlx_qem_topology(int64_t vertex_count, const int32_t *faces, int64_t face_count, sk_arrays *out);
+int sk_apply_mlx_qem_collapse_batch(const float *vertices, int64_t vertex_count, const int32_t *faces,
+                                    int64_t face_count, const int32_t *selected_edges, int64_t edge_count,
+                                    const uint8_t *boundary_vertices, sk_arrays *out);
+void sk_arrays_free(sk_arrays *out);
+
 #ifdef __cplusplus
 }
 #endif

@@ -19,9 +19,10 @@ MLXUI uses it to turn TRELLIS.2's decoded voxels into a GLB. Approved as TR-0 Q2
 | `mesh_common.hpp`, `parallel.hpp`, `triangle_bvh.hpp` | yes | shared mesh types, worker pool, BVH |
 | `remesh.hpp`, `remesh.cpp` | yes | `remesh_narrow_band`, `repair_nonmanifold_mesh` |
 | `mesh_processing.hpp`, `simplify.cpp` | yes | `fill_holes`, `unify_face_orientations` (and the native `simplify_mesh`, unused) |
+| `mlx_qem_topology.hpp`, `mlx_qem_topology.cpp` | yes | the MLX QEM simplifier's CPU halves: adjacency per round, batched collapse |
 | `nb_shim.hpp`, `spatialkit_c.cpp`, `include/spatialkit.h` | no | the Python-free bridge |
 
-Later TRELLIS.2 tasks add the QEM topology, UV unwrap, Metal texture bake, inpaint and GLB writer the same way.
+The simplifier's Metal kernels and loop are Swift (`MLXUI/Modules/Trellis2/Trellis2Simplify.swift`, from `mlx_qem.py`). Later TRELLIS.2 tasks add the UV unwrap, Metal texture bake, inpaint and GLB writer the same way.
 
 ## Updating
 
