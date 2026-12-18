@@ -4014,7 +4014,10 @@
             }
           ],
           "notes": "Provisional sizes (AM1, 2026-12-18). Download: the 512-pipeline file set at revision a1cc385 (6,672,885,984 bytes; excludes the 1024 DiTs, the encoders and RMBG-2.0), not the whole 11.25 GB repo. RAM: the measured whole-process peak of the Python mlx-spatial reference (15.37 GB mug, 13.81 GB car; /usr/bin/time -l, 2026-12-18, M3 Pro 19.3 GB), set by its mesh-export phase; sampling peaked near 4.3 GB. This is above the max(weights x 1.5, download x 1.2) = 10.0 GB estimate. AM-T replaces it with the native measurement.",
-          "descriptionSource": "curated"
+          "descriptionSource": "curated",
+          "lastUpdated": "2026-08-14",
+          "communityLikes": 1,
+          "communityDownloads": 0
         }
       ]
     }

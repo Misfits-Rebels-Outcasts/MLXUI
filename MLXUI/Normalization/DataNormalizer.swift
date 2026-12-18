@@ -26,6 +26,10 @@ enum DataNormalizer {
             "gemma-terms-of-use": "Gemma Terms of Use",
         ]
         let lower = raw.lowercased()
+        // TRELLIS.2 AM2: a combined licence line kept whole. Exact match only, outside `map`, so the substring pass below
+        // (which would read "mit" and drop DINOv3) never sees it and no other entry's display changes.
+        let exactOnly: [String: String] = ["mit / dinov3": "MIT / DINOv3"]
+        if let exact = exactOnly[lower] { return exact }
         if let exact = map[lower] { return exact }
         for (key, value) in map where lower.contains(key) {
             return value
