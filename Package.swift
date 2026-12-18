@@ -41,6 +41,12 @@ let package = Package(
             path: "Vendor/PaddleOCRVL/Sources/PaddleOCRVL",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        // TRELLIS.2 mesh export: MIT C++ from appautomaton/mlx-spatial `native/spatialkit/` (TR-0 Q2, policies.md).
+        .target(
+            name: "SpatialKit",
+            path: "Vendor/SpatialKit/Sources/SpatialKit",
+            publicHeadersPath: "include"
+        ),
         .target(
             name: "MLXUIKit",
             dependencies: [
@@ -61,6 +67,7 @@ let package = Package(
                 .product(name: "WhisperKit", package: "WhisperKit"),
                 .product(name: "FlyingFox", package: "FlyingFox"),
                 "PaddleOCRVL",
+                "SpatialKit",
             ],
             path: "MLXUI",
             exclude: [
@@ -84,5 +91,6 @@ let package = Package(
             path: "MLXUIDirect",
             swiftSettings: swiftSettings
         ),
-    ]
+    ],
+    cxxLanguageStandard: .cxx20
 )
