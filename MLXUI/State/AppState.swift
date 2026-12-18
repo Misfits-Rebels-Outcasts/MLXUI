@@ -623,6 +623,7 @@ final class AppState {
     }
 
     func installModel(_ model: ModelEntry) {
+        guard ModelSupport.installationUnavailableReason(for: model) == nil else { return }   // TRELLIS.2: until AM4e
         installManager.install(model) { [weak self] modelId in
             self?.installedModelIDs.insert(modelId)
             self?.saveInstalledModels()

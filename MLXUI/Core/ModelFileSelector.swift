@@ -144,6 +144,7 @@ enum ModelFileSelector {
         case InklingEngine.repository: return InklingCheckpoint.components
         case Qwen35VisionCheckpoint.repository: return Qwen35VisionCheckpoint.components
         case VoxCPM2Checkpoint.repository: return VoxCPM2Checkpoint.components
+        case Trellis2Checkpoint.repository: return Trellis2Checkpoint.components
         default: return nil
         }
     }
@@ -159,7 +160,11 @@ enum ModelFileSelector {
     }
 
     static func bundledNotices(for modelID: String) -> [String] {
-        modelID == TripoSplatCheckpoint.repository ? ["TripoSplat", "DINOv3", "BiRefNet", "FLUX2"] : []
+        switch modelID {
+        case TripoSplatCheckpoint.repository: return ["TripoSplat", "DINOv3", "BiRefNet", "FLUX2"]
+        case Trellis2Checkpoint.repository: return ["TRELLIS2", "DINOv3", "BiRefNet"]
+        default: return []
+        }
     }
 
     static func companionRepos(for hfModelId: String) -> [CompanionRepo] {
