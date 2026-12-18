@@ -30,6 +30,8 @@ public nonisolated enum HostOutput: @unchecked Sendable {
     case audio(samples: [Float], sampleRate: Int)
     case embedding([[Float]])
     case splat(Data)
+    /// A binary glTF (`.glb`) mesh with its textures embedded.
+    case mesh(Data)
 
     init(_ media: Media) {
         switch media {
@@ -38,6 +40,7 @@ public nonisolated enum HostOutput: @unchecked Sendable {
         case .audio(let audio): self = .audio(samples: audio.samples, sampleRate: audio.sampleRate)
         case .embedding(let vectors): self = .embedding(vectors)
         case .splat(let data): self = .splat(data)
+        case .mesh(let data): self = .mesh(data)
         }
     }
 }

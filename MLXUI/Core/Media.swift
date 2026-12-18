@@ -16,6 +16,8 @@ nonisolated enum Media: Sendable {
     case audio(AudioBuffer)
     case image(ImageMedia)
     case splat(Data)
+    /// A self-contained binary glTF (`.glb`): TRELLIS.2's textured mesh.
+    case mesh(Data)
     case embedding([[Float]])      // batch of vectors
 
     /// The "shape" of this value — used to validate stage connections without
@@ -26,6 +28,7 @@ nonisolated enum Media: Sendable {
         case .audio:     .audio
         case .image:     .image
         case .splat:     .splat
+        case .mesh:      .mesh
         case .embedding: .embedding
         }
     }
@@ -34,7 +37,7 @@ nonisolated enum Media: Sendable {
 /// The shape of a `Media` value, independent of its payload. Used to check that
 /// one stage produces what the next one accepts.
 nonisolated enum MediaKind: String, Sendable, CaseIterable {
-    case text, audio, image, embedding, splat
+    case text, audio, image, embedding, splat, mesh
 }
 
 /// Mono PCM in [-1, 1]. ASR consumes 16 kHz; Kokoro TTS produces 24 kHz — the

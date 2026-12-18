@@ -32,8 +32,15 @@ nonisolated enum Trellis2Image {
         }
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         let orientation = properties?[kCGImagePropertyOrientation] as? Int ?? 1
+        // An EXIF rotation (which PIL would ignore) is drawn upright.
+        return try pixels(orientation == 1 ? cg : TripoSplatImage.readImage(url))
+    }
+
+    /// Straight RGBA bytes of an upright image: the bytes themselves for an 8-bit `alphaLast` RGBA image, otherwise the
+    /// image drawn into sRGB RGBA and unpremultiplied.
+    static func pixels(_ cg: CGImage) throws -> (width: Int, height: Int, rgba: [UInt8], hasAlphaChannel: Bool) {
         let hasAlpha = ![.none, .noneSkipFirst, .noneSkipLast].contains(cg.alphaInfo)
-        if orientation == 1, cg.bitsPerComponent == 8, cg.bitsPerPixel == 32, cg.alphaInfo == .last,
+        if cg.bitsPerComponent == 8, cg.bitsPerPixel == 32, cg.alphaInfo == .last,
            cg.bitmapInfo.intersection(.byteOrderMask).rawValue == 0 || cg.bitmapInfo.contains(.byteOrder32Big),
            let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) {
             var rgba = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
@@ -42,9 +49,7 @@ nonisolated enum Trellis2Image {
             }
             return (cg.width, cg.height, rgba, true)
         }
-        // Anything else — no alpha, another layout, or an EXIF rotation (which PIL would ignore) — is drawn upright
-        // into sRGB RGBA and unpremultiplied.
-        let image = orientation == 1 ? cg : try TripoSplatImage.readImage(url)
+        let image = cg
         let width = image.width, height = image.height
         var rgba = [UInt8](repeating: 0, count: width * height * 4)
         try rgba.withUnsafeMutableBytes { buffer in
@@ -61,7 +66,15 @@ nonisolated enum Trellis2Image {
     }
 
     static func prepare(_ url: URL, matteDirectory: URL? = nil) throws -> Prepared {
-        let decoded = try pixels(url)
+        try prepare(pixels(url), matteDirectory: matteDirectory)
+    }
+
+    static func prepare(_ image: CGImage, matteDirectory: URL? = nil) throws -> Prepared {
+        try prepare(pixels(image), matteDirectory: matteDirectory)
+    }
+
+    private static func prepare(_ decoded: (width: Int, height: Int, rgba: [UInt8], hasAlphaChannel: Bool),
+                                matteDirectory: URL?) throws -> Prepared {
         return try prepare(width: decoded.width, height: decoded.height, rgba: decoded.rgba,
                            hasAlphaChannel: decoded.hasAlphaChannel, matteDirectory: matteDirectory)
     }

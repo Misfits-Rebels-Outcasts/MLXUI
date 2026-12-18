@@ -17,9 +17,11 @@ Before 1.0, a minor release may break host integrations.
   `appautomaton/mlx-spatial` (`native/spatialkit/`, commit `35b3768`) for TRELLIS.2. It adds no
   remote package, product or pin, links only the C++ standard library and the system Foundation and Metal
   frameworks (the texture bake), and sets the package's C++ standard to C++20. Its licence and provenance are in `Vendor/SpatialKit/`.
+- **Added** — `HostOutput.mesh(Data)`: a binary glTF (`.glb`) with embedded textures, from TRELLIS.2. A host
+  that switches over `HostOutput` exhaustively needs a new case.
 - **Fixed** — The chat template sanitizer preserves quoted text such as
   `{#- literal -#}` when Swift Jinja 2.5.2 applies whitespace control to comments.
-- **Breaking changes** — None to the public runtime API in this release.
+- **Breaking changes** — `HostOutput` gains the `mesh` case (above); nothing else in the public runtime API changes.
 
 ### Host requirements
 

@@ -1601,6 +1601,11 @@ nonisolated struct RealExecutor: FlowExecutor {
             let url = blobDirectory.appendingPathComponent(UUID().uuidString + ".splat")
             try data.write(to: url, options: .atomic)
             return Asset(items: [Item(kind: .file, value: nil, path: url, sourceText: nil)])
+        case .mesh(let data):
+            try FileManager.default.createDirectory(at: blobDirectory, withIntermediateDirectories: true)
+            let url = blobDirectory.appendingPathComponent(UUID().uuidString + ".glb")
+            try data.write(to: url, options: .atomic)
+            return Asset(items: [Item(kind: .file, value: nil, path: url, sourceText: nil)])
         case .embedding:
             throw FlowError.unsupportedKind(row: rowLabel, kind: .vector)
         }
