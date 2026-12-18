@@ -45,7 +45,8 @@ let package = Package(
         .target(
             name: "SpatialKit",
             path: "Vendor/SpatialKit/Sources/SpatialKit",
-            publicHeadersPath: "include"
+            publicHeadersPath: "include",
+            linkerSettings: [.linkedFramework("Foundation"), .linkedFramework("Metal")]
         ),
         .target(
             name: "MLXUIKit",

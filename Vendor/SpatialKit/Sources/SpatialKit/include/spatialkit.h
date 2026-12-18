@@ -33,12 +33,12 @@ int sk_unify_face_orientations(const float *vertices, int64_t vertex_count, cons
 /// Frees what a call put in `out` and zeroes it.
 void sk_result_free(sk_result *out);
 
-/// A named array a call returns: `dtype` is "float32", "int32", "int64" or "uint8"; rank 1 or 2.
+/// A named array a call returns: `dtype` is "float32", "float64", "int32", "int64" or "uint8"; rank 1 to 3.
 typedef struct sk_array {
   char *name;
   char *dtype;
   int32_t ndim;
-  int64_t shape[2];
+  int64_t shape[3];
   void *data;
 } sk_array;
 
@@ -66,6 +66,25 @@ int sk_reference_uvs(const float *vertices, int64_t vertex_count, const int64_t 
 /// `uv_quality_metrics` on a UV mesh (`uvs` float32 `vertex_count × 2`, `chart_ids` int64 or NULL); stats only.
 int sk_uv_quality_metrics(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
                           const float *uvs, const int64_t *chart_ids, sk_arrays *out);
+/// `texture_bake.mm`'s Metal PBR bake at `export.py`'s settings (source projection on the pre-remesh mesh, k-NN fallback 8 /
+/// 12 voxels, render padding and surface fill on, no legacy fill — the caller runs the Telea postprocess). `uvs` float32
+/// `vertex_count × 2`; texture voxels int32 `voxel_count × 4` (batch, x, y, z) and float32 `voxel_count × 6`. Returns
+/// base_color_rgba (`size × size × 4`), metallic_roughness (`× 3`), coverage_mask (status per texel), stats.
+int sk_bake_pbr_texture(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                        const float *uvs, const int32_t *texture_coordinates, const float *texture_attributes,
+                        int64_t voxel_count, int64_t texture_size, const double origin[3], double voxel_size,
+                        int64_t decode_resolution, int64_t max_texture_pixels, const float *source_vertices,
+                        int64_t source_vertex_count, const int64_t *source_faces, int64_t source_face_count,
+                        sk_arrays *out);
+/// `inpaint.cpp`'s Telea inpaint of a uint8 `height × width × channels` image over `mask` (nonzero = fill). Returns image.
+int sk_telea_inpaint(const uint8_t *image, int64_t height, int64_t width, int64_t channels, const uint8_t *mask,
+                     int32_t radius, sk_arrays *out);
+/// `glb_writer.cpp`'s self-contained GLB 2.0 (PNG textures embedded). Vertices as given (the caller converts to y-up).
+/// Returns payload (uint8 bytes).
+int sk_textured_glb_payload(const float *vertices, int64_t vertex_count, const int64_t *faces, int64_t face_count,
+                            const float *uvs, const uint8_t *base_color_rgba, const uint8_t *metallic_roughness,
+                            int64_t texture_size, const char *generator, const char *mesh_name,
+                            const char *material_name, sk_arrays *out);
 void sk_arrays_free(sk_arrays *out);
 
 #ifdef __cplusplus

@@ -147,7 +147,7 @@ nonisolated enum Trellis2Simplify {
             guard let name = item.name.map({ String(cString: $0) }), let dtype = item.dtype.map({ String(cString: $0) }),
                   let data = item.data else { continue }
             let count = (0..<Int(item.ndim)).reduce(1) { total, axis in
-                total * Int(axis == 0 ? item.shape.0 : item.shape.1)
+                total * Int(axis == 0 ? item.shape.0 : axis == 1 ? item.shape.1 : item.shape.2)
             }
             switch dtype {
             case "float32": arrays[name] = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: Float.self), count: count))
