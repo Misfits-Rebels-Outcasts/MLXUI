@@ -15,9 +15,7 @@ nonisolated enum ModelSupport {
     }
 
     private static let gaps: [Gap] = [
-        // TRELLIS.2 (AM1, RSI/DelegateTrellis2Backlog.md): catalogued before the native port. The engine and stage
-        // landed at AM4e; remove this at AM5, which registers the module with its Run UI.
-        Gap(idFragment: "trellis2-mlx", reason: "Native TRELLIS.2 mesh reconstruction is in development."),
+        // TRELLIS.2 → native Trellis2Module (AM5, RSI/DelegateTrellis2Backlog.md).
         // All catalog OCR / embedder architectures now have MLX runners:
         // PaddleOCR-VL → vendored PaddleOCRVL pipeline (SUP-1, journal/2026-42).
         // dots.ocr / dots.mocr → custom `dots_ocr` model registered into MLXVLM (SUP-3, journal/2026-44/45).

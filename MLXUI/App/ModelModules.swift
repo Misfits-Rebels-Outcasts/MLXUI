@@ -53,6 +53,7 @@ let installedModules: [ModelModule.Type] = [
     SDXLTurboModule.self,
     FluxModule.self,
     TripoSplatModule.self,
+    Trellis2Module.self,   // AM5: photo → textured GLB; claims the pinned trellis2-mlx-8bit entry only
     Flux2KleinModule.self,   // MP7-4: claims the Klein 4B entry only; FluxSDK.claim returns .no for FLUX.2-family ids
     SegmentAnythingModule.self,
     WanVideoModule.self,

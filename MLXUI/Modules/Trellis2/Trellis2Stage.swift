@@ -17,13 +17,12 @@ nonisolated struct Trellis2Stage: PipelineStage {
     /// on the CPU after the models are released). Booked at 4 GiB to cover the larger of the two with headroom.
     static let bookingBytes: Int64 = 4 * 1_073_741_824
 
+    typealias StepProgress = @Sendable (Trellis2Engine.Step, Double) -> Void
     typealias Run = @Sendable (_ image: ImageMedia, _ directory: URL, _ settings: Trellis2Engine.Settings,
-                               _ progress: @escaping @Sendable (Double) -> Void) throws -> Data
+                               _ progress: @escaping StepProgress) throws -> Trellis2Engine.Output
     /// The work inside the booking; tests pass their own.
     var run: Run = { image, directory, settings, progress in
-        try Trellis2Engine.generate(image: image.cgImage, directory: directory, settings: settings) { step, fraction in
-            progress(step.overall(fraction))
-        }
+        try Trellis2Engine.generate(image: image.cgImage, directory: directory, settings: settings) { progress($0, $1) }
     }
 
     private nonisolated final class Booking: MemoryBudgetParticipant {
@@ -34,6 +33,14 @@ nonisolated struct Trellis2Stage: PipelineStage {
     @concurrent func run(_ input: Media, progress: @escaping @Sendable (Double) -> Void) async throws -> Media {
         try require(input, .image)
         guard case .image(let image) = input else { throw StageError.kindMismatch(expected: .image, got: input.kind) }
+        progress(0)
+        let output = try await generate(image) { step, fraction in progress(step.overall(fraction)) }
+        progress(1)
+        return .mesh(output.glb)
+    }
+
+    /// The Run window's entry: the GLB with the mesh and textures for its preview, and step-by-step progress.
+    @concurrent func generate(_ image: ImageMedia, progress: @escaping StepProgress) async throws -> Trellis2Engine.Output {
         let settings = try settings.validated()
         try Task.checkCancellation()
         try ModelFileSelector.validatePinnedLayout(Trellis2Checkpoint.components, in: directory)
@@ -57,11 +64,9 @@ nonisolated struct Trellis2Stage: PipelineStage {
             budget.release(reservation)
             hold.release()
         }
-        progress(0)
-        let data = try run(image, directory, settings, progress)
+        let output = try run(image, directory, settings, progress)
         try Task.checkCancellation()
-        progress(1)
-        return .mesh(data)
+        return output
     }
 }
 

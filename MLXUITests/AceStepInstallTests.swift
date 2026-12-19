@@ -122,7 +122,7 @@ struct AceStepInstallTests {
             URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("MLXUI/Resources/browser.json")))).domains.flatMap { $0.allModels }
         let flagged = all.filter { ModelSupport.unsupportedReason(for: $0) != nil }.map(\.hfModelId)
-        #expect(flagged == ["appautomaton/trellis2-mlx-8bit"], "only TRELLIS.2 is flagged: \(flagged)")
+        #expect(flagged.isEmpty, "no catalog entry is flagged since TRELLIS.2 AM5: \(flagged)")
     }
 
     /// Only the ACE-Step module captures the entry (MC5-3i); MusicGen's claim still needs "musicgen" in the ids.

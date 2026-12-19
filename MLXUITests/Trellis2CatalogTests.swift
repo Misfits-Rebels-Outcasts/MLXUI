@@ -40,22 +40,25 @@ struct Trellis2CatalogTests {
         #expect(variant.ramGB == model.ramGB)
     }
 
-    /// AM4e routes the entry to the mesh engine; Install and Run stay off until AM5 registers the module with its Run UI.
-    @Test func installAndRunStayUnavailableUntilThePort() throws {
+    /// AM5: the module is registered, so Install and Run are available and the entry resolves to TRELLIS.2.
+    @Test func installAndRunAreAvailableOnceThePortIsRegistered() throws {
         let model = try entry()
         #expect(model.runnerKind == .mesh)
-        #expect(ModelSupport.unsupportedReason(for: model) != nil)
-        #expect(ModelSupport.installationUnavailableReason(for: model) != nil)
+        #expect(ModelSupport.unsupportedReason(for: model) == nil)
+        #expect(ModelSupport.installationUnavailableReason(for: model) == nil)
+        let registry = ModelRegistry()
+        Trellis2Module.register(into: registry)
+        #expect(registry.bestModule(for: model)?.descriptor.id == "trellis2")
     }
 
-    /// AM3: the installer refuses a held-back model only when it has no pinned components (it would list the whole
-    /// repository, RMBG-2.0 included). With the pins it may install, which is what the scratch-store test drives.
-    @Test func installerRefusesTheHeldBackModelWithoutPins() throws {
+    /// AM5: with the model no longer held back, the pin table alone keeps RMBG-2.0 (CC BY-NC) out: the installer's default
+    /// pins for this repository are exactly the TRELLIS.2 checkpoint plus BiRefNet, and none lies under `rmbg/`.
+    @Test func thePinnedInstallNeverIncludesRMBG() throws {
         let model = try entry()
-        let manager = InstallManager(store: ModelStore(baseDirectory: FileManager.default.temporaryDirectory
-            .appendingPathComponent("trellis2-am3-" + UUID().uuidString)), pinnedComponents: { _ in nil })
-        manager.install(model)
-        #expect(manager.modelStates[model.id] == nil)
+        let pins = try #require(ModelFileSelector.pinnedComponents(for: model.hfModelId))
+        #expect(pins.map(\.path) == Trellis2Checkpoint.components.map(\.path))
+        #expect(!pins.contains { $0.path.lowercased().contains("rmbg") })
+        #expect(pins.contains { $0.path == "birefnet.safetensors" })
     }
 
     @Test func otherImageTo3DEntriesAreUnaffected() throws {

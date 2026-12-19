@@ -33,6 +33,12 @@ struct Trellis2EngineTests {
         return ImageMedia(cgImage: try #require(context.makeImage()))
     }
 
+    static func output() -> Trellis2Engine.Output {
+        Trellis2Engine.Output(glb: Data("glTF".utf8),
+                              mesh: Trellis2UVMesh(vertices: [], faces: [], uvs: [], chartIDs: [], stats: [:]),
+                              texture: Trellis2Texture.Baked(size: 0, baseColor: [], metallicRoughness: [], coverage: [], stats: [:]))
+    }
+
     @Test func theCatalogEntryResolvesToTheStage() throws {
         let model = try Self.catalogEntry()
         #expect(model.runnerKind == .mesh)
@@ -88,7 +94,7 @@ struct Trellis2EngineTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         var stage = Trellis2Stage(directory: directory, settings: .init())
         stage.budget = MemoryBudget(capacityBytes: 2 * 1_073_741_824)
-        stage.run = { _, _, _, _ in Issue.record("ran without room"); return Data() }
+        stage.run = { _, _, _, _ in Issue.record("ran without room"); throw CancellationError() }
         do {
             _ = try await stage.run(.image(Self.image()), progress: { _ in })
             Issue.record("no refusal")
@@ -106,9 +112,9 @@ struct Trellis2EngineTests {
         var stage = Trellis2Stage(directory: directory, settings: .init())
         stage.budget = budget
         stage.run = { _, _, _, progress in
-            progress(0.5)
+            progress(.shape, 0.5)
             #expect(budget.ledgerItems().map(\.bytes).reduce(0, +) == Trellis2Stage.bookingBytes)
-            return Data("glTF".utf8)
+            return Self.output()
         }
         let output = try await stage.run(.image(Self.image()), progress: { _ in })
         guard case .mesh(let data) = output else { Issue.record("not a mesh"); return }
@@ -154,7 +160,10 @@ struct Trellis2EngineNoiseTests {
 
 /// End to end on the real checkpoint: the RGBA car → a GLB, with time and peak memory. Set
 /// `TEST_RUNNER_TRELLIS2_WEIGHTS` (the full pinned layout, BiRefNet included), `TEST_RUNNER_TRELLIS2_PREPROCESS_REFERENCE`
-/// (holds `car-alpha.png`). The sandboxed test host cannot write outside its container, so the GLB is not saved.
+/// (holds `car-alpha.png`). With `TEST_RUNNER_TRELLIS2_E2E_REFERENCE` (holds `car-alpha.glb`, mlx-spatial's own run on the
+/// same image, `RSI/trellis2-reference/e2e/`) it is also the AM5 golden: the flows match the reference to a tolerance,
+/// not bit for bit, so the GLBs are compared by their geometry and textures rather than byte for byte. The sandboxed
+/// test host cannot write outside its container, so the GLB is not saved.
 struct Trellis2EngineEndToEndTests {
     static let env = ProcessInfo.processInfo.environment
     static var ready: Bool { env["TRELLIS2_WEIGHTS"] != nil && env["TRELLIS2_PREPROCESS_REFERENCE"] != nil }
@@ -171,7 +180,7 @@ struct Trellis2EngineEndToEndTests {
         timed.run = { image, directory, settings, progress in
             try Trellis2Engine.generate(image: image.cgImage, directory: directory, settings: settings) { step, fraction in
                 steps.record(step)
-                progress(step.overall(fraction))
+                progress(step, fraction)
             }
         }
         GPU.resetPeakMemory()
@@ -187,6 +196,55 @@ struct Trellis2EngineEndToEndTests {
         #expect(glb.prefix(4) == Data("glTF".utf8))
         #expect(glb.count > 1_000_000)
         #expect(Double(GPU.peakMemory) < Double(Trellis2Stage.bookingBytes))
+
+        guard let folder = Self.env["TRELLIS2_E2E_REFERENCE"] else { return }
+        let reference = try GLBStats(Data(contentsOf: URL(fileURLWithPath: folder).appendingPathComponent("car-alpha.glb")))
+        let got = try GLBStats(glb)
+        print("TRELLIS2-GOLDEN vertices", got.vertices, "vs", reference.vertices, "faces", got.faces, "vs", reference.faces,
+              "min", got.minimum, "vs", reference.minimum, "max", got.maximum, "vs", reference.maximum,
+              "images", got.imageBytes, "vs", reference.imageBytes, "GLB", glb.count, "vs", reference.size)
+        #expect(abs(Double(got.faces - reference.faces)) / Double(reference.faces) < 0.02)
+        #expect(abs(Double(got.vertices - reference.vertices)) / Double(reference.vertices) < 0.05)
+        for axis in 0..<3 {
+            #expect(abs(got.minimum[axis] - reference.minimum[axis]) < 0.01, "min \(axis)")
+            #expect(abs(got.maximum[axis] - reference.maximum[axis]) < 0.01, "max \(axis)")
+        }
+        #expect(got.imageBytes.count == 2)
+        for (a, b) in zip(got.imageBytes, reference.imageBytes) { #expect(abs(Double(a - b)) / Double(b) < 0.15) }
+    }
+
+    /// Totals over a GLB's primitives: vertices, faces, the position bounds and the embedded image sizes.
+    struct GLBStats {
+        var size = 0, vertices = 0, faces = 0
+        var minimum = [Double](repeating: .infinity, count: 3), maximum = [Double](repeating: -.infinity, count: 3)
+        var imageBytes: [Int] = []
+
+        struct Malformed: Error {}
+
+        init(_ data: Data) throws {
+            size = data.count
+            let bytes = [UInt8](data)
+            func word(_ at: Int) -> Int { Int(bytes[at]) | Int(bytes[at + 1]) << 8 | Int(bytes[at + 2]) << 16 | Int(bytes[at + 3]) << 24 }
+            guard bytes.count > 20, word(0) == 0x4654_6C67,
+                  let json = try JSONSerialization.jsonObject(with: Data(bytes[20..<(20 + word(12))])) as? [String: Any],
+                  let accessors = json["accessors"] as? [[String: Any]], let views = json["bufferViews"] as? [[String: Any]],
+                  let meshes = json["meshes"] as? [[String: Any]] else { throw Malformed() }
+            for mesh in meshes {
+                for primitive in mesh["primitives"] as? [[String: Any]] ?? [] {
+                    guard let attributes = primitive["attributes"] as? [String: Int], let p = attributes["POSITION"],
+                          let count = accessors[p]["count"] as? Int,
+                          let low = accessors[p]["min"] as? [Double], let high = accessors[p]["max"] as? [Double],
+                          let i = primitive["indices"] as? Int, let indices = accessors[i]["count"] as? Int else { throw Malformed() }
+                    vertices += count
+                    faces += indices / 3
+                    for axis in 0..<3 { minimum[axis] = min(minimum[axis], low[axis]); maximum[axis] = max(maximum[axis], high[axis]) }
+                }
+            }
+            for image in json["images"] as? [[String: Any]] ?? [] {
+                guard let v = image["bufferView"] as? Int, let length = views[v]["byteLength"] as? Int else { throw Malformed() }
+                imageBytes.append(length)
+            }
+        }
     }
 
     final class StepLog: @unchecked Sendable {
