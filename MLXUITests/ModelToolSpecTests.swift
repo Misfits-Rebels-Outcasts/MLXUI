@@ -16,7 +16,7 @@ struct ModelToolSpecTests {
         let names = ModelToolSpec.all.map(\.name)
         #expect(Set(names).count == names.count)
         #expect(Set(names) == ["transcribe_audio", "ocr_image", "describe_image", "speak", "translate", "generate_image",
-                               "upscale_image", "segment_image", "estimate_depth", "generate_music",
+                               "upscale_image", "segment_image", "estimate_depth", "make_3d_model", "generate_music",
                                "list_capabilities", "read_asset"])
     }
 
@@ -112,6 +112,7 @@ struct ModelToolSpecTests {
             ("generate_image", "height=256", { $0.height == 256 }),
             ("generate_image", "steps=4", { $0.steps == 4 }),
             ("describe_image", "\"Is it red?\"", { $0.prompt == "Is it red?" }),
+            ("make_3d_model", "seed=7", { $0.seed == 7 }),
         ]
         for (tool, settings, check) in probes {
             let spec = try #require(ModelToolSpec.spec(named: tool))

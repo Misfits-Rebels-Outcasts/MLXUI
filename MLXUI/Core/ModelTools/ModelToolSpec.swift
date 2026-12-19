@@ -130,6 +130,14 @@ nonisolated struct ModelToolSpec: Sendable, Equatable {
         ModelToolSpec(
             name: "estimate_depth", task: "Estimate Depth", input: .image, output: .image, params: [], kinds: nil,
             description: "Make a grayscale depth map of an image: near is bright, far is dark."),
+        // AM-HC (TRELLIS.2 backlog, owner "yes", 2026-12-19): the Reconstruct Mesh row. A run takes minutes, so the
+        // description tells the router to say so before calling.
+        ModelToolSpec(
+            name: "make_3d_model", task: "Reconstruct Mesh", input: .image, output: .file,
+            params: [Param(name: "seed", type: seedType, required: false, placement: .setting(rowKey: "seed"),
+                           description: "Random seed, for a repeatable model.")],
+            kinds: nil,
+            description: "Turn a photo of one object into a textured 3D model (a GLB file). Slow: warn the user it takes minutes."),
         ModelToolSpec(
             name: "generate_music", task: "Generate Sound", input: .text, output: .audio, params: [], kinds: nil,
             description: "Make a short (about 30-second) instrumental clip from a text prompt."),

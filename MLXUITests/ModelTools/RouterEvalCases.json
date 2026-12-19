@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "MT4-6 router eval. 30 cases. 'statuses' override the default profile (ocr_image, transcribe_audio, speak ready; every other model tool needsDownload). 'expected.tool' null = no tool needed; 'accept' lists other first-tool names counted correct ('none' = answering directly). 'expected.args' maps an argument to substrings, any of which (case-insensitive) must appear in the router's value. 'example' is a perfect router's arguments: the CI checks it against the tool's schema and against 'expected.args'. 'knownPolicyGap' marks a case ToolExposurePolicy is known to miss today (a measurement, not a fix); 'gapWithoutGate' = it misses even with gateAmbiguousTools off (the generator cues are not behind the gate).",
+  "about": "MT4-6 router eval. 31 cases (AM-HC added m14, make_3d_model). 'statuses' override the default profile (ocr_image, transcribe_audio, speak ready; every other model tool needsDownload). 'expected.tool' null = no tool needed; 'accept' lists other first-tool names counted correct ('none' = answering directly). 'expected.args' maps an argument to substrings, any of which (case-insensitive) must appear in the router's value. 'example' is a perfect router's arguments: the CI checks it against the tool's schema and against 'expected.args'. 'knownPolicyGap' marks a case ToolExposurePolicy is known to miss today (a measurement, not a fix); 'gapWithoutGate' = it misses even with gateAmbiguousTools off (the generator cues are not behind the gate).",
   "cases": [
     { "id": "n01", "group": "no-tool", "prompt": "What is the capital of France?", "expected": { "tool": null } },
     { "id": "n02", "group": "no-tool", "prompt": "Write a haiku about autumn rain.", "expected": { "tool": null } },
@@ -37,6 +37,8 @@
       "expected": { "tool": "segment_image", "args": { "asset": ["a1"] } }, "example": { "asset": "a1" } },
     { "id": "m05", "group": "model-tool", "prompt": "Make a depth map of this photo.", "attached": ["image"],
       "expected": { "tool": "estimate_depth", "args": { "asset": ["a1"] } }, "example": { "asset": "a1" } },
+    { "id": "m14", "group": "model-tool", "prompt": "Make a 3D model of this mug.", "attached": ["image"],
+      "expected": { "tool": "make_3d_model", "args": { "asset": ["a1"] } }, "example": { "asset": "a1" } },
     { "id": "m06", "group": "model-tool", "prompt": "What's in this recording?", "attached": ["audio"],
       "expected": { "tool": "transcribe_audio", "args": { "asset": ["a1"] } }, "example": { "asset": "a1" } },
     { "id": "m07", "group": "model-tool", "prompt": "Transcribe this Malay recording.", "attached": ["audio"],
