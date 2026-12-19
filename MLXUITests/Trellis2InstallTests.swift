@@ -60,12 +60,12 @@ struct Trellis2InstallTests {
         #expect(ModelFileSelector.bundledNotices(for: TripoSplatCheckpoint.repository) == ["TripoSplat", "DINOv3", "BiRefNet", "FLUX2"])
     }
 
-    /// The app keeps Install closed until the port, so the button can never start this 7.1 GB download early.
-    @Test func appInstallStaysClosedUntilThePort() throws {
+    /// AM5 registered the port, so the app's Install is open.
+    @Test func appInstallIsOpenOnceThePortIsRegistered() throws {
         let url = try #require(RuntimeResources.url(forResource: "browser", withExtension: "json"))
         let catalog = try JSONDecoder().decode(BrowserData.self, from: Data(contentsOf: url))
         let model = try #require(catalog.domains.flatMap(\.allModels).first { $0.hfModelId == Self.hfID })
-        #expect(ModelSupport.installationUnavailableReason(for: model) != nil)
+        #expect(ModelSupport.installationUnavailableReason(for: model) == nil)
     }
 
     /// Real download into a scratch store (7.1 GB). Opt in with `TEST_RUNNER_TRELLIS2_INSTALL_SMOKE=1`.

@@ -75,9 +75,9 @@ final class InstallManager {
     // MARK: - Public
 
     func install(_ model: ModelEntry, onComplete: @escaping (String) -> Void = { _ in }) {
-        // TRELLIS.2 AM1/AM3: a model held back from Install may still install here only through its pinned components,
-        // never by listing the whole repository (RMBG-2.0 included). The app's Install buttons and `AppState.installModel`
-        // stay closed until the port (AM4e); a scratch-store test drives this path directly.
+        // A model held back from Install (a `ModelSupport` gap) may still install here only through its pinned components,
+        // never by listing the whole repository. TRELLIS.2 is no longer held back (AM5); its pins are what keep RMBG-2.0
+        // out (`Trellis2CatalogTests.thePinnedInstallNeverIncludesRMBG`).
         guard ModelSupport.installationUnavailableReason(for: model) == nil || pinnedComponents(model.hfModelId) != nil
         else { return }
         if pinnedComponents(model.hfModelId) != nil,

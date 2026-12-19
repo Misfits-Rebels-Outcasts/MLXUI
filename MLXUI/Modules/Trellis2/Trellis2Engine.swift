@@ -71,10 +71,17 @@ nonisolated enum Trellis2Engine {
 
     typealias Progress = (Step, Double) -> Void
 
+    /// The GLB, plus the mesh and inpainted textures it was written from, for a preview without reading the GLB back.
+    nonisolated struct Output: Sendable {
+        var glb: Data
+        var mesh: Trellis2UVMesh
+        var texture: Trellis2Texture.Baked
+    }
+
     static let decodeResolution = 512
 
     static func generate(image: CGImage, directory: URL, settings: Settings = Settings(),
-                         progress: Progress = { _, _ in }) throws -> Data {
+                         progress: Progress = { _, _ in }) throws -> Output {
         let settings = try settings.validated()
         func check(_ step: Step) throws {
             try Task.checkCancellation()
@@ -151,10 +158,11 @@ nonisolated enum Trellis2Engine {
         let baked = try Trellis2Texture.bake(mesh, voxels: batched, attributes: flatAttributes, source: source,
                                              textureSize: settings.textureSize, decodeResolution: decodeResolution)
         progress(.bake, 0.6)
-        let glb = try Trellis2Texture.glb(mesh, texture: Trellis2Texture.inpaint(baked))
+        let painted = try Trellis2Texture.inpaint(baked)
+        let glb = try Trellis2Texture.glb(mesh, texture: painted)
         try Task.checkCancellation()
         progress(.bake, 1)
-        return glb
+        return Output(glb: glb, mesh: mesh, texture: painted)
     }
 
     /// `[N, 4]` (batch 0, z, y, x) for the flows.
