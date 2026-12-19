@@ -137,6 +137,8 @@ nonisolated extension RowSettingKeys {
         case "engines.tts.speak": return declared(RealExecutor.speakSettingKeys, manifest)
         case "engines.asr.transcribe": return RealExecutor.transcribeSettingKeys
         case "engines.audio_clean.clean_audio", "engines.diffusion.estimate_depth": return []   // refuse settings
+        case "engines.trellis2.reconstruct":
+            return model.runnerKind == .mesh ? declared(RealExecutor.meshSettingKeys, manifest) : []
         case "engines.llm.generate": return llm
         default: break
         }
@@ -175,6 +177,7 @@ nonisolated extension RowSettingKeys {
 nonisolated struct ModelRowReading: Sendable {
     enum Path: Sendable, Equatable {
         case textToTable, system, provider, align, translate, redact, frame, rerank, speak, transcribe, generate, diffusion
+        case mesh
     }
 
     let path: Path
@@ -223,6 +226,7 @@ nonisolated extension RowSettingKeys {
         case "engines.tts.speak": return .speak
         case "engines.asr.transcribe": return .transcribe
         case "engines.audio_clean.clean_audio", "engines.diffusion.estimate_depth": return nil
+        case "engines.trellis2.reconstruct": return model.runnerKind == .mesh ? .mesh : nil
         case "engines.llm.generate": return .generate
         default: break
         }

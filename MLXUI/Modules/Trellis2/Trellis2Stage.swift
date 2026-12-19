@@ -78,7 +78,7 @@ nonisolated struct Trellis2SDK: ModelSDK {
             model.hfModelId == Trellis2Checkpoint.repository ? .exact : .no
     }
 
-    /// Seed is the only generic setting TRELLIS.2 takes; width, height, steps, scale and quantize are refused by name.
+    /// Seed, texture size and face target are honoured; width, height, steps, scale and quantize are refused by name.
     func makeStage(for model: ModelEntry, config: StageConfig) throws -> any PipelineStage {
         if config.width != nil || config.height != nil {
             throw StageError.unsupportedSetting(setting: config.width != nil ? "width" : "height")
@@ -88,6 +88,9 @@ nonisolated struct Trellis2SDK: ModelSDK {
         if config.quantize != nil { throw StageError.unsupportedSetting(setting: "quantize") }
         var settings = Trellis2Engine.Settings()
         if let seed = config.seed { settings.seed = seed }
+        if let size = config.meshTextureSize { settings.textureSize = size }
+        if let faces = config.meshFaceTarget { settings.faceTarget = faces }
+        settings = try settings.validated()
         return Trellis2Stage(directory: ModelStore.shared.directory(forHFModelID: model.hfModelId), settings: settings)
     }
 }

@@ -2008,7 +2008,7 @@ nonisolated private extension SettingHelpCatalog {
     static var editImageStrength: UnofferedSettingHelp {
         UnofferedSettingHelp(
             text: "`Edit Image` can't run in this app yet, so nothing reads `strength`.",
-            readAt: [ReadSite(file: "FlowKit/TaskModels.swift", line: 207, token: "func isServedByExecutor")])
+            readAt: [ReadSite(file: "FlowKit/TaskModels.swift", line: 209, token: "func isServedByExecutor")])
     }
 
     static var onFlowStatus: UnofferedSettingHelp {
@@ -2086,7 +2086,7 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(redactFile, 26, "only"),
                      ReadSite(file: redactFile, line: 28, token: "value.split(separator: \",\""),
                      ReadSite(file: redactFile, line: 29, token: "lowercased()"),
-                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1565, token: "resolved[\"only\"]"),
+                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1568, token: "resolved[\"only\"]"),
                      ReadSite(file: "Modules/PrivacyFilter/PrivacyFilterRedactor.swift", line: 139,
                               token: "contains(span.category)")])
     }
@@ -2151,6 +2151,9 @@ nonisolated private extension SettingHelpCatalog {
         case (.diffusion, "steps"): return reading.model.map { diffusionSteps($0, reading.manifest) }
         case (.diffusion, "scale"): return upscaleFactor(reading.manifest)
         case (.diffusion, "quantize"): return quantizeBits(reading.manifest)
+        case (.mesh, "seed"): return meshSeed
+        case (.mesh, "texture_size"): return meshTextureSize(reading.manifest)
+        case (.mesh, "face_target"): return meshFaceTarget(reading.manifest)
         default: return nil
         }
     }
@@ -2245,7 +2248,7 @@ nonisolated private extension SettingHelpCatalog {
     }
 
     static func resolveSite(_ file: String = "FlowKit/CatalogBridge.swift") -> ReadSite {
-        ReadSite(file: file, line: 802, token: "func resolveEngineSettings")
+        ReadSite(file: file, line: 808, token: "func resolveEngineSettings")
     }
 }
 
@@ -2274,7 +2277,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["256", "1024"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1527, token: "config.maxTokens = Int(value)"),
+                     ReadSite(file: executorFile, line: 1530, token: "config.maxTokens = Int(value)"),
                      ReadSite(file: chatFile, line: 35, token: "maxTokens: maxTokens")])
     }
 
@@ -2289,7 +2292,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["0", "0.8"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1530, token: "config.temperature = value"),
+                     ReadSite(file: executorFile, line: 1533, token: "config.temperature = value"),
                      ReadSite(file: chatFile, line: 35, token: "temperature: temperature")])
     }
 
@@ -2669,5 +2672,57 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(executorFile, 1443, "quantize"),
                      ReadSite(file: kleinSDKFile, line: 73, token: "present(\"quantize\")"),
                      ReadSite(file: kleinEngineFile, line: 171, token: "static func peaks(")])
+    }
+}
+
+// MARK: - Model rows: 3D meshes (TRELLIS.2, AM-W)
+
+nonisolated private extension SettingHelpCatalog {
+    static let meshStageFile = "Modules/Trellis2/Trellis2Stage.swift"
+    static let meshEngineFile = "Modules/Trellis2/Trellis2Engine.swift"
+
+    static var meshSeed: SettingHelp {
+        SettingHelp(
+            key: "seed", summary: seedSummary,
+            howTheRowUsesIt: "The random noise the shape and its surface start from is made from this number, so the same "
+                + "photo and seed make the same mesh. " + autoSeed,
+            format: "A whole number from `0` to `4294967295`, or `auto`. Anything else is refused when the row runs.",
+            defaultValue: derivedSeed,
+            examples: ["42", "auto"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1672, "seed"),
+                     ReadSite(file: meshStageFile, line: 90, token: "config.seed"),
+                     ReadSite(file: meshEngineFile, line: 100, token: "RandomState(seed: settings.seed)")] + seedSites)
+    }
+
+    static func meshTextureSize(_ manifest: CuratedManifest?) -> SettingHelp {
+        let size = Trellis2Engine.Settings().textureSize
+        return SettingHelp(
+            key: "texture_size", summary: "The width and height of the mesh's colour and surface pictures, in pixels.",
+            howTheRowUsesIt: "The mesh is unwrapped onto square pictures of this size, and its colour, metal and roughness "
+                + "are painted into them. Bigger pictures show finer detail, take longer and make a bigger file.",
+            format: "`256`, `512`, `1024` or `2048`. Anything else is refused when the row runs; the model's settings "
+                + "file lists \(bounds(manifest, "texture_size")).",
+            defaultValue: .constant(text: "\(size) pixels", symbol: "Trellis2Engine.Settings().textureSize"),
+            examples: ["1024", "2048"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1679, "texture_size"),
+                     ReadSite(file: meshStageFile, line: 91, token: "config.meshTextureSize"),
+                     ReadSite(file: meshEngineFile, line: 13, token: "var textureSize: Int = 1024")])
+    }
+
+    static func meshFaceTarget(_ manifest: CuratedManifest?) -> SettingHelp {
+        let faces = Trellis2Engine.Settings().faceTarget
+        return SettingHelp(
+            key: "face_target", summary: "How many triangles the finished mesh keeps, at most.",
+            howTheRowUsesIt: "The mesh is simplified until it has no more than this many triangles. Fewer triangles make "
+                + "a lighter file with less detail.",
+            format: "A whole number from \(bounds(manifest, "face_target")). Anything else is refused when the row runs.",
+            defaultValue: .constant(text: "\(faces) triangles", symbol: "Trellis2Engine.Settings().faceTarget"),
+            examples: ["200000", "50000"],
+            knownIssues: [],
+            readAt: [read(executorFile, 1686, "face_target"),
+                     ReadSite(file: meshStageFile, line: 92, token: "config.meshFaceTarget"),
+                     ReadSite(file: meshEngineFile, line: 15, token: "var faceTarget: Int = 200_000")])
     }
 }

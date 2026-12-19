@@ -62,6 +62,7 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
             Case(task: "Segment", model: "SAM Base", inputs: [.image]),
             Case(task: "Upscale", model: "SeedVR2 3B", settings: "scale=2", inputs: [.image]),
             Case(task: "Reconstruct Splat", model: "TripoSplat", inputs: [.image]),
+            Case(task: "Reconstruct Mesh", model: "TRELLIS.2", inputs: [.image]),
             Case(task: "Estimate Depth", model: "Depth Anything V2 Small", inputs: [.image]),
             Case(task: "Embed", model: "BGE-M3", inputs: [.texts]),
             Case(task: "Rerank", model: "Qwen3 Reranker 0.6B", settings: "query=Wetter", inputs: [.texts]),
