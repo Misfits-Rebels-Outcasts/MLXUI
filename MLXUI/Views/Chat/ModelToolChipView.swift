@@ -7,6 +7,7 @@
 //  by the model and shown through its answer, so it gets no inline view. Edition-neutral.
 //
 
+import SceneKit
 import SwiftUI
 import AppKit
 import AVKit
@@ -130,9 +131,50 @@ struct ModelToolOutputView: View {
             InlineImageView(url: url)
         case "video":
             InlineVideoView(url: url)
+        case "file" where url.pathExtension.lowercased() == "glb":
+            InlineModelView(url: url)
         default:
             EmptyView()
         }
+    }
+}
+
+/// AM-HC2: a 3D result (`make_3d_model`'s GLB), read off the main actor and shown in an orbit view; drag to turn it.
+private struct InlineModelView: View {
+    let url: URL
+    @State private var scene: SCNScene?
+    @State private var problem: String?
+
+    var body: some View {
+        Group {
+            if let scene {
+                SceneView(scene: scene, options: [.allowsCameraControl, .autoenablesDefaultLighting])
+                    .frame(width: 360, height: 280)
+                    .background(Color.black)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .help("Drag to turn the model")
+            } else if let problem {
+                Label(problem, systemImage: "cube")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ProgressView().controlSize(.small)
+            }
+        }
+        .task(id: url) {
+            switch await Self.load(url) {
+            case .success(let loaded): scene = GLBScene.scene(loaded.model)
+            case .failure(let failure): problem = failure.description
+            }
+        }
+    }
+
+    private struct Loaded: @unchecked Sendable { let model: GLBReader.Model }
+
+    @concurrent private static func load(_ url: URL) async -> Result<Loaded, GLBReader.Failure> {
+        do { return .success(Loaded(model: try GLBReader.read(contentsOf: url))) }
+        catch let failure as GLBReader.Failure { return .failure(failure) }
+        catch { return .failure(GLBReader.Failure(description: "The 3D file can't be read.")) }
     }
 }
 
