@@ -164,8 +164,9 @@ struct CatFlowSettingHelpModelRowsTests {
             let rows = everyRow(catalog)
             let menus = rows.map { RowSettingKeys.menu(for: $0, catalog: catalog) }
             let every = Set(menus.flatMap { $0 })
-            #expect(every == ["expected", "height", "lang", "max_tokens", "only", "quantize", "query", "scale", "seed",
-                              "speed", "steps", "temperature", "to", "top_k", "trim_silence", "voice", "width"])
+            #expect(every == ["expected", "face_target", "height", "lang", "max_tokens", "only", "quantize", "query",
+                              "scale", "seed", "speed", "steps", "temperature", "texture_size", "to", "top_k",
+                              "trim_silence", "voice", "width"])
             var offering = 0
             for (row, menu) in zip(rows, menus) {
                 if !menu.isEmpty { offering += 1 }
@@ -190,6 +191,7 @@ struct CatFlowSettingHelpModelRowsTests {
             .speak: ["voice", "speed", "trim_silence", "seed"], .transcribe: ["lang"],
             .generate: ["max_tokens", "temperature"],
             .diffusion: ["seed", "width", "height", "steps", "scale", "quantize"],
+            .mesh: ["seed", "texture_size", "face_target"],
         ]
         withApple {
             for row in everyRow(catalog) {
@@ -286,6 +288,8 @@ struct CatFlowSettingHelpModelRowsTests {
             "PrivacyFilterCategory.allCases": "All 8 kinds: `person`, `email`, `phone`, `url`, `address`, `date`, "
                 + "`account`, `secret`.",
             "ForcedAlignerEngine.defaultLanguageCode": "`\(ForcedAlignerEngine.defaultLanguageCode)`, English",
+            "Trellis2Engine.Settings().textureSize": "\(Trellis2Engine.Settings().textureSize) pixels",
+            "Trellis2Engine.Settings().faceTarget": "\(Trellis2Engine.Settings().faceTarget) triangles",
         ]
         var named: Set<String> = []
         for entry in try entries() {
@@ -416,7 +420,7 @@ struct CatFlowSettingHelpModelRowsTests {
                 let name: Comment = "\(entry.name) / \(example)"
                 let settings = quoted(entry.key, example)
                 switch entry.reading.path {
-                case .speak, .diffusion, .transcribe, .rerank:
+                case .speak, .diffusion, .transcribe, .rerank, .mesh:
                     let desc = try #require(TaskCatalog.get(entry.task))
                     let model = try #require(entry.reading.model, name)
                     let whole = entry.key == "top_k" ? "query=x; \(settings)" : settings
@@ -436,6 +440,8 @@ struct CatFlowSettingHelpModelRowsTests {
                     case "lang": #expect(config.language == example, name)
                     case "query": #expect(config.query == example, name)
                     case "top_k": #expect(config.topK == Int(example), name)
+                    case "texture_size": #expect(config.meshTextureSize == Int(example), name)
+                    case "face_target": #expect(config.meshFaceTarget == Int(example), name)
                     default: Issue.record("no check for \(name.rawValue)")
                     }
                     let sdk = try #require(registry.bestModule(for: model)?.sdk, name)
@@ -474,7 +480,7 @@ struct CatFlowSettingHelpModelRowsTests {
                 }
             }
         }
-        #expect(seen.count == 12, "a path had no sample checked: \(seen)")
+        #expect(seen.count == 13, "a path had no sample checked: \(seen)")
     }
 
     @Test func noSampleLooksLikeASecretOrNamesMalay() throws {
@@ -549,7 +555,7 @@ struct CatFlowSettingHelpModelRowsTests {
             case (.speak, "trim_silence"):
                 #expect(help.defaultValue.text.contains("says `\(try #require(fallback, name))`"), name)
                 #expect(help.defaultValue.text.hasPrefix("Off"), name)
-            case (.speak, "seed"), (.diffusion, "seed"):
+            case (.speak, "seed"), (.diffusion, "seed"), (.mesh, "seed"):
                 #expect(spec != nil, "a derived seed needs a manifest that declares it: \(entry.name)")
             case (.diffusion, "width"), (.diffusion, "height"):
                 try showsRange()
@@ -576,6 +582,10 @@ struct CatFlowSettingHelpModelRowsTests {
                 #expect(help.defaultValue.text == "`\(Flux2KleinRunSettings.defaultQuantize)`", name)
                 #expect(help.examples.allSatisfy { Flux2KleinQuantization.acceptedRowQuantize.contains(Int($0) ?? 0) },
                         name)
+            case (.mesh, "texture_size"), (.mesh, "face_target"):
+                try showsRange()
+                #expect(fallback == String(key == "texture_size" ? Trellis2Engine.Settings().textureSize
+                                                                  : Trellis2Engine.Settings().faceTarget), name)
             case (.rerank, _), (.textToTable, _), (.translate, "to"), (.system, "to"), (.frame, "to"), (.provider, "to"):
                 if case .none = help.defaultValue {} else { Issue.record("a default the code doesn't have: \(entry.name)") }
             case (.transcribe, "lang"), (.redact, "only"), (.align, "lang"):
@@ -585,7 +595,7 @@ struct CatFlowSettingHelpModelRowsTests {
             }
             checked.insert("\(entry.reading.path) / \(key)")
         }
-        #expect(checked.count == 26, "\(checked.sorted())")
+        #expect(checked.count == 29, "\(checked.sorted())")
     }
 
     // MARK: - 3: the defaults that were literals inside a reader (SH-Q10)

@@ -42,6 +42,7 @@ struct CatFlowModelRowSettingKeysTests {
         case "Speak": return display == "Kokoro 82M" ? ["voice", "speed", "trim_silence", "seed"] : []
         case "Align": return display == "Qwen3 Aligner 0.6B" ? ["lang"] : []
         case "Redact": return display == "Privacy Filter" ? ["only"] : []
+        case "Reconstruct Mesh": return display == "TRELLIS.2" ? ["seed", "texture_size", "face_target"] : []
         default: break
         }
         switch display {
@@ -322,7 +323,7 @@ struct CatFlowModelRowSettingKeysTests {
         let samples = ["seed": "7", "width": "512", "height": "512", "steps": "4", "scale": "2", "quantize": "8",
                        "top_k": "3", "max_tokens": "256", "temperature": "0.3", "speed": "1.2", "trim_silence": "true",
                        "query": "\"Rechnung\"", "expected": "\"Name, Datum\"", "to": "fr", "only": "email", "lang": "de",
-                       "voice": "af_heart"]
+                       "voice": "af_heart", "texture_size": "512", "face_target": "50000"]
         let sample = try #require(samples[key], "no sample value for \(key) (\(display) / \(task))")
         let manifest = CatalogBridge.entry(for: display).flatMap { CuratedManifest.load(manifestFile: $0.manifestFile) }
         guard let spec = manifest?.settings[key] else { return sample }

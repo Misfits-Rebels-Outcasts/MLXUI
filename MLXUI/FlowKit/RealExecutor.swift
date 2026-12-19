@@ -1498,6 +1498,9 @@ nonisolated struct RealExecutor: FlowExecutor {
             // of scope — a known remaining divergence, recorded in journal `2026-233`.
             return StageConfig(prompt: settings.firstBare())
         }
+        if desc.refName == "engines.trellis2.reconstruct" {
+            return try Self.meshStageConfig(settings, row: row, path: path)
+        }
         return .default
     }
 
@@ -1648,4 +1651,47 @@ nonisolated extension RealExecutor {
     static let defaultTranscribeLanguage = "en"
     /// A provider row whose resolved settings hold no whole-number `max_tokens`.
     static let fallbackProviderMaxTokens = 512
+}
+
+// MARK: - AM-W: Reconstruct Mesh (TRELLIS.2)
+
+nonisolated extension RealExecutor {
+    /// AM-W (TRELLIS.2, SPEC-Q271): `Reconstruct Mesh` reads `seed=`, `texture_size=` and `face_target=` (its manifest's three keys)
+    /// and refuses every other setting by name. An unreadable or out-of-range value is refused, never clamped.
+    /// `seed=auto` (a row `CachingExecutor` has not made concrete yet) means unset.
+    static func meshStageConfig(_ settings: FlowSettings, row: Row, path: String) throws -> StageConfig {
+        if let bare = settings.firstBare() {
+            throw FlowSettingRefusal(description: "Reconstruct Mesh can't use `\(bare)`; remove it. It takes seed=, "
+                + "texture_size= and face_target= only.")
+        }
+        if let key = settings.orderedKeys.first(where: { !meshSettingKeys.contains($0) }) {
+            throw FlowSettingRefusal(description: "Reconstruct Mesh can't use `\(key)=`; remove it. It takes seed=, "
+                + "texture_size= and face_target= only.")
+        }
+        var config = StageConfig()
+        if let raw = settings.value(for: "seed")?.trimmingCharacters(in: .whitespaces), raw.lowercased() != "auto" {
+            guard let seed = UInt64(raw), seed <= UInt64(UInt32.max) else {
+                throw FlowError.invalidSettings(row: path, setting: "seed",
+                                                detail: "must be a whole number from 0 to 4294967295 — e.g. seed=7")
+            }
+            config.seed = seed
+        }
+        if let raw = settings.value(for: "texture_size")?.trimmingCharacters(in: .whitespaces) {
+            guard let size = Int(raw), Trellis2Engine.Settings.textureSizes.contains(size), size.nonzeroBitCount == 1 else {
+                throw FlowError.invalidSettings(row: path, setting: "texture_size",
+                                                detail: "must be 256, 512, 1024 or 2048 — e.g. texture_size=1024")
+            }
+            config.meshTextureSize = size
+        }
+        if let raw = settings.value(for: "face_target")?.trimmingCharacters(in: .whitespaces) {
+            guard let faces = Int(raw), Trellis2Engine.Settings.faceTargets.contains(faces) else {
+                throw FlowError.invalidSettings(row: path, setting: "face_target",
+                                                detail: "must be a whole number from 10000 to 500000 — e.g. face_target=200000")
+            }
+            config.meshFaceTarget = faces
+        }
+        return config
+    }
+
+    static let meshSettingKeys = ["seed", "texture_size", "face_target"]
 }

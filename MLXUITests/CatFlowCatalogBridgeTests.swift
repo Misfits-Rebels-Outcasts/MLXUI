@@ -190,8 +190,9 @@ struct CatFlowCatalogBridgeTests {
         // FA-6 (issue #13 decision 8) added "Qwen3 Aligner 0.6B" (`.same`, the `Align` row's only model), 42 -> 43 after the rebase onto PF (trap 8; same convention).
         // TripoSplat added "TripoSplat" (`.same`, the `Reconstruct Splat` row's only model), 43 -> 44 (same convention).
         // Inkling adds separate text and vision rows, 44 -> 46.
-        // Qwen3.5 0.8B Vision adds one row, 46 -> 47.
-        #expect(CatalogBridge.entries.count == 48)
+        // Qwen3.5 0.8B Vision adds one row, 46 -> 47. VoxCPM2 adds one row, 47 -> 48.
+        // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
+        #expect(CatalogBridge.entries.count == 49)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -441,8 +442,9 @@ struct CatFlowCatalogBridgeTests {
         // FA-6 (issue #13 decision 8) added "Qwen3 Aligner 0.6B" (`.same`, the `Align` row's only model), 42 -> 43 after the rebase onto PF (trap 8; same convention).
         // TripoSplat added "TripoSplat" (`.same`, the `Reconstruct Splat` row's only model), 43 -> 44 (same convention).
         // Inkling adds separate text and vision rows, 44 -> 46.
-        // Qwen3.5 0.8B Vision adds one row, 46 -> 47.
-        #expect(CatalogBridge.entries.count == 48)
+        // Qwen3.5 0.8B Vision adds one row, 46 -> 47. VoxCPM2 adds one row, 47 -> 48.
+        // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
+        #expect(CatalogBridge.entries.count == 49)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam

@@ -88,6 +88,7 @@ struct CatFlowSettingCoverageTests {
         Reader("RealExecutor.swift", RealExecutor.diffusionSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.kleinSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.rerankSettingKeys),
+        Reader("RealExecutor.swift", RealExecutor.meshSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.llmRunConfigReads),
         Reader("RealExecutor.swift", RealExecutor.providerMaxTokensReads),
         Reader("RealExecutor.swift", RedactRowSettings.keys),

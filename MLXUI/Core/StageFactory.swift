@@ -44,6 +44,10 @@ nonisolated struct StageConfig: Sendable, Hashable {
     /// screen's eight checkboxes). `nil` = all eight categories. Every other SDK ignores it; the Privacy Filter stage reads it.
     /// A per-run setting, not a weight setting, so `weightsOnly` drops it (the engine-cache key does not change with it).
     var redactOnly: Set<PrivacyFilterCategory>?
+    /// AM-W (TRELLIS.2): the `Reconstruct Mesh` row's `texture_size=` and `face_target=`, validated by `RealExecutor`.
+    /// `nil` = the engine's default. Per-run settings (the same weights load), so `weightsOnly` drops them.
+    var meshTextureSize: Int?
+    var meshFaceTarget: Int?
 
     init(
         voice: String? = nil,
@@ -68,7 +72,9 @@ nonisolated struct StageConfig: Sendable, Hashable {
         trimSilence: Bool? = nil,
         sourceLanguage: String? = nil,
         targetLanguage: String? = nil,
-        redactOnly: Set<PrivacyFilterCategory>? = nil
+        redactOnly: Set<PrivacyFilterCategory>? = nil,
+        meshTextureSize: Int? = nil,
+        meshFaceTarget: Int? = nil
     ) {
         self.voice = voice
         self.speed = speed
@@ -90,6 +96,8 @@ nonisolated struct StageConfig: Sendable, Hashable {
         self.sourceLanguage = sourceLanguage
         self.targetLanguage = targetLanguage
         self.redactOnly = redactOnly
+        self.meshTextureSize = meshTextureSize
+        self.meshFaceTarget = meshFaceTarget
     }
 
     static let `default` = StageConfig()
@@ -101,6 +109,7 @@ nonisolated struct StageConfig: Sendable, Hashable {
         c.voice = nil; c.speed = 1.0; c.prompt = nil
         c.seed = nil; c.width = nil; c.height = nil; c.steps = nil; c.trimSilence = nil
         c.sourceLanguage = nil; c.targetLanguage = nil; c.redactOnly = nil
+        c.meshTextureSize = nil; c.meshFaceTarget = nil
         return c
     }
 }

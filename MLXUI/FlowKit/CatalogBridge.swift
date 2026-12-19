@@ -461,6 +461,12 @@ nonisolated enum CatalogBridge {
             equivalence: .same,
             manifestFile: "triposplat.json"),
         BridgeEntry(
+            display: "TRELLIS.2",
+            pinnedID: "appautomaton/trellis2-mlx-8bit",
+            candidates: ["appautomaton/trellis2-mlx-8bit"],
+            equivalence: .same,
+            manifestFile: "trellis2.json"),
+        BridgeEntry(
             display: "Depth Anything V2 Small",
             pinnedID: "depth-anything/Depth-Anything-V2-Small-hf",
             candidates: ["depth-anything/Depth-Anything-V2-Small-hf"],
