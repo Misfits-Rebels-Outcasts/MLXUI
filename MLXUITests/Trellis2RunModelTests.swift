@@ -30,7 +30,7 @@ struct Trellis2RunModelTests {
         let model = Trellis2RunModel()
         model.useSample()
         #expect(model.image != nil && model.errorText == nil)
-        #expect(model.filename == "Sample: red toy car")
+        #expect(model.filename == "Sample: flowered mug")
         #expect(try #require(model.image).alphaInfo != .none)
         let missing = Trellis2RunModel()
         missing.useSample(imageURL: nil)

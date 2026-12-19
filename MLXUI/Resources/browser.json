@@ -3991,7 +3991,7 @@
           "minMacOSVersion": "14.0",
           "hfRepo": "appautomaton",
           "hfModelId": "appautomaton/trellis2-mlx-8bit",
-          "ramGB": 15.4,
+          "ramGB": 6.4,
           "downloadSizeGB": 7.117,
           "license": "MIT / DINOv3",
           "licenseUrl": "https://huggingface.co/appautomaton/trellis2-mlx-8bit/blob/a1cc385eb197f9536615ec3aa6bc8f137cecb365/LICENSES.md",
@@ -4006,14 +4006,14 @@
             {
               "quantization": "8bit",
               "format": "mlx-8bit",
-              "ramGB": 15.4,
+              "ramGB": 6.4,
               "downloadSizeGB": 7.117,
               "qualityPercent": 100,
               "hfModelId": "appautomaton/trellis2-mlx-8bit",
               "recommended": true
             }
           ],
-          "notes": "Download (AM3, 2026-12-18): the 17 pinned components in Trellis2Checkpoint, 7,117,336,413 bytes = the 512-pipeline file set at revision a1cc385 (6,672,862,817 bytes; no 1024 DiTs, encoders or RMBG-2.0) plus TripoSplat's BiRefNet (444,473,596 bytes). RAM is provisional: the measured whole-process peak of the Python mlx-spatial reference (15.37 GB mug, 13.81 GB car; /usr/bin/time -l, 2026-12-18, M3 Pro 19.3 GB), set by its mesh-export phase; sampling peaked near 4.3 GB. This is above the max(weights x 1.5, download x 1.2) = 10.7 GB estimate. AM-T replaces it with the native measurement.",
+          "notes": "Download (AM3, 2026-12-18): the 17 pinned components in Trellis2Checkpoint, 7,117,336,413 bytes = the 512-pipeline file set at revision a1cc385 (6,672,862,817 bytes; no 1024 DiTs, encoders or RMBG-2.0) plus TripoSplat's BiRefNet (444,473,596 bytes). Floor exempt (CAT-GUARD-1) — measured peak, models loaded one at a time. RAM (AM-T, 2026-12-19, owner-approved 6.4): the highest whole-process peak of the native Swift port on an 18 GiB M3 Pro, Debug build: 6.38 GB preparing a 4096 x 4096 opaque photo; 5.1 GB for a full opaque-photo run (mug), 3.7 GB for a cut-out photo (car), 4.2 GB for the one-row workflow. Models load one at a time, so RAM is below the download size. The Python reference peaked at 15.37 GB in its mesh export.",
           "descriptionSource": "curated",
           "lastUpdated": "2026-08-14",
           "communityLikes": 1,

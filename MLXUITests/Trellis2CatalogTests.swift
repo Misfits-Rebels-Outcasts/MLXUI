@@ -26,9 +26,9 @@ struct Trellis2CatalogTests {
         #expect(model.license == "MIT / DINOv3")
         // AM3: the pinned components (512-pipeline set at a1cc385 + TripoSplat's BiRefNet), not the 11.25 GB repository.
         #expect(model.downloadSizeGB == 7.117)
-        // The measured peak of the Python reference, pending AM-T's native measurement.
-        #expect(model.ramGB == 15.4)
-        #expect(model.ramGB >= model.downloadSizeGB)
+        // AM-T's native measurement (owner-approved 6.4, 2026-12-19). Below the download: the models load one at a time.
+        #expect(model.ramGB == 6.4)
+        // Below the download, so the entry carries CAT-GUARD-1's "Floor exempt" marker (`CatalogGuardTests`).
         #expect(model.contextWindow == nil)
         #expect(model.speedTokensPerSec == nil)
         #expect(model.benchmarks == nil)
