@@ -99,7 +99,7 @@ struct Trellis2EngineTests {
             _ = try await stage.run(.image(Self.image()), progress: { _ in })
             Issue.record("no refusal")
         } catch StageError.insufficientRAM(let required, let available) {
-            #expect(required == 4 && available == 2)
+            #expect(required == 6 && available == 2)
         }
     }
 

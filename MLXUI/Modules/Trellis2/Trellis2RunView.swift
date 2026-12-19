@@ -79,11 +79,13 @@ nonisolated struct Trellis2GLBDocument: FileDocument {
             defer { running = false; task = nil }
             do {
                 let result = try await MLXErrorGuard.guardedRun {
-                    try await stage.generate(input) { step, fraction in
-                        Task { @MainActor in
-                            guard self.running else { return }
-                            self.step = step
-                            self.progress = max(self.progress, step.overall(fraction))
+                    try await MemoryBudget.RunWindowScope.$holder.withValue(.runWindow) {
+                        try await stage.generate(input) { step, fraction in
+                            Task { @MainActor in
+                                guard self.running else { return }
+                                self.step = step
+                                self.progress = max(self.progress, step.overall(fraction))
+                            }
                         }
                     }
                 }
@@ -112,7 +114,8 @@ nonisolated struct Trellis2GLBDocument: FileDocument {
 }
 
 struct Trellis2RunView: View {
-    let stage: any PipelineStage
+    /// nil when no stage could be built; Generate is then disabled.
+    let stage: Trellis2Stage?
     @State private var model = Trellis2RunModel()
     @State private var importing = false
     @State private var exporting = false
@@ -130,8 +133,8 @@ struct Trellis2RunView: View {
                 Spacer()
                 if model.running { Button("Cancel") { model.cancel() } }
                 else {
-                    Button("Generate") { if let stage = stage as? Trellis2Stage { model.start(stage: stage) } }
-                        .disabled(model.image == nil || !(stage is Trellis2Stage))
+                    Button("Generate") { if let stage { model.start(stage: stage) } }
+                        .disabled(model.image == nil || stage == nil)
                 }
             }
             if model.running, let started = model.startedAt {
@@ -256,9 +259,22 @@ struct Trellis2Preview: View {
 struct Trellis2UI: ModelUI {
     func claim(_ model: ModelEntry) -> ClaimScore { Trellis2SDK().claim(model) }
     @MainActor func makeRunView(for model: ModelEntry, stage: any PipelineStage) -> AnyView {
-        AnyView(Trellis2RunView(stage: stage))
+        AnyView(Trellis2RunView(stage: Self.runStage(for: model, from: stage)))
+    }
+
+    /// AM-T: the Run sheet hands every run view a `LeasingStage`, which a `Trellis2Stage` cast never matches, so Generate
+    /// stayed disabled in the app. The window needs the stage itself for its step progress and preview. That is safe
+    /// to build here: the stage holds nothing between runs and books its own memory for each run (`StageBooksOwnWeights`,
+    /// so the lease would book 0 anyway).
+    static func runStage(for model: ModelEntry, from stage: any PipelineStage) -> Trellis2Stage? {
+        if let own = stage as? Trellis2Stage { return own }
+        return (try? Trellis2SDK().makeStage(for: model, config: .default)) as? Trellis2Stage
     }
 }
+
+/// AM-T: the stage books its whole run on `MemoryBudget` itself, so a lease (Run sheet or flow row) books 0 for it
+/// instead of the catalog's `ramGB` on top, which on an 18 GB Mac added up to more than the budget.
+extension Trellis2SDK: StageBooksOwnWeights {}
 
 enum Trellis2Module: ModelModule {
     static let descriptor = ModelModuleDescriptor(

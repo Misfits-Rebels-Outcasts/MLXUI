@@ -13,9 +13,10 @@ nonisolated struct Trellis2Stage: PipelineStage {
     var budget: MemoryBudget = .shared
     var maxWait: Duration = MemoryBudget.defaultMaxWait
 
-    /// Measured end to end on the car (journal 2026-876): MLX peak 2.91 GB, process max RSS 2.00 GB (the mesh export runs
-    /// on the CPU after the models are released). Booked at 4 GiB to cover the larger of the two with headroom.
-    static let bookingBytes: Int64 = 4 * 1_073_741_824
+    /// Measured on real weights (AM-T, journal 2026-879): a cut-out photo peaks at 2.7 GiB of MLX memory, an opaque one at
+    /// 5.2 GiB (background removal adds BiRefNet), and preparing a 4096 x 4096 opaque photo at 6.1 GB of process memory.
+    /// Booked at 6 GiB to cover the opaque path; AM4e's 4 GiB came from the car alone.
+    static let bookingBytes: Int64 = 6 * 1_073_741_824
 
     typealias StepProgress = @Sendable (Trellis2Engine.Step, Double) -> Void
     typealias Run = @Sendable (_ image: ImageMedia, _ directory: URL, _ settings: Trellis2Engine.Settings,
@@ -64,7 +65,9 @@ nonisolated struct Trellis2Stage: PipelineStage {
             budget.release(reservation)
             hold.release()
         }
-        let output = try run(image, directory, settings, progress)
+        // AM-T: hold MLX's 1 GiB buffer-cache cap for the run (BCC-1). A flow row and a leased run already hold it and this
+        // nests; the Run window calls here directly, and without it the pool grew to a 13 GB process peak on the car.
+        let output = try await ServeMLXMemory.shared.scoped { try run(image, directory, settings, progress) }
         try Task.checkCancellation()
         return output
     }
