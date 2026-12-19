@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// image's own alpha. No precomputed result ships: a GLB is about 12 MB.
 nonisolated enum Trellis2Sample {
     static let imageResource = "Trellis2Sample"
-    static let subject = "red toy car"
+    static let subject = "flowered mug"
     static var imageURL: URL? { RuntimeResources.url(forResource: imageResource, withExtension: "png") }
 }
 

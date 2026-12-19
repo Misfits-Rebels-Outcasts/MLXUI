@@ -32,7 +32,7 @@
   "capabilities": {},
   "resources": {
     "disk_gb": 7.117,
-    "ram_gb": 15.4
+    "ram_gb": 6.4
   },
   "source": "https://huggingface.co/appautomaton/trellis2-mlx-8bit",
   "license": "MIT / DINOv3",
