@@ -85,4 +85,34 @@ struct Trellis2RunModelTests {
         #expect(geometry.firstMaterial?.diffuse.contents != nil)
         #expect(Trellis2RunModel.elapsed(125.9) == "2:05")
     }
+
+    /// AM-T: the app's Run sheet hands the view a `LeasingStage`; the window still gets a stage it can generate with,
+    /// and a lease books nothing on top of the stage's own booking.
+    @Test func theRunSheetsLeasedStageStillGenerates() throws {
+        let entry = try ModelSmoke.catalogEntry(Trellis2Checkpoint.repository)
+        let probe = try Trellis2SDK().makeStage(for: entry, config: .default)
+        let leased = LeasingStage(model: entry, config: .default, probe: probe, booksWeights: false)
+        #expect(!(leased as any PipelineStage is Trellis2Stage))
+        let stage = try #require(Trellis2UI.runStage(for: entry, from: leased))
+        #expect(stage.settings == Trellis2Engine.Settings())
+        #expect(stage.directory == ModelStore.shared.directory(forHFModelID: entry.hfModelId))
+        #expect((Trellis2SDK() as any ModelSDK) is StageBooksOwnWeights)
+    }
+
+    /// AM-T: a Run-window run holds MLX's buffer-cache cap and is booked as a Run-window holder.
+    @Test func aRunHoldsTheCacheCapAndIsARunWindowRun() async throws {
+        final class Seen: @unchecked Sendable { var cap = false; var holder: MemoryBudget.HolderKind? }
+        let seen = Seen()
+        let model = Trellis2RunModel()
+        model.useSample()
+        let stage = try Self.stage { _, _, _, _ in
+            seen.cap = ServeMLXMemory.shared.isCapActive
+            seen.holder = MemoryBudget.RunWindowScope.holder
+            throw Trellis2Image.NoObject()
+        }
+        await model.start(stage: stage)?.value
+        #expect(seen.cap)
+        #expect(seen.holder == .runWindow)
+        #expect(!ServeMLXMemory.shared.isCapActive)
+    }
 }

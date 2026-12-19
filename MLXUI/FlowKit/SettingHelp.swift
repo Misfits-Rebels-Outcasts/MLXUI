@@ -2691,7 +2691,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["42", "auto"],
             knownIssues: [],
             readAt: [read(executorFile, 1672, "seed"),
-                     ReadSite(file: meshStageFile, line: 90, token: "config.seed"),
+                     ReadSite(file: meshStageFile, line: 93, token: "config.seed"),
                      ReadSite(file: meshEngineFile, line: 100, token: "RandomState(seed: settings.seed)")] + seedSites)
     }
 
@@ -2707,7 +2707,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["1024", "2048"],
             knownIssues: [],
             readAt: [read(executorFile, 1679, "texture_size"),
-                     ReadSite(file: meshStageFile, line: 91, token: "config.meshTextureSize"),
+                     ReadSite(file: meshStageFile, line: 94, token: "config.meshTextureSize"),
                      ReadSite(file: meshEngineFile, line: 13, token: "var textureSize: Int = 1024")])
     }
 
@@ -2722,7 +2722,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["200000", "50000"],
             knownIssues: [],
             readAt: [read(executorFile, 1686, "face_target"),
-                     ReadSite(file: meshStageFile, line: 92, token: "config.meshFaceTarget"),
+                     ReadSite(file: meshStageFile, line: 95, token: "config.meshFaceTarget"),
                      ReadSite(file: meshEngineFile, line: 15, token: "var faceTarget: Int = 200_000")])
     }
 }
