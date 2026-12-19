@@ -17,8 +17,8 @@ struct RouterEvalTests {
 
     @Test func thirtyCasesCoverEveryV1ModelToolAndTheAmbiguousGateCues() throws {
         let cases = try suite().cases
-        #expect(cases.count == 30)
-        #expect(Set(cases.map(\.id)).count == 30)
+        #expect(cases.count == 31)   // AM-HC: + make_3d_model
+        #expect(Set(cases.map(\.id)).count == 31)
         let expectedTools = Set(cases.compactMap(\.expectedTool))
         for spec in ModelToolSpec.all { #expect(expectedTools.contains(spec.name), "\(spec.name) has no case") }
         for name in ToolExposurePolicy.ambiguousTools { #expect(expectedTools.contains(name), "\(name) has no case") }
@@ -309,7 +309,7 @@ struct RouterEvalTests {
         print("MT46 GATE missed (off):", missed(.mlxToday), "missed (on):", missed(.mlxGated), "distractors with the gate on:", gatedDistractors)
         let off = tally(.mlxToday), on = tally(.mlxGated), apple = tally(.appleIntelligence)
         func line(_ name: String, _ t: (hit: Int, exposed: Int, distractors: Int, ambiguousOffered: Int, mean: Double)) -> String {
-            String(format: "MT46 GATE %@: expected tool offered %d/30, cases with an ambiguous tool offered %d, ambiguous tools offered that the case did not call for %d, mean tools offered %.1f",
+            String(format: "MT46 GATE %@: expected tool offered %d/31, cases with an ambiguous tool offered %d, ambiguous tools offered that the case did not call for %d, mean tools offered %.1f",
                    name, t.hit, t.exposed, t.distractors, t.mean)
         }
         print(line("MLX gate off (today)", off)); print(line("MLX gate on", on)); print(line("Apple (gate on)", apple))

@@ -494,7 +494,7 @@ nonisolated final class MT13Executor: FlowExecutor, @unchecked Sendable {
 
     @Test func everySpecRowHasATool() {
         #expect(ModelTool.all.map(\.name) == ModelToolSpec.all.map(\.name))
-        #expect(ModelTool.all.count == 12)
+        #expect(ModelTool.all.count == 13)   // AM-HC: + make_3d_model
     }
 
     @Test func toolSchemasCarryTheInputsAndRequiredFlags() throws {
