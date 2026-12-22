@@ -26,6 +26,9 @@ and "Host requirements".
 
 - Xcode with Swift 6.3 or later (mlx-swift 0.33 needs swift-tools 6.3) and macOS 14 or later. The first resolve
   downloads about 100 MB of repository history.
+- Update your lock file to swift-jinja 3.4.0 or later. swift-transformers still accepts 2.4.2 and later, so an existing
+  lock can keep an older version. On 2.5.2, a chat template with comment markers inside quoted text (such as Gemma 4's
+  with tools) renders differently from Python.
 - The accepted `.cat` header version is 0.8, including the gallery's `mlxflow 0.8` alias.
 - An embedding app links `MLXUIKit`. Its entry points include `MLXUIRuntime`,
   `HostTool` and `register(tools:)`, `ChatPanel`, `FlowRunPanel`,
