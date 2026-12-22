@@ -1,14 +1,14 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-2: the `CatalogBridge` display-name → installable-model table and its
 /// two-sided golden tests. See `RSI/DelegateMergeBacklog.md` CFM-R2-2.
-/// The LLM pool of a task as the pool-order tests see it. MC2-6: "TranslateGemma 4B" is appended after the
-/// LLM pool for Translate only, so it is dropped here (and only for Translate) before the order assertions.
-func llmPoolIgnoringTranslateGemma(forTask task: String) -> [String] {
+/// The shared text pool before task-specific entries appended to Translate, Generate, and Answer.
+func sharedLLMPool(forTask task: String) -> [String] {
     var pool = TaskModels.models(forTask: task)
     if task == "Translate", pool.last == "TranslateGemma 4B" { pool.removeLast() }
+    if (task == "Generate" || task == "Answer"), pool.last == "Inkling 2 Mini 2-bit" { pool.removeLast() }
     return pool
 }
 
@@ -188,8 +188,12 @@ struct CatFlowCatalogBridgeTests {
         // ER-10 added "Sortformer 4spk v2.1" and "DeepFilterNet 3" (`.same`), 39 -> 41 (SPEC-Q238 / SPEC-Q239; same convention).
         // PF-9 added "Privacy Filter" (`.same` onto openai/privacy-filter), 41 -> 42 (owner decision 7; the same convention).
         // FA-6 (issue #13 decision 8) added "Qwen3 Aligner 0.6B" (`.same`, the `Align` row's only model), 42 -> 43 after the rebase onto PF (trap 8; same convention).
-        // CH-9 (issue #15 decision 9, SPEC-Q253) added "Chronos-2" (`.same` onto amazon/chronos-2), 43 -> 44 (same convention).
-        #expect(CatalogBridge.entries.count == 44)
+        // TripoSplat added "TripoSplat" (`.same`, the `Reconstruct Splat` row's only model), 43 -> 44 (same convention).
+        // Inkling adds separate text and vision rows, 44 -> 46.
+        // Qwen3.5 0.8B Vision adds one row, 46 -> 47. VoxCPM2 adds one row, 47 -> 48.
+        // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
+        // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
+        #expect(CatalogBridge.entries.count == 50)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -437,8 +441,12 @@ struct CatFlowCatalogBridgeTests {
         // ER-10 added "Sortformer 4spk v2.1" and "DeepFilterNet 3" (`.same`), 39 -> 41 (SPEC-Q238 / SPEC-Q239; same convention).
         // PF-9 added "Privacy Filter" (`.same` onto openai/privacy-filter), 41 -> 42 (owner decision 7; the same convention).
         // FA-6 (issue #13 decision 8) added "Qwen3 Aligner 0.6B" (`.same`, the `Align` row's only model), 42 -> 43 after the rebase onto PF (trap 8; same convention).
-        // CH-9 (issue #15 decision 9, SPEC-Q253) added "Chronos-2" (`.same` onto amazon/chronos-2), 43 -> 44 (same convention).
-        #expect(CatalogBridge.entries.count == 44)
+        // TripoSplat added "TripoSplat" (`.same`, the `Reconstruct Splat` row's only model), 43 -> 44 (same convention).
+        // Inkling adds separate text and vision rows, 44 -> 46.
+        // Qwen3.5 0.8B Vision adds one row, 46 -> 47. VoxCPM2 adds one row, 47 -> 48.
+        // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
+        // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
+        #expect(CatalogBridge.entries.count == 50)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam
@@ -757,7 +765,7 @@ struct CatFlowCatalogBridgeTests {
             // Q38-6 appended "Qwen3.8 27B" after it; MM-W then appended "MiMo V2.6 9B" last (implementer's
             // call, pending owner confirmation), so the 3-bit is now third-to-last. MP1-W then appended
             // "Gemma 4 E4B" last (same call), so it is fourth-to-last.
-            #expect(llmPoolIgnoringTranslateGemma(forTask: task).dropLast(3).last == "Qwen3.8 27B 3-bit",
+            #expect(sharedLLMPool(forTask: task).dropLast(3).last == "Qwen3.8 27B 3-bit",
                     "\(task): Qwen3.8 27B 3-bit should directly precede the 4-bit in the pool")
         }
 
@@ -839,7 +847,7 @@ struct CatFlowCatalogBridgeTests {
             // MM-W appended "MiMo V2.6 9B" after it (implementer's call, pending owner confirmation), so
             // Qwen3.8 27B was second-to-last; MP1-W then appended "Gemma 4 E4B" (same call), so it is now
             // third-to-last (MiMo and Gemma 4 sit after it: MiMoWorkflowWiringTests, Gemma4WorkflowWiringTests).
-            let pool = llmPoolIgnoringTranslateGemma(forTask: task)
+            let pool = sharedLLMPool(forTask: task)
             #expect(pool.dropLast(2).last == "Qwen3.8 27B", "\(task): Qwen3.8 27B should be the third-to-last pool name")
             #expect(pool.dropLast(3).last == "Qwen3.8 27B 3-bit",
                     "\(task): Qwen3.8 27B should come after the 3-bit")

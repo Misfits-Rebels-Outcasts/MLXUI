@@ -1,10 +1,11 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R10-Events — trigger arming. `On File` / `On Schedule` / `On Flow` flows are now
 /// runnable; the `FlowArmSession` arms them and fires the flow with an occurrence the
 /// interpreter turns into the trigger row's payload.
+@MainActor
 struct CatFlowEventsTests {
 
     private func parse(_ text: String) throws -> FlowDocument {

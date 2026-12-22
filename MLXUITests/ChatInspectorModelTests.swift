@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-4 — `ChatInspectorModel`: the C15 meter, the per-reply tool-call count and the Context
 /// badge. Pure arithmetic, so the view stays dumb and none of this needs a model or a window.

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-6: `FlowRunner.linear` + `FlowEvent` + `MockExecutor`. `01-SpokenSummary`
 /// runs end-to-end under the mock executor (no models, no downloads) and emits the expected

@@ -173,40 +173,23 @@ nonisolated struct RealExecutor: FlowExecutor {
         deciderDetailBox.detail = nil
 
         // CFM-R10-Direct (FIX-2): a row naming a `transforms:` entry runs that script fenced —
-        // in the Direct build only. The App Store build compiles the fence out and refuses
-        // (canRun refuses these flows earlier; this is defense in depth).
+        // through the optional Direct implementation. Repeat the earlier canRun refusal here.
         if let transform = transforms[row.task ?? ""] {
-            #if DIRECT_BUILD
-            // FIX-1 belt-and-suspenders: even if the compile-time guard were ever removed,
-            // the runtime channel gate still refuses.
-            if CapabilityGate.isAppStoreBuild {
+            guard let direct = DirectCapabilities.current else {
                 throw FlowError.stageFailure(row: path,
                                              message: "the App Store build refuses \(row.task ?? "a transform") — distribute it directly instead.")
             }
-            return try FencedRunner.runTransform(transform, row: row, inputs: inputs,
-                                                 workspace: workspace, flowID: flowID,
-                                                 blobDirectory: blobDirectory)
-            #else
-            throw FlowError.stageFailure(row: path,
-                                         message: "the App Store build refuses \(row.task ?? "a transform") — distribute it directly instead.")
-            #endif
+            return try direct.runTransform(transform, row, inputs, workspace, flowID, blobDirectory)
         }
         // CFM-R10-Direct: `Improvise` runs its instruction as a fenced shell command in the
         // flow's improvise workdir, snapshotted for undo — Direct build only.
         if row.task == "Improvise" {
-            #if DIRECT_BUILD
-            // FIX-1 belt-and-suspenders: same runtime channel gate.
-            if CapabilityGate.isAppStoreBuild {
+            guard let direct = DirectCapabilities.current else {
                 throw FlowError.stageFailure(row: path,
                                              message: "the App Store build refuses Improvise — distribute it directly instead.")
             }
-            let output = try FencedRunner.runImprovise(settings: row.settings,
-                                                       workspace: workspace, flowID: flowID)
+            let output = try direct.runImprovise(row.settings, workspace, flowID)
             return Asset(items: [Item(kind: .text, value: output, path: nil, sourceText: nil)])
-            #else
-            throw FlowError.stageFailure(row: path,
-                                         message: "the App Store build refuses Improvise — distribute it directly instead.")
-            #endif
         }
         if row.task == "Ask Human" || row.task == "Human Input" {
             let s = FlowSettings(row.settings)
@@ -1260,6 +1243,13 @@ nonisolated struct RealExecutor: FlowExecutor {
 
     // MARK: - RM-2: provider dispatch
 
+    /// SH-F42: the sentence for a task a provider row isn't sent. `providerName` is the ` @ ` suffix as the bridge writes it
+    /// (`anthropic`, or the endpoint URL for a LAN row).
+    static func providerTaskRefusal(_ ref: ProviderModelRef, task: String) -> String {
+        "\(ref.displayName) runs on \(ref.providerName)'s servers, and \(task) isn't sent to a provider in this app. "
+            + "Pick a model on this Mac."
+    }
+
     private static func providerUnreadyMessage(_ ref: ProviderModelRef) -> String {
         switch ref.readiness {
         case .needsSetup(let reason, _): return reason
@@ -1273,13 +1263,16 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// row's `max_tokens=` setting (or the manifest's own default) reaches the request body,
     /// never a hardcoded number. Falls back to `512` (the reference's own default) only when
     /// the manifest declares no `max_tokens` setting at all.
-    private static func providerMaxTokens(_ ref: ProviderModelRef, row: Row, path: String) throws -> Int {
+    static func providerMaxTokens(_ ref: ProviderModelRef, row: Row, path: String) throws -> Int {
         let resolved = try ref.manifest.resolveEngineSettings(row.settings, rowLabel: path)
-        return resolved["max_tokens"].flatMap(Int.init) ?? 512
+        return resolved["max_tokens"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens
     }
 
-    /// A frame-backed row (Answer, Summarize, Rewrite, …) or a plain `.engine` text task
-    /// (Generate) run against a remote provider instead of an MLX stage. Mirrors
+    /// A frame-backed row (Answer, Summarize, Rewrite, …) or Generate (`engines.llm.generate`)
+    /// run against a remote provider instead of an MLX stage. Any other task is refused first
+    /// (SH-F42, SPEC-Q268): the provider path only sends the input text and returns the reply, so
+    /// Redact would send the text off the Mac unredacted and Transcribe, Embed, Describe Image and
+    /// the like would do none of their work. Mirrors
     /// `runAppleFoundationFrame`'s shape; the frame-vs-plain branch mirrors `runModel`'s own
     /// (a provider manifest's `tasks` list is advisory for the picker, same as AFM's, not a
     /// hard per-task allow-list at dispatch time — `44-FrontierEscalate.cat`'s own `Answer`
@@ -1287,6 +1280,10 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// `tasks: ["Generate", "Decide"]` doesn't list `Answer`, and the row still runs).
     private func runProviderFrame(_ desc: TaskDescriptor, row: Row, inputs: [Asset],
                                   path: String, ref: ProviderModelRef) async throws -> Asset {
+        // SPEC-Q268: before the readiness check, so no key is asked for a task that can't run, and before any prompt is built.
+        guard desc.refKind == .frame || desc.refName == "engines.llm.generate" else {
+            throw FlowError.stageFailure(row: path, message: Self.providerTaskRefusal(ref, task: desc.name))
+        }
         guard case .ready = ref.readiness else {
             throw FlowError.stageFailure(row: path, message: Self.providerUnreadyMessage(ref))
         }
@@ -1421,8 +1418,15 @@ nonisolated struct RealExecutor: FlowExecutor {
     func stageConfig(for desc: TaskDescriptor, row: Row, path: String = "?", model: ModelEntry? = nil) throws -> StageConfig {
         let settings = FlowSettings(row.settings)
         if desc.refName == "engines.tts.speak" {
+            if model?.hfModelId == VoxCPM2Checkpoint.repository {
+                if let given = AudioRowSettings.firstGiven(row.settings) {
+                    throw FlowError.invalidSettings(row: path, setting: given,
+                                                    detail: "VoxCPM2 uses its default synthesis settings.")
+                }
+                return StageConfig(flowTask: "Speak")
+            }
             let voice = settings.value(for: "voice") ?? settings.firstBare()
-            let speed = Float(settings.value(for: "speed") ?? "") ?? 1.0
+            let speed = Float(settings.value(for: "speed") ?? "") ?? Self.defaultSpeakSpeed
             // BS-6 (owner rulings R6 + R7, 2026-11-04): `seed=` and `trim_silence=` are declared by Kokoro's curated manifest and used
             // to be dropped here. Now carried to the stage, which honours them (`KokoroEngine`); a value that cannot be read is
             // refused by name, never ignored. `seed=auto` (a stochastic row `CachingExecutor` has not made concrete yet) means unset.
@@ -1448,7 +1452,7 @@ nonisolated struct RealExecutor: FlowExecutor {
             return StageConfig(voice: voice, speed: speed, seed: seed, flowTask: "Speak", trimSilence: trimSilence)
         }
         if desc.refName == "engines.asr.transcribe" {
-            let language = settings.value(for: "lang") ?? "en"
+            let language = settings.value(for: "lang") ?? Self.defaultTranscribeLanguage
             return StageConfig(language: language, flowTask: "Transcribe")
         }
         if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" {
@@ -1457,6 +1461,12 @@ nonisolated struct RealExecutor: FlowExecutor {
             if let given = AudioRowSettings.firstGiven(row.settings) {
                 throw FlowSettingRefusal(description:
                     "\(desc.name) doesn't take settings -- the model is named on the row and v1 has nothing else to set; remove \(given).")
+            }
+            return .default
+        }
+        if desc.refName == "engines.triposplat.reconstruct" {
+            if let given = AudioRowSettings.firstGiven(row.settings) {
+                throw FlowSettingRefusal(description: "Reconstruct Splat uses the installed model defaults. Remove " + given + ".")
             }
             return .default
         }
@@ -1552,6 +1562,10 @@ nonisolated struct RealExecutor: FlowExecutor {
             let topK = settings.value(for: "top_k")
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .flatMap(Int.init)
+            // SPEC-Q267: `prefix` traps on a negative count. A non-integer stays ignored (`nil`, keep all); `0` keeps nothing.
+            if let topK, topK < 0 {
+                throw FlowError.invalidSettings(row: path, setting: "top_k", detail: "can't be negative: use 0 or more")
+            }
             return StageConfig(query: query, topK: topK)
         }
         if desc.refName == "engines.llm.generate" {
@@ -1570,6 +1584,9 @@ nonisolated struct RealExecutor: FlowExecutor {
             // `lang=` folding (the Python's ` The text is in {lang}.` suffix on `ocr`) is out
             // of scope — a known remaining divergence, recorded in journal `2026-233`.
             return StageConfig(prompt: settings.firstBare())
+        }
+        if desc.refName == "engines.trellis2.reconstruct" {
+            return try Self.meshStageConfig(settings, row: row, path: path)
         }
         return .default
     }
@@ -1669,6 +1686,16 @@ nonisolated struct RealExecutor: FlowExecutor {
             }
             try data.write(to: url)
             return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
+        case .splat(let data):
+            try FileManager.default.createDirectory(at: blobDirectory, withIntermediateDirectories: true)
+            let url = blobDirectory.appendingPathComponent(UUID().uuidString + ".splat")
+            try data.write(to: url, options: .atomic)
+            return Asset(items: [Item(kind: .file, value: nil, path: url, sourceText: nil)])
+        case .mesh(let data):
+            try FileManager.default.createDirectory(at: blobDirectory, withIntermediateDirectories: true)
+            let url = blobDirectory.appendingPathComponent(UUID().uuidString + ".glb")
+            try data.write(to: url, options: .atomic)
+            return Asset(items: [Item(kind: .file, value: nil, path: url, sourceText: nil)])
         case .embedding:
             throw FlowError.unsupportedKind(row: rowLabel, kind: .vector)
         }
@@ -1679,4 +1706,79 @@ nonisolated struct RealExecutor: FlowExecutor {
 /// is the sentence ("Row 3 failed: FLUX.2 Klein 4B can't use a negative prompt in this build; remove the negative setting.").
 nonisolated struct FlowSettingRefusal: Error, CustomStringConvertible, Equatable {
     let description: String
+}
+
+// MARK: - AS-3: the keys each model path reads, in *Add a setting…* menu order (read through `RowSettingKeys`)
+
+nonisolated extension RealExecutor {
+    /// `Speak` in `stageConfig`: `voice` RealExecutor.swift:1337, `speed` :1338, `trim_silence` :1352, `seed` :1343.
+    static let speakSettingKeys = ["voice", "speed", "trim_silence", "seed"]
+    /// `Transcribe` in `stageConfig`: `lang` RealExecutor.swift:1364. No curated manifest declares it.
+    static let transcribeSettingKeys = ["lang"]
+    /// Every `engines.diffusion.*` row in `stageConfig`: `seed` RealExecutor.swift:1436, `width` :1437, `height` :1438,
+    /// `steps` :1439, `scale` :1404.
+    static let diffusionSettingKeys = ["seed", "width", "height", "steps", "scale"]
+    /// `quantize` is read for a FLUX.2 Klein row only (RealExecutor.swift:1433).
+    static let kleinSettingKeys = ["quantize"]
+    /// `Rerank` in `stageConfig`: `query` RealExecutor.swift:1449, `top_k` :1465. Read from the row, not from a manifest.
+    static let rerankSettingKeys = ["query", "top_k"]
+    /// The engine argument names (a manifest setting's `maps_to`) `llmRunConfig` reads: `max_tokens`
+    /// RealExecutor.swift:1512, `temp` :1515.
+    static let llmRunConfigReads = ["max_tokens", "temp"]
+    /// The engine argument name `providerMaxTokens` reads: RealExecutor.swift:1191.
+    static let providerMaxTokensReads = ["max_tokens"]
+}
+
+// MARK: - SH-4: the defaults a row has when it sets nothing (owner ruling SH-Q10)
+
+nonisolated extension RealExecutor {
+    /// `Speak` without a readable `speed`.
+    static let defaultSpeakSpeed: Float = 1.0
+    /// `Transcribe` without `lang`.
+    static let defaultTranscribeLanguage = "en"
+    /// A provider row whose resolved settings hold no whole-number `max_tokens`.
+    static let fallbackProviderMaxTokens = 512
+}
+
+// MARK: - AM-W: Reconstruct Mesh (TRELLIS.2)
+
+nonisolated extension RealExecutor {
+    /// AM-W (TRELLIS.2, SPEC-Q271): `Reconstruct Mesh` reads `seed=`, `texture_size=` and `face_target=` (its manifest's three keys)
+    /// and refuses every other setting by name. An unreadable or out-of-range value is refused, never clamped.
+    /// `seed=auto` (a row `CachingExecutor` has not made concrete yet) means unset.
+    static func meshStageConfig(_ settings: FlowSettings, row: Row, path: String) throws -> StageConfig {
+        if let bare = settings.firstBare() {
+            throw FlowSettingRefusal(description: "Reconstruct Mesh can't use `\(bare)`; remove it. It takes seed=, "
+                + "texture_size= and face_target= only.")
+        }
+        if let key = settings.orderedKeys.first(where: { !meshSettingKeys.contains($0) }) {
+            throw FlowSettingRefusal(description: "Reconstruct Mesh can't use `\(key)=`; remove it. It takes seed=, "
+                + "texture_size= and face_target= only.")
+        }
+        var config = StageConfig()
+        if let raw = settings.value(for: "seed")?.trimmingCharacters(in: .whitespaces), raw.lowercased() != "auto" {
+            guard let seed = UInt64(raw), seed <= UInt64(UInt32.max) else {
+                throw FlowError.invalidSettings(row: path, setting: "seed",
+                                                detail: "must be a whole number from 0 to 4294967295 — e.g. seed=7")
+            }
+            config.seed = seed
+        }
+        if let raw = settings.value(for: "texture_size")?.trimmingCharacters(in: .whitespaces) {
+            guard let size = Int(raw), Trellis2Engine.Settings.textureSizes.contains(size), size.nonzeroBitCount == 1 else {
+                throw FlowError.invalidSettings(row: path, setting: "texture_size",
+                                                detail: "must be 256, 512, 1024 or 2048 — e.g. texture_size=1024")
+            }
+            config.meshTextureSize = size
+        }
+        if let raw = settings.value(for: "face_target")?.trimmingCharacters(in: .whitespaces) {
+            guard let faces = Int(raw), Trellis2Engine.Settings.faceTargets.contains(faces) else {
+                throw FlowError.invalidSettings(row: path, setting: "face_target",
+                                                detail: "must be a whole number from 10000 to 500000 — e.g. face_target=200000")
+            }
+            config.meshFaceTarget = faces
+        }
+        return config
+    }
+
+    static let meshSettingKeys = ["seed", "texture_size", "face_target"]
 }

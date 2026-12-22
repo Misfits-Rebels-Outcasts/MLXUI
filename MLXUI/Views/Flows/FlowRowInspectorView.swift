@@ -66,6 +66,9 @@ struct FlowRowInspectorView: View {
     /// a target from one of them, so clicking `+` and walking away leaves the document
     /// exactly as it was.
     @State private var pendingExtraInputSlots = 0
+    /// SH-1 — which help popover is open: one field's "?" (its key), or the *Settings* header's list.
+    @State private var helpKey: String?
+    @State private var showsRowHelp = false
     /// RT-5 — the "Raw settings" box's own draft (FV-1: relabelled from "Row text" — the box
     /// is the settings string, not the row's text; the identifiers below keep the RT- name),
     /// decoupled from `row.settings` while the user is mid-edit (and left showing the rejected
@@ -114,61 +117,68 @@ struct FlowRowInspectorView: View {
                 Divider()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        if let task = row.task, isModelClass(task) {
-                            modelPicker(task, row: row)
-                        }
-                        if let warning = strandedPromptWarning(row) {
-                            Label(warning, systemImage: "exclamationmark.triangle")
-                                .font(.caption2)
-                                .foregroundStyle(.orange)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        if let task = row.task {
-                            switch promptControl(task: task, row: row) {
-                            case .instructionBox:
-                                instructionBox(task, row: row)
-                            case .modePicker(let values, let defaultValue):
-                                modePicker(row: row, values: values, defaultValue: defaultValue)
-                            case .schemaEditor:
-                                schemaEditor(row: row)
-                            case .patternEditor:
-                                patternEditor(row: row)
-                            case .singleLineField(let label):
-                                singleLineField(label: label, row: row)
-                            case .none:
-                                EmptyView()
+                        // Read-only (the flow list): every editing control is disabled — the pane becomes a browse-only
+                        // inspection, the row's values still fully visible. Disabled section by section, never as a whole,
+                        // so the "?" help stays live (owner ruling SH-Q11, Boo, 2026-11-30). The Advanced disclosure
+                        // stays toggleable (it only holds informational labels).
+                        Group {
+                            if let task = row.task, isModelClass(task) {
+                                modelPicker(task, row: row)
+                            }
+                            if let warning = strandedPromptWarning(row) {
+                                Label(warning, systemImage: "exclamationmark.triangle")
+                                    .font(.caption2)
+                                    .foregroundStyle(.orange)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            if let task = row.task {
+                                switch promptControl(task: task, row: row) {
+                                case .instructionBox:
+                                    instructionBox(task, row: row)
+                                case .modePicker(let values, let defaultValue):
+                                    modePicker(row: row, values: values, defaultValue: defaultValue)
+                                case .schemaEditor:
+                                    schemaEditor(row: row)
+                                case .patternEditor:
+                                    patternEditor(row: row)
+                                case .singleLineField(let label):
+                                    singleLineField(label: label, row: row)
+                                case .none:
+                                    EmptyView()
+                                }
+                            }
+                            // FV-3 — the five framed tasks whose frame never reads {settings} at
+                            // all (Answer, Revise, Verify, Think, Translate). `promptControl` still
+                            // gives them the instruction box above (fact 3, unchanged) — this says
+                            // so when the row actually has quoted text sitting in it unused.
+                            if let warning = strandedInstructionWarning(row) {
+                                Label(warning, systemImage: "exclamationmark.triangle")
+                                    .font(.caption2)
+                                    .foregroundStyle(.orange)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            // FV-2 — the frame view. Directly below the instruction box, since it
+                            // explains that box (R-FV-c: the frame with the row's known values
+                            // filled in). Shown whether or not `isFrozen` (§5 Q1) — unlike
+                            // `Raw settings` below, a read-only preview has nothing to hide on a
+                            // bundled flow, and the most useful moment to read the prompt is
+                            // before deciding to duplicate one.
+                            if let task = row.task {
+                                framePreviewSection(task, row: row)
+                            }
+                            // CFM — a `Save *` row's filename is its path token; let the user
+                            // type it (or a subfolder) instead of hunting in the file list.
+                            if let task = row.task, task.hasPrefix("Save") {
+                                saveFilenameField(row)
+                            }
+                            // RP-5: while "Use my prompt" is ticked nothing feeds the row, so the picker is off.
+                            inputs(row)
+                                .disabled(model.usesOwnPrompt(for: rowID) == true)
+                            if let task = row.task, isHumanClass(task) {
+                                humanWaitPolicySection(task, row: row)
                             }
                         }
-                        // FV-3 — the five framed tasks whose frame never reads {settings} at
-                        // all (Answer, Revise, Verify, Think, Translate). `promptControl` still
-                        // gives them the instruction box above (fact 3, unchanged) — this says
-                        // so when the row actually has quoted text sitting in it unused.
-                        if let warning = strandedInstructionWarning(row) {
-                            Label(warning, systemImage: "exclamationmark.triangle")
-                                .font(.caption2)
-                                .foregroundStyle(.orange)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        // FV-2 — the frame view. Directly below the instruction box, since it
-                        // explains that box (R-FV-c: the frame with the row's known values
-                        // filled in). Shown whether or not `isFrozen` (§5 Q1) — unlike
-                        // `Raw settings` below, a read-only preview has nothing to hide on a
-                        // bundled flow, and the most useful moment to read the prompt is
-                        // before deciding to duplicate one.
-                        if let task = row.task {
-                            framePreviewSection(task, row: row)
-                        }
-                        // CFM — a `Save *` row's filename is its path token; let the user
-                        // type it (or a subfolder) instead of hunting in the file list.
-                        if let task = row.task, task.hasPrefix("Save") {
-                            saveFilenameField(row)
-                        }
-                        // RP-5: while "Use my prompt" is ticked nothing feeds the row, so the picker is off.
-                        inputs(row)
-                            .disabled(model.usesOwnPrompt(for: rowID) == true)
-                        if let task = row.task, isHumanClass(task) {
-                            humanWaitPolicySection(task, row: row)
-                        }
+                        .disabled(!editable)
                         // RT-1 (§6 Q1): a `Template` row's Pattern box owns the *entire*
                         // settings string (fact 11 — the runtime reads it whole, not as
                         // `key=value` pairs), so the generic Settings list — and its Add menu,
@@ -180,28 +190,28 @@ struct FlowRowInspectorView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.orange)
                                     .frame(maxWidth: .infinity, alignment: .leading)
+                                    .disabled(!editable)
                             }
-                            settingsSection(row)
+                            settingsSection(row)   // disables its own editing controls
                         }
-                        if let task = row.task, hasPathSetting(task) {
-                            chooseFileButton(task: task)
+                        Group {
+                            if let task = row.task, Self.hasPathSetting(task) {
+                                chooseFileButton(task: task)
+                            }
+                            decisionsSection(row)
+                            // RT-5 — the no-dead-ends backstop: after this, no row in any flow,
+                            // present or future, is uneditable in the UI. A frozen gallery flow's
+                            // raw text is already visible in the row list itself; the box adds
+                            // nothing there but a false invitation to edit read-only bytes, so
+                            // it's hidden (not just disabled) when `isFrozen`.
+                            if !isFrozen {
+                                rowTextDisclosure(row)
+                            }
                         }
-                        decisionsSection(row)
-                        // RT-5 — the no-dead-ends backstop: after this, no row in any flow,
-                        // present or future, is uneditable in the UI. A frozen gallery flow's
-                        // raw text is already visible in the row list itself; the box adds
-                        // nothing there but a false invitation to edit read-only bytes, so
-                        // it's hidden (not just disabled) when `isFrozen`.
-                        if !isFrozen {
-                            rowTextDisclosure(row)
-                        }
+                        .disabled(!editable)
                     }
                     .padding(4)
                 }
-                // Read-only (the flow list): every control is disabled — the pane becomes a
-                // browse-only inspection, the row's values still fully visible. The Advanced
-                // disclosure stays toggleable (it only holds informational labels).
-                .disabled(!editable)
             } else {
                 Text(editable ? "Select a row to edit it." : "Select a row to inspect its properties.")
                     .font(.callout)
@@ -223,6 +233,8 @@ struct FlowRowInspectorView: View {
             model.endRawEditSession()
             if model.commitRawSettingsDraft() != nil { model.discardRawSettingsDraft() }
             pendingExtraInputSlots = 0
+            helpKey = nil
+            showsRowHelp = false
         }
         // R3: leaving the tab / closing the pane is not a blur either.
         .onDisappear { model.commitRawSettingsDraft() }
@@ -717,23 +729,27 @@ struct FlowRowInspectorView: View {
     // MARK: - R9-1 settings fields
 
     private func settingsSection(_ row: Row) -> some View {
-        // RT-4: `orderedPairs` (source order), not the test-only `testKeys.sorted()` — a
-        // `Set`'s iteration order isn't source order, and driving production UI off a
-        // `test`-prefixed accessor was never the point of that accessor's existing.
-        let pairs = FlowSettings(row.settings).orderedPairs
+        // AS-1: the row's keys in source order (RT-4), merged with this selection's pending and cleared fields, in places that
+        // don't move while the row is selected.
+        let keys = model.settingFieldKeys(for: row.id)
         return VStack(alignment: .leading, spacing: 6) {
-            Text("Settings")
-                .font(.subheadline.weight(.semibold))
-            ForEach(pairs, id: \.key) { pair in
-                settingField(key: pair.key, row: row)
+            HStack(spacing: 6) {
+                Text("Settings")
+                    .font(.subheadline.weight(.semibold))
+                rowHelpButton(row)
             }
-            if pairs.isEmpty {
+            ForEach(keys, id: \.self) { key in
+                settingField(key: key, row: row)
+            }
+            if keys.isEmpty {
                 Text("No settings on this row yet.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             addSettingMenu(row: row)
         }
+        // AS-1: another row gets new fields, so a field can never report its text to a row it wasn't drawn for.
+        .id(row.id)
     }
 
     /// RT-4 — the per-key control shape: a prose key gets a short multi-line field, a
@@ -748,29 +764,110 @@ struct FlowRowInspectorView: View {
                 Text(key)
                     .font(.caption.monospaced())
                     .frame(width: 90, alignment: .trailing)
+                settingHelpButton(key: key, row: row)
                 if Self.proseSettingKeys.contains(key) {
                     TextField("value", text: Binding(
-                        // FIX-7: write the value even when empty — clearing to nil deletes
-                        // the key, so select-all-and-retype would make the field vanish
-                        // mid-edit.
+                        // FIX-7 / AS-1: select-all-and-retype must not make the field vanish
+                        // mid-edit — a cleared token is removed (SP-2), the model keeps the field.
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.setSetting(key: key, value: TypographicQuotes.straightened($0), for: rowID) }   // R8
+                        set: { model.typeSettingField(key, text: $0, for: row.id) }   // R8, AS-R10
                     ), axis: .vertical)
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .lineLimit(1...4)
                     .textFieldStyle(.roundedBorder)
                     .font(.caption)
+                    .disabled(!editable)
                 } else {
                     TextField("value", text: Binding(
                         get: { settings.value(for: key) ?? "" },
-                        set: { model.setSetting(key: key, value: TypographicQuotes.straightened($0), for: rowID) }   // R8
+                        set: { model.typeSettingField(key, text: $0, for: row.id) }   // R8, AS-R10
                     ))
                     .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                     .textFieldStyle(.roundedBorder)
                     .font(.caption)
+                    .disabled(!editable)
                 }
+                removeSettingButton(key: key, row: row)
             }
         }
+    }
+
+    /// AS-1 (AS-R1) // SPEC-Q262 — only the fields where clearing writes `key=""` need a way to take the setting off the row.
+    @ViewBuilder
+    private func removeSettingButton(key: String, row: Row) -> some View {
+        if FlowSettingsEditor.keepsEmptyValue(task: row.task, key: key) {
+            Button {
+                model.removeSettingField(key, for: row.id)
+            } label: {
+                Image(systemName: "minus.circle")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .help("Remove the \(key) setting")
+            .accessibilityLabel("Remove the \(key) setting")
+            .disabled(!editable)
+        }
+    }
+
+    // MARK: - SH-1: setting help
+
+    private static let helpButtonWidth: CGFloat = 16
+
+    /// SH-Q1 — the "?" after a setting's name; it opens that setting's help.
+    private func settingHelpButton(key: String, row: Row) -> some View {
+        Button {
+            helpKey = key
+        } label: {
+            Image(systemName: "questionmark.circle")
+                .frame(width: Self.helpButtonWidth)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .help("Explain \(key)")
+        .accessibilityLabel("Explain the \(key) setting")
+        .popover(isPresented: Binding(get: { helpKey == key },
+                                      set: { if !$0, helpKey == key { helpKey = nil } }),
+                 arrowEdge: .bottom) {
+            if let help = SettingHelpCatalog.help(for: row, key: key, catalog: catalog) {
+                SettingHelpPopover(help: help,
+                                   onUse: editable ? { useExample($0, key: key, rowID: row.id) } : nil)
+            } else {
+                SettingHelpMessagePopover(message: SettingHelpCatalog.missingSentence(for: row, key: key))
+            }
+        }
+    }
+
+    /// SH-Q4 — the "?" after the *Settings* title: every setting the row can take, added or not.
+    private func rowHelpButton(_ row: Row) -> some View {
+        Button {
+            showsRowHelp = true
+        } label: {
+            Image(systemName: "questionmark.circle")
+                .frame(width: Self.helpButtonWidth)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .help("Explain this row's settings")
+        .accessibilityLabel("Explain this row's settings")
+        .popover(isPresented: $showsRowHelp, arrowEdge: .bottom) {
+            SettingsHelpListPopover(
+                rowNote: SettingHelpCatalog.rowNote(for: row, catalog: catalog),
+                entries: RowSettingKeys.menu(for: row, catalog: catalog).compactMap { key in
+                    SettingHelpCatalog.help(for: row, key: key, catalog: catalog).map { .init(key: key, help: $0) }
+                },
+                emptyMessage: RowSettingKeys.needsModelChoice(for: row)
+                    ? RowSettingKeys.chooseModelMessage : SettingHelpText.noSettingsMessage,
+                onUse: editable ? { useExample($1, key: $0, rowID: row.id) } : nil)
+        }
+    }
+
+    /// SH-Q3 — *Use* fills the field the way its binding would (the separator field is shown escaped), then the popover
+    /// closes (SH-L5, lead's call).
+    private func useExample(_ example: String, key: String, rowID: UUID) {
+        let text = key == "separator" ? Self.unescapedFromDisplay(example) : example
+        model.useSettingSample(key, text: text, for: rowID)
+        helpKey = nil
+        showsRowHelp = false
     }
 
     /// RT-4 (§3 rule 4) — a string value, not a mode or number: `query`/`contains`/`expected`/
@@ -792,18 +889,21 @@ struct FlowRowInspectorView: View {
                 Text("separator")
                     .font(.caption.monospaced())
                     .frame(width: 90, alignment: .trailing)
+                settingHelpButton(key: "separator", row: row)
                 TextField("value", text: Binding(
                     get: { Self.escapedForDisplay(settings.value(for: "separator") ?? "") },
-                    set: { model.setSetting(key: "separator", value: Self.unescapedFromDisplay($0), for: rowID) }
+                    set: { model.editSettingField("separator", text: Self.unescapedFromDisplay($0), for: row.id) }
                 ))
                 .plainCatTextInput()   // R3-FIX-1: no smart quotes/dashes in .cat text
                 .textFieldStyle(.roundedBorder)
                 .font(.caption.monospaced())
+                .disabled(!editable)
+                removeSettingButton(key: "separator", row: row)
             }
             Text("Shown escaped — \\n is a newline, \\t is a tab.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .padding(.leading, 96)
+                .padding(.leading, 96 + Self.helpButtonWidth + 6)   // under the field, past its "?"
         }
     }
 
@@ -819,69 +919,37 @@ struct FlowRowInspectorView: View {
         FlowSettings.unquote("\"\(text)\"")
     }
 
+    @ViewBuilder
     private func addSettingMenu(row: Row) -> some View {
-        let known = Self.knownSettingKeys(for: row.task ?? "")
-        return Menu {
-            ForEach(known, id: \.self) { key in
-                Button(key) { model.setSetting(key: key, value: "", for: rowID) }
-            }
-        } label: {
-            Label("Add a setting…", systemImage: "plus")
+        if RowSettingKeys.needsModelChoice(for: row) {
+            // AS-3: the keys come from the model, so there is no menu until one is chosen.
+            Text(RowSettingKeys.chooseModelMessage)
                 .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            let known = Self.knownSettingKeys(for: row, catalog: catalog)
+            Menu {
+                ForEach(known, id: \.self) { key in
+                    Button(key) { model.chooseSetting(key, for: row.id) }
+                }
+            } label: {
+                Label("Add a setting…", systemImage: "plus")
+                    .font(.caption)
+            }
+            .disabled(!editable || known.isEmpty)
         }
-        .disabled(known.isEmpty)
     }
 
-    /// The common per-task settings keys (the engines' own parsed keys — there is no
-    /// machine-readable catalog for them, so this is a small curated table).
-    nonisolated static func knownSettingKeys(for task: String) -> [String] {
-        switch task {
-        // HU-3: lets the generic "Add a setting…" menu repair an imported flow that already
-        // carries `timeout=`/`default=` (or add `wait=forever` by hand), on either edition —
-        // the dedicated picker above is Direct-only, but this fallback text editor isn't.
-        case "Ask Human", "Human Input": return ["wait", "timeout", "default"]
-        case "Transcribe": return ["lang", "timestamps"]
-        case "Split": return ["by", "chunk_size", "overlap"]
-        case "Speak": return ["voice", "lang", "speed"]
-        case "Retrieve": return ["query", "top_k"]
-        case "Rerank": return ["query", "top_k"]
-        // WS-1: ported verbatim from `net.py:318-330` so a `.cat` moves between runtimes
-        // unchanged; `provider` is WS-2's own addition (an explicit override of the
-        // Tavily-first selection), not part of the reference's settings surface.
-        case "Web Search": return ["query", "top_k", "site", "recency", "timeout", "provider"]
-        case "Filter": return ["by", "contains"]              // TextTools.swift:169
-        case "Sort": return ["by", "reverse"]
-        case "Dedupe": return ["by"]
-        case "Extract": return ["by"]
-        case "Count": return ["group_by"]
-        case "Compare": return ["mode"]
-        case "Template": return []
-        // RT-4 (§4 Tier 2) — the rest of the keys the executors already read that
-        // `knownSettingKeys` never offered, each cited at the line that reads it.
-        case "Join Text": return ["separator"]                // TextTools.swift:418
-        case "Text to Table": return ["expected"]             // TextToTableStage.swift:26
-        case "Save Images": return ["naming"]                 // SaveImageTools.swift:95
-        case "Web Fetch", "HTTP Get", "Fetch Feed", "Download File":
-            return ["url"]                                    // NetTools.swift:220 (resolveURL)
-        // FV-3 — `Translate` reads `{settings.to}` (its frame's only substitution besides
-        // `{asset}`); the Add menu never offered it before this.
-        case "Translate": return ["to"]
-        default:
-            // The diffusion four — every `engines.diffusion.*` task shares
-            // `RealExecutor.stageConfig`'s one `seed`/`width`/`height`/`steps` reader
-            // (`RealExecutor.swift:918-921`), so this is keyed on the refName prefix rather
-            // than naming each of the dozen-plus diffusion tasks by hand.
-            if TaskCatalog.get(task)?.refName.hasPrefix("engines.diffusion.") == true {
-                return ["seed", "width", "height", "steps"]
-            }
-            return []
-        }
+    /// The keys *Add a setting…* offers for a row, in menu order: `RowSettingKeys` (AS-R3), which takes
+    /// them from the code that reads them.
+    nonisolated static func knownSettingKeys(for row: Row, catalog: [ModelEntry]) -> [String] {
+        RowSettingKeys.menu(for: row, catalog: catalog)
     }
 
     // MARK: - FILE-2: the File section (an in-flow list, a panel only for something new)
 
     /// Whether this row's task takes a path (a `Read *`/`Save *` of a file or folder).
-    private func hasPathSetting(_ task: String) -> Bool {
+    nonisolated static func hasPathSetting(_ task: String) -> Bool {
         guard let desc = TaskCatalog.get(task) else { return false }
         switch desc.accepts {
         case .single(.file), .single(.folder): return true
@@ -1862,11 +1930,10 @@ struct FlowRowInspectorView: View {
     /// silently wins and the pane said nothing. Same amber `Label` shape `strandedPromptWarning`
     /// uses. Copy from §8, not invented here.
     ///
-    /// Fact 23 names `Retrieve` too, but `RetrieveTool.run` (`Tools/IndexStoreTools.swift:285`)
+    /// Fact 23 names `Retrieve` too, but `RetrieveTool.run` (`Tools/IndexStoreTools.swift:288`)
     /// never reads a `query` setting at all — its query is the bound **vector** input, not
-    /// text. `knownSettingKeys("Retrieve")` already (pre-RT-4) offers `query` in the Add menu
-    /// regardless; that's a separate, pre-existing loose end this phase doesn't touch. Scoped
-    /// here to the two tasks actually verified to read it this way.
+    /// text, and since AS-2 the Add menu doesn't offer `query` there either. Scoped here to
+    /// the two tasks actually verified to read it this way.
     private func shadowingWarning(_ row: Row) -> String? {
         guard let task = row.task, task == "Web Search" || task == "Rerank"
         else { return nil }

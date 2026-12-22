@@ -365,7 +365,7 @@ final class LocalServerController {
 
     /// The Serve toggle. **First Serve ever:** start the server, then present Connect your app.
     func setServed(_ id: String, _ on: Bool) async {
-        guard LocalServerGate.isEnabled else { return }
+        guard LocalServerGate.isEnabled, !on || id != InklingEngine.repository else { return }
         server.update(settings: server.settings.serving(id, on))
         if on { setEnabled(true); noteServed(id) } else { server.forgetStoredResponses(for: id) }       // S3-3c
         await apply()

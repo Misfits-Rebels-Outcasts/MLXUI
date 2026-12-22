@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// `ShellResult` — the model-facing rendering of a finished command. The clipping
 /// here is not cosmetic: tool output goes straight into a local model's context

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-1 (gate B) — a served model loads when Serve is turned on: the pool's load state and unleased, never-waiting
 /// `preload` (plain values in a `ResidentPool`, since a real `ModelContainer` can't be fabricated), and the

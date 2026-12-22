@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RT-1 (`RSI/DelegateRowTextBacklog.md`) — the `Template` row Pattern editor: `FlowEditorModel
 /// .setPattern` → `FlowSettingsEditor.replaceWholeSettings`, writing the row's **entire**

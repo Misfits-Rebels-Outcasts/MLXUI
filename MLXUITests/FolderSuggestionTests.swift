@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-UX-1 — `FolderSuggestion`: the decision behind the composer's hint row and the buttons on a
 /// refused tool card. Pure, so none of this needs a runner, a grant or a view.

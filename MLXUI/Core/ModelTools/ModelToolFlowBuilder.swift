@@ -436,6 +436,7 @@ nonisolated enum ModelToolFlowBuilder {
             case "Transcribe": return "transcript.txt"
             case "OCR": return "ocr.txt"
             case "Describe Image": return "description.txt"
+            case "Reconstruct Mesh": return "model.glb"
             default: return kind == "audio" ? "audio.wav" : (kind == "text" ? "output.txt" : "image.png")
             }
         }
@@ -475,6 +476,11 @@ nonisolated enum ModelToolFlowBuilder {
                 case "audio": save(task: "Save Audio", name: Builder.saveName(for: row, kind: "audio"), producer: id)
                 case "image": save(task: "Save Image", name: Builder.saveName(for: row, kind: "image"), producer: id)
                 case "text": continue
+                case "file":
+                    // AM-HC: `Save File` names its destination with `to=` (`SaveFileSettings.parseTo`), unlike Save Image.
+                    let name = unique(Builder.saveName(for: row, kind: "file"))
+                    let saved = emit(Row(task: "Save File", settings: FlowSettingsEscaper.pair("to", name), refs: refs(for: id)))
+                    saveRows.insert(saved)
                 default: unsaved.append(asset.name)
                 }
             }

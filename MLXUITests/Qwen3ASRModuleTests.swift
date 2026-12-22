@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXAudioSTT
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP3-3: the Qwen3-ASR module's resolution, claim, stage and engine parameters, with no weights needed.
 /// The real load and the main-actor probe are in `Qwen3ASRRealLoadTests.swift` (gated on the install); the install

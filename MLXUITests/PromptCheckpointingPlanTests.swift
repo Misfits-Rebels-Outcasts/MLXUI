@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PC-3 carry-over 2 — the tail is pinned. With a recording fake in place of the model, what the
 /// cache already holds (reused prefix + every prefilled segment) followed by the tail handed to

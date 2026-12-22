@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R17-4 — the knowledge-base surface is **derived** from the rows: a flow builds every
 /// index its `Store Index` rows name (anywhere, CFM-R17-FIX-11(a)); a flow with `Read Index`

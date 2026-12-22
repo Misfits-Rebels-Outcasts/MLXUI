@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-3c -- the owner-run memory and latency harness for LFM2.5-Audio 1.5B. It measures; it changes no `ramGB`, limit or
 /// budget (MP6-3d does, from the numbers this prints).

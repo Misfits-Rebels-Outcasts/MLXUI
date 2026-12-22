@@ -4,7 +4,7 @@ import Testing
 import Foundation
 import MLX
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MG-ENG1 — shape/construction tests for the MusicGen T5-base text encoder. Instantiate with
 /// unloaded (random-init) weights, feed `[1, 32]` int32 token ids, assert `[1, 32, 768]`.

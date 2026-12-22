@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-1-5 (ruling BI) — structured output as a plain fact: `"structured_output"` on every `/v1/models` entry and one line on the
 // Connect sheet ("Structured output (JSON schema): yes / no"), both derived from the allow-list the backend's 400 uses.

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import PDFKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-12 (owner ruling R12, 2026-11-22): the Basic Gallery flow "Shipping Label" — Template -> Make Barcode -> Make PDF -> Stage Print.
 /// Gallery number 88 (the next free one in the Swift gallery; the Python gallery tops out at 73), shelf slot 19, file `19-ShippingLabel`.

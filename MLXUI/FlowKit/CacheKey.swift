@@ -181,12 +181,12 @@ nonisolated enum CacheKey {
 
     /// `frame_version(task)` — the frame file's own content hash for a `RefKind.FRAME` task
     /// (stands in for a version number frame files don't carry), `nil` otherwise.
-    static func frameVersion(task: String, bundle: Bundle = .main) -> String? {
+    static func frameVersion(task: String, bundle: Bundle = RuntimeResources.bundle) -> String? {
         guard let desc = TaskCatalog.get(task), desc.refKind == .frame else { return nil }
         let frameName = desc.refName
             .replacingOccurrences(of: "frames/", with: "")
             .replacingOccurrences(of: ".frame.txt", with: "")
-        guard let url = bundle.url(forResource: frameName, withExtension: "frame.txt"),
+        guard let url = RuntimeResources.url(forResource: frameName, withExtension: "frame.txt", bundle: bundle),
               let data = try? Data(contentsOf: url) else { return nil }
         return SHA256.hash(data: data).hex
     }

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MT4-3: install and continue (plan §3.8). Three layers: the card's state machine against a fake installer, the runner's
 // resume / decline logic through a host, and the real `ModelRunner.send` path (the host the app builds each turn).

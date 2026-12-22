@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-8 — the footprint measurement for OpenAI Privacy Filter. It **measures** the whole Run path; it changes no
 /// `ramGB` in `browser.json` and no limit (the measured booking is the `.redact` row in `ModelLoadProfile`).

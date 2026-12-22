@@ -253,7 +253,8 @@ nonisolated struct ModelToolRunner: Sendable {
             }
             let shown = TaskModels.displayName(for: entry)
             // MT4-7-FIX-4 (C): an unknown or "default" voice is dropped before the row is built, so the model uses its own default.
-            let values = Self.droppingUnknownVoice(from: requested, spec: spec, voices: Self.voices(of: entry, runtime: runtime))
+            var values = Self.droppingUnknownVoice(from: requested, spec: spec, voices: Self.voices(of: entry, runtime: runtime))
+            if entry.hfModelId == VoxCPM2Checkpoint.repository { values["voice"] = nil }
             let rowText = Self.rowText(spec: spec, modelDisplay: shown, values: values)
             guard let (doc, built) = Self.oneRowDocument(spec: spec, modelDisplay: shown, values: values) else {
                 return .failure(ToolFailure("couldn't build the request for \(spec.name)."))
@@ -342,13 +343,15 @@ nonisolated struct ModelToolRunner: Sendable {
 
     /// MT4-3 ("Choose another..."): the tool's other candidates that fit this Mac and are not installed, in preference order.
     static func alternatives(for spec: ModelToolSpec, excluding modelID: String, runtime: ModelToolRuntime,
-                             limit: Int = 4) -> [ModelInstallOption] {
+                             limit: Int? = nil) -> [ModelInstallOption] {
         guard let task = spec.task else { return [] }
+        // Show all six Describe Image slots across the default offer and its alternatives.
+        let maxAlternatives = limit ?? (task == "Describe Image" ? 5 : 4)
         return CapabilityResolver.orderedCandidates(task: task, kinds: spec.kinds, catalog: runtime.catalog,
                                                     claimableModelIDs: runtime.claimableModelIDs)
             .filter { $0.id != modelID && !runtime.installedModelIDs.contains($0.id)
                 && CapabilityResolver.fits($0, totalRAMGB: runtime.totalRAMGB) }
-            .prefix(limit)
+            .prefix(maxAlternatives)
             .map { ModelInstallOption(id: $0.id, displayName: TaskModels.displayName(for: $0), downloadGB: $0.downloadSizeGB, license: $0.license) }
     }
 

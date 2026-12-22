@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-3 — the C11 order for the context window: the catalog's `contextWindow`, then the installed
 /// `config.json`, then 8 192. The owner's own test model is the reason the config fallback exists

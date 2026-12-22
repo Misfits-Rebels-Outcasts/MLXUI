@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-4 — the DINOv2 ViT-S/14 backbone of Depth Anything V2 Small.
 ///

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3g: the full 8-step sampler through the REAL DiT (bf16 weights, 3c `loadDecoder` + 3f) against the oracle. Owner-run, skipped by default.
 /// Injects `sampler.noise` from `<prompt>/stage_b.safetensors`, takes `cond.prepare.encoder_hidden_states` / `cond.prepare.context_latents` from

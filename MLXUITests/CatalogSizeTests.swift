@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CAT-SIZE-1 — the corrected download sizes and the RAM floor (owner, 2026-11-16) hold in the bundled catalog.
 struct CatalogSizeTests {

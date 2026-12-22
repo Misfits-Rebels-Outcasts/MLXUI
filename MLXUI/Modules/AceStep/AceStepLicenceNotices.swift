@@ -10,14 +10,14 @@ nonisolated enum AceStepLicenceNotices {
     static func applies(toModelID id: String) -> Bool { id.lowercased().hasPrefix("ace-step/") }
 
     /// The bundled file's text, or nil when missing (the disclosure then says so rather than showing nothing).
-    static func load(_ name: String, bundle: Bundle = .main) -> String? {
-        guard let url = bundle.url(forResource: name, withExtension: "txt"),
+    static func load(_ name: String, bundle: Bundle = RuntimeResources.bundle) -> String? {
+        guard let url = RuntimeResources.url(forResource: name, withExtension: "txt", bundle: bundle),
               let data = try? Data(contentsOf: url) else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
     /// Sections in display order: the NOTICE (which carries the Stability line and the Qwen Apache-2.0 notice), then the full licence.
-    static func sections(bundle: Bundle = .main) -> [(title: String, text: String)] {
+    static func sections(bundle: Bundle = RuntimeResources.bundle) -> [(title: String, text: String)] {
         [("Notice", load(noticeFile, bundle: bundle) ?? "NOTICE.txt is missing from this build."),
          ("Stability AI Community License", load(licenseFile, bundle: bundle) ?? "StabilityAICommunityLicense.txt is missing from this build.")]
     }

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-7 group a — the data tools: `Calculate` pinned against the Python's 44-case calc
 /// golden, `Compare` (deterministic branch), `Range` (literal sequence), `Chart` (table →

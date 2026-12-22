@@ -1,6 +1,7 @@
+import Foundation
 import Testing
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the `Core` media contracts (M1): `Media.kind` routing, `MediaKind`
 /// completeness, `AudioBuffer` round-trip, and the `PipelineStage.require` guard.
@@ -11,6 +12,7 @@ struct CoreMediaTests {
 
     @Test func mediaKindMatchesPayloadForEveryCase() throws {
         #expect(Media.text("hi").kind == .text)
+        #expect(Media.splat(Data()).kind == .splat)
         #expect(Media.audio(AudioBuffer(samples: [0], sampleRate: 16_000)).kind == .audio)
         #expect(Media.embedding([[0.0]]).kind == .embedding)
 
@@ -20,9 +22,9 @@ struct CoreMediaTests {
 
     // MARK: MediaKind
 
-    @Test func mediaKindHasAllFourCasesWithStableRawValues() {
-        #expect(MediaKind.allCases.count == 4)
-        #expect(Set(MediaKind.allCases.map(\.rawValue)) == ["text", "audio", "image", "embedding"])
+    @Test func mediaKindsHaveStableRawValues() {
+        #expect(MediaKind.allCases.count == 6)
+        #expect(Set(MediaKind.allCases.map(\.rawValue)) == ["text", "audio", "image", "embedding", "splat", "mesh"])
     }
 
     // MARK: AudioBuffer round-trip

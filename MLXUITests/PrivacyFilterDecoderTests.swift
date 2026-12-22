@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-6, Trap 5 — the constrained BIOES Viterbi decoder and the label space.
 ///

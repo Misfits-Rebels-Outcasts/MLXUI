@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-7 group b — the context tools: Save/Read move the journal JSON between a file
 /// and a `context` item; Count Context counts its entries.

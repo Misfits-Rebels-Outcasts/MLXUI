@@ -16,7 +16,7 @@ import AppKit
 ///
 /// Injectable `root` mirrors `ModelStore(baseDirectory:)` so tests never touch the real
 /// Application Support directory (`RSI/policies.md` puts user data off-limits).
-nonisolated struct FlowWorkspace: Sendable {
+package nonisolated struct FlowWorkspace: Sendable {
     /// `…/flows/` — the parent of every flow directory. Inject a temp dir in tests.
     let root: URL
 
@@ -50,7 +50,7 @@ nonisolated struct FlowWorkspace: Sendable {
 
         guard let sourceDir else { return }
         for asset in bundledAssets {
-            let src = sourceDir.appendingPathComponent(asset.source)
+            guard let src = RuntimeResources.file(named: asset.source, in: sourceDir) else { continue }
             let dest = dir.appendingPathComponent(asset.destination)
             if fm.fileExists(atPath: dest.path) { continue }        // copy only what's missing
             guard fm.fileExists(atPath: src.path) else { continue }  // asset not shipped
@@ -70,7 +70,7 @@ nonisolated struct FlowWorkspace: Sendable {
     /// will create), so this walks the components and resolves each **existing** one —
     /// a symlink is followed and checked for containment even when the path beyond it
     /// doesn't exist. That is the escape case that matters.
-    func resolve(_ relativePath: String, flowID: String) throws -> URL {
+    package func resolve(_ relativePath: String, flowID: String) throws -> URL {
         let fm = FileManager.default
         let flowDir = directory(for: flowID)
         let resolvedFlowDir = flowDir.resolvingSymlinksInPath()

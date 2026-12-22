@@ -9,10 +9,7 @@ import UniformTypeIdentifiers
 struct MLXAudioTTSRunView: View {
     @Environment(\.dismiss) private var dismiss
 
-    let modelDisplayName: String
-    let license: String?
-    let modelID: String
-    let family: String
+    let entry: ModelEntry
     /// SC-5c: the stage the Run sheet handed (a `LeasingStage`); every run goes through it.
     let handedStage: any PipelineStage
 
@@ -23,7 +20,12 @@ struct MLXAudioTTSRunView: View {
     /// Reference clip for zero-shot cloning families (chatterbox).
     @State private var refAudioURL: URL?
     @State private var showAudioImporter = false
+    /// PA-3a: the Generation section's settings; `.none` keeps today's call (the model's own defaults).
+    @State private var sampling = ChatGenerationSettings.none
 
+    private var modelID: String { entry.id }
+    private var family: String { entry.family }
+    private var defaultsOnly: Bool { entry.hfModelId == VoxCPM2Checkpoint.repository }
     private var presets: [String] { MLXAudioTTSVoices.presets(family: family) }
     private var usesReferenceAudio: Bool { MLXAudioTTSVoices.supportsReferenceAudio(family: family) }
 
@@ -39,14 +41,23 @@ struct MLXAudioTTSRunView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
             Divider()
-            inputs
-            voiceControl
-            Text(license ?? "License: see model page")
-                .font(.caption).foregroundStyle(.secondary)
-            if model.isRunning { runningRow }
-            if model.didSynthesize { resultRow }
-            if let error = model.errorText { errorBar(error) }
-            Spacer(minLength: 0)
+            // PA-5: header, divider and footer stay pinned; an expanded Generation section scrolls instead of
+            // pushing the footer off the fixed-height sheet.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    inputs
+                    if !defaultsOnly {
+                        voiceControl
+                        TTSGenerationSection(modelID: modelID, settings: $sampling)
+                    }
+                    Text(entry.license ?? "License: see model page")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if model.isRunning { runningRow }
+                    if model.didSynthesize { resultRow }
+                    if let error = model.errorText { errorBar(error) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             footer
         }
         .padding(18)
@@ -64,7 +75,7 @@ struct MLXAudioTTSRunView: View {
             Image(systemName: "mouth")
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(modelDisplayName).font(.headline)
+                Text(entry.displayName).font(.headline)
                 Text("Text → speech").font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -158,6 +169,14 @@ struct MLXAudioTTSRunView: View {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         let directory = MLXAudioTTSEngine.installedModelDirectory(id: modelID)
+        if defaultsOnly {
+            let stage = LeasingStage.perRun(handedStage, config: .default) { config in
+                MLXAudioTTSSDK().makeStage(for: entry, config: config, directory: directory)
+            }
+            model.synthesize(text: trimmed, stage: stage)
+            return
+        }
+        let sampling: ChatGenerationSettings? = self.sampling == .none ? nil : self.sampling
 
         if usesReferenceAudio {
             // Read the required reference clip (security-scoped). `canSynthesize` guarantees
@@ -174,7 +193,7 @@ struct MLXAudioTTSRunView: View {
                 TTSStage(id: "mlx-audio-tts.\(modelID)", name: "TTS (\(family))") { text in
                     try await MLXErrorGuard.guardedRun {
                         try await MLXAudioTTSEngine.synthesize(
-                            text, voice: nil, referenceAudio: refBuffer, modelDirectory: directory)
+                            text, voice: nil, referenceAudio: refBuffer, sampling: sampling, modelDirectory: directory)
                     }
                 }
             }
@@ -187,7 +206,7 @@ struct MLXAudioTTSRunView: View {
                 TTSStage(id: "mlx-audio-tts.\(modelID)", name: "TTS (\(family))") { text in
                     try await MLXErrorGuard.guardedRun {
                         try await MLXAudioTTSEngine.synthesize(
-                            text, voice: resolvedVoice, modelDirectory: directory)
+                            text, voice: resolvedVoice, sampling: sampling, modelDirectory: directory)
                     }
                 }
             }

@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 import HuggingFace
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KG-3 prep (R30(1), R38, R39): an OLD Kokoro install (weights, no `g2p/`) is repaired by the same `InstallManager.uninstall` + `install`
 /// calls the Uninstall / Install buttons make, and the repaired install then speaks flow 9 with the network off.

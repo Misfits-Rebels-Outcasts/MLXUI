@@ -35,6 +35,8 @@ struct MusicGenRunView: View {
     @State private var model = MusicGenRunModel()
     @State private var prompt = "A cheerful acoustic guitar melody with light percussion."
     @State private var durationIndex = 0
+    /// PA-3b: the Generation section's settings; `.none` = the engine defaults.
+    @State private var sampling = MusicGenSampling.none
 
     /// (maxSteps, label) — 250 ≈ 5 s, 500 ≈ 10 s, 1000 ≈ 20 s at 50 codec frames/s.
     private let durations: [(Int, String)] = [
@@ -49,6 +51,7 @@ struct MusicGenRunView: View {
             Divider()
             promptField
             options
+            MusicGenGenerationSection(modelID: modelID, sampling: $sampling)
             if model.isRunning { progressRow }
             if let error = model.errorText { errorBar(error) }
             if model.didGenerate { resultRow }
@@ -163,8 +166,9 @@ struct MusicGenRunView: View {
         guard !trimmed.isEmpty else { return }
         let maxSteps = durations[durationIndex].0
         let modelID = self.modelID
+        let sampling: MusicGenSampling? = self.sampling == .none ? nil : self.sampling
         let stage = LeasingStage.perRun(handedStage, config: StageConfig(steps: maxSteps)) { _ in
-            MusicGenStage(modelID: modelID, maxSteps: maxSteps)
+            MusicGenStage(modelID: modelID, maxSteps: maxSteps, sampling: sampling)
         }
         model.generate(prompt: trimmed, stage: stage)
     }

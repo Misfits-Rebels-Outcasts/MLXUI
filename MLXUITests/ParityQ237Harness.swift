@@ -1,5 +1,5 @@
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-2-1 -- the SPEC-Q237(c) parity harness: runs one `Extract Structured` case down both paths against a `ParityEngine` and
 // compares the two tables. It makes no parity claim; WW4-2-2 plugs real engines in. Test target only: the grammar one-shot

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-FIX-5 (SPEC-Q253; owner ruling F2, Boo, 2026-11-22): a literal `Save File` `to=` that cannot stay inside the flow's folder is
 /// refused at check time, once, in the Python's words (synced golden `erfix5_refusals.json`); a tool refusal reads "Row N failed:" once.

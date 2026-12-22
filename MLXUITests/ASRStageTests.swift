@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers M8 `ASRStage` with a mock transcriber (no model download): the kind contract,
 /// transcript passthrough, internal resample-to-16k, and non-audio rejection.

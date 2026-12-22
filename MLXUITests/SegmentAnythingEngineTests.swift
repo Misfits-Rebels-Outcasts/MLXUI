@@ -3,7 +3,7 @@
 import Testing
 import MLX
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Shape-correctness tests for the SAM3 image encoder and mask decoder (SA-AM4).
 /// These use toy configurations so they run in milliseconds without real weights.

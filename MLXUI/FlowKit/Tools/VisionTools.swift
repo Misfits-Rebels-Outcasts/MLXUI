@@ -25,9 +25,9 @@ nonisolated struct DetectEdgesTool: AssetStage {
             throw FlowError.missingInlineValue(row: "Detect Edges", kind: .image)
         }
         let s = FlowSettings(settings)
-        let method = s.value(for: "method") ?? "canny"
-        let low = Double(Int(s.value(for: "low") ?? "80") ?? 80)
-        let high = Double(Int(s.value(for: "high") ?? "200") ?? 200)
+        let method = s.value(for: "method") ?? Self.defaultMethod
+        let low = Double(Int(s.value(for: "low") ?? String(Self.defaultLow)) ?? Self.defaultLow)
+        let high = Double(Int(s.value(for: "high") ?? String(Self.defaultHigh)) ?? Self.defaultHigh)
         guard method == "canny" || method == "sobel" else {
             throw FlowError.invalidSettings(row: "Detect Edges", setting: "method",
                                             detail: "use `canny` or `sobel`")
@@ -60,7 +60,7 @@ nonisolated struct DetectEdgesTool: AssetStage {
         }
         try data.write(to: url)
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(url, from: input)])
     }
 
     /// Grayscale 0…1 pixels (H×W).
@@ -205,7 +205,7 @@ nonisolated struct DetectPoseTool: AssetStage {
         }
         try data.write(to: url)
         progress(1.0)
-        return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
+        return Asset(items: [ImageTools.outputItem(url, from: input)])
     }
 
     /// Render one person's COCO-18 keypoints as OpenPose's stick figure on black.
@@ -235,4 +235,18 @@ nonisolated struct DetectPoseTool: AssetStage {
         guard index < keypoints.count, let p = keypoints[index] else { return nil }
         return (CGFloat(p.x), CGFloat(p.y))
     }
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension DetectEdgesTool {
+    /// `method` VisionTools.swift:28, `low` :29, `high` :30.
+    static let settingKeys = ["method", "low", "high"]
+
+    /// SH-3 (SH-Q10): `method` when it is absent, read at :28.
+    static let defaultMethod = "canny"
+    /// `low` when it is absent or not a whole number, read at :29.
+    static let defaultLow = 80
+    /// `high` when it is absent or not a whole number, read at :30.
+    static let defaultHigh = 200
 }

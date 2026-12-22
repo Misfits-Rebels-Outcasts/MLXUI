@@ -1,4 +1,6 @@
 import Foundation
+import ImageIO
+import UniformTypeIdentifiers
 
 /// CFM-R12-5 — the `Save Image` / `Save Images` / `Save Video` tools (the Python
 /// `files.py::_save_any` / `save_images`), the port that unblocks every image flow: the
@@ -107,9 +109,20 @@ nonisolated struct SaveImagesTool: AssetStage {
 
     func run(_ input: Asset, progress: @Sendable @escaping (Double) -> Void) async throws -> Asset {
         let s = FlowSettings(settings)
-        let folderRaw = s.value(for: "folder") ?? s.firstBare() ?? "."
-        let naming = s.value(for: "naming") ?? "item_{n}{ext}"
+        let folderRaw = s.value(for: "folder") ?? s.firstBare() ?? Self.defaultFolder
+        let naming = s.value(for: "naming") ?? Self.defaultNaming
         let folder = try workspace.resolve(folderRaw, flowID: flowID)
+        // SPEC-Q265: every name is checked before anything is created, copied or trashed. A name that isn't one plain
+        // file name would write, and trash, somewhere other than a file in `folder`.
+        for (i, item) in input.items.enumerated() {
+            guard let src = item.path else { continue }  // refused by the loop below, in its turn
+            let name = Self.fileName(naming, number: i + 1, item: item, source: src)
+            guard Self.isPlainFileName(name) else {
+                throw FlowError.invalidSettings(
+                    row: "Save Images", setting: "naming",
+                    detail: "\"\(name)\" isn't allowed: it must be a plain file name, e.g. `bild_{n}{ext}`")
+            }
+        }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         var saved = 0
@@ -121,10 +134,7 @@ nonisolated struct SaveImagesTool: AssetStage {
             guard FileManager.default.fileExists(atPath: src.path) else {
                 throw FlowError.fileReadFailed(row: "Save Images", path: src.lastPathComponent)
             }
-            let name = naming
-                .replacingOccurrences(of: "{n}", with: String(i + 1))
-                .replacingOccurrences(of: "{ext}", with: src.pathExtension.isEmpty ? "" : ".\(src.pathExtension)")
-                .replacingOccurrences(of: "{name}", with: src.deletingPathExtension().lastPathComponent)
+            let name = Self.fileName(naming, number: i + 1, item: item, source: src)
             let dest = folder.appendingPathComponent(name)
             let fm = FileManager.default
             let tmp = folder.appendingPathComponent(".\(name).tmp\(UUID().uuidString)")
@@ -137,6 +147,47 @@ nonisolated struct SaveImagesTool: AssetStage {
         return Asset(items: [Item(kind: .status, value: "saved \(saved) image(s) to \(normalizedSavePath(folderRaw))",
                                   path: nil, sourceText: nil)])
     }
+
+    /// The name picture `number` (1-based) is saved under: `naming` with `{n}`, `{ext}` and `{name}` filled in.
+    ///
+    /// SPEC-Q269: a flow row served from the run cache is handed a copy named `<row>.<i>.<kind>.<hash>.bin`, so the path alone gives
+    /// `.bin` and a hashed name. An item that carries its `originalName` (set only by `FlowCacheStore.get`) gives `{name}` and
+    /// `{ext}` from it; a `.bin` copy without one gives `{ext}` from the picture's real type and keeps `{name}` as the path's stem.
+    /// If ImageIO can't tell the type, the extension stays the path's. Any other item is named from its path, as before.
+    private static func fileName(_ naming: String, number: Int, item: Item, source: URL) -> String {
+        var stem = source.deletingPathExtension().lastPathComponent
+        var ext = source.pathExtension
+        if let original = item.originalName, !original.isEmpty {
+            let named = original as NSString
+            stem = named.deletingPathExtension
+            ext = named.pathExtension
+            if ext.isEmpty { ext = realExtension(of: source) ?? source.pathExtension }
+        } else if ext == "bin" {
+            ext = realExtension(of: source) ?? ext
+        }
+        return naming
+            .replacingOccurrences(of: "{n}", with: String(number))
+            .replacingOccurrences(of: "{ext}", with: ext.isEmpty ? "" : ".\(ext)")
+            .replacingOccurrences(of: "{name}", with: stem)
+    }
+
+    /// The extension of the picture's real type (`png`, `jpg`, …) as ImageIO reads it from the bytes, or nil.
+    /// JPEG is `.jpg`, as in Python's `_FORMAT_EXT` (UTType prefers `jpeg`, and the image tools write `img-<uuid>.jpeg`). The one place this
+    /// mapping lives: `ImageTools.carriedName` uses it too.
+    static func jpgSpelling(_ ext: String) -> String { ext.lowercased() == "jpeg" ? "jpg" : ext }
+
+    private static func realExtension(of url: URL) -> String? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let type = CGImageSourceGetType(source),
+              let ext = UTType(type as String)?.preferredFilenameExtension, !ext.isEmpty else { return nil }
+        return jpgSpelling(ext)
+    }
+
+    /// Whether `name` is one file inside the folder: not empty, not `.` or `..`, and no `/`. The `/` test reads scalars:
+    /// a `/` followed by a combining mark is one `Character` that isn't `"/"`, and the file system still splits there.
+    private static func isPlainFileName(_ name: String) -> Bool {
+        !name.isEmpty && name != "." && name != ".." && !name.unicodeScalars.contains("/")
+    }
 }
 
 /// FIX-11: Python's `Path(raw)` normalisation — `./out.png` → `out.png`.
@@ -145,4 +196,16 @@ nonisolated func normalizedSavePath(_ raw: String) -> String {
     if s.hasPrefix("./") { s = String(s.dropFirst(2)) }
     while s.hasSuffix("/") { s.removeLast() }
     return s
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension SaveImagesTool {
+    /// `folder` SaveImageTools.swift:112, `naming` :113.
+    static let settingKeys = ["folder", "naming"]
+
+    /// SH-3 (SH-Q10): the folder when the row names none, read at :112.
+    static let defaultFolder = "."
+    /// The file name pattern when `naming` is absent, read at :113.
+    static let defaultNaming = "item_{n}{ext}"
 }

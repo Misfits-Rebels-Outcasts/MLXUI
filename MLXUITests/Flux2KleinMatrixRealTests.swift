@@ -3,7 +3,7 @@ import CoreGraphics
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-4, smoke row 140, OPT-IN: the 12-image matrix. 4 prompts (2 short under 20 tokens, 1 long, 1 CJK) x 3 configs, SAME seed, 1024 x 1024, 4 steps:
 //   A  DiT 8 + text encoder 8-bit (the production default)

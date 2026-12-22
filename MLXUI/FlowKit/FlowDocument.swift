@@ -314,13 +314,13 @@ nonisolated struct FlowDocument: Codable, Sendable, Equatable {
 
 /// One row of a flow: a task (or a block), optional model, settings text, references, a
 /// chain-break flag, and (for blocks) a body of children. Ported from `core/model.py::Row`.
-nonisolated struct Row: Identifiable, Sendable, Equatable {
-    let id: UUID
+package nonisolated struct Row: Identifiable, Sendable, Equatable {
+    package let id: UUID
     var task: String?
     var blockKind: BlockKind?
     var blockName: String?
     var model: String?
-    var settings: String?
+    package var settings: String?
     var refs: [Ref]
     var chainBreak: Bool
     var children: [Row]
@@ -466,21 +466,21 @@ nonisolated struct CompositeDef: Sendable, Equatable {
 }
 
 /// A `transforms:` entry (Spec §1.6): a named external script, declared not inferred.
-nonisolated struct TransformDef: Sendable, Equatable {
-    var name: String
-    var signature: String?
-    var run: String?
-    var timeout: String?
-    var workdir: String?
-    var params: [ParamDecl]
+package nonisolated struct TransformDef: Sendable, Equatable {
+    package var name: String
+    package var signature: String?
+    package var run: String?
+    package var timeout: String?
+    package var workdir: String?
+    package var params: [ParamDecl]
 }
 
 /// One entry of a composite's `params:` line: a name, an optional `(kind)` hint, and an
 /// optional `= default` raw text value.
-nonisolated struct ParamDecl: Sendable, Equatable {
-    var name: String
-    var kind: String?
-    var defaultValue: String?
+package nonisolated struct ParamDecl: Sendable, Equatable {
+    package var name: String
+    package var kind: String?
+    package var defaultValue: String?
 }
 
 /// A `.catpipeline` `presets:` entry — name → ordered (key, value) raw-text pairs.

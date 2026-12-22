@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BS-6 (`RSI/DelegateBasicShowcaseBacklog.md`, owner rulings R6 + R7): a `Speak` row's `seed=` and `trim_silence=` reach the
 /// stage config (they were dropped before), a value that cannot be read is refused by name, and the engine's trim is exact.

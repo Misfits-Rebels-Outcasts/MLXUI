@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-2: the Depth Anything V2 Small catalog entry, the new `depth` kind, the pinned HF file list and the
 /// download selection. Facts come from `depth-anything/Depth-Anything-V2-Small-hf` at revision

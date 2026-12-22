@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-2a-b (1, 2) — "the model it needs is in use by someone else and the wait ran out" is a retryable `503`
 /// (`waiting_for_memory`) in every dialect: non-streaming carries `Retry-After: 2`; a streaming reply has already

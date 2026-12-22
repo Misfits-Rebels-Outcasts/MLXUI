@@ -548,7 +548,7 @@ final class AppState {
     // ── Load ──
     func loadBrowserData() {
         // Load the curated MVP catalog (browser.json).
-        guard let url = Bundle.main.url(forResource: "browser", withExtension: "json") else {
+        guard let url = RuntimeResources.url(forResource: "browser", withExtension: "json") else {
             loadError = "browser.json not found in bundle"
             return
         }
@@ -623,6 +623,7 @@ final class AppState {
     }
 
     func installModel(_ model: ModelEntry) {
+        guard ModelSupport.installationUnavailableReason(for: model) == nil else { return }   // TRELLIS.2: until AM4e
         installManager.install(model) { [weak self] modelId in
             self?.installedModelIDs.insert(modelId)
             self?.saveInstalledModels()

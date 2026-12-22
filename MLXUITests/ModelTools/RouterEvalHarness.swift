@@ -1,10 +1,10 @@
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MT4-6 — the router eval harness (journal 2026-731).
 //
-// Runs any `ChatRouter` over the 30 cases in `RouterEvalCases.json` with the WORKERS MOCKED: every tool the policy offers is
+// Runs any `ChatRouter` over the 31 cases in `RouterEvalCases.json` with the WORKERS MOCKED: every tool the policy offers is
 // replaced by an `EvalMockTool` that records the call and returns canned output (it never touches the clipboard, the network,
 // a file or a model). The turn handed to the router is built the way a Chat-page turn is: `ToolExposurePolicy` over the real
 // default tool set (`ModelRunner.defaultTools()`), the model tools as `ModelTool(spec:, advertisesAssets: true)`, the real
@@ -127,6 +127,7 @@ nonisolated struct EvalMockTool: AgentTool {
         case "generate_image": return "Saved image as asset a2 (image)."
         case "generate_music": return "Saved audio as asset a2 (audio, 10 s)."
         case "upscale_image", "segment_image", "estimate_depth": return "Saved image as asset a2 (image)."
+        case "make_3d_model": return "Saved file as asset a2 (file)."
         case "list_capabilities": return "ocr_image: ready. transcribe_audio: ready. speak: ready. describe_image: needs a download."
         case "read_asset": return "Characters 0-1200 of 48,000: Refund policy. Refunds are issued within 14 days."
         default: return "Done."
@@ -160,7 +161,7 @@ enum RouterEvalPlanner {
         "ocr_image": "ready", "transcribe_audio": "ready", "speak": "ready",
         "describe_image": "needsDownload", "translate": "needsDownload", "generate_image": "needsDownload",
         "upscale_image": "needsDownload", "segment_image": "needsDownload", "estimate_depth": "needsDownload",
-        "generate_music": "needsDownload",
+        "generate_music": "needsDownload", "make_3d_model": "needsDownload",   // AM-HC
     ]
 
     static func statuses(for testCase: RouterEvalCase) -> [String: ModelToolStatus] {

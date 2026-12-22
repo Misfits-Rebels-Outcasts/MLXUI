@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-W (AM-W, SPEC-Q251): ACE-Step 1.5 is reachable from AI Workflows. The four tables: `TaskCatalog` (existing `Generate Sound`), `servedRefNamePrefixes`
 /// (existing `engines.diffusion.generate_sound`), `taskKinds` (`.music`, existing), and the new `CatalogBridge` row + MLXUI-authored manifest. ACE-Step is appended LAST

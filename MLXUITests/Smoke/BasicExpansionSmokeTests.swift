@@ -4,7 +4,7 @@ import CoreGraphics
 import ImageIO
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// BX-4 (`RSI/DelegateBasicExpansionBacklog.md`): Basic flows 14-18 with the **real** models, end to end through the real
 /// interpreter and `RealExecutor`, with peak footprint recorded. The BS-4 pattern (`BasicShowcaseSmokeTests`).

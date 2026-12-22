@@ -45,6 +45,9 @@ nonisolated struct VLMStage: PipelineStage {
 }
 
 extension VLMStage {
+    /// The reply limit a Run UI VLM stage uses when nothing says otherwise.
+    static let defaultMaxTokens = 512
+
     /// Stage backed by the real MLX VLM engine, loading the installed model directory.
     /// `modelID` names the stage's own identity (the catalog card, e.g. for cache/UI
     /// purposes) — `hfModelID` is what actually resolves the on-disk directory (MoC-6,
@@ -53,10 +56,27 @@ extension VLMStage {
     /// download between them (`MoC-5`) — for every other model today `modelID`'s own
     /// repo-slug already equals `hfModelID`'s, so this resolves to the identical path it
     /// always has.
-    init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = 512) {
-        let dir = VLMEngine.installedModelDirectory(hfModelID: hfModelID)
+    init(modelID: String, hfModelID: String, prompt: String, maxTokens: Int = VLMStage.defaultMaxTokens,
+         sampling: ChatGenerationSettings? = nil, modelDirectory: URL? = nil) {
+        let dir = modelDirectory ?? VLMEngine.installedModelDirectory(hfModelID: hfModelID)
+        let generationSettings = Self.effectiveSampling(hfModelID: hfModelID, sampling: sampling, maxTokens: maxTokens)
         self.init(id: "vlm.\(modelID)", name: "VLM (\(modelID))", prompt: prompt) { image, prompt in
-            try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens)
+            try await VLMEngine.generate(prompt: prompt, image: image, modelDir: dir, maxTokens: maxTokens,
+                                       sampling: generationSettings)
         }
+    }
+
+    /// The sampling a stage hands `VLMEngine.generate`. Every model but Qwen3.5 0.8B Vision gets exactly what the caller
+    /// passed (nil stays nil). Qwen3.5 0.8B Vision ships no `generation_config.json` and loops on text-heavy images
+    /// at the library's defaults, so (PA-Q10, owner, 2026-12-08) flow rows, Home Chat and the Run UI all start from the
+    /// model card's values, the caller's non-nil fields win, and the reply is capped at `defaultMaxTokens`.
+    static func effectiveSampling(hfModelID: String, sampling: ChatGenerationSettings?, maxTokens: Int) -> ChatGenerationSettings? {
+        guard hfModelID == Qwen35VisionCheckpoint.repository else { return sampling }
+        var settings = sampling ?? .none
+        if let card = ModelGenerationDefaults.cardDefaults(forRepository: hfModelID) {
+            settings = settings.filling(from: card)
+        }
+        settings.maxTokens = min(settings.maxTokens ?? maxTokens, defaultMaxTokens)
+        return settings
     }
 }

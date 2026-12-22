@@ -4,7 +4,7 @@ import CoreVideo
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RIFE-4 / RIFE-5: smoke rows 137 and 138, automated as far as a test can go. Gated on **both** `MLXUI_TEST_RIFE_DIR` (the weights)
 /// and `MLXUI_TEST_RIFE_SAMPLES` (the folder of `RSI/notes/claude-code/rife/rife-smoke/` clips, made by `make_samples.sh`); a skipped

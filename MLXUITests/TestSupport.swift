@@ -1,5 +1,5 @@
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Builds a `ModelEntry` with sane defaults so individual tests only specify the
 /// fields they care about. `ModelEntry` has many `let` properties and only the

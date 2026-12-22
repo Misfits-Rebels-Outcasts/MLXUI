@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AM-T for SAM-Audio Base (`mlx-community/sam-audio-base`): the AUTO smoke row, driven through the Run screen's own
 /// `SAMAudioRunModel` on real weights, plus the memory phases including the 30-minute worst case the Run screen allows.

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// OCP-2 (`RSI/DelegateOCRPromptBacklog.md` §4) — a `Describe Image` / `OCR` flow row's prompt
 /// reaches the model, and an out-of-set recognition mode is dropped at the flow boundary.

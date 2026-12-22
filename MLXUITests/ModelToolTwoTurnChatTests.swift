@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT5-2-FIX-1: the owner's smoke chat, built through the live record types. Turn 1 attaches a receipt and asks the total
 /// (OCR answers, the router replies); turn 2 asks to read that answer aloud (`speak` of the router's text). The saved flow

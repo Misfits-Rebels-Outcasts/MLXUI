@@ -1,6 +1,6 @@
 import Testing
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-FIX-1: the outbox list's height is definite and capped, so a print entry's "Print…" button is never squeezed to a sliver.
 /// These pin the metrics only; the view itself (`FlowListView.outboxDisclosure`) is not rendered here, and the on-screen fix is

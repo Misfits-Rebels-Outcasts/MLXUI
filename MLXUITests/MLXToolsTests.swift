@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG4a — in-app MLX tools (`embed_text`, `summarize`) + the `InstalledModelIndex` resolver.
 /// Pure static helpers hold the logic and are tested synchronously; real inference (engine

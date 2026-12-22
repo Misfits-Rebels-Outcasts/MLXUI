@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-4 — the availability truth. The load-bearing test is the cross-check: enumerate
 /// the catalog and assert `TaskAvailability` agrees with `RealExecutor`'s actual dispatch for
@@ -258,7 +258,9 @@ struct CatFlowTaskAvailabilityTests {
             "Animate": .needsNewerSupport,
             // MC3-8: `Estimate Depth` left this set — Depth Anything V2 Small gave it a
             // `.depth` `taskKinds` entry, the served prefix and a catalog model.
-            "Estimate Depth": .available,
+            "Estimate Depth": .available, "Reconstruct Splat": .available,
+            // AM-W (TR-0 Q5): TRELLIS.2 serves `Reconstruct Mesh` (`.mesh`).
+            "Reconstruct Mesh": .available,
             // ER-10 (SPEC-Q238 / SPEC-Q239, owner rulings R1 and R11, 2026-11-22): the two audio rows are served by the
             // Sortformer (`.diarization`) and DeepFilterNet (`.enhance`) stages, so each has a claimable model.
             "Identify Speakers": .available, "Clean Audio": .available,
@@ -454,7 +456,8 @@ struct CatFlowTaskAvailabilityTests {
                       "Extract Structured", "Text to Table",
                       "Transcribe", "Speak", "Describe Image", "OCR", "Embed",
                       "Generate Image", "Generate Video", "Generate Sound",
-                      "Segment", "Upscale", "Rerank", "Estimate Depth"]
+                      "Segment", "Upscale", "Rerank", "Estimate Depth", "Reconstruct Splat",
+                      "Reconstruct Mesh"]
         for name in served {
             #expect(TaskModels.isServedByExecutor(name), "\(name) should be executor-served")
         }

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase WS — Web Search (Tavily/Brave), entirely mock-driven at the network boundary:
 /// every test here exercises `WebSearchWireFormat`'s pure request/response mapping or
@@ -237,7 +237,7 @@ struct CatFlowWebSearchTests {
     // MARK: - WS-1: settings surface reachable from Properties
 
     @Test func webSearchKnownSettingKeysMatchTheReferenceSurface() {
-        let keys = Set(FlowRowInspectorView.knownSettingKeys(for: "Web Search"))
+        let keys = Set(FlowRowInspectorView.knownSettingKeys(for: Row(task: "Web Search"), catalog: []))
         #expect(keys == ["query", "top_k", "site", "recency", "timeout", "provider"])
     }
 

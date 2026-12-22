@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-1: the Qwen3-VL Embedding 2B catalog entry. Facts are from the pinned mlx-community repo
 /// (`mlx-community/Qwen3-VL-Embedding-2B-4bit` @ c713a965, fetched 2026-11-07) and the issue's
@@ -27,8 +27,11 @@ struct Qwen3VLEmbeddingCatalogTests {
     @Test func catalogDecodesWithTheEntry() throws {
         let all = try catalog().domains.flatMap { $0.allModels }
         // FA-1 (issue #13 decision 1, trap 8): + Qwen3 Aligner 0.6B, 60 → 61
-        // CH-1 (issue #15 decision 3, trap 12): + Chronos-2 `.forecast`, 61 → 62
-        #expect(all.count == 62, "every MC4-1/MC4-8 step appends one entry (MC5-3a: 58 → 59; PF-1: 59 → 60; FA-1: 60 → 61; CH-1: 61 → 62); the count guard lives in CatFlowChatModuleTests")
+        // TripoSplat: + mlx-community/tripo_splat_mlx, 61 → 62
+        // Inkling: + one chat and one vision card, 62 → 64.
+        // Qwen3.5 0.8B Vision: 64 → 65. VoxCPM2 4-bit: 65 → 66. TRELLIS.2: 66 → 67.
+        // CH-1: + Chronos-2 `.forecast`, 67 → 68.
+        #expect(all.count == 68, "every MC4-1/MC4-8 step appends one entry (MC5-3a: 58 → 59; PF-1: 59 → 60; FA-1: 60 → 61; TripoSplat: 61 → 62; Inkling: 62 → 64; Qwen3.5 0.8B Vision: 64 → 65; VoxCPM2: 65 → 66; TRELLIS.2: 66 → 67; CH-1: 67 → 68); the count guard lives in CatFlowChatModuleTests")
         #expect(try entry().id == "mlx-community--Qwen3-VL-Embedding-2B-4bit")
     }
 

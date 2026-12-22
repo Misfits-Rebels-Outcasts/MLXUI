@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-7 — the real-weights tests for OpenAI Privacy Filter. They are **opt-in twice over**: skipped unless
 /// `MLXUI_TEST_PRIVACY=1` (it reaches the host as `TEST_RUNNER_MLXUI_TEST_PRIVACY=1`) **and**

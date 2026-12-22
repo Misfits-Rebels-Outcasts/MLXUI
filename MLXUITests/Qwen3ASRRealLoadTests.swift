@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXAudioSTT
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP3-3 -- the real load of Qwen3-ASR 1.7B (8-bit) (KICKOFF rule 13b) and the main-actor probe (rule 17c). Owner-run,
 /// gated on the weights (2.47 GB; one real model at a time). Skipped unless

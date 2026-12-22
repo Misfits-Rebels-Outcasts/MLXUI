@@ -4,7 +4,7 @@ import MLX
 import MLXNN
 import MLXRandom
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3g, rule 13b, opt-in: the Klein VAE on the REAL installed vae/ folder. Unsandboxed host (reads ~/Library/Application Support/AI Browser). Nothing is downloaded and
 // the installed folder is only read.

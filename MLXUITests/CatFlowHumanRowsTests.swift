@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R10-Human — Ask Human / Human Input run for real: `wait=forever` rows park and resume
 /// on an answer, timeout rows resolve to their default with the F002 disclosure, and `canRun`

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT3 proof of smoke step 12(a), owner-run: a ~20K-token prompt really overflows Apple Intelligence, and "Continue with
 /// <MLX model>" sends the unanswered message once and gets one answer. REAL: Apple Intelligence (the overflow leg, through the

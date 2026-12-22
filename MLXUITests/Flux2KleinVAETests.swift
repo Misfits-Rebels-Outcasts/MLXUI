@@ -3,7 +3,7 @@ import MLX
 import MLXNN
 import MLXRandom
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3g: the Klein VAE decoder against diffusers 0.37.1 on the tiny random-init AutoencoderKLFlux2 of g3d_vae.safetensors (made by tiny_goldens.py in 3d, never
 // edited), the key set, and the loader on tiny random-weight directories written here. No real weights in this file (see Flux2KleinVAERealLoadTests for those).

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-5-2 (`RSI/DelegateMoCBacklog.md`) — uninstall learns to count. Two catalog cards
 /// naming the same HF repo (`makeEntry`'s fixed `hfModelId`, "mlx-community/Test-4bit" —

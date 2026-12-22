@@ -40,9 +40,17 @@ nonisolated struct MusicGenStage: PipelineStage {
 extension MusicGenStage {
     /// Stage for a catalog model id, backed by the real MusicGen engine (`MusicGenEngine`).
     /// `maxSteps` controls the generated duration (250 ≈ 5 s).
-    init(modelID: String, maxSteps: Int = 250) {
+    /// PA-3b: `sampling` (nil = today's call, the engine's own defaults) is passed only by the Run UI.
+    init(modelID: String, maxSteps: Int = 250, sampling: MusicGenSampling? = nil) {
         self.init(id: "musicgen.\(modelID)", name: "MusicGen (\(modelID))") { prompt, progress in
-            try await MusicGenEngine.generate(prompt: prompt, modelID: modelID, maxSteps: maxSteps, progress: progress)
+            if let sampling {
+                let r = sampling.resolved
+                return try await MusicGenEngine.generate(
+                    prompt: prompt, modelID: modelID, maxSteps: maxSteps, topK: r.topK, temperature: r.temperature,
+                    guidanceScale: r.guidanceScale, progress: progress)
+            } else {
+                return try await MusicGenEngine.generate(prompt: prompt, modelID: modelID, maxSteps: maxSteps, progress: progress)
+            }
         }
     }
 }

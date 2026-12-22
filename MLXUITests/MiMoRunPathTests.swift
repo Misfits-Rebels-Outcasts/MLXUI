@@ -2,7 +2,7 @@ import Foundation
 import Jinja
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MM3 — "MiMo V2.6 9B" is SUPPORTED: nothing here ports anything, it only proves the pieces the
 /// real load will meet. The checkpoint's three small files are pinned verbatim in `Fixtures/MiMo/`

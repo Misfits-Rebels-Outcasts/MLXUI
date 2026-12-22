@@ -4,7 +4,7 @@ import Testing
 import AppKit
 import MLX
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-7 — the footprint measurement for Qwen3-VL Embedding 2B. It **measures**; it changes no
 /// `ramGB`, limit or budget (decision 9: the maintainers set `ramGB` from their own smoke run, and no

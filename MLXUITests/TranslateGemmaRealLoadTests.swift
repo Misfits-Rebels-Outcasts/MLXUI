@@ -3,7 +3,7 @@ import Testing
 import MLX
 import MLXLMCommon
 import Tokenizers
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-4 — the real-weights tests for TranslateGemma 4B. They are **opt-in twice over**: skipped unless
 /// `MLXUI_TEST_TRANSLATEGEMMA=1` (it reaches the host as `TEST_RUNNER_MLXUI_TEST_TRANSLATEGEMMA=1`) **and**

@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import HuggingFace
 import MLXAudioCore
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KG-2 (R34): before synthesis the engine makes the mlx-audio-swift cache folder a current copy of `<Kokoro dir>/g2p/` plus a
 /// stub `config.json`, only when it is missing or differs, and fails with one plain sentence when `g2p/` is missing. No test here

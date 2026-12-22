@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// RT-0 (`RSI/DelegateRowTextBacklog.md`) — the audit turned into a gate.
 ///

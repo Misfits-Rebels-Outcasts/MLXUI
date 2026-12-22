@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG6a — dispatch-level per-tool execution timeout. The per-tool `executionTimeout` values are
 /// tested synchronously; the actual timeout race + dispatch integration are async (they await a

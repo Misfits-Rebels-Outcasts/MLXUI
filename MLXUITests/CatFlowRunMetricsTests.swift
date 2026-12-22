@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R11-1 — the per-run memory recorder. The real measurement is a cold run (human smoke
 /// row 30); these pin the recorder itself: the peak resets at run start, samples fold into

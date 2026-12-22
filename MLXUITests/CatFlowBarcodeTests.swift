@@ -3,7 +3,7 @@ import Foundation
 import CoreGraphics
 import ImageIO
 import Vision
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// ER-9 — `Read Barcode` (SPEC-Q256) and `Make Barcode` (SPEC-Q257). Sizes are exact and equal
 /// the Python's for a given scale; reading is checked by round trip, never by bytes.

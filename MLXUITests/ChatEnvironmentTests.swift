@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-1 — the environment block (C3, wording W1/W2 from the CW-A review). Pure and deterministic:
 /// same inputs, same bytes, no dates. The full text is pinned as a golden so the model-facing

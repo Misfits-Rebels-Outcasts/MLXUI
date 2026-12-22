@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT5-2-FIX-2: a tool's inline text belongs to the reply that came BEFORE the call, never to an identical reply after
 /// it; every Answer is fed its producing turn's question and context. Chats go through the live record types.

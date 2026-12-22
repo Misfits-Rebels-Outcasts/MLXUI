@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-8 — the footprint measurement for Chronos-2. It **measures**; it does not change the catalog's `ramGB` (the
 /// maintainers set that from their own run).

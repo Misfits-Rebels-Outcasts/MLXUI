@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// DA-3a (`RSI/DelegateDeciderBacklog.md`) — Extract Structured's schema mode, ported from
 /// `catflow-mlx/tests/test_engines_llm_extract_structured.py` (the ~20 pure + mock-driven

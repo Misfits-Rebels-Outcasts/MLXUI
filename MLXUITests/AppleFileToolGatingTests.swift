@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-7-FIX-4 (A1, owner option a, 2026-11-12): the file tools and the shell are cue-gated for Apple Intelligence.
 struct AppleFileToolGatingTests {

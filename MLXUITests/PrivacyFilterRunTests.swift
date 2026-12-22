@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-7 — the Redact Run screen's view model, without weights. Every test drives ``RedactRunModel`` through its stub
 /// stage seam, so none of these needs the checkpoint. Text is synthetic only (decision 10).

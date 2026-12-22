@@ -17,7 +17,7 @@
 import Foundation
 import MLXLMCommon
 
-nonisolated enum ScopedFileTools {
+package nonisolated enum ScopedFileTools {
     static func all() -> [any AgentTool] {
         [
             ScopedReadFileTool(),
@@ -34,12 +34,12 @@ nonisolated enum ScopedFileTools {
 
     /// CW-1-FIX-1 W3 — the one `path` description both editions use. It lives here (shared code)
     /// so `Apps/Direct/FileTools.swift` cannot drift from its copies of the literal.
-    static let relativePathDescription =
+    package static let relativePathDescription =
         "File path. Relative paths start in the working folder (e.g. notes/todo.md);"
         + " full paths and ~/ also work."
 
     /// The same sentence when the parameter may be left out.
-    static let optionalPathDescription =
+    package static let optionalPathDescription =
         "Optional; omit for the working folder. " + ScopedFileTools.relativePathDescription
 
     /// The base a relative path resolves against: the conversation's working folder, or `nil`.
@@ -51,7 +51,7 @@ nonisolated enum ScopedFileTools {
     /// CW-FIX-2: the model-facing text for a relative path that does not exist, or `nil` when this
     /// is not that case (absolute path, no working folder, or the path exists). Shared by both
     /// editions; call it inside the security scope so "exists" is accurate.
-    static func notFoundMessage(_ url: URL, askedPath: String?) -> String? {
+    package static func notFoundMessage(_ url: URL, askedPath: String?) -> String? {
         guard let asked = askedPath, !asked.isEmpty,
               !(asked as NSString).expandingTildeInPath.hasPrefix("/"),
               let scope = FileScope.current, let working = scope.workingFolder,

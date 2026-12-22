@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-6 — TranslateGemma 4B in AI Workflows: the `Translate` row only. A `CatalogBridge` row (`.same`, explicit
 /// `.llm`), an MLXUI-authored curated manifest, `taskExtraKinds["Translate"] = [.translate]`, the pool appended last, and
@@ -328,8 +328,8 @@ struct TranslateGemmaWorkflowWiringTests {
         }
     }
 
-    @Test func theTranslatePoolIsExactlyGeneratePlusTranslateGemmaAndNoOtherTaskHasIt() {
-        #expect(TaskModels.models(forTask: "Translate") == TaskModels.models(forTask: "Generate") + [Self.display])
+    @Test func theTranslatePoolAddsTranslateGemmaToTheSharedLLMPool() {
+        #expect(TaskModels.models(forTask: "Translate") == sharedLLMPool(forTask: "Generate") + [Self.display])
         let others = ["Generate", "Summarize", "Answer", "Rewrite", "Draft", "Ask", "Title", "Critique", "Verify",
                       "Revise", "Merge", "Text to Table", "Transcribe", "Embed", "Speak", "Rerank"]
         for task in others {

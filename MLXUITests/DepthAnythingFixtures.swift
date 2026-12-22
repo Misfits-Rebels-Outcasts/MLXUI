@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-4/MC3-5 — shared access to the checked-in reference fixtures and to the installed checkpoint.
 ///

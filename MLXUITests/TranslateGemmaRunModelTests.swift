@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-5 — the Translate screen's view model with a stub stage and a stub token counter: swap, Auto detection shown,
 /// the low-confidence prompt, the refusal sentences, and Copy being unavailable while a run is going. No weights, no

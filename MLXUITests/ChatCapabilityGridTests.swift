@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CD-2 — the pure draft rule behind a card click.
 struct ChatCapabilityGridTests {

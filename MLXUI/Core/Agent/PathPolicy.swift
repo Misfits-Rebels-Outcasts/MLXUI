@@ -16,10 +16,10 @@
 
 import Foundation
 
-nonisolated enum PathPolicy {
+package nonisolated enum PathPolicy {
 
     /// Default allowlist: the user's home directory.
-    static var defaultRoots: [URL] {
+    package static var defaultRoots: [URL] {
         [FileManager.default.homeDirectoryForCurrentUser]
     }
 
@@ -48,7 +48,7 @@ nonisolated enum PathPolicy {
     /// `exempt` lists folders that are never denied even when a deny entry covers them (the
     /// current conversation's own attachments copy). A path equal to or inside an exempt folder
     /// is not denied; nothing else changes. `home` is a seam for tests.
-    static func isDenied(
+    package static func isDenied(
         _ url: URL,
         exempt: [URL] = [],
         home: URL = FileManager.default.homeDirectoryForCurrentUser
@@ -71,7 +71,7 @@ nonisolated enum PathPolicy {
     /// Symlinks are resolved before either check. Without that,
     /// `~/link-to-dot-ssh` and `~/../../etc/passwd` both look fine as strings and
     /// both escape the allowlist.
-    static func isAllowed(_ url: URL, roots: [URL] = defaultRoots) -> Bool {
+    package static func isAllowed(_ url: URL, roots: [URL] = defaultRoots) -> Bool {
         if isDenied(url) { return false }
         let target = url.standardizedFileURL.resolvingSymlinksInPath().path
         for root in roots {
@@ -84,7 +84,7 @@ nonisolated enum PathPolicy {
     /// Outcome of `resolve`. Not `Result<URL, String>` — `Result.Failure` must
     /// conform to `Error`, and the rejection here is a model-facing string, not
     /// something worth minting an error type for.
-    enum Resolution: Equatable {
+    package enum Resolution: Equatable {
         case allowed(URL)
         case rejected(String)
     }
@@ -101,7 +101,7 @@ nonisolated enum PathPolicy {
     /// `folders` (CW-FIX-2) are the folders attached to the chat, defaulting to the bound
     /// `FileScope`. They only change **which path is asked for** (see `aliasedFolder`); the result
     /// still goes through `isAllowed` unchanged.
-    static func resolve(
+    package static func resolve(
         _ path: String?,
         roots: [URL] = defaultRoots,
         base: URL? = nil,

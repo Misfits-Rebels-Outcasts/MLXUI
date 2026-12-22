@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3i: the whole engine on the REAL installed folder. Owner-run, skipped by default (`TEST_RUNNER_MLXUI_TEST_ACESTEP=1`, the model folder with
 /// `acestep-v15-turbo/`, `Qwen3-Embedding-0.6B/`, `vae/`; env `TEST_RUNNER_MLXUI_TEST_ACESTEP_DIR`, defaulting to the oracle copy, same as 3c-3h).

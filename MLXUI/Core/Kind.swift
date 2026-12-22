@@ -12,7 +12,7 @@ import Foundation
 ///   *what* a row transforms but *how*), so a `.cat` forbids it (E713).
 /// - `latent` is an ordinary kind (pipeline-only by accident of which rows exist), checked
 ///   by latent *space*, not by the producing model.
-nonisolated enum Kind: String, Sendable, CaseIterable {
+package nonisolated enum Kind: String, Sendable, CaseIterable {
     case text, audio, image, video, file, folder, index, vector, table, status,
          context, occurrence, model, latent
 }

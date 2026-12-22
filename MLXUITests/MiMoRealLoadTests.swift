@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MM3 — the real load of "MiMo V2.6 9B": the OptiQ per-layer 4/8-bit weights (134 layers at 8-bit,
 /// 116 at 4-bit, `config.json` `quantization`) must load with no shape or `QuantizedLinear`

@@ -34,6 +34,7 @@ final class InstallManager {
     /// KG-1: the session the file-listing API calls (`resolveFiles`) use. `URLSession.shared` in the app; a test hands in one
     /// with a stub `URLProtocol` so an install can be driven end to end with no network.
     private let apiSession: URLSession
+    private let pinnedComponents: (String) -> [PinnedComponent]?
     /// MoC-5-4: download tracking is keyed by **repo** slug, not card id — one physical
     /// download per repo, however many cards are watching it. `modelStates` (below) stays
     /// card-keyed for the UI; `setState(_:forRepo:)` fans a repo-level update out to every
@@ -48,9 +49,11 @@ final class InstallManager {
     var modelStates: [String: InstallState] = [:]
     var onInstallComplete: ((String) -> Void)?
 
-    init(store: ModelStore = .shared, session: URLSession? = nil, apiSession: URLSession = .shared) {
+    init(store: ModelStore = .shared, session: URLSession? = nil, apiSession: URLSession = .shared,
+         pinnedComponents: @escaping (String) -> [PinnedComponent]? = ModelFileSelector.pinnedComponents(for:)) {
         self.store = store
         self.apiSession = apiSession
+        self.pinnedComponents = pinnedComponents
         modelsDir = store.modelsDirectory
         downloadsDir = store.downloadsDirectory
         installedURL = store.installedRegistryURL
@@ -72,6 +75,15 @@ final class InstallManager {
     // MARK: - Public
 
     func install(_ model: ModelEntry, onComplete: @escaping (String) -> Void = { _ in }) {
+        // A model held back from Install (a `ModelSupport` gap) may still install here only through its pinned components,
+        // never by listing the whole repository. TRELLIS.2 is no longer held back (AM5); its pins are what keep RMBG-2.0
+        // out (`Trellis2CatalogTests.thePinnedInstallNeverIncludesRMBG`).
+        guard ModelSupport.installationUnavailableReason(for: model) == nil || pinnedComponents(model.hfModelId) != nil
+        else { return }
+        if pinnedComponents(model.hfModelId) != nil,
+           modelStates[model.id] == .installed, !hasCompleteInstall(model.hfModelId) {
+            modelStates[model.id] = .idle
+        }
         guard !modelStates.keys.contains(model.id) || modelStates[model.id] == .idle
                 || isError(model.id) || isNeedsAuth(model.id) else { return }
 
@@ -83,8 +95,7 @@ final class InstallManager {
         // in-memory state was lost. Mark installed and fire completion; never re-fetch bytes
         // that are already present. Defence in depth: independent of how the read path
         // resolves the marker, so it holds even if that path regresses again.
-        if FileManager.default.fileExists(
-            atPath: store.installedMarker(forHFModelID: model.hfModelId).path) {
+        if hasCompleteInstall(model.hfModelId) {
             modelStates[model.id] = .installed
             onComplete(model.id)
             return
@@ -204,9 +215,19 @@ final class InstallManager {
     /// from the repo slug it shares with the `llm` card, it is the difference between the
     /// card reading "Installed" and it offering a 6 GB re-download of files already on disk.
     func isInstalled(_ model: ModelEntry) -> Bool {
-        if case .installed = modelStates[model.id] { return true }
-        return FileManager.default.fileExists(
-            atPath: store.installedMarker(forHFModelID: model.hfModelId).path)
+        if pinnedComponents(model.hfModelId) == nil, modelStates[model.id] == .installed {
+            return true
+        }
+        return hasCompleteInstall(model.hfModelId)
+    }
+
+    private func hasCompleteInstall(_ repo: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: store.installedMarker(forHFModelID: repo).path) else { return false }
+        if let components = pinnedComponents(repo) {
+            do { try ModelFileSelector.validatePinnedLayout(components, in: store.directory(forHFModelID: repo)) }
+            catch { return false }
+        }
+        return true
     }
 
     /// MoC-5-FIX-1: resolve each registry id to its HF repo via `catalog` before checking the
@@ -221,13 +242,13 @@ final class InstallManager {
             catalog.map { ($0.id, $0.hfModelId) }, uniquingKeysWith: { first, _ in first })
         var installed = Set<String>()
         for id in modelIDs {
-            let marker = hfModelIDByCardID[id].map { store.installedMarker(forHFModelID: $0) }
-                ?? store.installedMarker(forModelID: id)
-            if FileManager.default.fileExists(atPath: marker.path) {
+            let complete = hfModelIDByCardID[id].map(hasCompleteInstall)
+                ?? FileManager.default.fileExists(atPath: store.installedMarker(forModelID: id).path)
+            if complete {
                 installed.insert(id)
                 modelStates[id] = .installed
             } else {
-                print("[Registry] Stale entry \(id): marker missing at \(marker.path)")
+                print("[Registry] Stale entry \(id): install missing or incomplete")
             }
         }
         print("[Registry] loadInstalled: \(installed.count)/\(modelIDs.count) verified")
@@ -246,8 +267,10 @@ final class InstallManager {
     /// undeletable. This returns a new set for the readers (preflight, executor) and never writes one.
     func readyModelIDs(registered: Set<String>, catalog: [ModelEntry]) -> Set<String> {
         var ready = registered
-        for card in catalog where !ready.contains(card.id) {
-            if FileManager.default.fileExists(atPath: store.installedMarker(forHFModelID: card.hfModelId).path) {
+        for card in catalog {
+            if pinnedComponents(card.hfModelId) != nil && !hasCompleteInstall(card.hfModelId) {
+                ready.remove(card.id)
+            } else if !ready.contains(card.id) && hasCompleteInstall(card.hfModelId) {
                 ready.insert(card.id)
             }
         }
@@ -267,28 +290,14 @@ final class InstallManager {
         print("[Install] Starting download for \(model.displayName) → \(variant)")
 
         do {
-            // 1. Resolve files from HF API
-            let files = try await resolveFiles(for: variant)
-            guard !files.isEmpty else {
+            let plan = try await downloadPlan(for: variant, modelID: hfModelId)
+            guard !plan.isEmpty else {
                 await MainActor.run {
                     setState(.error("No downloadable files found", canRetry: false), forRepo: repo, token: token)
                     clearTask(forRepo: repo, token: token)
                 }
                 return
             }
-
-            // 1b. Some models need weights from a second HF repo bundled into the install
-            // (e.g. MusicGen's EnCodec codec is a separate repo — MG-DL1; SAM-Audio's T5 text
-            // encoder — MC1-3). Their files land under the companion's own subfolder
-            // (`encodec/`, `t5/`) inside the model dir, so the engine's A2-pattern load path
-            // finds them next to the model's own files.
-            let companions = ModelFileSelector.companionRepos(for: hfModelId)
-            var companionFiles: [[HFRemoteFile]] = []
-            for companion in companions {
-                companionFiles.append(try await resolveFiles(for: companion.repository, only: companion.only))
-            }
-
-            print("[Install] Resolved \(files.count) files" + companions.map { " + \($0.repository)" }.joined())
 
             // MT4-7-FIX-4 (D): a download cancelled while its files were being resolved must not come back.
             guard !Task.isCancelled, await MainActor.run(body: { isCurrent(repo: repo, token: token) }) else { return }
@@ -305,19 +314,6 @@ final class InstallManager {
             try FileManager.default.createDirectory(at: downloadDir, withIntermediateDirectories: true)
             print("[Install] Download dir: \(downloadDir.path)")
 
-            // 3. Download files sequentially. A "plan" entry carries its own source repo (a
-            // companion repo's files come from a different HF id) and a destination subdir
-            // (`encodec/` for the companion, empty = model root).
-            struct DownloadPlanEntry {
-                let file: HFRemoteFile
-                let repo: String
-                let subdir: String
-            }
-            var plan: [DownloadPlanEntry] = files.map { .init(file: $0, repo: variant, subdir: "") }
-            for (companion, resolved) in zip(companions, companionFiles) {
-                plan += resolved.map { .init(file: $0, repo: companion.repository, subdir: companion.subfolder) }
-            }
-
             var downloadedSoFar: Int64 = 0
             var totalExpectedSoFar: Int64 = 0
             var tempFiles: [(file: HFRemoteFile, localURL: URL)] = []
@@ -326,7 +322,7 @@ final class InstallManager {
                 guard !Task.isCancelled else { return }
                 let file = entry.file
                 let localName = entry.subdir + file.filename
-                guard let downloadURL = buildDownloadURL(model: entry.repo, filename: file.filename) else {
+                guard let downloadURL = buildDownloadURL(model: entry.repo, filename: file.filename, revision: entry.component?.revision ?? "main") else {
                     await MainActor.run {
                         setState(.error("Invalid URL for \(file.filename)", canRetry: false), forRepo: repo, token: token)
                         clearTask(forRepo: repo, token: token)
@@ -352,6 +348,14 @@ final class InstallManager {
                                 downloaded: downloaded,
                                 total: max(total, 1)
                             ), forRepo: repo, token: token)
+                        }
+                    }
+                    if let component = entry.component {
+                        do {
+                            try await component.verify(at: tempURL)
+                        } catch {
+                            try? FileManager.default.removeItem(at: tempURL)
+                            throw error
                         }
                     }
                     // Get actual file size from response if API didn't provide it
@@ -397,6 +401,17 @@ final class InstallManager {
                 return
             }
 
+            if let components = pinnedComponents(hfModelId) {
+                try ModelFileSelector.validatePinnedLayout(components, in: downloadDir)
+                for name in ModelFileSelector.bundledNotices(for: hfModelId) {
+                    guard let source = RuntimeResources.url(forResource: name + "-LICENSE", withExtension: "txt") else {
+                        throw InstallError.downloadFailed("Missing bundled license for " + name)
+                    }
+                    try FileManager.default.copyItem(at: source, to: downloadDir.appendingPathComponent(source.lastPathComponent))
+                }
+            }
+            try Task.checkCancellation()
+
             // 5. Atomic move. MoC-5-2: repo-keyed final directory and marker — this is the
             // one place a model's actual weights land, so it must match `isInstalled`/
             // `uninstall`'s repo-path resolution.
@@ -438,11 +453,35 @@ final class InstallManager {
         }
     }
 
-    private func buildDownloadURL(model: String, filename: String) -> URL? {
+    private struct DownloadPlanEntry {
+        let file: HFRemoteFile
+        let repo: String
+        let subdir: String
+        var component: PinnedComponent? = nil
+    }
+
+    private func downloadPlan(for variant: String, modelID: String) async throws -> [DownloadPlanEntry] {
+        if let components = pinnedComponents(modelID) {
+            return components.map { component in
+                DownloadPlanEntry(file: HFRemoteFile(filename: component.path, size: component.bytes),
+                                  repo: component.repository, subdir: "", component: component)
+            }
+        }
+        let files = try await resolveFiles(for: variant)
+        guard !files.isEmpty else { return [] }
+        var plan = files.map { DownloadPlanEntry(file: $0, repo: variant, subdir: "") }
+        for companion in ModelFileSelector.companionRepos(for: modelID) {
+            let files = try await resolveFiles(for: companion.repository, only: companion.only)
+            plan += files.map { DownloadPlanEntry(file: $0, repo: companion.repository, subdir: companion.subfolder) }
+        }
+        return plan
+    }
+
+    private func buildDownloadURL(model: String, filename: String, revision: String) -> URL? {
         var components = URLComponents()
         components.scheme = "https"
         components.host = "huggingface.co"
-        components.path = "/\(model)/resolve/main/\(filename)"
+        components.path = "/\(model)/resolve/\(revision)/\(filename)"
         return components.url
     }
 

@@ -19,16 +19,26 @@ and is now the larger surface. A change to model support is usually *also* a cha
 can run — see "CAT Flow" below.
 
 - Platform: **macOS only**, deployment target **14.0**, set in `Config/Shared.xcconfig`.
+- Open `MLXUI.xcodeproj` for app development. The repository root also contains the local
+  `MLXUIKit` package used by both apps and the sample host. Close `MLXUI.xcodeproj`
+  before opening `Samples/HostSample/HostSample.xcodeproj` in Xcode, and close the
+  sample before switching back. Keeping both projects open can make the second
+  build fail with `Missing package product 'MLXUIKit'`.
+- Declare new resource folders in the `resources` list in `Package.swift`. Use
+  `RuntimeResources` to look up packaged files, and keep their basenames unique.
+  The package forbids `Bundle.main` except for the documented host-version read in
+  `ConversationExportPanel`.
+- Put code that only Pro may contain in `MLXUIDirect/`.
 - **Two editions** (`Design/dual-distribution.md`):
 
   | Target | Product | Distribution | Sandbox | Flag |
   |---|---|---|---|---|
-  | `MLXUI` | "AI Browser" | Mac App Store | **yes** — app-sandbox, network.client, **network.server** (Local Server, loopback only), user-selected read-write, keychain-access-groups | `APPSTORE_BUILD` |
+  | `MLXUI` | "AI Browser" | Mac App Store | **yes** — app-sandbox, network.client, **network.server** (Local Server, loopback only), user-selected read-write, keychain-access-groups | — |
   | `MLXUI-Direct` | "AI Browser Pro" | Developer ID + notarized | **no** — Hardened Runtime only | `DIRECT_BUILD` |
 
-  The Direct edition compiles in the shell / filesystem / subprocess agent tools; the App Store
-  target never has those files in its membership, so the sandboxed binary cannot contain them.
-  `FlowKit/CapabilityGate.swift` refuses capability classes by channel at run time.
+  The Pro shell links `MLXUIKitDirect` and installs its capabilities at launch. The App Store
+  shell and embedded hosts link `MLXUIKit`. `FlowKit/CapabilityGate.swift` checks the installed
+  Direct capabilities at run time.
 - Build settings live in `Config/{Shared,AppStore,Direct}.xcconfig`, wired as each target's
   `baseConfigurationReference`. **A target-level setting in Xcode's editor overrides the
   xcconfig** — check there first when a setting doesn't take.
@@ -142,7 +152,7 @@ FlowKit ─ the CAT Flow runtime: parser, validator, interpreter, executors, cac
 Services ─ ModelRunner (MLX chat + agent sessions) · KeychainHelper (in InstallManager.swift)
 Normalization ─ DataNormalizer (license / architecture / task-tag display strings)
 Resources ─ browser.json · Gallery/ (bundled .cat flows) · Workspaces/ (bundled multi-flow workspaces) · CatFlow/{frames,models}
-Vendor ─── PaddleOCRVL (local SPM package)
+Vendor ─── PaddleOCRVL (internal target in the root Swift package)
 ```
 
 **Modules** (`MLXUI/Modules/`) — Chat, VLM, OCR, DotsOCR, DeepSeekOCR, PaddleOCR, Whisper,
@@ -154,7 +164,7 @@ SegmentAnything, WanVideo, SeedVR2, Tools, Demo. Each registers itself in `App/M
 
 | File | Role |
 |---|---|
-| `MLXUIApp.swift` | `@main`. WindowGroup, loading/error/ready split, ⌘K command, `NavigationSplitView`. |
+| `App/MLXUIRootView.swift` | Shared app scene and embeddable root view. The entry point is `MLXUIApp/MLXUIApp.swift`. |
 | `App/ModelModules.swift` | Registers every `ModelModule` at launch. A port isn't wired until it's here. |
 | `State/AppState.swift` | Hub. Catalog, filters, sort, comparison, install/run wiring, filter persistence, gallery flows, `claimableModelIDs`. Defines `SidebarItem`, `SortOrder`, `InstalledModels`. |
 | `State/InstallManager.swift` | HF download engine. File resolution via `/api/models/{id}` siblings, sequential download w/ progress delegate, sharded-model detection, verify, atomic move, `installed.json` registry, Keychain token. |
@@ -344,21 +354,40 @@ Remote Swift Packages (Xcode-managed):
 
 | Package | Pin | Notes |
 |---|---|---|
-| `ml-explore/mlx-swift` | 0.32.3 | breaking API changes have shipped in patch releases |
-| `ml-explore/mlx-swift-lm` | 3.32.3 | provides `MLX`, `MLXLLM`, `MLXVLM`, `MLXEmbedders` |
-| `Blaizzy/mlx-audio-swift` | revision `5c4c12b` | `MLXAudioSTT`, `MLXAudioTTS` — tags ≤ v0.1.2 pin mlx-swift-lm 2.x |
+| `ml-explore/mlx-swift` | 0.33.1 | breaking API changes have shipped in patch releases |
+| `ml-explore/mlx-swift-lm` | 3.33.0 | provides `MLX`, `MLXLLM`, `MLXVLM`, `MLXEmbedders` |
+| `Misfits-Rebels-Outcasts/mlx-audio-swift` | `0.2.2` (exact) | Fork of `Neywa-Labs/mlx-audio-swift` (formerly `Blaizzy/mlx-audio-swift`). The tag is the same commit as upstream v0.2.2 (`ea001a1`); the fork carries no patches of its own. An update needs the full mlx-audio smoke list and the owner's approval. |
 | `argmaxinc/WhisperKit` | 1.0.0 | CoreML ASR, **superseded** by the MLX path; still linked |
 | `swhitty/FlyingFox` | 0.26.2 | HTTP server for the Local Server (MIT, no external deps; approved 2026-09-27, see `RSI/policies.md`). Wired into both app targets. |
 
-Local package: **`Vendor/PaddleOCRVL`** — MIT, vendored rather than added remotely because every
-upstream version hard-pins conflicting `mlx-swift` / `swift-transformers` versions
-(`RSI/journal/2026-42`). That is the template for any future package with an incompatible pin.
+**`Vendor/PaddleOCRVL`** is a vendored MIT target in the root package. It uses
+Swift 5 defaults and the root's exact `swift-transformers` 1.4.0 pin. The upstream
+package hard-pins conflicting versions (`RSI/journal/2026-42`).
 
-Transitive pins that matter when something conflicts: `swift-transformers` 1.3.3,
-`swift-huggingface` 0.9.0, `swift-numerics`, `swift-syntax`, `swift-collections`.
+Transitive pins that matter when something conflicts: `swift-jinja` 3.4.0,
+`swift-huggingface` 1.0.2, `EventSource` 1.6.1, `swift-asn1` 1.8.1,
+`swift-collections` 1.7.8, `swift-crypto` 4.5.2, `swift-numerics`, and `swift-syntax`.
 
 **Adding or upgrading any of these requires explicit owner approval**, recorded in `policies.md`.
 MLX requires Apple Silicon to run models.
+
+## Versions and hosts
+
+- Hosts pin an MLXUIKit version and update it deliberately after running their
+  own tests. The runtime has no dependency on its hosts.
+- Plain semver tags identify the package (`0.1.0`). App tags use
+  `app-<version>` (`app-0.35`). Maintainers tag the package from the commit
+  shipped on the Mac App Store. Between app releases, cut a patch only for a host
+  fix and preserve host-visible behavior.
+- Before 1.0, a minor release can break host integrations. Start each release
+  note in `RUNTIME_CHANGES.md` with that rule and record the supported `.cat`
+  header version, toolchain requirements, and tested pins.
+- Run the host fixtures in `Fixtures/Hosts/` before every runtime tag. Publish
+  only fixtures the host is willing to share. Business logic and personas belong
+  in the host repository.
+- For future mlx-audio-swift updates, sync the fork from upstream, tag the
+  chosen commit `<next>-mlxui.<n>`, bump the manifest's exact version, then run
+  the offline audio workflow and every audio model's smoke test.
 
 ## Build & validate
 
@@ -372,7 +401,7 @@ Driven from inside Xcode. Prefer the `xcode-tools` MCP server:
   `Resources/CatFlow/models/`), so Xcode syncs them into the target.
 
 Tests: **`MLXUITests/`, ~109 files**, using the **Testing** framework (`import Testing`,
-`@testable import MLXUI`). Most are CAT Flow parity and golden tests. No XCUIAutomation UI tests
+`@testable import MLXUIKit`). Most are CAT Flow parity and golden tests. No XCUIAutomation UI tests
 yet. `scripts/sync-catflow-fixtures.sh` refreshes the parity corpus.
 
 ## Doc drift — code is ahead of / diverges from the docs
@@ -409,8 +438,11 @@ Known inconsistencies in the tree itself — fix or rule on them, don't propagat
   when the Advance Gallery returns.
 - **Flow 17 (Story From a Photo) holds two resident copies of Gemma 4 E4B at once** (`VLMEngine`'s `ModelContainerPool.vlm` and `ModelContainerPool.shared`, separate pools keyed by directory): ~4 GiB extra, so it needs ~12.5 GiB peak (smoke limit 13 GiB). Follow-up item in `RSI/backlog.md`.
 - **WhisperKit is still linked** although the MLX-first guardrail superseded it (A2).
-- **Qwen3-ASR and the forced aligner abort under Xcode with Metal API Validation on** (an MLX bug, fixed in mlx
-  0.32.4); turn validation off in the scheme (Run → Diagnostics) to debug them. The fix is untested here. The upgrade
+- **Qwen3-ASR, the forced aligner and GLM-OCR abort under Xcode with Metal API Validation on** (an MLX bug, fixed in mlx
+  0.32.4; GLM-OCR stops in `GlmOcr.getRopeIndex` → `Gather::eval_gpu` with `setBytes … bytes argument cannot be nil`,
+  seen 2026-12-08 in the PA smoke run); turn validation off in the scheme (Run → Diagnostics) to debug them, or launch
+  the built app outside Xcode. The shared `HostSample` scheme disables Metal API Validation
+  for its Run action. The fix in the newer MLX version is untested here. The upgrade
   is its own stream (owner ruling 46, Boo, 2026-11-28: "The mlx-swift 0.33 / mlx-swift-lm upgrade is not approved
   now.").
 - **`StageConfig` now carries `seed` / `width` / `height` / `steps`** (CFM-R16-1) and `quantize`

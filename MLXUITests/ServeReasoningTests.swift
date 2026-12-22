@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S2-3 — the reasoning *controls* (decode), the family table, and the wire shapes.
 

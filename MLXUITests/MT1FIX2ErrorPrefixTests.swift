@@ -6,7 +6,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 @Suite("MT1FIX2 error prefix")
 struct MT1FIX2ErrorPrefixTests {

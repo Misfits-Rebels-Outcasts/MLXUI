@@ -1,0 +1,149 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 77;
+    objects = {
+        1F6200000000000000000001 = {
+            isa = PBXProject;
+            buildConfigurationList = 1F6200000000000000000009;
+            compatibilityVersion = "Xcode 16.0";
+            developmentRegion = en;
+            knownRegions = (en, Base);
+            mainGroup = 1F6200000000000000000002;
+            packageReferences = (1F620000000000000000000D);
+            productRefGroup = 1F6200000000000000000010;
+            targets = (1F6200000000000000000004);
+        };
+        1F6200000000000000000002 = {
+            isa = PBXGroup;
+            children = (1F6200000000000000000003, 1F6200000000000000000010);
+            sourceTree = "<group>";
+        };
+        1F6200000000000000000003 = {
+            isa = PBXFileSystemSynchronizedRootGroup;
+            path = HostSample;
+            sourceTree = "<group>";
+        };
+        1F6200000000000000000004 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 1F620000000000000000000A;
+            buildPhases = (1F6200000000000000000005, 1F6200000000000000000006, 1F6200000000000000000007);
+            buildRules = ();
+            dependencies = ();
+            fileSystemSynchronizedGroups = (1F6200000000000000000003);
+            name = HostSample;
+            packageProductDependencies = (1F620000000000000000000E);
+            productName = HostSample;
+            productReference = 1F6200000000000000000008;
+            productType = "com.apple.product-type.application";
+        };
+        1F6200000000000000000005 = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        1F6200000000000000000006 = {
+            isa = PBXFrameworksBuildPhase;
+            buildActionMask = 2147483647;
+            files = (1F620000000000000000000F);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        1F6200000000000000000007 = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        1F6200000000000000000008 = {
+            isa = PBXFileReference;
+            explicitFileType = wrapper.application;
+            path = HostSample.app;
+            sourceTree = BUILT_PRODUCTS_DIR;
+        };
+        1F6200000000000000000009 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (1F620000000000000000000B, 1F6200000000000000000011);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Debug;
+        };
+        1F620000000000000000000A = {
+            isa = XCConfigurationList;
+            buildConfigurations = (1F620000000000000000000C, 1F6200000000000000000012);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Debug;
+        };
+        1F620000000000000000000B = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = macosx;
+                MACOSX_DEPLOYMENT_TARGET = 14.0;
+                SWIFT_VERSION = 5.0;
+                SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            };
+            name = Debug;
+        };
+        1F620000000000000000000C = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_ENTITLEMENTS = HostSample/HostSample.entitlements;
+                CODE_SIGN_STYLE = Manual;
+                CODE_SIGN_IDENTITY = "-";
+                ENABLE_APP_SANDBOX = YES;
+                ENABLE_HARDENED_RUNTIME = YES;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_NSMicrophoneUsageDescription = "MLXUI uses your microphone for on-device voice chat.";
+                PRODUCT_BUNDLE_IDENTIFIER = net.connectcode.mlxui.hostsample;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+            };
+            name = Debug;
+        };
+        1F620000000000000000000D = {
+            isa = XCLocalSwiftPackageReference;
+            relativePath = "../..";
+        };
+        1F620000000000000000000E = {
+            isa = XCSwiftPackageProductDependency;
+            package = 1F620000000000000000000D;
+            productName = MLXUIKit;
+        };
+        1F620000000000000000000F = {
+            isa = PBXBuildFile;
+            productRef = 1F620000000000000000000E;
+        };
+        1F6200000000000000000010 = {
+            isa = PBXGroup;
+            children = (1F6200000000000000000008);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        1F6200000000000000000011 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = macosx;
+                MACOSX_DEPLOYMENT_TARGET = 14.0;
+                SWIFT_VERSION = 5.0;
+                SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+            };
+            name = Release;
+        };
+        1F6200000000000000000012 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_ENTITLEMENTS = HostSample/HostSample.entitlements;
+                CODE_SIGN_STYLE = Manual;
+                CODE_SIGN_IDENTITY = "-";
+                ENABLE_APP_SANDBOX = YES;
+                ENABLE_HARDENED_RUNTIME = YES;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_NSMicrophoneUsageDescription = "MLXUI uses your microphone for on-device voice chat.";
+                PRODUCT_BUNDLE_IDENTIFIER = net.connectcode.mlxui.hostsample;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+            };
+            name = Release;
+        };
+    };
+    rootObject = 1F6200000000000000000001;
+}

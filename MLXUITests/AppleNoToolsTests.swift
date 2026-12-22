@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-7-FIX-6: Apple Intelligence gets NO tools on a turn that calls for none (any armed tool makes it refuse long writing).
 @MainActor @Suite(.serialized)

@@ -27,10 +27,13 @@
 //  renders extra newlines the Python reference never produces (`<bos>\n<|turn>user…`). The fix applies
 //  the `-` textually, for comment tags only, and drops the dashes. Every other tag type is left alone.
 //  **Upstream bug:** `huggingface/swift-jinja`, `Sources/Jinja/Lexer.swift`, `extractCommentToken`
-//  (it returns the comment body, dashes included, and never trims the neighbouring text). Remove
-//  `applyingCommentWhitespaceControl` and its call once a pinned swift-jinja release honours it: on every
-//  swift-jinja bump, run `CommentWhitespaceControlTests` with the call bypassed and see whether the
-//  Python goldens still pass.
+//  (it returns the comment body, dashes included, and never trims the neighbouring text). swift-jinja 3.4.0,
+//  which the app pins, honours it: the Python goldens pass without this fix (checked 2026-12-22). The fix
+//  stays for hosts, because swift-transformers 1.4.0 accepts swift-jinja 2.4.2 and later, and on 2.4.2 every
+//  Gemma 4 golden fails without it. Remove `applyingCommentWhitespaceControl` once swift-transformers
+//  requires swift-jinja 3.4.0 or later. (swift-jinja 2.5.2 also trimmed comment
+//  markers inside quoted strings; 3.4.0 does not, so the escaping that protected them is gone.
+//  `CommentWhitespaceControlTests` keeps the cases.)
 //
 
 import Foundation
@@ -66,7 +69,7 @@ nonisolated enum ChatTemplateSanitizer {
 
     /// Applies Jinja's whitespace control to **comment tags only**: `{#-` removes the whitespace before the
     /// comment, `-#}` removes the whitespace after it, and the dashes are dropped from what is returned.
-    /// Returns nil when the template has no dashed comment, so templates without one stay untouched.
+    /// Returns nil when the template has no dashed comment.
     ///
     /// A small scanner rather than a regex, because a `{#` inside a string literal in `{{ … }}` / `{% … %}`
     /// is not a comment, and neither is anything inside `{% raw %}…{% endraw %}`. Whitespace is Unicode

@@ -68,7 +68,7 @@ nonisolated struct InstalledModelIndex: Sendable {
     static var catalogLoaded: Bool { !catalogEntries().isEmpty }
 
     private static func catalogEntries() -> [Entry] {
-        guard let url = Bundle.main.url(forResource: "browser", withExtension: "json"),
+        guard let url = RuntimeResources.url(forResource: "browser", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let catalog = try? JSONDecoder().decode(CatalogDTO.self, from: data)
         else { return [] }

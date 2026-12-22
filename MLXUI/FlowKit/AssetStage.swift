@@ -35,6 +35,8 @@ nonisolated enum MediaKindMapping {
         case .text:      return .text
         case .audio:     return .audio
         case .image:     return .image
+        case .splat:     return .file
+        case .mesh:      return .file
         case .embedding: return .vector
         }
     }
@@ -117,6 +119,16 @@ nonisolated struct SingleMediaStage: AssetStage {
                 throw FlowError.writeFailed(row: row, path: url.lastPathComponent)
             }
             return Item(kind: .image, value: nil, path: url, sourceText: nil)
+        case .splat(let data):
+            let url = try blobURL(extension: "splat")
+            do { try data.write(to: url, options: .atomic) }
+            catch { throw FlowError.writeFailed(row: row, path: url.lastPathComponent) }
+            return Item(kind: .file, value: nil, path: url, sourceText: nil)
+        case .mesh(let data):
+            let url = try blobURL(extension: "glb")
+            do { try data.write(to: url, options: .atomic) }
+            catch { throw FlowError.writeFailed(row: row, path: url.lastPathComponent) }
+            return Item(kind: .file, value: nil, path: url, sourceText: nil)
         case .embedding(let vectors):
             // CFM-R12-6: persist each vector as a `.npy` (the SPEC-Q15 on-disk format the
             // index tools read), so `Store Index`/`Retrieve` consume `Embed`'s output.
@@ -153,6 +165,8 @@ nonisolated struct SingleMediaStage: AssetStage {
         case (.audio, _, let path?):
             let buffer = try AudioFileReader.read(path)
             return .audio(buffer)
+        case (.image, _, let path?) where inner.produces == .splat || inner.produces == .mesh:
+            return try .image(ImageMedia(cgImage: TripoSplatImage.readImage(path)))
         case (.image, _, let path?):
             guard let data = try? Data(contentsOf: path),
                   let cgImage = ImageLoader.decodedCGImage(from: data) else {
@@ -191,7 +205,7 @@ nonisolated enum PNGEncoder {
 }
 
 /// FlowKit-stage errors. Error voice: name the row, one plain sentence, imply the fix.
-nonisolated enum FlowError: Error, CustomStringConvertible, Equatable {
+package nonisolated enum FlowError: Error, CustomStringConvertible, Equatable {
     case badInputCardinality(row: String, expected: String, got: Int)
     case unsupportedKind(row: String, kind: Kind)
     case missingInlineValue(row: String, kind: Kind)
@@ -219,7 +233,7 @@ nonisolated enum FlowError: Error, CustomStringConvertible, Equatable {
     /// sentence ("file unreadable") — shown verbatim, with no further "Row N" prefixing.
     case missingInput(row: String, message: String)
 
-    var description: String {
+    package var description: String {
         switch self {
         case .badInputCardinality(let row, let expected, let got):
             return "\(row) needs \(expected), but got \(got) — check what feeds it."

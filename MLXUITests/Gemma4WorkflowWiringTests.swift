@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP1-W — "Gemma 4 E4B" and "Gemma 4 E4B Vision" are reachable from AI Workflows: two `CatalogBridge`
 /// rows (`.same`, explicit `.llm` / `.vision`, both pinned to the one shared repo), two MLXUI-authored curated
@@ -198,7 +198,7 @@ struct Gemma4WorkflowWiringTests {
         for task in llmModelsKeyedTasks {
             #expect(TaskModels.defaultModel(forTask: task, catalog: catalog, claimableModelIDs: claimable) == "Ministral 3B",
                     "\(task) should still seed Ministral 3B after \(Self.llmDisplay) was appended")
-            let pool = llmPoolIgnoringTranslateGemma(forTask: task)  // MC2-6: TranslateGemma 4B is appended after the LLM pool for Translate only
+            let pool = sharedLLMPool(forTask: task)
             #expect(pool.last == Self.llmDisplay, "\(task): last pool name")
             #expect(pool.dropLast().last == "MiMo V2.6 9B", "\(task): should follow MiMo V2.6 9B")
             #expect(!pool.contains(Self.visionDisplay), "\(task): the vision half belongs to Describe Image only")
@@ -207,13 +207,13 @@ struct Gemma4WorkflowWiringTests {
         #expect(derived.contains { $0.displayName == Self.llmDisplay }, "the Generate menu should offer \(Self.llmDisplay)")
     }
 
-    /// "Gemma 4 E4B Vision" is appended **last** to Describe Image: the seed ("LFM2-VL 1.6B") does not move.
+    /// Gemma 4 E4B Vision precedes Inkling in Describe Image and the LFM2-VL seed stays first.
     @MainActor
-    @Test func visionHalfIsLastInDescribeImageWithoutMovingTheSeed() throws {
+    @Test func visionHalfKeepsItsDescribeImageOrderAndSeed() throws {
         let catalog = try loadCatalog()
         let claimable = claimableIDs(catalog)
         #expect(TaskModels.models(forTask: "Describe Image")
-                == ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", Self.visionDisplay])
+                == ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", Self.visionDisplay, "Inkling 2 Mini VQA", "Qwen3.5 0.8B Vision"])
         #expect(TaskModels.defaultModel(forTask: "Describe Image", catalog: catalog, claimableModelIDs: claimable) == "LFM2-VL 1.6B")
         #expect(!TaskModels.models(forTask: "Describe Image").contains(Self.llmDisplay))
         let derived = TaskModels.derivedModels(for: "Describe Image", catalog: catalog, claimableModelIDs: claimable)

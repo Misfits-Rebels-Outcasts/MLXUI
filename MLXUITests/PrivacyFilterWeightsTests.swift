@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PF-5 — the gate and paths shared by the real-weights suites (the `SAMAudioRealLoadTests` pattern):
 /// they run only with `MLXUI_TEST_PRIVACY=1` **and** a `MLXUI_TEST_PRIVACY_DIR` folder that holds the

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase SP, SP-2 (`RSI/DelegateFixItBacklog.md`; `SPEC_QUESTIONS.md` Q226 in `catflow-mlx`,
 /// open) — `FlowSettingsEditor.replace(key:value:)` now treats an empty or whitespace-only

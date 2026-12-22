@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // TEMPLATE — copied to MLXUITests/Smoke/ModelSmokeSupport.swift by task AM-T0 of RSI/prompts/add-model.md (once; every
 // later model reuses it). Written 2026-10-28 without a compiler at hand: AM-T0 compiles it, fixes what doesn't build,

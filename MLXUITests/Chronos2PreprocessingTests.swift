@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-4 — the pre- and post-processing against the CH-3 reference fixtures. These tests need no weights.
 ///

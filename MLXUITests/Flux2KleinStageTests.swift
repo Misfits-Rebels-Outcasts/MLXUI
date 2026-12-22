@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-4: the Klein stage, SDK, Run UI logic, registry claim and memory lease. No real weights: the stage runs the REAL engine over the tiny golden components
 // (`Klein3hTinyStages`, MP7-3h), so the settings really reach the engine and a cancellation really stops it.

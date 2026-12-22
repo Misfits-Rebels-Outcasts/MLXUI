@@ -220,6 +220,8 @@ struct ModelDetailView: View {
                         Label("Install", systemImage: "arrow.down.circle").frame(minWidth: 120)
                     }
                     .buttonStyle(.borderedProminent)
+                    .disabled(ModelSupport.installationUnavailableReason(for: model) != nil)
+                    .help(ModelSupport.installationUnavailableReason(for: model) ?? "")
                 }
             }
             Spacer(minLength: 0)
@@ -242,8 +244,9 @@ struct ModelDetailView: View {
                 Label("Run", systemImage: "play.fill").frame(minWidth: 100)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(ModelSupport.osRequirement(for: model) != nil)      // WW2-3-7
-            .help(ModelSupport.osRequirement(for: model).map { "This model " + $0 + "." } ?? "")
+            .disabled(ModelSupport.osRequirement(for: model) != nil || ModelSupport.unsupportedReason(for: model) != nil)
+            .help(ModelSupport.osRequirement(for: model).map { "This model " + $0 + "." }
+                  ?? ModelSupport.unsupportedReason(for: model) ?? "")
             Button { appState.uninstallModel(model) } label: {
                 Label("Uninstall", systemImage: "trash").frame(minWidth: 100)
             }
@@ -257,6 +260,7 @@ struct ModelDetailView: View {
     /// the gate is read through `LocalServerGate`, never the flag (rule 14).
     @ViewBuilder private func serveToggle(state: InstallState) -> some View {
         if appState.localServer.surfacesVisible,      // observed: appears when the option is turned on
+           model.hfModelId != InklingEngine.repository,
            ServeToggleVisibility.shouldShow(state: state, isInstalledOnDisk: isInstalledOnDisk,
                                             runnerKind: model.runnerKind) {
             // "Reachable now" = in the served list AND the master switch on (S1-5c, `ServeReach`); a

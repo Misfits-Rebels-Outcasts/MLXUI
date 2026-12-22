@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SET-2's G2 seam (`RSI/DelegateSettingsBacklog.md`, D3) — `settingsPane(for:)` is the pure
 /// decision behind `FlowListView`'s fix-it buttons landing on the pane they actually name,

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP7-R (owner, Boo, 2026-11-01): the gallery hides 61, 62, 67, 68 and shows 60, 66, 69. These tests tie both
 /// facts to the live gate, so a newly served task or model is a visible change. MC3-8 served `Estimate Depth`

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-1 — the "My Workflows" shelf store: enumerates the user's saved flows, never
 /// shows a bundled flow's working directory, and lists a broken file with an error instead

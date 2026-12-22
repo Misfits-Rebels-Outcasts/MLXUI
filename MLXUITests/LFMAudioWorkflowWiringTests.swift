@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-W -- "LFM2.5-Audio 1.5B" is reachable from AI Workflows as a `Transcribe` and a `Speak` model
 /// (`RSI/DelegateModelPackBacklog.md` MP6-W; MP-0 I). One `CatalogBridge` row (`.same`), one MLXUI-authored curated manifest listing both
@@ -98,12 +98,12 @@ struct LFMAudioWorkflowWiringTests {
 
     // MARK: - the pools
 
-    /// Appended **last** to both pools; neither seed moves, and the model is never a default.
+    /// Preserve the LFM slot and the default in each pool as models are added.
     @MainActor
-    @Test func theVoiceModelIsLastInBothPoolsWithoutMovingEitherSeed() throws {
+    @Test func theVoiceModelKeepsItsPlaceInBothPoolsWithoutMovingEitherSeed() throws {
         #expect(TaskModels.models(forTask: "Transcribe") == ["Whisper Tiny", "Whisper Small", "Whisper Large v3", "Voxtral Mini 4B Realtime",
                                                               "Parakeet TDT 0.6B v3", "Qwen3-ASR 1.7B", Self.display])
-        #expect(TaskModels.models(forTask: "Speak") == ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", Self.display])
+        #expect(TaskModels.models(forTask: "Speak") == ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", Self.display, "VoxCPM2 4-bit"])
         #expect(TaskModels.seededModels(forTask: "Transcribe").first == "Whisper Tiny")
         #expect(TaskModels.seededModels(forTask: "Speak").first == "Kokoro 82M")
         let catalog = try loadCatalog()

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// HR-6 (`RSI/DelegateHumanRowBacklog.md`) — the regression bed for Phase HR (HR-1…HR-4):
 /// `Human Input` as a first-class way to start a flow. Nothing in either repo ships a row-1

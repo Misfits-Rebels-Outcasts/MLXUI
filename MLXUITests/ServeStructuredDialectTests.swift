@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // WW4-1-4 — `response_format` (Chat Completions) and `text.format` (Responses) on the wire: decoded into `ServeStructure`,
 // answered with each dialect's own shapes, and refused with 400s that name the client's own field. No real model: a scripted

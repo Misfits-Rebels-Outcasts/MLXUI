@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// S3-8B — a generation's working set (KV, prefill buffers) is reserved *for real*: other resident models are
 /// evicted for it before the prefill, and a request that still cannot fit is refused rather than run over budget.

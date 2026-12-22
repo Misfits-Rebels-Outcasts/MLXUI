@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-2 — a tool the Apple Intelligence router runs sees the chat's folder scope, model-tool runtime and assets, exactly as a
 /// tool run by the MLX router's `AgentSession` does. Without this the model tools answered "isn't available here" and the file

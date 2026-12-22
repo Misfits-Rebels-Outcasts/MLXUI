@@ -446,14 +446,13 @@ final class FlowRunSession {
               let workdirRaw = FlowSettings(improvised.settings).value(for: "workdir") else {
             throw FlowError.stageFailure(row: "Improvise", message: "no declared `workdir=` to undo")
         }
-        #if DIRECT_BUILD
+        guard let direct = DirectCapabilities.current else {
+            throw FlowError.stageFailure(row: "Improvise",
+                                         message: "the App Store build refuses Improvise — distribute it directly instead.")
+        }
         let workdir = try workspace.resolve(workdirRaw, flowID: flowID)
-        try FencedRunner.undo(workdir)
+        try direct.undoImprovise(workdir)
         return "Restored the improvise workdir to its pre-run state."
-        #else
-        throw FlowError.stageFailure(row: "Improvise",
-                                     message: "the App Store build refuses Improvise — distribute it directly instead.")
-        #endif
     }
 
     // MARK: - Install

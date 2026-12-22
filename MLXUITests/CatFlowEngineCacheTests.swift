@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R11-2 — the RAM-budgeted engine cache: same (model, config) reuses the warm engine,
 /// different configs are distinct engines, and the budget evicts the least-recently-used

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SF — a new `Save *` row arrives with a default path named for what it saves; editor-only
 /// soft warnings when the name contradicts the writer. No validator or grammar change.

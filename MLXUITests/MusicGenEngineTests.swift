@@ -1,9 +1,7 @@
-// MLX forward-pass tests — commented out (slow; run manually with ⌘U)
-/*
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MG-ENG4 — engine test: drive the autoregressive run loop with synthetic weights + a stub
 /// codec (returns silence), assert a non-empty `AudioBuffer` and that `AudioWriter` produces a
@@ -72,4 +70,3 @@ struct MusicGenEngineTests {
     }
 }
 
-*/

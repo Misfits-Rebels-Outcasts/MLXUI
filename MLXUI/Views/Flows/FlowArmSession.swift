@@ -14,6 +14,7 @@ import Observation
 /// container needs the `files.user-selected.read-write` entitlement plus a security-scoped
 /// bookmark (the flow's On File folder resolves through `FlowWorkspace`, which is the
 /// container; a user-picked folder is a later step).
+@MainActor
 @Observable
 final class FlowArmSession {
 
@@ -28,7 +29,7 @@ final class FlowArmSession {
     private(set) var kind: TriggerKind = .none
 
     private var fileSource: DispatchSourceFileSystemObject?
-    private var fileDescriptor: Int32 = -1
+    private var fileWatchID: UUID?
     private var scheduleTimer: Timer?
     private var flowName: String?
     private var fireCallback: ((FlowInterpreter.Occurrence) -> Void)?
@@ -181,12 +182,10 @@ final class FlowArmSession {
     }
 
     func disarm() {
+        fileWatchID = nil
         fileSource?.cancel()
         fileSource = nil
-        if fileDescriptor >= 0 {
-            close(fileDescriptor)
-            fileDescriptor = -1
-        }
+        watchedFolder = nil
         scheduleTimer?.invalidate()
         scheduleTimer = nil
         flowName = nil
@@ -233,43 +232,38 @@ final class FlowArmSession {
             return
         }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        watchedFolder = folder
         let fd = open(folder.path, O_EVTONLY)
-        guard fd >= 0 else { return }
-        fileDescriptor = fd
+        guard fd >= 0 else {
+            kind = .none
+            return
+        }
+        watchedFolder = folder
+        filePattern = settings.value(for: "pattern")
+        let settle = settings.value(for: "settle").flatMap { durationSeconds($0) } ?? Self.defaultSettleSeconds
+        let watchID = UUID()
+        fileWatchID = watchID
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd,
                                                                eventMask: [.write, .rename],
-                                                               queue: .global(qos: .utility))
+                                                               queue: .main)
         fileSource = source
         source.setEventHandler { [weak self] in
-            self?.folderChanged(settings: settings, folder: folder)
+            MainActor.assumeIsolated {
+                self?.folderChanged(settle: settle, watchID: watchID)
+            }
         }
+        // Dispatch owns the descriptor until its pending source events have drained.
         source.setCancelHandler { close(fd) }
         source.resume()
     }
 
-    /// The settle delay (`settle=30s`) and the pattern (`pattern=*.pdf`).
-    private var settleSeconds: TimeInterval {
-        // Stored when the On File row arms.
-        _settleSeconds
-    }
-
-    private var _settleSeconds: TimeInterval = 0
-    private var _pattern: String?
-
-    private func folderChanged(settings: FlowSettings, folder: URL) {
-        _settleSeconds = settings.value(for: "settle").flatMap { durationSeconds($0) } ?? 0
-        _pattern = settings.value(for: "pattern")
-        let settle = _settleSeconds
-        let fireBlock = { [weak self] in
-            guard let self else { return }
-            if let file = self.lastMatchingFile {
-                self.fire(FlowInterpreter.Occurrence(path: file, tick: nil, payload: nil),
-                          label: file.lastPathComponent)
-            }
+    private func folderChanged(settle: TimeInterval, watchID: UUID) {
+        let fireBlock: @MainActor @Sendable () -> Void = { [weak self] in
+            guard let self, self.fileWatchID == watchID, let file = self.lastMatchingFile else { return }
+            self.fire(FlowInterpreter.Occurrence(path: file, tick: nil, payload: nil),
+                      label: file.lastPathComponent)
         }
         if settle > 0 {
-            DispatchQueue.global().asyncAfter(deadline: .now() + settle, execute: fireBlock)
+            DispatchQueue.main.asyncAfter(deadline: .now() + settle) { fireBlock() }
         } else {
             fireBlock()
         }
@@ -277,14 +271,11 @@ final class FlowArmSession {
 
     /// The newest file in the watched folder matching `pattern=`.
     private var lastMatchingFile: URL? {
-        guard fileSource != nil else { return nil }
-        // The watched folder path is the file descriptor's original; recover from the
-        // pending occurrence bookkeeping by re-walking the settings path stored on arm.
         guard let folder = watchedFolder else { return nil }
         let files = (try? FileManager.default.contentsOfDirectory(at: folder,
                                                                   includingPropertiesForKeys: [.contentModificationDateKey],
                                                                   options: [.skipsHiddenFiles])) ?? []
-        let pattern = _pattern ?? "*"
+        let pattern = filePattern ?? Self.defaultFilePattern
         let matching = files.filter { glob($0.lastPathComponent, pattern: pattern) }
         return matching.sorted { a, b in
             let ad = try? a.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
@@ -294,6 +285,7 @@ final class FlowArmSession {
     }
 
     private var watchedFolder: URL?
+    private var filePattern: String?
 
     private func armSchedule(settings: FlowSettings) {
         guard let at = settings.value(for: "at") else {
@@ -302,8 +294,12 @@ final class FlowArmSession {
         }
         let next = nextFireDate(at: at)
         let timer = Timer(fire: next, interval: 86400, repeats: true) { [weak self] _ in
-            self?.fire(FlowInterpreter.Occurrence(path: nil, tick: self?.timestamp(), payload: nil),
-                       label: self?.timestamp() ?? "tick")
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let timestamp = self.timestamp()
+                self.fire(FlowInterpreter.Occurrence(path: nil, tick: timestamp, payload: nil),
+                          label: timestamp)
+            }
         }
         scheduleTimer = timer
         RunLoop.main.add(timer, forMode: .common)
@@ -372,4 +368,21 @@ final class FlowArmSession {
         regex += "$"
         return name.range(of: regex, options: .regularExpression) != nil
     }
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension FlowArmSession {
+    /// On File: `path`, the watched folder, FlowArmSession.swift:231 (this row has no File section or File name box),
+    /// `pattern` :262, `settle` :261.
+    /// On Schedule: `at` :299. Not offered: `every` (:328), which only words the header sentence — the timer
+    /// (:306) repeats daily whatever it says.
+    /// On Flow reads only a bare flow name, so it has no set here; a `status=` on it is not read.
+    static let onFileSettingKeys = ["path", "pattern", "settle"]
+    static let onScheduleSettingKeys = ["at"]
+
+    /// SH-3 (SH-Q10): the settle delay when `settle` is absent or unreadable, read at :261.
+    static let defaultSettleSeconds: TimeInterval = 0
+    /// The watched files when `pattern` is absent, read at :287.
+    static let defaultFilePattern = "*"
 }

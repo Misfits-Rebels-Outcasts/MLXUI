@@ -127,6 +127,8 @@ struct ModelCard: View {
                     .onTapGesture {
                         appState.runModel(model)
                     }
+                    .disabled(ModelSupport.unsupportedReason(for: model) != nil)
+                    .help(ModelSupport.unsupportedReason(for: model) ?? "")
             case .error(let msg, let canRetry):
                 VStack(spacing: 2) {
                     Text(msg).font(.caption2).foregroundStyle(.red).lineLimit(1)
@@ -157,6 +159,8 @@ struct ModelCard: View {
                         .onTapGesture {
                             appState.runModel(model)
                         }
+                        .disabled(ModelSupport.unsupportedReason(for: model) != nil)
+                        .help(ModelSupport.unsupportedReason(for: model) ?? "")
                 } else if let needs = ModelSupport.osRequirement(for: model) {
                     Label(ModelSupport.osRequirementTitle(needs), systemImage: "xmark.circle")   // WW2-3-7
                         .font(.caption2).foregroundStyle(.red)
@@ -175,6 +179,8 @@ struct ModelCard: View {
                             .font(.caption).fontWeight(.medium).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent).controlSize(.small)
+                    .disabled(ModelSupport.installationUnavailableReason(for: model) != nil)
+                    .help(ModelSupport.installationUnavailableReason(for: model) ?? "")
                 }
             }
         }

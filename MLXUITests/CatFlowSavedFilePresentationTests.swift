@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// OV-1: `FlowSavedFile.presentation(url:task:)` classifies a saved file by its own extension
 /// first, the row's task name only as a fallback — the fix underneath "open the saved file in

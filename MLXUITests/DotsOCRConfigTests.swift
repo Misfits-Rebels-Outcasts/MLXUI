@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SUP-3 slice 2: `DotsOCRConfig` decoding + `DotsOCRWeights.remapKey`. The fixture is the real
 /// `mlx-community/dots.mocr-4bit` `config.json` (trimmed to the fields we decode), so a schema drift

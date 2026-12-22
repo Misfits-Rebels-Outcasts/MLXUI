@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CAT-GUARD-1 — the catalog size/RAM guard (owner ruling, Boo, 2026-11-16): a model's RAM figure is never below its download,
 /// and every variant has a real download size. Enforced here; the add-a-model intake (AM1/AM2) points at it.

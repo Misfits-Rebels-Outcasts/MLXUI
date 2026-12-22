@@ -28,14 +28,24 @@ struct ImageQARunView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
             Divider()
-            imageWell
-            promptField
-            Text(license ?? "License: see model page")
-                .font(.caption).foregroundStyle(.secondary)
-            if model.isRunning { runningRow }
-            if let answer = model.answer { resultView(answer) }
-            if let error = model.errorText { errorBar(error) }
-            Spacer(minLength: 0)
+            // PA-5: header, divider and footer stay pinned; an expanded Generation section scrolls instead of
+            // pushing the footer off the fixed-height sheet.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    imageWell
+                    promptField
+                    GenerationSection(
+                        modelID: modelID,
+                        modelDirectory: VLMEngine.installedModelDirectory(hfModelID: hfModelID),
+                        kind: .vlm, hfModelID: hfModelID)
+                    Text(license ?? "License: see model page")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if model.isRunning { runningRow }
+                    if let answer = model.answer { resultView(answer) }
+                    if let error = model.errorText { errorBar(error) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             footer
         }
         .padding(18)
@@ -149,8 +159,11 @@ struct ImageQARunView: View {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let question = trimmed.isEmpty ? VLMSDK.defaultPrompt : trimmed
         let (modelID, hfModelID) = (self.modelID, self.hfModelID)
+        // PA-2: the Generation section's effective settings (nil-equivalent until the user or the repo sets one).
+        let sampling = GenerationSettingsStore().effective(
+            modelID: modelID, directory: VLMEngine.installedModelDirectory(hfModelID: hfModelID), hfModelID: hfModelID)
         let stage = LeasingStage.perRun(handedStage, config: StageConfig(prompt: question)) { _ in
-            VLMStage(modelID: modelID, hfModelID: hfModelID, prompt: question)
+            VLMStage(modelID: modelID, hfModelID: hfModelID, prompt: question, sampling: sampling)
         }
         model.start(image: image, stage: stage)
     }

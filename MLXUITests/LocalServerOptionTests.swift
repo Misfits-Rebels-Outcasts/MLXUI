@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // SC-4a (gate J) — the "Enable Local Server" option: default, migration, `LocalServerGate.isEnabled`, and what the
 // controller does when it flips. The stored path is exercised for real: an isolated `UserDefaults` suite stands in for

@@ -283,6 +283,13 @@ nonisolated enum CatalogBridge {
             equivalence: .same,
             manifestFile: "qwen3.5-9b-vision-4bit.json",
             modelType: .vision),
+        BridgeEntry(
+            display: "Qwen3.5 0.8B Vision",
+            pinnedID: "mlx-community/Qwen3.5-0.8B-4bit",
+            candidates: ["mlx-community/Qwen3.5-0.8B-4bit"],
+            equivalence: .same,
+            manifestFile: "qwen3.5-0.8b-vision-4bit.json",
+            modelType: .vision),
         // LY-8 (RSI/DelegateLayaBacklog.md) — Laya 0.4B, the decision encoder on the LY seam.
         // Resolves exactly: the one catalog card and the one catflow manifest id are the same
         // repo. "Laya 0.4B" is now prepended (not appended) to `taskModels["Classify"/"Gate"/
@@ -448,6 +455,18 @@ nonisolated enum CatalogBridge {
         // never edited: the Python runtime still serves Depth Pro there. Both rows are appended last so
         // `entry(forCandidate:)`/`TaskModels.displayName(for:)` keep naming the card "Depth Anything V2 Small".
         BridgeEntry(
+            display: "TripoSplat",
+            pinnedID: "mlx-community/tripo_splat_mlx",
+            candidates: ["mlx-community/tripo_splat_mlx"],
+            equivalence: .same,
+            manifestFile: "triposplat.json"),
+        BridgeEntry(
+            display: "TRELLIS.2",
+            pinnedID: "appautomaton/trellis2-mlx-8bit",
+            candidates: ["appautomaton/trellis2-mlx-8bit"],
+            equivalence: .same,
+            manifestFile: "trellis2.json"),
+        BridgeEntry(
             display: "Depth Anything V2 Small",
             pinnedID: "depth-anything/Depth-Anything-V2-Small-hf",
             candidates: ["depth-anything/Depth-Anything-V2-Small-hf"],
@@ -505,6 +524,20 @@ nonisolated enum CatalogBridge {
             candidates: ["mlx-community/Qwen3-ForcedAligner-0.6B-8bit"],
             equivalence: .same,
             manifestFile: "qwen3-forcedaligner-0.6b-8bit.json"),
+        BridgeEntry(
+            display: "Inkling 2 Mini 2-bit", pinnedID: InklingEngine.repository,
+            candidates: [InklingEngine.repository], equivalence: .same,
+            manifestFile: "inkling-2-mini-2bit.json", modelType: .llm),
+        BridgeEntry(
+            display: "Inkling 2 Mini VQA", pinnedID: InklingEngine.repository,
+            candidates: [InklingEngine.repository], equivalence: .same,
+            manifestFile: "inkling-2-mini-2bit-vision.json", modelType: .vision),
+        BridgeEntry(
+            display: "VoxCPM2 4-bit",
+            pinnedID: VoxCPM2Checkpoint.repository,
+            candidates: [VoxCPM2Checkpoint.repository],
+            equivalence: .same,
+            manifestFile: "voxcpm2-4bit.json"),
         // SPEC-Q253 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
         // `.same`: the card's repo is the pinned repo (decision 1, `amazon/chronos-2`). No catflow-mlx manifest exists
         // for it, so `chronos-2.json` is MLXUI-authored (see its "notes", which names the pinned revision). Appended
@@ -760,13 +793,13 @@ nonisolated struct CuratedManifest: Codable, Sendable, Equatable {
         self.resources = resources
     }
 
-    static func load(bundle: Bundle = .main, manifestFile: String) -> CuratedManifest? {
+    static func load(bundle: Bundle = RuntimeResources.bundle, manifestFile: String) -> CuratedManifest? {
         // The `Resources/CatFlow/models/` group is a synchronized folder, and Xcode's
         // resource copy flattens it to the top of `Contents/Resources/` — every curated
         // manifest ships there, not under a `CatFlow/models` subdirectory. Confirmed against
         // the built product for every existing manifest, not just this one.
-        guard let url = bundle.url(forResource: (manifestFile as NSString).deletingPathExtension,
-                                   withExtension: "json"),
+        guard let url = RuntimeResources.url(forResource: (manifestFile as NSString).deletingPathExtension,
+                                   withExtension: "json", bundle: bundle),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(CuratedManifest.self, from: data)
     }
@@ -881,8 +914,8 @@ nonisolated extension CuratedManifest {
     /// The production entry point: every top-level `.json` in the app bundle (where
     /// every `Resources/` subdirectory flattens to, per
     /// `PBXFileSystemSynchronizedRootGroup`).
-    static func installedManifests(bundle: Bundle = .main) -> [CuratedManifest] {
-        let urls = bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []
+    static func installedManifests(bundle: Bundle = RuntimeResources.bundle) -> [CuratedManifest] {
+        let urls = RuntimeResources.manifestURLs(in: bundle)
         return installedManifests(manifestURLs: urls)
     }
 
@@ -902,7 +935,7 @@ nonisolated extension CuratedManifest {
         return (search.sorted(), provider.subtracting(search).sorted())
     }
 
-    static func credentialGroups(bundle: Bundle = .main) -> (search: [String], provider: [String]) {
+    static func credentialGroups(bundle: Bundle = RuntimeResources.bundle) -> (search: [String], provider: [String]) {
         credentialGroups(manifests: installedManifests(bundle: bundle))
     }
 
@@ -911,8 +944,8 @@ nonisolated extension CuratedManifest {
     /// decode is shared rather than duplicated). As of RM, `claude-sonnet-4.json` / `gpt-5.6-
     /// luna.json` / `deepseek-v4-flash.json` each name one (`anthropic` / `openai` /
     /// `deepseek`) — no longer `[]`, per journal `2026-260`.
-    static func installedCredentialNames(bundle: Bundle = .main) -> [String] {
-        installedCredentialNames(manifestURLs: bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? [])
+    static func installedCredentialNames(bundle: Bundle = RuntimeResources.bundle) -> [String] {
+        installedCredentialNames(manifestURLs: RuntimeResources.manifestURLs(in: bundle))
     }
 
     /// WA-4 — the curated manifests as a `FlowRegistry`, the input `FlowValidator.checkFlow`
@@ -923,7 +956,7 @@ nonisolated extension CuratedManifest {
     /// carries the `constrained_decoding` capability `FlowManifest.capabilityBool` reads, and
     /// that read is a `FlowLint` (`lintRemoteDeciderUnconstrained`), never a `FlowIssue` —
     /// outside anything `checkFlow` returns.
-    static func installedFlowRegistry(bundle: Bundle = .main) -> DirectoryFlowRegistry {
+    static func installedFlowRegistry(bundle: Bundle = RuntimeResources.bundle) -> DirectoryFlowRegistry {
         let manifests = installedManifests(bundle: bundle).map { m in
             FlowManifest(id: m.id, display: m.display, kind: m.kind ?? "", engine: m.engine ?? "",
                         tasks: m.tasks ?? [], capabilities: [:])

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// DA-6 (`RSI/DelegateDeciderBacklog.md`) — Text to Table (SPEC-Q112), ported from
 /// `catflow-mlx/tests/test_engines_llm_text_to_table.py` (11 tests) plus a

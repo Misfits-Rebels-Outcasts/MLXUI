@@ -1,4 +1,38 @@
+import CryptoKit
 import Foundation
+
+nonisolated struct PinnedComponent: Sendable {
+    let repository: String
+    let revision: String
+    let path: String
+    let bytes: Int64
+    let sha256: String
+
+    init(_ path: String, bytes: Int64, sha256: String,
+         repository: String, revision: String) {
+        self.repository = repository
+        self.revision = revision
+        self.path = path
+        self.bytes = bytes
+        self.sha256 = sha256
+    }
+
+    @concurrent func verify(at url: URL) async throws {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hash = SHA256()
+        var length: Int64 = 0
+        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
+            try Task.checkCancellation()
+            hash.update(data: chunk)
+            length += Int64(chunk.count)
+        }
+        guard length == bytes, hash.finalize().hex == sha256 else {
+            throw InstallError.downloadFailed("The checkpoint failed verification: " + path)
+        }
+    }
+}
+
 
 /// Decides which files of an HF repo to download for an install. Pure (no I/O) so it can be
 /// unit-tested directly (see RSI/evals/eval-plan.md, gate G2). Used by
@@ -101,6 +135,36 @@ enum ModelFileSelector {
         /// vocabulary does not know (`us_bart_config.json`, `us_gold.json`, ...). Every name must exist in the repo or the
         /// install fails by name -- never a partial companion. `nil` = the selector decides (MusicGen, SAM-Audio).
         var only: [String]? = nil
+    }
+
+    /// Pinned snapshots with file checksums take precedence over filename inference.
+    static func pinnedComponents(for modelID: String) -> [PinnedComponent]? {
+        switch modelID {
+        case TripoSplatCheckpoint.repository: return TripoSplatCheckpoint.components
+        case InklingEngine.repository: return InklingCheckpoint.components
+        case Qwen35VisionCheckpoint.repository: return Qwen35VisionCheckpoint.components
+        case VoxCPM2Checkpoint.repository: return VoxCPM2Checkpoint.components
+        case Trellis2Checkpoint.repository: return Trellis2Checkpoint.components
+        default: return nil
+        }
+    }
+
+    static func validatePinnedLayout(_ components: [PinnedComponent], in directory: URL) throws {
+        for component in components {
+            let file = directory.appendingPathComponent(component.path)
+            let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize
+            guard size == Int(component.bytes) else {
+                throw InstallError.downloadFailed("Missing or incomplete checkpoint: " + component.path)
+            }
+        }
+    }
+
+    static func bundledNotices(for modelID: String) -> [String] {
+        switch modelID {
+        case TripoSplatCheckpoint.repository: return ["TripoSplat", "DINOv3", "BiRefNet", "FLUX2"]
+        case Trellis2Checkpoint.repository: return ["TRELLIS2", "DINOv3", "BiRefNet"]
+        default: return []
+        }
     }
 
     static func companionRepos(for hfModelId: String) -> [CompanionRepo] {

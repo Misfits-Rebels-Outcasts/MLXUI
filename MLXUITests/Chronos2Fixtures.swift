@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-3 — shared access to the checked-in Chronos-2 reference fixtures and to the installed checkpoint.
 ///

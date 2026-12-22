@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT2-1: `ChatController` — the lease, the forwarding to the runner, and the drafts. Helpers are prefixed `MT21`.
 /// The bench behaves as before: with one surface the state passes through unchanged.

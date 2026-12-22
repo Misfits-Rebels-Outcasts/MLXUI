@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Shared-code shell seam (`ShellCapability.swift`). `ProcessShell`, `ShellTool`, and
 /// `FileTools` live in `Apps/Direct/` (MLXUI-Direct only — no Direct test target); these

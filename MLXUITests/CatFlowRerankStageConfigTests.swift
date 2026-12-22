@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MoC-3-2 (`RSI/DelegateMoCBacklog.md`) — `query`/`top_k` reach the stage. `StageConfig` gains
 /// `query`/`topK`; `RealExecutor.stageConfig` reads `query=` off an `engines.rerank.*` row's

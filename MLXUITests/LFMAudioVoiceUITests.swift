@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP6-3b: the microphone configuration, the hold-to-talk recorder's rules, the Voice chat view-model and the "nothing is
 /// persisted" and "never asked at launch" structure. No microphone, no speaker, no model: fakes for the permission, the capture
@@ -62,7 +62,7 @@ struct LFMMicConfigurationTests {
             if askers.contains(where: { source.contains($0) }) { found.append(file.lastPathComponent) }
         }
         #expect(found == ["LFMAudioMic.swift"], "permission requests: \(found)")
-        let launch = try text("MLXUI/MLXUIApp.swift") + (try text("MLXUI/State/AppState.swift"))
+        let launch = try text("MLXUI/App/MLXUIRootView.swift") + text("MLXUIApp/MLXUIApp.swift") + (try text("MLXUI/State/AppState.swift"))
         #expect(!launch.contains("LFMMic") && !launch.contains("AVCaptureDevice"))
         // within the module: `request()` is called from one place, `begin`
         let mic = try text("MLXUI/Modules/LFMAudio/LFMAudioMic.swift")

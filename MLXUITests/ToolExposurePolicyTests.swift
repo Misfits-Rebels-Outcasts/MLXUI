@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-1 — `ToolExposurePolicy`: the §3.6 table for model tools and the tool-picking policy for ambiguous tools.
 struct ToolExposurePolicyTests {

@@ -3,7 +3,7 @@ import MLX
 import MLXAudioVAD
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP4-3a -- the real load of Sortformer 4spk v2.1 (fp16) (KICKOFF rule 13b) and the main-actor probe (rule 17c). Owner-run,
 /// gated on the weights (0.24 GB). Skipped unless `mlx-community--diar_streaming_sortformer_4spk-v2.1-fp16/.installed` exists

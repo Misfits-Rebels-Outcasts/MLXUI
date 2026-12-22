@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SUP-2 slice 2: `DeepSeekOCRConfig` decoding + `DeepSeekOCRWeights.remapKey`. The fixture is the
 /// real `mlx-community/DeepSeek-OCR-2-bf16` `config.json` (trimmed), so a schema drift surfaces here.

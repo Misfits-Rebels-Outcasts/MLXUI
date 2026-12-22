@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-7-FIX-4 (A2): which question is on screen and when Allow is armed. The AppKit app-modal window itself (frontmost over a
 /// sheet, blocking the sheet's controls) is not unit-testable and is covered by the owner's smoke, not here.

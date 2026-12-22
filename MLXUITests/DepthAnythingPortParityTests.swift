@@ -3,7 +3,7 @@ import CoreGraphics
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC3-5 — the DPT neck, the depth head, the pre/post-processing and full-model parity.
 /// Reference: `transformers` 5.12.0 / `torch` 2.7.0 (fixture README). Real-weights suites are opt-in

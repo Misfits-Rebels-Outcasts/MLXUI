@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3b: what the ACE-Step 1.5 install downloads, the "no runner yet" flag, and the bundled `silence_latent`.
 @MainActor
@@ -112,7 +112,9 @@ struct AceStepInstallTests {
         return try #require(all.first { $0.hfModelId == Self.hfID })
     }
 
-    /// MC5-3i removed the "no runner yet" gap: the entry is no longer flagged, and neither is anything else in the catalog.
+    /// MC5-3i removed the "no runner yet" gap: the entry is no longer flagged, and neither is anything else in the catalog
+    /// (TripoSplat joined unflagged once its native runner passed, 0c24e78). TRELLIS.2 is catalogued flagged from AM1
+    /// until its module registers at AM4e (`RSI/DelegateTrellis2Backlog.md`); remove it here then.
     @Test func noLongerFlaggedAsHavingNoRunner() throws {
         let e = try entry()
         #expect(ModelSupport.unsupportedReason(for: e) == nil)
@@ -120,7 +122,7 @@ struct AceStepInstallTests {
             URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("MLXUI/Resources/browser.json")))).domains.flatMap { $0.allModels }
         let flagged = all.filter { ModelSupport.unsupportedReason(for: $0) != nil }.map(\.hfModelId)
-        #expect(flagged.isEmpty, "nothing is flagged: \(flagged)")
+        #expect(flagged.isEmpty, "no catalog entry is flagged since TRELLIS.2 AM5: \(flagged)")
     }
 
     /// Only the ACE-Step module captures the entry (MC5-3i); MusicGen's claim still needs "musicgen" in the ids.
@@ -154,7 +156,7 @@ struct AceStepInstallTests {
     static let channels = 64
 
     private func resourceData() throws -> Data {
-        let url = try #require(Bundle.main.url(forResource: "silence_latent_f32", withExtension: "bin"),
+        let url = try #require(RuntimeResources.url(forResource: "silence_latent_f32", withExtension: "bin"),
                                "silence_latent_f32.bin must be in the app bundle")
         return try Data(contentsOf: url)
     }

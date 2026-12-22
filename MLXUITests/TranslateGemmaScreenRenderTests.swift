@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-5 — the Translate screen and the model's Browse surfaces render without crashing, and the PR's visual evidence is
 /// captured from the **real views** with `ImageRenderer` (the `SAMAudioScreenRenderTests` / `ServerScreenRenderTests`
@@ -90,7 +90,8 @@ struct TranslateGemmaScreenRenderTests {
         #expect(image != nil)
         save(image, "after-browse-chat-text")
         let llm = try #require(state.browserData?.domains.first { $0.id == "llm" })
-        #expect(llm.allModels.last?.hfModelId == TranslateGemmaCatalogTests.hfID)
+        #expect(llm.allModels.suffix(2).map(\.hfModelId)
+                == [TranslateGemmaCatalogTests.hfID, InklingEngine.repository])
     }
 
     @Test func modelDetailShowsTheFactsAndLicenseNotice() throws {

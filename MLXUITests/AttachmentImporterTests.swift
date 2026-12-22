@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import AppKit
 import PDFKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-3 — the importer against real temp files: the copy (C10), the extractors (C12) and the
 /// refusals. OCR is not tested here (it needs a model): CW-S5 covers it, and the importer's OCR

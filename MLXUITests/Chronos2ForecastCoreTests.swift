@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-6 — decisions 5–7 and Trap 6. `ForecastRequest` validates a `{columns, rows}` table, the
 /// target series, the horizon, the quantile levels and the optional time column before any model

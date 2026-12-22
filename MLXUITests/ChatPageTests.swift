@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT2-2: `ChatGate`, the sidebar order, the page's model, and the lease between the page and the bench sheet
 /// (controller level). Helpers are prefixed `MT22`. Serialized: the gate override is process-wide.

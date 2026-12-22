@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import CoreGraphics
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-2c step 1 — what each non-LLM load really adds to the process, against `ModelWeightCharge` of its directory.
 /// **Gated on env**, one case per process so MLX starts clean (`TEST_RUNNER_<NAME>=…`, unsandboxed host):

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-9 (approved scope) — the networked tools. The pure logic (HTML→text, feed
 /// parsing, headers, availability flips) is pinned here; the URLSession GET itself is thin

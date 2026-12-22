@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3j: the Run model, driven through `generate()` (the Generate button's own entry point) with a generator in place of the real engine.
 @MainActor

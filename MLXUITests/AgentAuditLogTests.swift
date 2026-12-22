@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG6b-2 — the session audit trail. The log is a pure reducer over `AgentToolEvent`, so every
 /// behavior (per-event rows, detail truncation, entry cap, clear) is tested synchronously; the

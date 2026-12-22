@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S2-2 — the streaming framer that pulls tool calls out of a model's raw text.
 //

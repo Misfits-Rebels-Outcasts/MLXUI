@@ -13,10 +13,6 @@ struct MLXAudioTTSUI: ModelUI {
     }
 
     @MainActor func makeRunView(for model: ModelEntry, stage: any PipelineStage) -> AnyView {
-        AnyView(MLXAudioTTSRunView(modelDisplayName: model.displayName,
-                                   license: model.license,
-                                   modelID: model.id,
-                                   family: model.family,
-                                   handedStage: stage))
+        AnyView(MLXAudioTTSRunView(entry: model, handedStage: stage))
     }
 }

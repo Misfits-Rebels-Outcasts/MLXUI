@@ -2,7 +2,7 @@ import Testing
 import AppKit
 import SwiftUI
 import AVFoundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// The finished-run screens embed a video preview. SwiftUI's `VideoPlayer` (`_AVKit_SwiftUI`) aborted the process on macOS 27 while
 /// instantiating its generic metadata as the preview appeared (MLXUI Pro 0.26 (33), 2026-10-29, SIGABRT in `getSuperclassMetadata`).

@@ -66,6 +66,8 @@ nonisolated enum ChatCapabilityCards {
              starterPrompt: "Make a depth map of this image.", takesFile: .image),
         Copy(tool: "generate_music", title: "Generate a sound", symbol: "music.note",
              starterPrompt: "Make a sound of ", takesFile: nil),
+        Copy(tool: "make_3d_model", title: "Make a 3D model", symbol: "cube",   // AM-HC
+             starterPrompt: "Make a 3D model of this photo.", takesFile: .image),
     ]
 
     /// How many cards show before the "+N more" disclosure.

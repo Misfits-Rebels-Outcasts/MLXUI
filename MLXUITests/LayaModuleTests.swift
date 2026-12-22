@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// LY-4 (`RSI/DelegateLayaBacklog.md`) — `Modules/Laya/`: SDK, stage, registration.
 struct LayaModuleTests {

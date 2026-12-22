@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-5c — every Run window runs through the stage the sheet handed it (a `LeasingStage`: the ask, the lease, the
 /// booking). Six views used to build their own and so bypassed all three.

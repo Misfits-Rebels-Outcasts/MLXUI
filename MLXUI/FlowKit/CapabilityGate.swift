@@ -11,15 +11,7 @@ import Foundation
 /// only *running* is refused here.
 nonisolated enum CapabilityGate {
 
-    /// Whether this binary is the App Store tier. Defined by `Config/AppStore.xcconfig`'s
-    /// `APPSTORE_BUILD`; the Direct target uses `DIRECT_BUILD` instead and never sees it.
-    static var isAppStoreBuild: Bool {
-        #if APPSTORE_BUILD
-        return true
-        #else
-        return false
-        #endif
-    }
+    static var isAppStoreBuild: Bool { DirectCapabilities.current == nil }
 
     /// Mirrors `capabilities.py::APP_STORE_REFUSED_FLAGS`.
     static let appStoreRefusedFlags: Set<String> = ["code", "improvise"]

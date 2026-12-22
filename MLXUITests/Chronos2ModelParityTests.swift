@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-5 — the whole network against the CH-3 fixtures on the real published weights.
 ///

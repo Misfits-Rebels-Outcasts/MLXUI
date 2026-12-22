@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S-FIX-2 (ruling AZ) — the request guard's cap on raw JSON nesting, before any dialect parses the body.
 

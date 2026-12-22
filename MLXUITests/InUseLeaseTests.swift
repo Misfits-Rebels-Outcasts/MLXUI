@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// SC-2a (gate I) — never free what is still in use. A pool/engine entry that a generation or flow row is using is
 /// skipped by LRU eviction (including the S3-8B working-set path), an explicit drop of it is *doomed* (its bytes stay

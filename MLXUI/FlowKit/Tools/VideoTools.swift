@@ -79,7 +79,7 @@ nonisolated struct ExtractFrameTool: AssetStage {
 
     func run(_ input: Asset, progress: @Sendable @escaping (Double) -> Void) async throws -> Asset {
         let path = try input.items.first?.path ?? { throw FlowError.missingInlineValue(row: "Extract Frame", kind: .video) }()
-        let at = FlowSettings(settings).value(for: "at") ?? FlowSettings(settings).firstBare() ?? "0"
+        let at = FlowSettings(settings).value(for: "at") ?? FlowSettings(settings).firstBare() ?? Self.defaultAt
         guard let seconds = VideoTools.parseTime(at) else {
             throw FlowError.invalidSettings(row: "Extract Frame", setting: "at", detail: "isn't a time")
         }
@@ -317,4 +317,19 @@ nonisolated struct JoinVideoTool {
         try await VideoTools.export(session)
         return Asset(items: [Item(kind: .video, value: nil, path: out, sourceText: nil)])
     }
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension ExtractFrameTool {
+    /// `at` VideoTools.swift:82.
+    static let settingKeys = ["at"]
+
+    /// SH-3 (SH-Q10): the time when the row names none, read at :82.
+    static let defaultAt = "0"
+}
+
+nonisolated extension TrimTool {
+    /// `in` and `out` VideoTools.swift:150.
+    static let settingKeys = ["in", "out"]
 }

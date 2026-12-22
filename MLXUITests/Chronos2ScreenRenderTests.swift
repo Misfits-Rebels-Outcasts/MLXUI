@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 import AppKit
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-7 (GitHub issue #15) — the PR's Before/After UI evidence, captured from the app's **real views** offscreen.
 ///

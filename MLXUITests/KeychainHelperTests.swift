@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KEY-1 — `KeychainHelper` generalized from one hardcoded HF-token account to
 /// `account:`-parameterized `get`/`save`/`delete`. Every value here is a throwaway,

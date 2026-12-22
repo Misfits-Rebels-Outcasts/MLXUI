@@ -104,6 +104,7 @@ final class ModelRunner {
     /// set is the build default with the user's persisted toggles applied (AG6b-2) — mutate it
     /// through `setToolEnabled(_:for:)` so the choice sticks across launches.
     let availableTools: [any AgentTool] = ModelRunner.defaultTools()
+    var hostTools: [HostToolAdapter] = []
     private(set) var enabledToolNames: Set<String> = AgentToolSettings.load()
         .enabledToolNames(defaults: ModelRunner.defaultEnabledToolNames())
 
@@ -254,11 +255,7 @@ final class ModelRunner {
         // See Design/dual-distribution.md.
         // The sandboxed edition gets the same file-tool names scoped to
         // user-granted folders instead (AG5 — security-scoped bookmarks).
-        #if DIRECT_BUILD
-        tools.append(contentsOf: DirectTools.all())
-        #else
-        tools.append(contentsOf: ScopedFileTools.all())
-        #endif
+        tools.append(contentsOf: DirectCapabilities.current?.tools() ?? ScopedFileTools.all())
         return tools
     }
 
@@ -268,11 +265,7 @@ final class ModelRunner {
     /// first launch. Per-call approval still gates them once enabled.
     static func defaultEnabledToolNames() -> Set<String> {
         var names = Set(defaultTools().map(\.name))
-        #if DIRECT_BUILD
-        names.subtract(DirectTools.disabledByDefault)
-        #else
-        names.subtract(ScopedFileTools.disabledByDefault)
-        #endif
+        names.subtract(DirectCapabilities.current?.disabledByDefault ?? ScopedFileTools.disabledByDefault)
         return names
     }
 
@@ -478,15 +471,15 @@ final class ModelRunner {
         let path = url.path
         guard let index = conversations.firstIndex(where: { $0.id == activeConversationID })
         else { return }
-        #if !DIRECT_BUILD
-        if FolderGrants.grant(covering: path, in: FolderGrants.load()) == nil {
-            grantFolderAccess(to: url)
-            // B5: if the grant did not take (the panel's bookmark could not be created, say),
-            // attaching would put a chip on a folder every tool then filters out. Refuse instead;
-            // `grantFolderAccess` has already set `errorMessage`.
-            guard FolderGrants.grant(covering: path, in: FolderGrants.load()) != nil else { return }
+        if CapabilityGate.isAppStoreBuild {
+            if FolderGrants.grant(covering: path, in: FolderGrants.load()) == nil {
+                grantFolderAccess(to: url)
+                // B5: if the grant did not take (the panel's bookmark could not be created, say),
+                // attaching would put a chip on a folder every tool then filters out. Refuse instead;
+                // `grantFolderAccess` has already set `errorMessage`.
+                guard FolderGrants.grant(covering: path, in: FolderGrants.load()) != nil else { return }
+            }
         }
-        #endif
         recordAttachment(path, at: index)
     }
 
@@ -500,9 +493,9 @@ final class ModelRunner {
             conversations[index].workingFolder = conversations[index].attachedFolders.first
         }
         persistConversation(at: index)
-        #if DIRECT_BUILD
-        Self.recordRecentFolder(path)
-        #endif
+        if !CapabilityGate.isAppStoreBuild {
+            Self.recordRecentFolder(path)
+        }
     }
 
     /// Attach a path that is already granted (the "+" menu's one-click list, or a test).
@@ -545,7 +538,6 @@ final class ModelRunner {
         ConversationStore.save(conversations[index], in: conversationDirectory)
     }
 
-    #if DIRECT_BUILD
     private static let recentFoldersKey = "chatRecentFolders"
 
     /// Direct has no grants, so "+" lists a most-recently-used set instead (C9, ≤ 8 paths).
@@ -558,7 +550,6 @@ final class ModelRunner {
         recent.insert(path, at: 0)
         defaults.set(Array(recent.prefix(8)), forKey: recentFoldersKey)
     }
-    #endif
 
     private func startNewConversation(modelID: String) {
         let conversation = Conversation(modelID: modelID)
@@ -589,9 +580,9 @@ final class ModelRunner {
     /// there is one, and the plain call when there is not.
     static func scopedCopier() -> (URL, URL, Int) throws -> URL {
         { source, directory, ordinal in
-            #if DIRECT_BUILD
-            return try AttachmentImporter.copy(source, into: directory, ordinal: ordinal)
-            #else
+            if !CapabilityGate.isAppStoreBuild {
+                return try AttachmentImporter.copy(source, into: directory, ordinal: ordinal)
+            }
             let grants = FolderGrants.load()
             guard FolderGrants.grant(covering: source.path, in: grants) != nil else {
                 return try AttachmentImporter.copy(source, into: directory, ordinal: ordinal)
@@ -607,7 +598,6 @@ final class ModelRunner {
                 throw CocoaError(.fileReadNoPermission)
             }
             return copied
-            #endif
         }
     }
 
@@ -635,15 +625,10 @@ final class ModelRunner {
     /// gets rather than a second guess at it.
     func currentEnvironmentBlock(for model: ModelEntry) -> String? {
         let conversation = conversations.first { $0.id == activeConversationID }
-        #if DIRECT_BUILD
-        let edition = FileScope.Edition.direct
-        let grants: [FolderGrant] = []
-        let homePath: String? = FileManager.default.homeDirectoryForCurrentUser.path
-        #else
-        let edition = FileScope.Edition.appStore
-        let grants = FolderGrants.load()
-        let homePath: String? = nil
-        #endif
+        let isAppStore = CapabilityGate.isAppStoreBuild
+        let edition: FileScope.Edition = isAppStore ? .appStore : .direct
+        let grants = isAppStore ? FolderGrants.load() : []
+        let homePath = isAppStore ? nil : FileManager.default.homeDirectoryForCurrentUser.path
         return environmentBlock(
             conversation: conversation, edition: edition, grants: grants,
             homePath: homePath, attachmentsNote: nil, modelDirectory: modelDirectory(for: model))
@@ -719,7 +704,7 @@ final class ModelRunner {
                 var attachment = try await AttachmentImporter.importAttachment(
                     from: url, into: directory, ordinal: index, window: window,
                     inlineBytesSoFar: inlineBytes,
-                    ocr: assets == nil
+                    ocr: assets == nil && model.hfModelId != InklingEngine.repository
                         ? Self.ocrForAttachment(override: ocrOverride, runtime: modelToolRuntimeProvider?())
                         : nil,
                     copier: copier)
@@ -741,7 +726,9 @@ final class ModelRunner {
     /// Returns `false` only when the user **declined** the load question (SC-5a-b): the turn never started, so the caller
     /// can give the composer back what it cleared. Every other exit — sent, ignored, failed — is `true`.
     @discardableResult
-    func send(_ prompt: String, attachments: [URL] = [], for model: ModelEntry) async -> Bool {
+    func send(_ prompt: String, attachments: [URL] = [], for model: ModelEntry,
+              generation generationSettings: ChatGenerationSettings = .none,
+              hostInstructions: String? = nil) async -> Bool {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         // M1: a file on its own is a turn — "what is in this file?" needs no typed text. The text
         // check that used to live here now runs *after* the import, against what actually arrived.
@@ -845,6 +832,24 @@ final class ModelRunner {
             }
         }
 
+        let inklingImage: URL?
+        if model.hfModelId == InklingEngine.repository {
+            let currentImages = readyAttachments.map { URL(fileURLWithPath: $0.storedPath) }
+                .filter(AttachmentImporter.isImage)
+            guard currentImages.count <= 1 else {
+                errorMessage = InklingError.unsupportedInput.localizedDescription
+                isRunning = false
+                return false
+            }
+            inklingImage = currentImages.first ?? latestInklingImage()
+        } else {
+            inklingImage = nil
+        }
+
+        // IK-4: Inkling's tool budget counts with its own tokenizer; loaded (once) here, before the guard below re-checks the turn.
+        let inklingCounter: InklingToolBudget.Counter? = model.hfModelId == InklingEngine.repository
+            ? await InklingToolBudget.counter(directory: modelDir) : nil
+
         // SC-5a (gate D): ask before the turn if loading this model would stop keeping a served one ready. Cancel: the
         // turn doesn't start — nothing appended, nothing loaded, no error banner.
         let confirmed = isApple ? true : await confirmLoad(model, dir: modelDir)
@@ -867,20 +872,16 @@ final class ModelRunner {
         let modelPrompt = ChatAttachment.prompt(text: trimmed, attachments: readyAttachments)
 
         // Snapshot the enabled tools for this turn (Sendable to hand to the nonisolated session).
-        var armedTools = availableTools.filter { enabledToolNames.contains($0.name) }
+        var armedTools: [any AgentTool] = hostInstructions == nil ? [] : hostTools.map { $0 as any AgentTool }
+        armedTools += availableTools.filter { enabledToolNames.contains($0.name) }
 
         // CW-2: the scope is the conversation's attached folders (G1), rebuilt on *every* turn so a
         // revoke or a detach takes effect on the next message.
         let conversation = conversations.first { $0.id == activeConversationID }
-        #if DIRECT_BUILD
-        let edition = FileScope.Edition.direct
-        let grants: [FolderGrant] = []
-        let homePath: String? = FileManager.default.homeDirectoryForCurrentUser.path
-        #else
-        let edition = FileScope.Edition.appStore
-        let grants = FolderGrants.load()
-        let homePath: String? = nil
-        #endif
+        let isAppStore = CapabilityGate.isAppStoreBuild
+        let edition: FileScope.Edition = isAppStore ? .appStore : .direct
+        let grants = isAppStore ? FolderGrants.load() : []
+        let homePath = isAppStore ? nil : FileManager.default.homeDirectoryForCurrentUser.path
         let fileScope = FileScope.forConversation(
             attached: conversation?.attachedFolders ?? [],
             workingFolder: conversation?.effectiveWorkingFolder,
@@ -914,18 +915,33 @@ final class ModelRunner {
         // (and, as the same rule, calculator, run_javascript, datetime) unless what the user typed calls for it (owner ruling
         // 2026-11-10); MLX is not gated. With Model Tools on (the Chat page) the policy also offers the model tools: budget
         // 6 for Apple Intelligence, 10 for MLX.
-        armedTools = ChatToolSet.select(enabled: armedTools, ChatToolSet.Request(
-            router: isApple ? .appleIntelligence : .mlx(hasVision: false),
-            modelToolsEnabled: turnAssets != nil, gateAmbiguousTools: isApple, prompt: trimmed,
-            runtime: toolRuntime, assets: turnAssets, turnAttachments: readyAttachments,
-            inlineBudgetTokens: toolHost?.inlineBudgetTokens ?? 1000,
-            foldersAttached: !(conversation?.attachedFolders.isEmpty ?? true))).tools
         let attachmentsNote = ChatAttachment.environmentNote(for: readyAttachments)
         let assetNote = ChatAttachment.assetNote(for: readyAttachments, assets: turnAssets)
-        let instructions = environmentBlock(
+        let environment = environmentBlock(
             conversation: conversation, edition: edition, grants: grants,
             homePath: homePath, attachmentsNote: attachmentsNote, assetNote: assetNote,
             modelDirectory: modelDir)
+        let instructions = hostInstructions.flatMap { $0.isEmpty ? nil : $0 }.map { instructions in
+            [instructions, environment].compactMap { $0 }.joined(separator: "\n\n")
+        } ?? environment
+        // IK-4: Inkling reads 2,048 tokens in all, so its tools are budgeted by tokens against what the conversation
+        // already takes (instructions, history, this prompt, an image); the lowest-ranked tools go first. Every other
+        // router has no budget.
+        var toolTokenBudget: ChatToolSet.ToolTokenBudget?
+        if let inklingCounter {
+            var framed = history
+            if let instructions { framed.insert(.system(instructions), at: 0) }
+            framed.append(.user(modelPrompt))
+            toolTokenBudget = InklingToolBudget.budget(
+                messages: framed, hasImage: inklingImage != nil, count: inklingCounter)
+        }
+        armedTools = ChatToolSet.select(enabled: armedTools, ChatToolSet.Request(
+            router: isApple ? .appleIntelligence : .mlx(hasVision: model.hfModelId == InklingEngine.repository),
+            modelToolsEnabled: turnAssets != nil, gateAmbiguousTools: isApple, prompt: trimmed,
+            runtime: toolRuntime, assets: turnAssets, turnAttachments: readyAttachments,
+            inlineBudgetTokens: toolHost?.inlineBudgetTokens ?? 1000,
+            foldersAttached: !(conversation?.attachedFolders.isEmpty ?? true),
+            toolTokenBudget: toolTokenBudget)).tools
 
         currentTask = Task { [weak self] in
             guard let self else { return }
@@ -942,7 +958,8 @@ final class ModelRunner {
                     // sits inside one guard.
                     let router = try await self.chatRouter(
                         for: model, dir: modelDir, history: history,
-                        fileScope: fileScope, modelToolRuntime: toolRuntime, modelToolHost: toolHost, turn: turnLease)
+                        fileScope: fileScope, modelToolRuntime: toolRuntime, modelToolHost: toolHost,
+                        inklingImage: inklingImage, turn: turnLease, generation: generationSettings)
                     let folded = history.map(MLXChatRouter.routerMessage)
                     // MT3-3: Apple Intelligence keeps a live session per conversation (a miss folds `history`); any other router
                     // answering in a conversation makes that session stale, so it is dropped.
@@ -1089,7 +1106,8 @@ final class ModelRunner {
 
     /// The gate decision for an approval-required tool, from its persisted policy.
     private func approvalDecision(for tool: any AgentTool) -> ApprovalDecision {
-        agentToolSettings.decision(for: tool.name)
+        if let host = tool as? HostToolAdapter { return host.requiresApproval ? .prompt : .autoApprove }
+        return agentToolSettings.decision(for: tool.name)
     }
 
     // MARK: - Tool enable / budget / audit (AG6b-2)
@@ -1210,6 +1228,8 @@ final class ModelRunner {
         case .separate:
             // Unreachable in practice since MC1-4 registered SAMAudioModule (same as .interpolate above).
             showUnsupported("Sound isolation", model)
+        case .splat:
+            showUnsupported("Gaussian splat reconstruction", model)
         case .depth:
             // Unreachable in practice since MC3-6 registered DepthAnythingModule (same as .separate above).
             showUnsupported("Depth estimation", model)
@@ -1219,6 +1239,9 @@ final class ModelRunner {
         case .align:
             // FA-1: unreachable in practice once FA-5 registers ForcedAlignerModule (same as .depth above).
             showUnsupported("Forced alignment", model)
+        case .mesh:
+            // TRELLIS.2 AM1: no module yet; the ModelSupport gap keeps Install and Run disabled until AM4e.
+            showUnsupported("3D mesh reconstruction", model)
         case .forecast:
             // CH-1: unreachable in practice once CH-7 registers Chronos2Module (same as .depth above).
             showUnsupported("Time series forecasting", model)
@@ -1245,6 +1268,17 @@ final class ModelRunner {
         return lease.container
     }
 
+    private func latestInklingImage() -> URL? {
+        for item in transcript.items.reversed() {
+            guard case .message(let message) = item, message.role == .user else { continue }
+            if let image = message.attachments.reversed().lazy
+                .map({ URL(fileURLWithPath: $0.storedPath) }).first(where: AttachmentImporter.isImage) {
+                return image
+            }
+        }
+        return nil
+    }
+
     /// The memory lease a chat turn holds (SC-2a); returned by `release()` or when the turn's task lets go of it.
     private final class TurnLease: @unchecked Sendable {
         var hold: MemoryBudget.Hold?
@@ -1265,7 +1299,9 @@ final class ModelRunner {
         fileScope: FileScope?,
         modelToolRuntime: ModelToolRuntime?,
         modelToolHost: ModelToolHost? = nil,
-        turn: TurnLease
+        inklingImage: URL? = nil,
+        turn: TurnLease,
+        generation: ChatGenerationSettings = .none
     ) async throws -> any ChatRouter {
         if AppleIntelligenceChat.isApple(model.id) {
             guard let router = appleRouter() else { throw AppleFoundationToolError.assetsUnavailable }
@@ -1281,6 +1317,14 @@ final class ModelRunner {
             return MLXChatRouter(identity: identity) { turn, _ in observe?(turn); return injected() }
         }
         #endif
+        if model.hfModelId == InklingEngine.repository {
+            let limit = agentToolSettings.toolCallLimit
+            let pool = pool
+            return MLXChatRouter(identity: identity) { turn, onEvent in
+                InklingChatSession(directory: dir, pool: pool, turn: turn, image: inklingImage,
+                                   maxToolCalls: limit, generation: generation, onEvent: onEvent)
+            }
+        }
         let container = try await leasedContainerForModel(model, dir: dir, turn: turn)
         return MLXChatRouter(
             identity: identity,
@@ -1288,6 +1332,7 @@ final class ModelRunner {
             fileScope: fileScope,
             modelToolRuntime: modelToolRuntime,
             modelToolHost: modelToolHost,
+            parameters: generation.applied(to: ChatGenerationSettings.chatBase),
             maxToolCalls: agentToolSettings.toolCallLimit)
     }
 

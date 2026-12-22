@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// S-FIX-1: a decode that merges a space into a following comma (swift-transformers' `clean_up_tokenization_spaces`) shrinks the
 /// decoded window, and the delta — sliced by the OLD window's length — used to swallow the first scalar of the new text. Found as a

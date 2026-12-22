@@ -74,7 +74,7 @@ nonisolated enum ToolExposurePolicy {
 
     /// Rule 2: input kind to tools, in the plan's order.
     static let toolsForInputKind: [Kind: [String]] = [
-        .image: ["ocr_image", "describe_image", "upscale_image", "segment_image", "estimate_depth"],
+        .image: ["ocr_image", "describe_image", "upscale_image", "segment_image", "estimate_depth", "make_3d_model"],
         .audio: ["transcribe_audio"],
     ]
     /// Rule 3: generator tools, in the plan's order.
@@ -231,10 +231,16 @@ nonisolated enum ToolExposurePolicy {
         case "describe_image": return matches(text, #"\b(describe|description|caption|what('s| is| are) (in|on|shown|happening)|what do you see|look at|tell me about (this|the) (image|picture|photo))\b"#)
         case "upscale_image": return matches(text, #"\b(upscal\w*|enlarg\w*|super.?resolution|higher resolution|sharpen|increase (the )?resolution)\b"#)
         case "segment_image": return matches(text, #"\b(segment\w*|cut ?out|mask|isolate|outline|remove (the )?background)\b"#)
-        case "estimate_depth": return matches(text, #"\b(depth|how far|distance|depth map|3d)\b"#)
+        // AM-HC: a bare "3d" still means depth, but "3D model", "mesh" or "GLB" is the mesh tool's cue, not this one's.
+        case "estimate_depth": return matches(text, #"\b(depth|how far|distance|depth map)\b"#)
+            || (matches(text, #"\b3d\b"#) && !matches(text, meshCue))
+        case "make_3d_model": return matches(text, meshCue)
         default: return false
         }
     }
+
+    /// AM-HC: a request for a 3D model of the image.
+    static let meshCue = #"\b(3d ?(model|mesh|object|asset|print\w*|version)|mesh|glb|gltf|three.dimensional)\b"#
 
     /// The file tools the policy withholds from the gated (Apple Intelligence) router without a cue.
     static let fileTools: Set<String> = ["read_file", "list_directory", "search_files", "write_file", "edit_file"]
@@ -279,7 +285,10 @@ nonisolated enum ToolExposurePolicy {
         switch tool {
         case "speak": return matches(text, #"\b(speak|say (it|this|that) aloud|read (it|this|that|aloud)|out loud|aloud|text.to.speech|narrat\w*|voice)\b"#)
         case "translate": return matches(text, #"\b(translat\w*)\b"#)
-        case "generate_image": return matches(text, #"\b(draw|paint|sketch|illustrat\w*|render|(generate|create|make)\b.{0,20}\b(image|picture|photo|illustration)|(image|picture|photo) of)\b"#)
+        // AM-HC: "make a 3D model of this photo" is not a request to draw; with the mesh cue only the drawing verbs count.
+        case "generate_image":
+            if matches(text, meshCue) { return matches(text, #"\b(draw|paint|sketch|illustrat\w*)\b"#) }
+            return matches(text, #"\b(draw|paint|sketch|illustrat\w*|render|(generate|create|make)\b.{0,20}\b(image|picture|photo|illustration)|(image|picture|photo) of)\b"#)
         case "generate_music": return matches(text, musicCue)
         default: return false
         }

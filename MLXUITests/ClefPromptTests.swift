@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CF-5a's pure half, always runnable: the prompt builder (``ClefPrompt``, porting
 /// `clef_mlx.py::encode_record` `:179–254`) and the JSON `render` it depends on (`:67–70`).

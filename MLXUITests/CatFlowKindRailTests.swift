@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// KR-1 (`RSI/DelegateKindRailBacklog.md`) — the kind rail's pure parts: `KindStyle` covers every
 /// kind with a symbol that exists on macOS, `ShapeChipModel` reads every `Shape` case, and

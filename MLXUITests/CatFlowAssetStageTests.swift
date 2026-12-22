@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-3: the `AssetStage` protocol and `SingleMediaStage` adapter. The adapter
 /// unwraps a one-`Item` `Asset` into a `Media`, runs the inner `PipelineStage`, wraps back.

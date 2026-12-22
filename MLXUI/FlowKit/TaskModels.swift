@@ -95,6 +95,8 @@ nonisolated enum TaskModels {
         "Rerank": .rerank,
         // MC3-8 (issue #6, owner decision 7): `Estimate Depth` is served by the Depth Anything V2 Small port.
         // The declared task was honest-empty until MC3 gave it a runner kind, a stage and a catalog entry.
+        "Reconstruct Splat": .splat,
+        "Reconstruct Mesh": .mesh,
         "Estimate Depth": .depth,
         // ER-10 (SPEC-Q238 / SPEC-Q239): Sortformer and DeepFilterNet are the only models of their kinds, and each has a stage.
         "Identify Speakers": .diarization,
@@ -193,6 +195,8 @@ nonisolated enum TaskModels {
         "engines.rerank.",       // Rerank ([text] + query → [text], reordered) — MoC-3-1
         // MC3-8 (owner decision 7): Depth Anything V2 Small is the first `.depth` model; the generic
         // image→image branch in `RealExecutor.runModel` hands the row to `DepthAnythingStage`.
+        "engines.triposplat.reconstruct",
+        "engines.trellis2.reconstruct",
         "engines.diffusion.estimate_depth",   // Estimate Depth (image → grayscale depth map) — MC3
         // ER-10: `RealExecutor.runModel` has a branch for the first (stage CSV → table); the generic audio → audio tail serves the second.
         "engines.diarize.identify_speakers",  // Identify Speakers (audio → table) — SPEC-Q238
@@ -241,12 +245,12 @@ nonisolated enum TaskModels {
         // "BGE-M3" stays the seed and the default, and the pool stays text-only: image `Embed` needs a
         // language change (`list(text)` -> `list(text) | list(image)`) that is out of scope here.
         "Embed": ["BGE-M3", "Qwen3-VL Embedding 2B"],
-        "Generate": llmModels,
+        "Generate": llmModels + ["Inkling 2 Mini 2-bit"],
         "Summarize": llmModels,
         // MC2-6 (owner decision 10): "TranslateGemma 4B" appended **last** — the seed ("Ministral 3B") does not move.
         // It is the only `.translate` entry, so it is menu-reachable for Translate only (`taskExtraKinds`).
         "Translate": llmModels + ["TranslateGemma 4B"],
-        "Answer": llmModels,
+        "Answer": llmModels + ["Inkling 2 Mini 2-bit"],
         "Rewrite": llmModels,
         "Draft": llmModels,
         "Ask": llmModels,
@@ -256,9 +260,11 @@ nonisolated enum TaskModels {
         "Revise": llmModels,
         "Merge": llmModels,
         // MP6-W: "LFM2.5-Audio 1.5B" appended **last** -- the seed ("Kokoro 82M") does not move, never the default.
-        "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B"],
+        "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B", "VoxCPM2 4-bit"],
         "Rerank": ["BGE Reranker", "Qwen3 Reranker 0.6B"],
         // MC3-8: the one runnable model for the task; nothing else is appended behind it.
+        "Reconstruct Splat": ["TripoSplat"],
+        "Reconstruct Mesh": ["TRELLIS.2"],
         "Estimate Depth": ["Depth Anything V2 Small"],
         // ER-10: the one runnable model for each task; nothing else is appended behind it.
         "Identify Speakers": ["Sortformer 4spk v2.1"],
@@ -286,7 +292,7 @@ nonisolated enum TaskModels {
         // MoC-6-2 (RSI/DelegateMoCBacklog.md): appended last, same discipline as MoC-2-4 —
         // the seed ("LFM2-VL 1.6B") does not move.
         // MP1-W: "Gemma 4 E4B Vision" appended last again -- the seed does not move.
-        "Describe Image": ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", "Gemma 4 E4B Vision"],
+        "Describe Image": ["LFM2-VL 1.6B", "Gemma 3 4B", "Qwen3.5 9B Vision", "Gemma 4 E4B Vision", "Inkling 2 Mini VQA", "Qwen3.5 0.8B Vision"],
         // DA-7 (RSI/DelegateDeciderBacklog.md) — `GLM-OCR` **promoted to first**, the deliberate
         // opposite of MoC-2-4's "append last, seed unmoved". Decision C (do not promote, ruled
         // 2026-09-05) was amended on the evidence its own wording asked for: smoke 9b-S2b's

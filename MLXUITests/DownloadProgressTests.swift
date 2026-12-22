@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the pure download-progress clamp that feeds `ProgressView(value:)` (backlog B2).
 struct DownloadProgressTests {

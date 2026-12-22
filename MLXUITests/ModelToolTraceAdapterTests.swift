@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT5-2: the live chat (real `TranscriptItem`s and a real `ChatAssetStore`) → `ModelToolTrace`, checked by feeding the
 /// builder and comparing with the three MT5-1 golden `.cat` files.

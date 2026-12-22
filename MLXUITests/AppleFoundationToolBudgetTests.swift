@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-1 — the 1,500-token tool budget is enforced at run time by `AppleFoundationRouter` (trimming from the end of the policy order).
 @MainActor

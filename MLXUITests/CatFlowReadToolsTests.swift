@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R11-0c + CFM-R11-0b — the four newly-ported `Read *` tools and the sample seeding
 /// that makes a freshly-added `Read *` row run with no further input.
@@ -296,7 +296,7 @@ struct CatFlowReadToolsTests {
         let flowDir = ws.directory(for: "sample-flow")
         try FileManager.default.createDirectory(at: flowDir, withIntermediateDirectories: true)
         // The bundled sample PDF (a one-page selectable-text document).
-        let sample = try #require(Bundle.main.url(forResource: "sample-pdf", withExtension: "pdf"))
+        let sample = try #require(RuntimeResources.url(forResource: "sample-pdf", withExtension: "pdf"))
         let pdfURL = flowDir.appendingPathComponent("sample.pdf")
         try Data(contentsOf: sample).write(to: pdfURL)
 

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXAudioSTT
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FA-3 for issue #13: the forced-aligner engine's contract with no weights needed — the language table, the input
 /// refusals (before any model work), decision 4's clean-up on hand-made library results, and the pinned library's own

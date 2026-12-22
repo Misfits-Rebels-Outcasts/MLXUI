@@ -8,6 +8,7 @@ import Foundation
 /// "Row N's foo setting is malformed — …" through the interpreter.
 nonisolated enum AlignRowRequest {
     /// The only setting the row accepts. The transcript is the row's second *input*, not a setting.
+    /// AS-1: the *Add a setting…* menu offers exactly these; `languageCode` refuses any other key (:19) and reads `lang` (:29).
     static let acceptedSettings = ["lang"]
 
     /// The language code the row asks for: `lang=` when present, else `ForcedAlignerEngine.defaultLanguageCode` (English).

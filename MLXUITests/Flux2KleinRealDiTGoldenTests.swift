@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3f, TASK B: this port's DiT on the REAL checkpoint against diffusers 0.37.1 bf16 on CPU, from a file the OWNER makes with
 // RSI/notes/claude-code/modelpack/klein-ref/real_dit_goldens.py (not committed, not run by the implementer). TEST_RUNNER_MLXUI_TEST_KLEIN_DIT_GOLDEN_DIR names the

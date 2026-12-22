@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R2-8's testable core: the `FlowRunSession` view-model driving dots from the
 /// event stream, and the exhaustive `FlowErrorDisplay` error mapping (a switch with no

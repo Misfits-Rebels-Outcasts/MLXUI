@@ -36,6 +36,7 @@ enum VLMEngine {
         image: CGImage,
         modelDir: URL,
         maxTokens: Int,
+        sampling: ChatGenerationSettings? = nil,
         pool: ModelContainerPool = .vlm,
         holder: MemoryBudget.HolderKind? = .flow
     ) async throws -> String {
@@ -43,6 +44,12 @@ enum VLMEngine {
             throw StageError.modelNotInstalled(id: modelDir.lastPathComponent)
         }
         do {
+            if ModelContainerPool.modelTypeString(directory: modelDir, architecture: nil) == InklingEngine.architecture {
+                let inkling = InklingGeneration.parameters(from: sampling, fallbackMaxTokens: maxTokens)
+                return try await InklingEngine.answer(prompt, image: image, directory: modelDir,
+                                                      holder: holder, maxTokens: inkling.maxTokens,
+                                                      temperature: inkling.temperature)
+            }
             // SC-2b: the weights are booked in the shared budget at their real size (`ModelWeightCharge`, via the
             // VLM `ModelContainerPool` below) and leased for the call, instead of loading outside the ledger. The
             // container then stays resident (evictable, LRU) rather than being reloaded on every call.
@@ -74,7 +81,8 @@ enum VLMEngine {
                 // (also strictly more correct than streaming reconstruction).
                 let stream = try MLXLMCommon.generateTokens(
                     input: input,
-                    parameters: GenerateParameters(maxTokens: maxTokens),
+                    parameters: sampling?.applied(to: GenerateParameters(maxTokens: maxTokens))
+                        ?? GenerateParameters(maxTokens: maxTokens),
                     context: context)
                 var tokenIds: [Int] = []
                 for await generation in stream {

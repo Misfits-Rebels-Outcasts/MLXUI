@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// PC-3b — where does a cached first token go? A **measurement**, not a gate: enabled by
 /// `MLXUI_TEST_PC_DIR` *and* `MLXUI_TEST_PC_BREAKDOWN=1`. Run it from the command line in a Release

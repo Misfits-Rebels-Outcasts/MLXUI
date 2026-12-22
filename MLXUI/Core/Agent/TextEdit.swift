@@ -26,7 +26,7 @@
 
 import Foundation
 
-nonisolated enum TextEdit {
+package nonisolated enum TextEdit {
 
     /// Refuse anything larger than this instead of loading it into memory (D7).
     static let maxFileBytes = 1_024 * 1_024
@@ -126,7 +126,7 @@ nonisolated enum TextEdit {
     /// A symbolic link is followed once, at the top: the **target** is the file that gets
     /// edited and the link stays a link (N1). `PathPolicy`/`FolderGrants` have already
     /// resolved the same link before allowing the path, so this changes no policy.
-    static func editFile(at url: URL, old: String, new: String, replaceAll: Bool) -> String {
+    package static func editFile(at url: URL, old: String, new: String, replaceAll: Bool) -> String {
         let url = url.resolvingSymlinksInPath()
 
         var isDirectory: ObjCBool = false

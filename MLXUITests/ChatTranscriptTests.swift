@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG1 — the transcript reducer: folding streamed text chunks + `AgentToolEvent`s into an
 /// ordered `[TranscriptItem]`. Pure (no model, no view), so the interleaving is tested directly.

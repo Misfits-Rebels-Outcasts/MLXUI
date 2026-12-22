@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// OCP-FIX-1 (`RSI/DelegateOCRPromptBacklog.md` §2, journals `2026-230` diagnosis / `2026-231`
 /// fix) — the malformed markup in GLM-OCR output the spike recorded (`</td><td>` arriving as

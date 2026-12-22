@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CryptoKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-8 — staged effects: a Stage Send/Post row queues one JSON entry into the flow's
 /// visible outbox and stops. Nothing sends. The entry shape, content-digest id, and status

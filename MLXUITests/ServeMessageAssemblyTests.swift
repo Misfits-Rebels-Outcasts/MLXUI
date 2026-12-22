@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S2-1 — R22: the server's message assembly hoists (or folds) `system` messages for the families
 // whose own chat template cannot take them where the client put them. The per-family answer is

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CW-FIX-2 — a relative path that starts with an attached folder's own name ("workfolder") means
 /// that folder. Temp roots only; nothing here touches `~/Library`.

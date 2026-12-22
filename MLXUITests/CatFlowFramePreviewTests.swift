@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// FV-2 (`RSI/DelegateFrameViewBacklog.md`) — `FlowKit/FramePreview.swift`, the single render
 /// function the Properties-tab "Prompt frame" preview and `RealExecutor`'s frame-backed rows

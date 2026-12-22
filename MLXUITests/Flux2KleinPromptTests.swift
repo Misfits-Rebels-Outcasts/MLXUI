@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3b: Klein prompt template + tokenization, against diffusers 0.37.1 (g3b_tokens.json, g3b_tokens_edge.json).
 //

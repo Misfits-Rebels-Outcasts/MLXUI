@@ -1,6 +1,6 @@
 import SwiftUI
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 struct ChatTextSizeTests {
     @Test func standardMatchesTodaysMacOSSizes() {

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SQLite3
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R10-Store — the table pipeline (Read CSV / Query Table / Set Field / Table to Text)
 /// and the store door (Store Query / Store Write), pinned against the Python-derived golden

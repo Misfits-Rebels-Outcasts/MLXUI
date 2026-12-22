@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers `ModelFileSelector.filesToDownload` (backlog K1b-1): which repo files an install
 /// fetches. Guards that the Kokoro additions (voices/, non-standard weights) work AND that

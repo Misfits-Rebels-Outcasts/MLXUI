@@ -1,6 +1,6 @@
 import Testing
 import CoreGraphics
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CP-3-SPIKE: the Run sheet's minimum, parse and screen clamp.
 struct RunChatSheetSizeTests {

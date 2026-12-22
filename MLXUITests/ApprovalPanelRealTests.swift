@@ -2,7 +2,7 @@ import Testing
 import AppKit
 import SwiftUI
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT4-7-FIX-5: the REAL approval window (`AppKitApprovalHost`, a sheet on the topmost window/sheet, the SwiftUI content), no fake host.
 /// Opt-in: it opens a window and runs a modal loop, so it needs `TEST_RUNNER_MLXUI_TEST_REAL_PANEL=1`. It prints

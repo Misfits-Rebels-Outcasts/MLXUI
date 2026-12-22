@@ -3,7 +3,7 @@ import MLX
 import MLXNN
 import MLXAudioVAD
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP4-3a: runs the real `SortformerEngine` path (`SortformerModel.fromModelDirectory`, `MLXArray` input, the library's offline
 /// `generate`, `predsToSegments`) on a **tiny randomly initialised model** written to a temp folder, from the main actor inside

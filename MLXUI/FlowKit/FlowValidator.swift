@@ -2137,7 +2137,7 @@ nonisolated enum FlowRangeBounds {
         }
         let start = Int((literal as NSString).substring(with: m.range(at: 1))) ?? 0
         let stop = Int((literal as NSString).substring(with: m.range(at: 2))) ?? 0
-        let stepRaw = s.get("step") ?? "1"
+        let stepRaw = s.get("step") ?? RangeTool.defaultStep
         guard reInt.firstMatch(in: stepRaw) != nil else {
             throw BoundsError(bounds: literal, detail: "`step=\(stepRaw)` isn't an integer")
         }
@@ -2191,4 +2191,25 @@ extension FlowValidator {
         lints.append(FlowLint(row: path, code: "F010", message: (try? ErrorCatalog.fill(
             code: "F010", values: ["n": path, "task": task, "provider": manifest.display], isV08: true)) ?? ""))
     }
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension FlowValidator {
+    /// Ask Human / Human Input (HU-3: lets the menu repair an imported flow on either edition). `wait` FlowValidator.swift:1790;
+    /// `timeout` and `default` FlowInterpreter.swift:1198 and :1200.
+    static let humanSettingKeys = ["wait", "timeout", "default"]
+}
+
+nonisolated extension FlowValidator {
+    /// Improvise: `max_actions` and `timeout` FlowValidator.swift:692, `workdir` :700; FencedRunner.swift:239, :243, :247
+    /// (compiled into the Direct edition only).
+    static let improviseSettingKeys = ["max_actions", "timeout", "workdir"]
+}
+
+nonisolated extension FlowValidator {
+    /// A trigger row's rate budget. The only Swift reader of `max_runs=` is `checkRateBudget` (FlowValidator.swift:1861,
+    /// the `reMaxRuns` pattern at :1856), where its presence silences E605. Nothing in Swift enforces the budget; the
+    /// Python watcher does.
+    static let rateBudgetSettingKeys = ["max_runs"]
 }

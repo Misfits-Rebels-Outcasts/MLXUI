@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-1 + CH-2 for GitHub issue #15: the Chronos-2 catalog entry, the new `forecast` kind, the pinned HF file list and
 /// the download selection. Facts come from the official `amazon/chronos-2` repo at revision

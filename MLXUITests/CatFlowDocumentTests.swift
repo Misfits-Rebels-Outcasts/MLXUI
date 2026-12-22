@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers CFM-R1-3 / the R5 parser retirement: `FlowDocument` construction from the
 /// parse tree. The pre-parsed-JSON resources are retired — the app now parses each

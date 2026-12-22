@@ -2,32 +2,7 @@
 //  ShellCapability.swift
 //  MLXUI — shared code (ships in BOTH editions).
 //
-//  The seam between the two distributions. This file declares *what* a shell
-//  capability is; it deliberately contains no implementation that can spawn a
-//  process. `ProcessShell` (the real one) lives in the MLXUI-Direct app target
-//  only — see Apps/Direct/ProcessShell.swift and Design/dual-distribution.md.
-//
-//  The split is enforced two ways, and the first is the one that matters:
-//
-//   1. Target membership. `Apps/Direct/` is a file-system synchronized group on
-//      the MLXUI-Direct target only, so the App Store binary cannot contain the
-//      subprocess code — verifiable with the type-symbol probe below, which is a
-//      much better answer in review than "it's behind a flag":
-//
-//        nm "<app>/Contents/MacOS/<app>.debug.dylib" | grep -cE 'ProcessShell|ShellTool'
-//
-//      0 in the App Store product, 145 in the Direct product at EF-2. A Release
-//      build links the code into the main executable, so probe that instead. The
-//      `posix_spawn` probe these comments used to cite does not discriminate:
-//      `ProcessShell` spawns through Foundation's `Process`, and a Debug build
-//      keeps the app's own code in `*.debug.dylib`.
-//   2. `#if DIRECT_BUILD` around the three-line registration in
-//      `ModelRunner.defaultTools()`, where the excluded branch names a type that
-//      doesn't exist in the App Store target.
-//
-//  Hence a protocol here rather than a concrete no-op: shared code can hold a
-//  `ShellCapability` and never know which edition it's in.
-//
+//  Shared shell contracts. The process implementation is linked by MLXUIKitDirect.
 
 import Foundation
 
@@ -35,18 +10,18 @@ import Foundation
 
 /// A single child-process invocation. Options live on the struct (rather than as
 /// `run` parameters) so new knobs don't break every conformer.
-public struct ShellInvocation: Sendable {
+package struct ShellInvocation: Sendable {
     /// Absolute path, or a bare name resolved against `environment["PATH"]`.
-    public var executable: String
+    package var executable: String
     /// Passed to the child as-is — never re-parsed, never shell-expanded.
-    public var arguments: [String]
-    public var workingDirectory: URL?
+    package var arguments: [String]
+    package var workingDirectory: URL?
     /// `nil` means "use the implementation's minimal default", not "inherit ours".
-    public var environment: [String: String]?
+    package var environment: [String: String]?
     /// Written to the child's stdin, which is then closed. `nil` = /dev/null.
-    public var standardInput: String?
+    package var standardInput: String?
     /// Wall-clock limit. On expiry the child gets SIGTERM, then SIGKILL.
-    public var timeout: TimeInterval
+    package var timeout: TimeInterval
     /// Cap per stream. Output past the cap is dropped and flagged, but the pipe
     /// keeps draining so the child never blocks on a full buffer.
     ///
@@ -56,9 +31,9 @@ public struct ShellInvocation: Sendable {
     /// testing, made it echo the output back a token at a time. 8 KB is generous
     /// for the commands anyone actually wants (`git status`, `ls`, `wc -l`), and
     /// anything larger should be filtered in the command itself.
-    public var maxOutputBytes: Int
+    package var maxOutputBytes: Int
 
-    public init(
+    package init(
         executable: String,
         arguments: [String] = [],
         workingDirectory: URL? = nil,
@@ -83,7 +58,7 @@ public struct ShellInvocation: Sendable {
     /// tool call must be user-approved (`AgentTool.requiresApproval`); prefer
     /// `init(executable:arguments:)` whenever the command is known ahead of time
     /// and only its arguments vary.
-    public static func commandLine(
+    package static func commandLine(
         _ line: String,
         shell: String = "/bin/zsh",
         workingDirectory: URL? = nil,
@@ -101,14 +76,14 @@ public struct ShellInvocation: Sendable {
 // MARK: - Result
 
 /// Outcome of a child process that ran to completion (any exit code).
-nonisolated public struct ShellResult: Sendable {
-    public let standardOutput: String
-    public let standardError: String
-    public let exitCode: Int32
-    public let outputWasTruncated: Bool
-    public let duration: TimeInterval
+nonisolated package struct ShellResult: Sendable {
+    package let standardOutput: String
+    package let standardError: String
+    package let exitCode: Int32
+    package let outputWasTruncated: Bool
+    package let duration: TimeInterval
 
-    public init(
+    package init(
         standardOutput: String,
         standardError: String,
         exitCode: Int32,
@@ -122,7 +97,7 @@ nonisolated public struct ShellResult: Sendable {
         self.duration = duration
     }
 
-    public var succeeded: Bool { exitCode == 0 }
+    package var succeeded: Bool { exitCode == 0 }
 
     /// Model-facing rendering: exit status first so a model can't miss a failure
     /// that printed nothing to stderr.
@@ -131,7 +106,7 @@ nonisolated public struct ShellResult: Sendable {
     /// bounds memory; this bounds *context*, which is the scarcer resource — 8 KB
     /// of `yes` output is still 4,000 useless lines. Keeps the head and the tail,
     /// since the interesting part of command output is almost always at one end.
-    public var transcript: String {
+    package var transcript: String {
         var lines: [String] = ["exit code: \(exitCode)"]
         if !standardOutput.isEmpty { lines.append("stdout:\n\(Self.clip(standardOutput))") }
         if !standardError.isEmpty { lines.append("stderr:\n\(Self.clip(standardError))") }
@@ -158,7 +133,7 @@ nonisolated public struct ShellResult: Sendable {
 
 // MARK: - Errors
 
-public enum ShellError: LocalizedError, Sendable, Equatable {
+package enum ShellError: LocalizedError, Sendable, Equatable {
     /// This edition has no shell. Thrown by `UnavailableShell`.
     case unavailable
     case executableNotFound(String)
@@ -168,7 +143,7 @@ public enum ShellError: LocalizedError, Sendable, Equatable {
     case launchFailed(String)
     case timedOut(after: TimeInterval)
 
-    public var errorDescription: String? {
+    package var errorDescription: String? {
         switch self {
         case .unavailable:
             return "Shell commands are not available in this version of MLXUI."
@@ -193,7 +168,7 @@ public enum ShellError: LocalizedError, Sendable, Equatable {
 /// `Sendable` + `nonisolated` conformers, matching `AgentTool` / `PipelineStage`:
 /// the app target defaults to main-actor isolation and process work must not sit
 /// on the main actor.
-public protocol ShellCapability: Sendable {
+package protocol ShellCapability: Sendable {
     /// `false` in the sandboxed edition. Check this before offering shell UI —
     /// don't rely on catching `.unavailable`.
     var isAvailable: Bool { get }
@@ -204,10 +179,10 @@ public protocol ShellCapability: Sendable {
 /// The App Store edition's implementation, and a safe default for previews and
 /// unit tests. Lets shared code depend on `ShellCapability` unconditionally
 /// instead of littering call sites with optionals.
-public nonisolated struct UnavailableShell: ShellCapability {
-    public init() {}
-    public var isAvailable: Bool { false }
-    public func run(_ invocation: ShellInvocation) async throws -> ShellResult {
+package nonisolated struct UnavailableShell: ShellCapability {
+    package init() {}
+    package var isAvailable: Bool { false }
+    package func run(_ invocation: ShellInvocation) async throws -> ShellResult {
         throw ShellError.unavailable
     }
 }

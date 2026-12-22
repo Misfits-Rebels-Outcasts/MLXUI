@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT2-3: the unified conversation list, the per-turn model, and "load once, refresh on change". Helpers `MT23*`.
 @MainActor

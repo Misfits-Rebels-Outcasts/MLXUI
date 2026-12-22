@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MT2-4: the composer model menu and switching models between turns. Helpers are prefixed `MT24`.
 @MainActor

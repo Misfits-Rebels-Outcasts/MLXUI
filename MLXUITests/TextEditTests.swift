@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// EF-1 — the shared exact-string edit engine (`TextEdit`). Pure `replace` outcomes plus
 /// the real file round-trip against a throwaway temp directory. No `PathPolicy`, no tool,

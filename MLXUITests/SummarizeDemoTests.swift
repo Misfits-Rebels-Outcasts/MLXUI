@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// M-demo integration: the full [Template → LLM → Save] chain runs end-to-end on the
 /// real `Pipeline`, with a mock generator so no model is needed. Proves auto-chaining,

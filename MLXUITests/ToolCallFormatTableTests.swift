@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 // S2-1 — the tool-call format table, the per-family "accepts tools" answer, and the per-family
 // `system` placement. Model-free except for the last suite, which is gated on an installed model.

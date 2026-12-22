@@ -16,7 +16,7 @@
 import Testing
 import Foundation
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 @Suite("MT4-2 model-tool path scope")
 struct ModelToolPathScopeTests {

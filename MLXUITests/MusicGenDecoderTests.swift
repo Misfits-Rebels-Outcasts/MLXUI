@@ -4,7 +4,7 @@ import Testing
 import Foundation
 import MLX
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MG-ENG3 — shape tests for the MusicGen causal decoder. Uses a tiny config (2 layers, small
 /// hidden dims) so the forward pass is cheap; asserts the output logits shape. No real weights.

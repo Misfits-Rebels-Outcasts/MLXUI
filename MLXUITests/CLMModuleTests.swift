@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CL-4b — `Modules/CLM/`: SDK, UI, and registration claim resolution (no real model needed;
 /// engine parity is `CLMEncoderTests`/`CLMEngineTests`).

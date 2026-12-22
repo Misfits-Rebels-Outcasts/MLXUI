@@ -36,6 +36,7 @@
         "segmentation",
         "videogen",
         "upscale",
+        "image-to-3d",
         "interpolate",
         "depth"
       ]
@@ -147,6 +148,10 @@
     "align": {
       "icon": "captions.bubble",
       "description": "Forced Alignment"
+    },
+    "image-to-3d": {
+      "icon": "cube",
+      "description": "Image to 3D"
     },
     "forecast": {
       "icon": "chart.line.uptrend.xyaxis",
@@ -887,6 +892,57 @@
           ],
           "descriptionSource": "curated",
           "summary": "Google's TranslateGemma 4B, an MLX 4-bit Gemma 3 fine-tune for translating text into any language its template names — about 2.2 GB, text only."
+        },
+        {
+          "id": "VisualInference--Inkling-2-Mini-MLX-2bit",
+          "family": "inkling2_loop",
+          "displayName": "Inkling 2 Mini 2-bit",
+          "paramSize": "26.4B",
+          "paramCountB": 26.4,
+          "modelType": "llm",
+          "source": "mlx",
+          "format": "mlx-2bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "VisualInference",
+          "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "ramGB": 14.6,
+          "downloadSizeGB": 9.758,
+          "contextWindow": 2304,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/VisualInference/Inkling-2-Mini-MLX-2bit/blob/7c24e179b60b7fbf2834ec09b6ffbe64765b754d/LICENSE",
+          "description": "# Inkling 2 Mini (MLX 2-bit)\n\nThinking Machines Lab’s looped mixture-of-experts model, converted to MLX by VisualInference. The app supports short chats with one image, up to 2,048 prompt tokens and 256 generated tokens. The installed checkpoint uses 2-bit experts and mixed precision elsewhere. The publisher reports weaker image recognition at this quantization. This entry shares its download with the other Inkling 2 Mini entry. The RAM figure is a screening estimate.",
+          "architecture": "Inkling2LoopForConditionalGeneration",
+          "languages": [
+            "en",
+            "de",
+            "fr"
+          ],
+          "lastUpdated": "2026-12-08",
+          "taskTags": [
+            "text-generation"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "2-bit",
+              "format": "mlx-2bit",
+              "ramGB": 14.6,
+              "downloadSizeGB": 9.758,
+              "qualityPercent": 100,
+              "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "summary": "Local text and image chat with a 26.4B looped mixture-of-experts checkpoint."
         }
       ]
     },
@@ -945,6 +1001,51 @@
           "descriptionSource": "LiquidAI/LFM2-VL-1.6B",
           "summary": "Try LFM • Docs • LEAP • Discord",
           "notes": "downloadSizeGB corrected to the real HF file sizes (1.47 GB); ramGB raised to download size x 1.2 where it was lower (CAT-SIZE-1, 2026-11-16)."
+        },
+        {
+          "id": "mlx-community--Qwen3.5-0.8B-4bit",
+          "family": "Qwen3.5",
+          "displayName": "Qwen3.5 0.8B Vision",
+          "paramSize": "0.8B",
+          "paramCountB": 0.8,
+          "modelType": "vision",
+          "source": "mlx",
+          "format": "mlx-4bit",
+          "platforms": [
+            "macOS 13+"
+          ],
+          "minMacOSVersion": "13.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/Qwen3.5-0.8B-4bit",
+          "ramGB": 3.2,
+          "downloadSizeGB": 0.65,
+          "contextWindow": 262144,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
+          "description": "Ask about visible objects, colors, and basic screen layouts in a single image.",
+          "architecture": "Qwen3_5ForConditionalGeneration",
+          "languages": null,
+          "taskTags": [
+            "image-text-to-text"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": true,
+          "variants": [
+            {
+              "quantization": "4-bit",
+              "format": "mlx-4bit",
+              "ramGB": 3.2,
+              "downloadSizeGB": 0.65,
+              "qualityPercent": 90,
+              "hfModelId": "mlx-community/Qwen3.5-0.8B-4bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "mlx-community/Qwen3.5-0.8B-4bit",
+          "summary": "A compact local vision model for describing photos and answering simple questions about images.",
+          "notes": "RAM measured on Apple Silicon with a 1-megapixel image in the Run test host. Peak process footprint was 2,973 MiB, rounded up to 3.2 GB. Download size is from preflight."
         },
         {
           "id": "mlx-community--Qwen3.5-9B-MLX-4bit-vision",
@@ -1183,6 +1284,57 @@
           ],
           "descriptionSource": "mlx-community/gemma-4-e4b-it-4bit",
           "summary": "The vision half of Gemma 4 E4B's shared download, for asking questions about an image (image + text in, text out). Installing either entry installs both."
+        },
+        {
+          "id": "VisualInference--Inkling-2-Mini-MLX-2bit--vision",
+          "family": "inkling2_loop",
+          "displayName": "Inkling 2 Mini VQA",
+          "paramSize": "26.4B",
+          "paramCountB": 26.4,
+          "modelType": "vision",
+          "source": "mlx",
+          "format": "mlx-2bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "VisualInference",
+          "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "ramGB": 14.6,
+          "downloadSizeGB": 9.758,
+          "contextWindow": 2304,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/VisualInference/Inkling-2-Mini-MLX-2bit/blob/7c24e179b60b7fbf2834ec09b6ffbe64765b754d/LICENSE",
+          "description": "# Inkling 2 Mini (MLX 2-bit)\n\nThinking Machines Lab’s looped mixture-of-experts model, converted to MLX by VisualInference. The app supports short chats with one image, up to 2,048 prompt tokens and 256 generated tokens. The installed checkpoint uses 2-bit experts and mixed precision elsewhere. The publisher reports weaker image recognition at this quantization. This entry shares its download with the other Inkling 2 Mini entry. The RAM figure is a screening estimate.",
+          "architecture": "Inkling2LoopForConditionalGeneration",
+          "languages": [
+            "en",
+            "de",
+            "fr"
+          ],
+          "lastUpdated": "2026-12-08",
+          "taskTags": [
+            "image-text-to-text"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "2-bit",
+              "format": "mlx-2bit",
+              "ramGB": 14.6,
+              "downloadSizeGB": 9.758,
+              "qualityPercent": 100,
+              "hfModelId": "VisualInference/Inkling-2-Mini-MLX-2bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "VisualInference/Inkling-2-Mini-MLX-2bit",
+          "summary": "Local text and image chat with a 26.4B looped mixture-of-experts checkpoint."
         }
       ]
     },
@@ -2121,6 +2273,54 @@
       "sfSymbol": "mouth.fill",
       "children": null,
       "models": [
+        {
+          "id": "mlx-community--VoxCPM2-4bit",
+          "family": "VoxCPM2",
+          "displayName": "VoxCPM2 4-bit",
+          "paramSize": "2B",
+          "paramCountB": 2.0,
+          "modelType": "tts",
+          "source": "mlx",
+          "format": "mlx-4bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/VoxCPM2-4bit",
+          "ramGB": 8.7,
+          "downloadSizeGB": 2.3,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": null,
+          "description": "VoxCPM2 is OpenBMB’s multilingual text-to-speech model. Generate speech locally on Apple Silicon and export it as a 48 kHz WAV. MLXUI uses the checkpoint’s default synthesis settings.",
+          "architecture": "VoxCPM2",
+          "languages": [],
+          "lastUpdated": "2026-12-09",
+          "taskTags": [
+            "text-to-speech"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "4-bit",
+              "format": "mlx-4bit",
+              "ramGB": 8.7,
+              "downloadSizeGB": 2.3,
+              "qualityPercent": 90,
+              "hfModelId": "mlx-community/VoxCPM2-4bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "openbmb/VoxCPM2",
+          "summary": "Local text-to-speech with 48 kHz WAV output.",
+          "notes": "Measured 2026-12-09 in the MLXUI test host on Apple Silicon: 8.60 GB peak (including host) during chunked narration of about 400 words. Rounded up to 8.7 GB."
+        },
         {
           "id": "mlx-community--Kokoro-82M-bf16",
           "family": "Kokoro",
@@ -3734,6 +3934,95 @@
           ],
           "descriptionSource": "mlx-community/Qwen3-ForcedAligner-0.6B-8bit",
           "summary": "Qwen3-ForcedAligner 0.6B, converted to MLX (8-bit). Times the words of a transcript you already have: audio plus text in, word start and end times out. 11 languages, up to about five minutes at a time."
+        }
+      ]
+    },
+    {
+      "id": "image-to-3d",
+      "name": "Image to 3D",
+      "sfSymbol": "cube",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--tripo_splat_mlx",
+          "family": "triposplat",
+          "displayName": "TripoSplat",
+          "paramSize": "Mixed components",
+          "modelType": "splat",
+          "source": "mlx",
+          "format": "mlx-fp16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/tripo_splat_mlx",
+          "ramGB": 6.0,
+          "downloadSizeGB": 3.611,
+          "license": "MIT / DINOv3 / Apache-2.0",
+          "licenseUrl": "https://huggingface.co/mlx-community/tripo_splat_mlx#license",
+          "description": "TripoSplat reconstructs a foreground object from a single image. The binary .splat file stores position, scale, color, opacity and orientation for each Gaussian.\n\nThe SplatStudio reference took 7 minutes 51 seconds on an M3 Mac for one 256 × 256 transparent cube, producing 262,144 Gaussians. The reference uses Python and PyTorch for part of the pipeline. Native MLXUI reconstructed the same cube in 6 minutes 29 seconds on the M3. Run and AI Workflows export binary .splat files.\n\n## Model licenses\n\nThe TripoSplat flow and decoder weights from VAST and the BiRefNet weights from ZhengPeng use the MIT License. Commercial use is permitted subject to the component licenses. Meta’s DINOv3 License ships with the app and is copied to the model folder at installation. The DINOv3 terms prohibit ITAR-controlled activities and uses barred by trade controls, including military and warfare uses, nuclear industry uses, espionage, and developing or using firearms or illegal weapons. The selected FLUX.2 autoencoder comes from Black Forest Labs’ Apache-2.0 FLUX.2-klein-4B release. Only the autoencoder is required from that release.\n\n[TripoSplat](https://github.com/VAST-AI-Research/TripoSplat/blob/d8db9e018b413dd9c4a9fe22463781bf98e8e68d/LICENSE) · [BiRefNet](https://github.com/ZhengPeng7/BiRefNet/blob/847fd9c325820b8b1649306d9f5afe0daf937f39/LICENSE) · [DINOv3](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/LICENSE.md) · [FLUX.2-klein-4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/blob/e7b7dc27f91deacad38e78976d1f2b499d76a294/LICENSE.md)",
+          "summary": "Reconstruct a single foreground object from an image as a 3D Gaussian splat.",
+          "architecture": "TripoSplat",
+          "taskTags": [
+            "image-to-3d",
+            "gaussian-splatting"
+          ],
+          "variants": [
+            {
+              "quantization": "fp16",
+              "format": "mlx-fp16",
+              "ramGB": 6.0,
+              "downloadSizeGB": 3.611,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/tripo_splat_mlx",
+              "recommended": true
+            }
+          ],
+          "notes": "The five pinned checkpoints total 3,611,097,606 bytes. The approved 6.0 GB RAM reflects a 5.93 GB peak in the one-row workflow on the M3, measured on 2026-12-07 at e1ba6c2.",
+          "descriptionSource": "curated"
+        },
+        {
+          "id": "appautomaton--trellis2-mlx-8bit",
+          "family": "trellis2",
+          "displayName": "TRELLIS.2",
+          "paramSize": "4B",
+          "modelType": "mesh",
+          "source": "mlx",
+          "format": "mlx-8bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "appautomaton",
+          "hfModelId": "appautomaton/trellis2-mlx-8bit",
+          "ramGB": 6.4,
+          "downloadSizeGB": 7.117,
+          "license": "MIT / DINOv3",
+          "licenseUrl": "https://huggingface.co/appautomaton/trellis2-mlx-8bit/blob/a1cc385eb197f9536615ec3aa6bc8f137cecb365/LICENSES.md",
+          "description": "TRELLIS.2 turns a photo of one object into a textured 3D mesh. The result is a GLB file with UV-mapped PBR textures (base colour, metallic and roughness) that opens in Reality Composer, Blender and game engines.\n\nIn the mlx-spatial Python reference on an M3 Pro Mac, the 512 pipeline made a 200,000-face mesh with 1024 × 1024 textures in 5 to 8 minutes per object. A clear photo of a single object works best.\n\n## Model licenses\n\nThe TRELLIS.2 weights from Microsoft use the MIT License. Meta’s DINOv3 License covers the image encoder; it allows commercial use and prohibits ITAR-controlled activities and uses barred by trade controls, including military and warfare uses, nuclear industry uses, espionage, and developing or using firearms or illegal weapons. The checkpoint’s RMBG-2.0 background remover is non-commercial and is not installed; photos without transparency use the MIT BiRefNet model that TripoSplat installs.\n\n[TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) · [DINOv3](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/LICENSE.md) · [MLX checkpoint](https://huggingface.co/appautomaton/trellis2-mlx-8bit/tree/a1cc385eb197f9536615ec3aa6bc8f137cecb365)",
+          "summary": "Turn a photo of one object into a textured 3D mesh (GLB).",
+          "architecture": "TRELLIS.2",
+          "taskTags": [
+            "image-to-3d",
+            "mesh-generation"
+          ],
+          "variants": [
+            {
+              "quantization": "8bit",
+              "format": "mlx-8bit",
+              "ramGB": 6.4,
+              "downloadSizeGB": 7.117,
+              "qualityPercent": 100,
+              "hfModelId": "appautomaton/trellis2-mlx-8bit",
+              "recommended": true
+            }
+          ],
+          "notes": "Download (AM3, 2026-12-18): the 17 pinned components in Trellis2Checkpoint, 7,117,336,413 bytes = the 512-pipeline file set at revision a1cc385 (6,672,862,817 bytes; no 1024 DiTs, encoders or RMBG-2.0) plus TripoSplat's BiRefNet (444,473,596 bytes). Floor exempt (CAT-GUARD-1) — measured peak, models loaded one at a time. RAM (AM-T, 2026-12-19, owner-approved 6.4): the highest whole-process peak of the native Swift port on an 18 GiB M3 Pro, Debug build: 6.38 GB preparing a 4096 x 4096 opaque photo; 5.1 GB for a full opaque-photo run (mug), 3.7 GB for a cut-out photo (car), 4.2 GB for the one-row workflow. Models load one at a time, so RAM is below the download size. The Python reference peaked at 15.37 GB in its mesh export.",
+          "descriptionSource": "curated",
+          "lastUpdated": "2026-08-14",
+          "communityLikes": 1,
+          "communityDownloads": 0
         }
       ]
     },

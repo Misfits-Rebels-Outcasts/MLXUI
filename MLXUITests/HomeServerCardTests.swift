@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // SC-4c — Home's one-line Local Server card: visibility, both sentences, the link target, and no per-card labels.
 

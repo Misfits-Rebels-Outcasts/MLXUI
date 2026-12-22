@@ -26,6 +26,8 @@ struct ChatInspectorView: View {
     @Binding var showInTranscript: UUID?
     /// MT4-4: the Chat page (Model Tools on) lists the chat's assets under Files and adds "This chat". The bench is unchanged.
     var showsModelTools = false
+    /// PA-2: the bench sheet shows the Generation section; the Chat page does not.
+    var showsGeneration = false
     /// MT5-2: the catalog (router displays, pins) and the way into the flow editor. `nil` hand-off = workflows are off.
     var catalogModels: [ModelEntry] = []
     var openWorkflowEditor: ((FlowEditTarget) -> Void)? = nil
@@ -55,6 +57,12 @@ struct ChatInspectorView: View {
                     Divider()
                 }
                 sessionSection
+                if showsGeneration {
+                    Divider()
+                    GenerationSection(
+                        modelID: model.id, modelDirectory: ModelStore.shared.directory(forModelID: model.id),
+                        kind: .chat, hfModelID: model.hfModelId)
+                }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,14 +213,14 @@ struct ChatInspectorView: View {
                     .foregroundStyle(.secondary)
                 Button("Re-grant…") {
                     // Direct attaches; the App Store edition grants (CW-2's rename, B6).
-                    #if DIRECT_BUILD
-                    FolderAccessPanel.presentAndAttach(using: runner)
-                    #else
-                    // Grant **and** re-attach: the row is only useful once both hold. The panel
-                    // opens at the stale folder, so the user re-picks where they were (M2).
-                    FolderAccessPanel.presentAndGrant(
-                        using: runner, attachAfterGrant: true, startingAt: path)
-                    #endif
+                    if !CapabilityGate.isAppStoreBuild {
+                        FolderAccessPanel.presentAndAttach(using: runner)
+                    } else {
+                        // Grant **and** re-attach: the row is only useful once both hold. The panel
+                        // opens at the stale folder, so the user re-picks where they were (M2).
+                        FolderAccessPanel.presentAndGrant(
+                            using: runner, attachAfterGrant: true, startingAt: path)
+                    }
                 }
                 .buttonStyle(.link)
                 .font(.caption2)

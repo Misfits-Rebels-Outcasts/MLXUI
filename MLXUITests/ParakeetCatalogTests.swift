@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP2-1: the Parakeet TDT 0.6B v3 catalog entry. The module lands in MP2-3; until then this
 /// pins the entry's facts (from the pinned HF files, RSI/notes/modelpack/hf/) and proves its

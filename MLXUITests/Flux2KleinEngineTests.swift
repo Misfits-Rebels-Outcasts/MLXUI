@@ -3,7 +3,7 @@ import Foundation
 import MLX
 import MLXNN
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 // MP7-3h: the staged Klein engine, on tiny modules and tiny goldens only (no real weights here; see Flux2KleinEngineRealTests for those).
 //  * stage order and "never two of encoder / DiT / VAE resident" (a stage-source seam with weak references),

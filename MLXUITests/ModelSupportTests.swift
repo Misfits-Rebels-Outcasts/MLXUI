@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers `ModelSupport.unsupportedReason` — the flag for architectures with no MLX runner yet
 /// (backlog § "Model support gaps").

@@ -1,5 +1,5 @@
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Covers the pure formulas on `ModelEntry`: speed scaling, RAM fit, and quality score.
 /// These are the highest-signal, UI-free pieces of logic in the app (see RSI/evals/eval-plan.md G2).

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-1: the SAM-Audio Base catalog entry and the new `separate` kind. Facts are from the pinned HF repos
 /// (`mlx-community/sam-audio-base` sha `614abc87`, `google-t5/t5-base`, fetched 2026-11-02).

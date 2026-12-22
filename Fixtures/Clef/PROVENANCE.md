@@ -53,3 +53,10 @@ reference `clef_mlx.py` rather than porting it (rule 8).
 The model must be installed (Browse → Clef Flash → Install; ≈6.2 GB, 11 files). The script reads
 `joint_head_config.json`, `joint_head.safetensors` and the tokenizer from that directory and writes
 only under `Fixtures/Clef/`.
+
+## Swift snapshot, 2026-12-22
+
+`swift-snapshot-mlx-swift-0.33.1/` replaces `swift-snapshot-mlx-swift-0.32.3/` as the snapshot the tests compare against (owner,
+Boo, 2026-12-22: "Save new baseline"). The tolerance stays 1e-4 and the Python goldens are unchanged. Cause: MLX core 0.32.5. One
+question (`single-choice`) moved by up to 0.00099, with the same option order. The reference head gives the old Swift
+values on mlx 0.32.2 (0.20775 / 0.78711) and the new ones on 0.32.5 (0.2068 / 0.7881). The old folder is kept as a record.

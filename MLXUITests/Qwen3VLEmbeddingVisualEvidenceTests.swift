@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import AppKit
 import SwiftUI
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC4-6 — the visual evidence for the PR. **Not part of the normal suite**: gated like the
 /// real-weights tests, it renders the actual SwiftUI views to PNGs under `/private/tmp` (never

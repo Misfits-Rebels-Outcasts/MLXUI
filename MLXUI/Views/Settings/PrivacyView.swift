@@ -71,10 +71,8 @@ struct PrivacyView: View {
     /// pane's promises mean (a sandboxed edition's file tools are scoped; the Direct
     /// edition's are not).
     private var editionLine: String {
-        #if DIRECT_BUILD
-        "AI Browser Pro — Developer ID, notarized, no App Sandbox (Hardened Runtime only)."
-        #else
-        "AI Browser — Mac App Store, sandboxed."
-        #endif
+        CapabilityGate.isAppStoreBuild
+            ? "AI Browser — Mac App Store, sandboxed."
+            : "AI Browser Pro — Developer ID, notarized, no App Sandbox (Hardened Runtime only)."
     }
 }

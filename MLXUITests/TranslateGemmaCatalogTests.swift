@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC2-1: the TranslateGemma 4B catalog entry and the new `translate` routing kind. Facts are from the pinned
 /// `mlx-community/translategemma-4b-it-4bit` revision `5788ec08c047f3f2e17808101b8d9566ac930d58` (fetched 2026-11-04).
@@ -52,10 +52,10 @@ struct TranslateGemmaCatalogTests {
         #expect(RunnerKind.translate.rawValue == "translate")
     }
 
-    @Test func livesInChatAndTextAppendedLastToTheLLMDomain() throws {
+    @Test func livesInChatAndTextBeforeInkling() throws {
         let data = try Self.catalog()
         let llm = try #require(data.domains.first { $0.id == "llm" })
-        #expect(llm.allModels.last?.hfModelId == Self.hfID, "appended last to the llm domain, per decision 3")
+        #expect(llm.allModels.suffix(2).map(\.hfModelId) == [Self.hfID, InklingEngine.repository])
         #expect(llm.allModels.filter { $0.hfModelId == Self.hfID }.count == 1)
         let chatText = try #require(data.sidebarSections.first { $0.id == "chat-text" })
         #expect(chatText.domainIds == ["llm"])

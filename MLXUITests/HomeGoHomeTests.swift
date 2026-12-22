@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// HC-FIX-1 (rulings I, J): every way of landing on Home pops pushed model/flow/workspace pages; a flow editor stays
 /// (known pre-existing gap, ruling J). "Open Chat" in `ChatView` and the sidebar's Home row call `goHome()` directly.

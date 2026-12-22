@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import MLX
 import MLXNN
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3e: the condition encoder against upstream's own tiny-config output (`Fixtures/MC5/mc5_cond_tiny.safetensors`), `pack_sequences`,
 /// the strict key set, the cached silence timbre and `context_latents`. No real weights.

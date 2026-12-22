@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 // SC-4b — the Local Server screen: its view model is derived from the controller (rows, state lines, memory, stats,
 // disk), lists only servable models, and the screen's visibility follows `isEnabled`.

@@ -39,11 +39,11 @@ nonisolated enum BarcodeSettings {  // SPEC-Q256 / SPEC-Q257
         if let bare = s.firstBare() {
             throw ReadBarcodeSettingsError(detail: "doesn't take the bare value `\(bare)` -- its settings are \(listing)")
         }
-        for key in s.orderedKeys where key != "type" {
+        for key in s.orderedKeys where !readKeys.contains(key) {
             throw ReadBarcodeSettingsError(detail: "doesn't know `\(key)=` -- its settings are \(listing); remove `\(key)=`")
         }
         let given = s.value(for: "type")
-        let kind = (given ?? "any").lowercased()
+        let kind = (given ?? Self.defaultReadType).lowercased()
         guard readTypes.contains(kind) else {
             throw ReadBarcodeSettingsError(detail: "has `type=\(given ?? "")` -- the types are \(readTypes.joined(separator: ", ")); use one of them")
         }
@@ -57,11 +57,11 @@ nonisolated enum BarcodeSettings {  // SPEC-Q256 / SPEC-Q257
         if let bare = s.firstBare() {
             throw MakeBarcodeSettingsError(detail: "doesn't take the bare value `\(bare)` -- its settings are \(listing)")
         }
-        for key in s.orderedKeys where key != "type" && key != "scale" {
+        for key in s.orderedKeys where !makeKeys.contains(key) {
             throw MakeBarcodeSettingsError(detail: "doesn't know `\(key)=` -- its settings are \(listing); remove `\(key)=`")
         }
         let given = s.value(for: "type")
-        let kind = (given ?? "qr").lowercased()
+        let kind = (given ?? Self.defaultMakeType).lowercased()
         if ["ean13", "ean8", "upca", "upce"].contains(kind) {
             throw MakeBarcodeSettingsError(detail: "has `type=\(given ?? "")` -- EAN and UPC can be read but not made in v1; use `qr` or `code128`")
         }
@@ -300,4 +300,18 @@ nonisolated enum MakeBarcodeTool {  // SPEC-Q257
         try data.write(to: url)
         return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
     }
+}
+
+// MARK: - AS-2: the keys *Add a setting…* offers (menu order), read through `RowSettingKeys`
+
+nonisolated extension BarcodeSettings {
+    /// `parseRead` refuses any other key (BarcodeTools.swift:42) and reads `type` (:45); `parseMake` refuses
+    /// any other key (:60) and reads `type` (:63) and `scale` (:71).
+    static let readKeys = ["type"]
+    static let makeKeys = ["type", "scale"]
+
+    /// SH-Q10: Read Barcode's `type` when absent (BarcodeTools.swift:46).
+    static let defaultReadType = "any"
+    /// SH-Q10: Make Barcode's `type` when absent (BarcodeTools.swift:64).
+    static let defaultMakeType = "qr"
 }

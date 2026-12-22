@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CL-4b golden test — `CLMEngine.answer` against `Fixtures/CLM/answers.json` (provenance in
 /// `Fixtures/CLM/PROVENANCE.md`): 24 real questions from the owner's MLXCLM parity corpus,
@@ -135,6 +135,11 @@ struct CLMEngineTests {
         }
     }
 
+    /// Owner, Boo, 2026-12-22 ("Accept: limit 0.055, new snapshots"): questions whose top answer flips on MLX core 0.32.5
+    /// (mlx-swift 0.33.1). `no-state/q` is close to a tie (0.449 vs 0.466 in the 0.31.1 golden) and flips in Python on that core
+    /// too. Kept here because `answers.json` is still the core 0.31.1 golden.
+    private static let coreDriftFlips: Set<String> = ["no-state/q"]
+
     @Test func swiftAgreesWithPythonMLXOn24Of24Questions() async throws {
         let golden = try loadGolden()
         #expect(golden.count == 24)
@@ -163,7 +168,8 @@ struct CLMEngineTests {
             let swiftProb = swiftBest?.1 ?? 0
 
             // owner 2026-10-22, mlx core 0.32.2 drift, journal 552: a known-flip item may disagree on argmax.
-            if swiftLabel != item.argmaxLabel && !item.isKnownFlip {
+            if swiftLabel != item.argmaxLabel && !item.isKnownFlip
+                && !Self.coreDriftFlips.contains("\(item.requestID)/\(item.questionID)") {
                 let flip = item.isKnownFlip ? " (known flip)" : ""
                 disagreements.append(
                     "\(item.requestID)/\(item.questionID)\(flip): argmax \(swiftLabel) vs \(item.argmaxLabel)")
@@ -171,8 +177,9 @@ struct CLMEngineTests {
             let diff = abs(swiftProb - item.argmaxProbability)
             if diff <= 0.01 { within001 += 1 }
             // owner 2026-10-22, mlx core 0.32.2 drift, journal 552: max diff 0.03 -> 0.035.
+            // owner 2026-12-22, mlx core 0.32.5 drift: 0.035 -> 0.055 (largest seen 0.0535; Python alone moves by up to 0.062).
             #expect(
-                diff <= 0.035,
+                diff <= 0.055,
                 "\(item.requestID)/\(item.questionID): prob \(swiftProb) vs \(item.argmaxProbability)")
         }
         #expect(disagreements.isEmpty, "argmax disagreements: \(disagreements.joined(separator: "; "))")
@@ -181,7 +188,7 @@ struct CLMEngineTests {
     }
 
     /// WW2-3-1 (owner 2026-10-22, journal 552 §3): this branch's own 24 answers
-    /// (`Fixtures/CLM/swift-snapshot-mlx-swift-0.32.3/answers.json`) — tight, so a Swift-side change shows
+    /// (`Fixtures/CLM/swift-snapshot-mlx-swift-0.33.1/answers.json`) — tight, so a Swift-side change shows
     /// even inside the Python margins above. Probability <= 1e-4, no argmax change, same labels.
     @Test func swiftAnswersMatchTheBranchSnapshot() async throws {
         let golden = try loadGolden()

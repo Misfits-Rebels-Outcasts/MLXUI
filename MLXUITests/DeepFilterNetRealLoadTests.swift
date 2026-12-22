@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP5-3b -- the real-weights tests for DeepFilterNet 3 (KICKOFF rule 13b, rule 17c, the memory harness). Owner/lead-run, gated
 /// on the weights (about 26 MB for v1 to v3): skipped unless `mlx-community--DeepFilterNet-mlx/.installed` exists under the

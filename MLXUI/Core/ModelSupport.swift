@@ -15,6 +15,7 @@ nonisolated enum ModelSupport {
     }
 
     private static let gaps: [Gap] = [
+        // TRELLIS.2 → native Trellis2Module (AM5, RSI/DelegateTrellis2Backlog.md).
         // All catalog OCR / embedder architectures now have MLX runners:
         // PaddleOCR-VL → vendored PaddleOCRVL pipeline (SUP-1, journal/2026-42).
         // dots.ocr / dots.mocr → custom `dots_ocr` model registered into MLXVLM (SUP-3, journal/2026-44/45).
@@ -58,6 +59,15 @@ nonisolated enum ModelSupport {
     /// "needs macOS 15" → "Needs macOS 15", for a label or sentence start.
     static func osRequirementTitle(_ needs: String) -> String {
         needs.prefix(1).uppercased() + String(needs.dropFirst())
+    }
+
+    /// Why Install is unavailable, or `nil` when it may install. A catalogued model whose checkpoint is installed by
+    /// pinned components (`ModelFileSelector.pinnedComponents`) must not install before those pins exist: without them
+    /// the installer fetches the whole repository. For TRELLIS.2 that is 11.25 GB including the non-commercial RMBG-2.0
+    /// weights (TR-0 Q3, Boo, 2026-12-18). Keyed on the model type so it lifts with the gap, at AM4e.
+    static func installationUnavailableReason(for model: ModelEntry) -> String? {
+        guard model.modelType == .mesh else { return nil }
+        return unsupportedReason(for: model)
     }
 
     /// A human-readable reason this model can't run yet, or `nil` if it should run.

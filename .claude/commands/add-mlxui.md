@@ -1,5 +1,5 @@
 ---
-description: Onboard a new MLX model — check mlx-swift support, classify it, then plan and implement the catalog, Run UI, AI Workflows and Local Server wiring.
+description: Onboard a new MLX model — check mlx-swift support, classify it, then plan and implement the catalog, Run UI, AI Workflows (with setting help), Home chat and Local Server wiring.
 argument-hint: <hf-repo>  e.g. mlx-community/GLM-4.7-Flash-4bit
 ---
 

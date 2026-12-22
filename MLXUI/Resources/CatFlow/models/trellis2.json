@@ -1,0 +1,42 @@
+{
+  "id": "appautomaton/trellis2-mlx-8bit",
+  "display": "TRELLIS.2",
+  "kind": "local",
+  "engine": "mlx-trellis2",
+  "tasks": [
+    "Reconstruct Mesh"
+  ],
+  "settings": {
+    "seed": {
+      "type": "number",
+      "min": 0,
+      "max": 4294967295,
+      "maps_to": "seed",
+      "auto_ok": true
+    },
+    "texture_size": {
+      "type": "number",
+      "min": 256,
+      "max": 2048,
+      "default": 1024,
+      "maps_to": "texture_size"
+    },
+    "face_target": {
+      "type": "number",
+      "min": 10000,
+      "max": 500000,
+      "default": 200000,
+      "maps_to": "face_target"
+    }
+  },
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 7.117,
+    "ram_gb": 6.4
+  },
+  "source": "https://huggingface.co/appautomaton/trellis2-mlx-8bit",
+  "license": "MIT / DINOv3",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "One image produces a textured binary glTF (.glb) mesh. The 512 pipeline; RMBG-2.0 is never installed."
+}

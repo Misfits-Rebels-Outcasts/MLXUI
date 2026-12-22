@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import MLXLMCommon
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// AG4c — media tools (`transcribe_audio`, `ocr_image`). The network transfer + audio/image
 /// decode + inference aren't unit-testable (offline CI, no weights); protocol conformance is tested

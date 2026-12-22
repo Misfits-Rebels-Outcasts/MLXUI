@@ -9,8 +9,8 @@ nonisolated enum FrameRenderer {
     /// Load `frames/<name>.frame.txt` from the app bundle, verbatim (no rendering).
     /// Mirrors `engines/llm.py::load_frame`. The synchronized root group flattens
     /// `CatFlow/frames/` into `Contents/Resources/`, so the lookup is by flat name.
-    static func loadFrame(named name: String, bundle: Bundle = .main) throws -> String {
-        guard let url = bundle.url(forResource: name, withExtension: "frame.txt"),
+    static func loadFrame(named name: String, bundle: Bundle = RuntimeResources.bundle) throws -> String {
+        guard let url = RuntimeResources.url(forResource: name, withExtension: "frame.txt", bundle: bundle),
               let text = try? String(contentsOf: url, encoding: .utf8) else {
             throw FrameError.missingFrame(name: name)
         }
@@ -118,5 +118,15 @@ private extension NSRegularExpression {
             output.replaceSubrange(fullRange, with: newText)
         }
         return output
+    }
+}
+
+// MARK: - AS-3: the keys a published frame reads from the row
+
+nonisolated extension FrameRenderer {
+    /// The `{settings.KEY}` names in `refName`'s frame, which `render` fills from the row (FrameRenderer.swift:64). Only
+    /// `Translate.frame.txt` has one (`{settings.to}`); a test holds this to the bundled frame files.
+    static func settingKeys(forFrame refName: String) -> [String] {
+        refName == "frames/Translate.frame.txt" ? TranslateRowRequest.settingKeys : []
     }
 }

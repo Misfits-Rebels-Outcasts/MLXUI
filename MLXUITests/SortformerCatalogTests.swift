@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP4-1: the Sortformer 4spk v2.1 catalog entry and the new `diarization` kind. Facts are from the pinned HF files
 /// (RSI/notes/modelpack/hf/mlx-community_diar_streaming_sortformer_4spk-v2.1-fp16 @ e23e6404). Until MP4-3 registers a

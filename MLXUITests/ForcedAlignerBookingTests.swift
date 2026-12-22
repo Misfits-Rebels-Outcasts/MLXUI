@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// What the ledger said while a call was inside the step.
 private nonisolated struct LedgerReading: Equatable, Sendable {

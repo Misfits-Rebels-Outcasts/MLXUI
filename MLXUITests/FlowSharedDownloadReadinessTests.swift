@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// WW3-1-FIX-1 — flows see a card as installed exactly when Browse does. Two catalog cards can share one download
 /// (`Gemma 4 E4B` / `…-vision`, `Qwen3.5-9B-MLX-4bit` / `…-vision`, MoC-5) but `installed.json` registers only the card

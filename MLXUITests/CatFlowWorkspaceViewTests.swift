@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R17-3 — the workspace view is a container around the existing flow surfaces. The
 /// SwiftUI views themselves have no automated coverage yet, but the plumbing they stand on

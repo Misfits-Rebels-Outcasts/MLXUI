@@ -242,7 +242,16 @@ This makes `.cat` flow rows able to use the model. `CLAUDE.md` § "Four tables" 
      accident);
    - the name is last in each pool;
    - the manifest loads from the bundle.
-6. **A task or setting the CAT Flow language doesn't define** isn't added here. Say so in the PR. The maintainers take it
+6. **Setting help.** Each setting a Step can take has a "?" explainer in `MLXUI/FlowKit/SettingHelp.swift`. If your
+   model makes a new setting offered on a row, add its entry there (Swift; the default read from the reader's constant;
+   examples that pass `FlowValidator`; non-English examples in German or French; `readAt` pointing at the line that reads
+   it). Keep `SettingHelpCatalog.todo` empty. Run the `CatFlowSettingHelp*Tests` suites; if your change moved a line they
+   cite, update the line number, never the token.
+7. **Home chat.** Home chat uses a model only through `ModelToolSpec.all` (`MLXUI/Core/ModelTools/ModelToolSpec.swift`).
+   If the task already has a spec, add a test that `CapabilityResolver.orderedCandidates` includes your model and its
+   first candidate is unchanged. If it has none, don't add one: draft it in the PR's Questions (name, description with no
+   model name, input/output, params) and the maintainers decide.
+8. **A task or setting the CAT Flow language doesn't define** isn't added here. Say so in the PR. The maintainers take it
    to the language spec. Never add a `TaskCatalog` row yourself.
 
 ### AM-S — Local Server (chat LLMs only; others skip)
@@ -292,7 +301,12 @@ Unit tests run without weights. These run on real weights and **skip** unless yo
 
 ## House rules
 
-- **No new or upgraded Swift packages**, no `Package.resolved` changes, no package wiring in `project.pbxproj`, no
+- **MLXUI is a Swift package, `MLXUIKit`** (root `Package.swift`, built from `MLXUI/` in place; both apps are thin
+  shells). So: tests use `@testable import MLXUIKit`; a new resource **folder** needs an entry in `Package.swift`'s
+  `resources:` and packaged file names must stay unique; look packaged files up with `RuntimeResources`, never
+  `Bundle.main`; code only the Pro edition may contain goes in `MLXUIDirect/`. `RuntimePackagingTests` checks the
+  middle two. Open `MLXUI.xcodeproj` (not the folder), and not at the same time as `Samples/HostSample`.
+- **No new or upgraded Swift packages**, no dependency or pin changes in `Package.swift`, no `Package.resolved` changes, no package wiring in `project.pbxproj`, no
   entitlement, Keychain or network-client changes. These need the owner's approval; propose them on the issue.
 - Before pushing, `git diff main --stat -- '*.pbxproj'` should be empty. Builds can bump `CURRENT_PROJECT_VERSION`; revert it.
 - **Extend tests; never weaken or edit existing expectations, goldens or fixtures.** Never edit `Fixtures/CatFlow/`,

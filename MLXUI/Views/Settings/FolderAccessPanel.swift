@@ -33,7 +33,6 @@ enum FolderAccessPanel {
         return panel.url
     }
 
-    #if !DIRECT_BUILD
     /// Grant a folder the user chose in Settings, where granting is the point.
     ///
     /// `attachAfterGrant` is for the one caller that needs both: the inspector's **Re-grant…**,
@@ -57,7 +56,6 @@ enum FolderAccessPanel {
         guard FolderGrants.grant(covering: url.path, in: FolderGrants.load()) != nil else { return }
         runner.attachFolder(path: url.path)
     }
-    #else
     /// Direct's counterpart (CW-2). Named for what it does — there is nothing to grant without a
     /// sandbox, so it **attaches**; one name with two meanings is how D4 happened (B6).
     @MainActor
@@ -68,5 +66,4 @@ enum FolderAccessPanel {
         else { return }
         runner.attachFolder(url)
     }
-    #endif
 }

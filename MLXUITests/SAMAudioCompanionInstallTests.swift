@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC1-3: the companion-repo install — T5-base lands in `t5/` inside SAM-Audio's model folder and leaves with it,
 /// and MusicGen's EnCodec companion keeps `encodec/`. The file lists and sizes are the real HF repos (fetched

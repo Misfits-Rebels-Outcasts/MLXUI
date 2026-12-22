@@ -1,7 +1,7 @@
 import Foundation
 import MLX
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-7 (GitHub issue #15) — the module wiring (SDK claim, registry, stage), the Forecast Run screen's view model
 /// (decision 8: columns, horizon, band, chart data, the decision 5 table, Export CSV, the truncation note, one-sentence

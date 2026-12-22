@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-9 (GitHub issue #15 decision 9, SPEC-Q253) — the `Forecast` row in AI Workflows: the four tables (`TaskCatalog`,
 /// `TaskModels`, the derived pool, `CatalogBridge`), the MLXUI-authored curated manifest, the four decision-9 settings and

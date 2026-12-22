@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MP4-3a: the Sortformer module's resolution, claim, stage and engine parameters, with no weights needed.
 /// The real load, the main-actor probe and the measurement are in `SortformerRealLoadTests.swift` (gated on the install).

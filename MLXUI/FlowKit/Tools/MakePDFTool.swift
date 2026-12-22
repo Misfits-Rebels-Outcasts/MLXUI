@@ -23,7 +23,9 @@ nonisolated struct MakePdfSettingsError: Error, Equatable {
 }
 
 nonisolated enum MakePdfSettings {  // SPEC-Q255
-    static let keys: Set<String> = ["page", "title"]
+    /// AS-1: ordered, the Step tab's *Add a setting…* menu offers exactly these. `parse` below refuses any other key
+    /// (MakePDFTool.swift:36) and reads `page` (:39) and `title` (:43).
+    static let keys = ["page", "title"]
 
     /// `parse_make_pdf` — `(page, title)`, page lower-cased (`a4` | `letter`).
     static func parse(_ raw: String?) throws -> (page: String, title: String?) {
@@ -34,7 +36,7 @@ nonisolated enum MakePdfSettings {  // SPEC-Q255
         for key in s.orderedKeys where !keys.contains(key) {
             throw MakePdfSettingsError(detail: "doesn't know `\(key)=` -- its settings are `page=a4|letter` and `title=`; remove `\(key)=`")
         }
-        let page = s.value(for: "page") ?? "a4"
+        let page = s.value(for: "page") ?? Self.defaultPage
         guard ["a4", "letter"].contains(page.lowercased()) else {
             throw MakePdfSettingsError(detail: "has `page=\(page)` -- the page sizes are `a4` and `letter`; use one of them")
         }
@@ -378,4 +380,11 @@ nonisolated private struct PDFLayout {
         let rect = CGRect(x: margin + (availW - dw) / 2, y: top - dh, width: dw, height: dh)
         ctx?.draw(image, in: rect)
     }
+}
+
+// MARK: - SH-2: SH-Q10 defaults
+
+nonisolated extension MakePdfSettings {
+    /// SH-Q10: `page` when absent (MakePDFTool.swift:39).
+    static let defaultPage = "a4"
 }

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// Phase SP, SP-3 (`RSI/DelegateFixItBacklog.md`; `SPEC_QUESTIONS.md` Q226 in `catflow-mlx`,
 /// resolved "absent", owner ruling 2026-09-14) — `FlowSettings` now reads a valueless `key=`

@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import AppKit
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CH-9 — the AI Workflows Before/After evidence: the step picker (the real view, unchanged) over the task catalog.
 ///

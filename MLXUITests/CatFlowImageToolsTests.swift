@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import CoreGraphics
 import AppKit
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CFM-R12-7 group d — the image tools: Resize, Crop, Convert, Watermark, Overlay Text,
 /// Contact Sheet. Each produces a file-backed `.image` item that decodes.

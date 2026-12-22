@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// CD-1 — `ChatCapabilityCards` is pure; these use small fixtures and the real `ModelToolSpec.modelTools`.
 @MainActor
@@ -33,7 +33,7 @@ struct ChatCapabilityCardsTests {
         #expect(result.primary.map(\.id) == Array(allTools.prefix(6)))
         #expect(result.more.map(\.id) == Array(allTools.dropFirst(6)))
         #expect(result.primary.map(\.id) == ["ocr_image", "transcribe_audio", "describe_image", "speak", "translate", "generate_image"])
-        #expect(result.more.map(\.id) == ["upscale_image", "segment_image", "estimate_depth", "generate_music"])
+        #expect(result.more.map(\.id) == ["upscale_image", "segment_image", "estimate_depth", "generate_music", "make_3d_model"])
     }
 
     @Test func noneAndMissingStatusesAreDropped() {
@@ -45,7 +45,7 @@ struct ChatCapabilityCardsTests {
         #expect(!ids.contains("ocr_image") && !ids.contains("speak"))
         #expect(result.primary.count == 6)           // the dropped ones are replaced from the rest, in order
         #expect(result.primary.first?.id == "transcribe_audio")
-        #expect(result.more.map(\.id) == ["estimate_depth", "generate_music"])
+        #expect(result.more.map(\.id) == ["estimate_depth", "generate_music", "make_3d_model"])
     }
 
     @Test func aToolMissingFromTheCopyTableOrSpecsIsDropped() {
@@ -88,6 +88,7 @@ struct ChatCapabilityCardsTests {
             ("segment_image", "Cut out the subject", "Cut out the main subject of this image.", .image),
             ("estimate_depth", "Make a depth map", "Make a depth map of this image.", .image),
             ("generate_music", "Generate a sound", "Make a sound of ", nil),
+            ("make_3d_model", "Make a 3D model", "Make a 3D model of this photo.", .image),   // AM-HC
         ]
         let result = ChatCapabilityCards.cards(specs: specs, statuses: ready(allTools))
         let all = result.primary + result.more
@@ -120,7 +121,7 @@ struct ChatCapabilityCardsTests {
         #expect(ChatCapabilityCards.menuSummary(cards: result.primary.filter { !$0.isAvailable }) == nil)
         #expect(ChatCapabilityCards.menuSummary(cards: []) == nil)
         let full = ChatCapabilityCards.cards(specs: specs, statuses: ready(allTools))
-        #expect(ChatCapabilityCards.menuSummary(cards: full.primary + full.more) == "10 tools")
+        #expect(ChatCapabilityCards.menuSummary(cards: full.primary + full.more) == "11 tools")
     }
 
     @Test func routerNoteOnlyWhenTheModelCannotUseTools() {

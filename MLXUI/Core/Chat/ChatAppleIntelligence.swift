@@ -135,6 +135,7 @@ nonisolated enum CatalogToolSupport {
     }
 
     static func supportsTools(architecture: String?) -> Bool {
+        if architecture == "Inkling2LoopForConditionalGeneration" { return true }
         guard let type = modelType(fromArchitecture: architecture) else { return false }
         return ToolCallFormatTable.toolSupport(forModelType: type).acceptsTools
     }

@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXLMCommon
 import Testing
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MM-S addendum — a **diagnostic, not a gate**: what MiMo V2.6 9B actually produced in the two
 /// `PromptCacheRealModelTests` cases whose *content* assertions failed on 2026-10-19

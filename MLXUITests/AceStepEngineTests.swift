@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import MLX
-@testable import MLXUI
+@testable import MLXUIKit
 
 /// MC5-3i: the engine end to end on a TINY random checkpoint folder built from the existing tiny fixtures (DiT, condition encoder, VAE), plus the
 /// stage, the SDK claim and refusals, the module registration and the cache-limit guard. No real weights; the parts' parity is in their own suites.
