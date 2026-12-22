@@ -538,7 +538,7 @@ nonisolated enum CatalogBridge {
             candidates: [VoxCPM2Checkpoint.repository],
             equivalence: .same,
             manifestFile: "voxcpm2-4bit.json"),
-        // SPEC-Q253 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
+        // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
         // `.same`: the card's repo is the pinned repo (decision 1, `amazon/chronos-2`). No catflow-mlx manifest exists
         // for it, so `chronos-2.json` is MLXUI-authored (see its "notes", which names the pinned revision). Appended
         // **last**, and it is the pool's only name, so it is the `Forecast` default; the model is in no other pool.

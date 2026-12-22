@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import MLXUIKit
 
-/// CH-9 (GitHub issue #15 decision 9, SPEC-Q253) — the `Forecast` row in AI Workflows: the four tables (`TaskCatalog`,
+/// CH-9 (GitHub issue #15 decision 9, SPEC-Q279) — the `Forecast` row in AI Workflows: the four tables (`TaskCatalog`,
 /// `TaskModels`, the derived pool, `CatalogBridge`), the MLXUI-authored curated manifest, the four decision-9 settings and
 /// their refusals, and `RealExecutor.runModel`'s `.forecast` branch.
 ///
@@ -266,7 +266,7 @@ struct Chronos2WorkflowWiringTests {
             "MLXUI/Resources/CatFlow/models/\(Self.manifestFile)"), encoding: .utf8)
         #expect(raw.contains("\"license\": \"apache-2.0\""))
         #expect(raw.contains(Self.pinnedRevision), "the manifest names the pinned revision")
-        #expect(raw.contains("SPEC-Q253"))
+        #expect(raw.contains("SPEC-Q279"))
     }
 
     @Test func manifestResourcesMatchTheCatalogEntry() throws {
@@ -370,6 +370,7 @@ struct Chronos2WorkflowWiringTests {
             ("target=nope; horizon=6", "nope"),                    // unknown column
             ("target=sales; horizon=6; quantiles=0.33", "0.33"),   // unsupported level
             ("target=sales; horizon=6; foo=1", "foo"),             // unknown key
+            ("target=unit sales; horizon=6", "`sales` on its own"), // an unquoted name with a space
         ]
         for (settings, offending) in cases {
             do {
@@ -482,7 +483,7 @@ struct Chronos2WorkflowWiringTests {
 
     // MARK: - The spec mark (decision 9)
 
-    /// The issue asks for the Swift task row and the executor branch to be marked `// SPEC-Q253`, the `FA-R2` check's shape.
+    /// The issue asks for the Swift task row and the executor branch to be marked `// SPEC-Q279`, the `FA-R2` check's shape.
     @Test func theCatalogRowAndTheExecutorBranchCarryTheMark() throws {
         let sites = [
             ("MLXUI/FlowKit/TaskCatalog.swift", #"TaskDescriptor("Forecast""#),
@@ -492,8 +493,8 @@ struct Chronos2WorkflowWiringTests {
             let source = try String(contentsOf: repoRoot.appendingPathComponent(file), encoding: .utf8)
             let lines = source.components(separatedBy: "\n").filter { $0.contains(anchor) }
             #expect(lines.count == 1, "\(file): expected exactly one line with \(anchor)")
-            #expect(lines.allSatisfy { $0.contains("// SPEC-Q253") },
-                    "\(file): the Forecast line lacks `// SPEC-Q253`")
+            #expect(lines.allSatisfy { $0.contains("// SPEC-Q279") },
+                    "\(file): the Forecast line lacks `// SPEC-Q279`")
         }
     }
 }

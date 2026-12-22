@@ -267,7 +267,7 @@ struct CatFlowTaskAvailabilityTests {
             // FA-6 (issue #13 decision 8, SPEC-Q261): `Align` is served — `taskKinds["Align"] = .align`, its
             // `engines.asr.` refName prefix was already allowed, and the Qwen3 Aligner 0.6B entry is claimable.
             "Align": .available,
-            // CH-9 (issue #15 decision 9, SPEC-Q253): `Forecast` is served — `taskKinds["Forecast"] = .forecast`, the
+            // CH-9 (issue #15 decision 9, SPEC-Q279): `Forecast` is served — `taskKinds["Forecast"] = .forecast`, the
             // `engines.forecast.` prefix is allow-listed, and the Chronos-2 entry is claimable. Expected by the issue's
             // acceptance list: "any test that loops over every task and needs an entry for the new one".
             "Forecast": .available,

@@ -94,6 +94,7 @@ struct CatFlowSettingCoverageTests {
         Reader("RealExecutor.swift", RedactRowSettings.keys),
         Reader("Tools/RedactRowSettings.swift", RedactRowSettings.keys),
         Reader("AlignRow.swift", AlignRowRequest.acceptedSettings),
+        Reader("ForecastRow.swift", ForecastRowRequest.acceptedSettings),
         Reader("TextToTableStage.swift", TextToTableStage.settingKeys),
         Reader("TranslateRow.swift", TranslateRowRequest.settingKeys),
     ]
@@ -414,14 +415,14 @@ struct CatFlowSettingCoverageTests {
     }
 
     /// Model rows that refuse an unknown key: every row whose menu comes through a manifest's `resolveEngineSettings`
-    /// (language models, providers, Redact), plus Align, Identify Speakers and Clean Audio.
+    /// (language models, providers, Redact), plus Align, Forecast, Identify Speakers and Clean Audio.
     @Test func strictModelRowsRefuseAKeyOutsideTheMenuByName() async throws {
         let catalog = try CatFlowModelRowSettingKeysTests.catalog()
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("catflow-as4-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         let throughManifest: Set<String> = ["max_tokens", "temperature", "only"]
-        let byTask: Set<String> = ["Align", "Identify Speakers", "Clean Audio"]
+        let byTask: Set<String> = ["Align", "Forecast", "Identify Speakers", "Clean Audio"]
         var checked: Set<String> = []
 
         for pair in CatFlowModelRowSettingKeysTests.pairs(catalog) {
@@ -455,7 +456,7 @@ struct CatFlowSettingCoverageTests {
                 #expect(said.contains(Self.probe), "\(pair.display) / \(pair.task): \(said)")
             }
         }
-        for task in ["Generate", "Decide", "Summarize", "Translate", "Redact", "Align", "Identify Speakers", "Clean Audio"] {
+        for task in ["Generate", "Decide", "Summarize", "Translate", "Redact", "Align", "Forecast", "Identify Speakers", "Clean Audio"] {
             #expect(checked.contains(task), "no strict row was checked for \(task)")
         }
     }

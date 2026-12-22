@@ -237,11 +237,11 @@ nonisolated enum TaskCatalog {
         TaskDescriptor("Compare", t(.text), .sameAsInput, .instant, .tool, "tools.compare.compare"),
         TaskDescriptor("Range", .anyKind, .listOf(.text), .instant, .tool, "tools.range_.range_"),
         TaskDescriptor("Chart", t(.table), t(.image), .instant, .tool, "tools.data.chart"),
-        // SPEC-Q253 (GitHub issue #15 decision 9, owner ruling 2026-11-19): the `Forecast` row, table → forecast table.
+        // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19): the `Forecast` row, table → forecast table.
         // The maintainers file the language entry and the Python reference runtime's `engines/forecast.py` in
         // catflow-mlx; neither is part of this change. The Swift port serves it from `RealExecutor.runModel`'s
         // `.forecast` branch, which runs `Chronos2Stage` and writes the decision-5 quantile table.
-        TaskDescriptor("Forecast", t(.table), t(.table), .model, .engine, "engines.forecast.forecast"),  // SPEC-Q253
+        TaskDescriptor("Forecast", t(.table), t(.table), .model, .engine, "engines.forecast.forecast"),  // SPEC-Q279
 
         // -- §7 Networked tools --
         TaskDescriptor("Web Search", t(.text), .listOf(.text), .net, .tool, "tools.net.web_search"),
@@ -322,7 +322,7 @@ nonisolated enum TaskFamilies {
         "Search and retrieval": ["Embed", "Retrieve", "Rerank", "Keyword Search"],
         "Data": ["Read CSV", "Read JSON", "Query Table", "Table to Text",
                  "Text to Table", "Calculate", "Compare", "Range", "Chart",
-                 // SPEC-Q253 (issue #15 decision 9): appended last; the family table is the step picker's grouping only.
+                 // SPEC-Q279 (issue #15 decision 9): appended last; the family table is the step picker's grouping only.
                  "Forecast"],
         "Networked tools": ["Web Search", "Web Fetch", "Fetch Feed", "Download File", "HTTP Get"],
         "Humans": ["Ask Human", "Human Input"],

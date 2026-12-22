@@ -60,7 +60,7 @@ nonisolated enum CatParser {
         "Redact",
         // FA-6 (issue #13 decision 8): the Align row's task name (single word).
         "Align",
-        // SPEC-Q253 (issue #15 decision 9): the Forecast row's task name (single word).
+        // SPEC-Q279 (issue #15 decision 9): the Forecast row's task name (single word).
         "Forecast",
     ]
 

@@ -164,9 +164,9 @@ struct CatFlowSettingHelpModelRowsTests {
             let rows = everyRow(catalog)
             let menus = rows.map { RowSettingKeys.menu(for: $0, catalog: catalog) }
             let every = Set(menus.flatMap { $0 })
-            #expect(every == ["expected", "face_target", "height", "lang", "max_tokens", "only", "quantize", "query",
-                              "scale", "seed", "speed", "steps", "temperature", "texture_size", "to", "top_k",
-                              "trim_silence", "voice", "width"])
+            #expect(every == ["expected", "face_target", "height", "horizon", "lang", "max_tokens", "only", "quantiles",
+                              "quantize", "query", "scale", "seed", "speed", "steps", "target", "temperature",
+                              "texture_size", "time", "to", "top_k", "trim_silence", "voice", "width"])
             var offering = 0
             for (row, menu) in zip(rows, menus) {
                 if !menu.isEmpty { offering += 1 }
@@ -192,6 +192,7 @@ struct CatFlowSettingHelpModelRowsTests {
             .generate: ["max_tokens", "temperature"],
             .diffusion: ["seed", "width", "height", "steps", "scale", "quantize"],
             .mesh: ["seed", "texture_size", "face_target"],
+            .forecast: ["target", "horizon", "time", "quantiles"],
         ]
         withApple {
             for row in everyRow(catalog) {
@@ -234,6 +235,7 @@ struct CatFlowSettingHelpModelRowsTests {
         ("Kokoro 82M", "Speak", .speak),
         ("Whisper Small", "Transcribe", .transcribe),
         ("FLUX.2 Klein 4B", "Generate Image", .diffusion),
+        ("Chronos-2", "Forecast", .forecast),
     ])
     func theRowTakesThePathTheExecutorTakes(display: String, task: String, path: ModelRowReading.Path) throws {
         let catalog = try catalog()
@@ -290,6 +292,7 @@ struct CatFlowSettingHelpModelRowsTests {
             "ForcedAlignerEngine.defaultLanguageCode": "`\(ForcedAlignerEngine.defaultLanguageCode)`, English",
             "Trellis2Engine.Settings().textureSize": "\(Trellis2Engine.Settings().textureSize) pixels",
             "Trellis2Engine.Settings().faceTarget": "\(Trellis2Engine.Settings().faceTarget) triangles",
+            "ForecastRequest.defaultQuantileLevels": "`0.1,0.5,0.9`",
         ]
         var named: Set<String> = []
         for entry in try entries() {
@@ -319,11 +322,12 @@ struct CatFlowSettingHelpModelRowsTests {
         let mask = Row(task: "Read Image", settings: "maske.png")
         let sound = Row(task: "Read Audio", settings: "rede.wav")
         let list = Row(task: "Read Files", settings: "docs")
+        let table = Row(task: "Read CSV", settings: "umsatz.csv")
         let latent = Row(task: "Init Latent", model: "FLUX.2 Klein 4B")
         let checkpoint = Row(task: "Load Checkpoint", model: "FLUX.2 Klein 4B")
         return [([words], false), ([picture], false), ([sound], false), ([list], false), ([], false),
                 ([sound, words], true), ([picture, words], true), ([picture, mask, words], true),
-                ([words, more], true), ([latent], false), ([checkpoint], false)]
+                ([words, more], true), ([latent], false), ([checkpoint], false), ([table], false)]
     }
 
     private func editor(_ rows: [Row], flags: [CapabilityFlag]) throws -> FlowEditorModel {
@@ -477,10 +481,25 @@ struct CatFlowSettingHelpModelRowsTests {
                     }
                 case .align:
                     #expect(try AlignRowRequest.languageCode(settings: settings, rowLabel: "2") == example, name)
+                case .forecast:
+                    let rows: [[Any?]] = (1 ... 4).map { [$0, $0, $0 * 10, $0 * 20] }
+                    let needed = ["target": "sales", "horizon": "2"].filter { $0.key != entry.key }
+                        .map { "\($0.key)=\($0.value)" }
+                    let request = try ForecastRowRequest.make(
+                        settings: (needed + [settings]).joined(separator: "; "),
+                        columns: ["month", "date", "sales", "unit sales"], rows: rows, path: "2")
+                    switch entry.key {
+                    case "target": #expect(request.targetColumn == example, name)
+                    case "horizon": #expect(request.horizon == Int(example), name)
+                    case "time": #expect(request.timeColumn == example, name)
+                    case "quantiles":
+                        #expect(request.quantileLevels == example.split(separator: ",").compactMap { Double($0) }, name)
+                    default: Issue.record("no check for \(name.rawValue)")
+                    }
                 }
             }
         }
-        #expect(seen.count == 13, "a path had no sample checked: \(seen)")
+        #expect(seen.count == 14, "a path had no sample checked: \(seen)")
     }
 
     @Test func noSampleLooksLikeASecretOrNamesMalay() throws {
@@ -586,7 +605,13 @@ struct CatFlowSettingHelpModelRowsTests {
                 try showsRange()
                 #expect(fallback == String(key == "texture_size" ? Trellis2Engine.Settings().textureSize
                                                                   : Trellis2Engine.Settings().faceTarget), name)
-            case (.rerank, _), (.textToTable, _), (.translate, "to"), (.system, "to"), (.frame, "to"), (.provider, "to"):
+            case (.forecast, "horizon"):
+                try showsRange()
+                #expect(listed == "\(ForecastRequest.horizonRange.lowerBound) to \(ForecastRequest.horizonRange.upperBound)",
+                        name)
+            case (.forecast, "quantiles"):
+                #expect(help.defaultValue.text == "`\(try #require(fallback, name))`", name)
+            case (.forecast, "target"), (.forecast, "time"), (.rerank, _), (.textToTable, _), (.translate, "to"), (.system, "to"), (.frame, "to"), (.provider, "to"):
                 if case .none = help.defaultValue {} else { Issue.record("a default the code doesn't have: \(entry.name)") }
             case (.transcribe, "lang"), (.redact, "only"), (.align, "lang"):
                 break
@@ -595,7 +620,7 @@ struct CatFlowSettingHelpModelRowsTests {
             }
             checked.insert("\(entry.reading.path) / \(key)")
         }
-        #expect(checked.count == 29, "\(checked.sorted())")
+        #expect(checked.count == 33, "\(checked.sorted())")
     }
 
     // MARK: - 3: the defaults that were literals inside a reader (SH-Q10)
@@ -612,11 +637,11 @@ struct CatFlowSettingHelpModelRowsTests {
     }
 
     @Test(arguments: [
-        ("FlowKit/RealExecutor.swift", 1181,
+        ("FlowKit/RealExecutor.swift", 1190,
          "return resolved[\"max_tokens\"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens"),
-        ("FlowKit/RealExecutor.swift", 1342,
+        ("FlowKit/RealExecutor.swift", 1351,
          "let speed = Float(settings.value(for: \"speed\") ?? \"\") ?? Self.defaultSpeakSpeed"),
-        ("FlowKit/RealExecutor.swift", 1368,
+        ("FlowKit/RealExecutor.swift", 1377,
          "let language = settings.value(for: \"lang\") ?? Self.defaultTranscribeLanguage"),
         ("Modules/SeedVR2/SeedVR2SDK.swift", 21,
          "SeedVR2Stage(modelID: model.id, scale: config.scale ?? Self.defaultScale)"),
@@ -765,8 +790,8 @@ struct CatFlowSettingHelpModelRowsTests {
             #expect(told == expected, "\(entry.name)")
         }
         let executor = try source("FlowKit/RealExecutor.swift").components(separatedBy: "\n")
-        #expect(executor[1213].contains("prompt = DeciderFrame.flatTexts(inputs)"))
-        #expect(executor[1218].contains("executor.generate(instructions: \"\", prompt: prompt"))
+        #expect(executor[1222].contains("prompt = DeciderFrame.flatTexts(inputs)"))
+        #expect(executor[1227].contains("executor.generate(instructions: \"\", prompt: prompt"))
     }
 
     @Test func aSubstituteSaysWhatLoads() throws {

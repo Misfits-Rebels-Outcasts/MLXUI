@@ -109,7 +109,7 @@ nonisolated enum TaskModels {
         // opt-in allow-list does not change, and `isServedByExecutor("Align")` is true. The language entry and the
         // Python reference runtime's engine live in catflow-mlx, not in this PR.
         "Align": .align,
-        // SPEC-Q253 (GitHub issue #15 decision 9, owner ruling 2026-11-19): `Forecast` is served by `Chronos-2`, the first
+        // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19): `Forecast` is served by `Chronos-2`, the first
         // and only `.forecast` catalog entry. `RealExecutor.runModel`'s `.forecast` branch builds `Chronos2Stage` directly
         // (it is not a registry stage), parses the row's settings through `ForecastRequest` and writes the decision-5
         // quantile table. The language entry and the Python reference runtime's engine live in catflow-mlx, not here.
@@ -204,9 +204,9 @@ nonisolated enum TaskModels {
         // PF-9 (SPEC-Q252): the `Redact` row is served by `RealExecutor.runModel`'s `.redact` branch (the Privacy Filter
         // stage), which is the only implementer of `engines.redact.redact` in this runtime.
         "engines.redact.",                    // Redact (text → redacted text) — PF-9
-        // SPEC-Q253 (issue #15 decision 9): the `Forecast` row is served by `RealExecutor.runModel`'s `.forecast` branch,
+        // SPEC-Q279 (issue #15 decision 9): the `Forecast` row is served by `RealExecutor.runModel`'s `.forecast` branch,
         // the only implementer of `engines.forecast.forecast` in this runtime.
-        "engines.forecast.",                  // Forecast (table → forecast table) — SPEC-Q253
+        "engines.forecast.",                  // Forecast (table → forecast table) — SPEC-Q279
     ]
 
     /// Whether `RealExecutor` genuinely serves `task` (CFM-R14-FIX-2). A **frame-backed** task
@@ -320,7 +320,7 @@ nonisolated enum TaskModels {
         // PF-9 (SPEC-Q252, owner ruling 2026-11-18): "Privacy Filter" is the one `.redact` model, so it is the seed for the
         // new row. Appended last, same discipline as every other row added since MoC-2-4 — no existing pool moves.
         "Redact": ["Privacy Filter"],
-        // SPEC-Q253 (issue #15 decision 9): "Chronos-2" is the one `.forecast` model, so it is the seed for the new row.
+        // SPEC-Q279 (issue #15 decision 9): "Chronos-2" is the one `.forecast` model, so it is the seed for the new row.
         // Appended last, same discipline as every other row added since MoC-2-4 — no existing pool moves.
         "Forecast": ["Chronos-2"],
     ]

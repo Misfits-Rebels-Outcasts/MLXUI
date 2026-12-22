@@ -122,6 +122,7 @@ nonisolated extension RowSettingKeys {
         case "engines.llm.extract_structured": return []        // the settings string is the column schema
         case "engines.diarize.identify_speakers": return []     // refuses any setting
         case "engines.asr.align": return declared(AlignRowRequest.acceptedSettings, manifest)
+        case "engines.forecast.forecast": return declared(ForecastRowRequest.acceptedSettings, manifest)
         default: break
         }
         let llm = mapped(RealExecutor.llmRunConfigReads, manifest)
@@ -177,7 +178,7 @@ nonisolated extension RowSettingKeys {
 nonisolated struct ModelRowReading: Sendable {
     enum Path: Sendable, Equatable {
         case textToTable, system, provider, align, translate, redact, frame, rerank, speak, transcribe, generate, diffusion
-        case mesh
+        case mesh, forecast
     }
 
     let path: Path
@@ -216,6 +217,7 @@ nonisolated extension RowSettingKeys {
         case "engines.llm.text_to_table": return .textToTable
         case "engines.llm.extract_structured", "engines.diarize.identify_speakers": return nil
         case "engines.asr.align": return .align
+        case "engines.forecast.forecast": return .forecast
         default: break
         }
         if model.runnerKind == .translate { return .translate }
