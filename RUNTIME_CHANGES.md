@@ -11,6 +11,8 @@ and "Host requirements".
   frameworks (the texture bake), and sets the package's C++ standard to C++20. Its licence and provenance are in `Vendor/SpatialKit/`.
 - **Added** — `HostOutput.mesh(Data)`: a binary glTF (`.glb`) with embedded textures, from TRELLIS.2. A host
   that switches over `HostOutput` exhaustively needs a new case.
+- **Added** — Chronos-2 time-series forecasting and the `Forecast` row (table in, table out). A `.cat` file that uses
+  the row needs this version or later; the accepted header version is unchanged.
 - **Changed** — mlx-swift 0.32.3 → 0.33.1, mlx-swift-lm 3.32.3 → 3.33.0, swift-transformers 1.3.3 → 1.4.0 and
   mlx-audio-swift `0.1.6-mlxui.1` → 0.2.2. The lock files follow with swift-huggingface 0.13.0 → 1.0.2,
   swift-jinja 2.5.2 → 3.4.0 and yyjson 0.12.0 → 0.13.0. mlx-audio-swift 0.2.2 adds one transitive package,
