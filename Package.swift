@@ -82,7 +82,7 @@ let package = Package(
                 .copy("Resources/Workspaces"), .copy("Resources/CatFlow"),
                 .copy("Resources/Samples"), .copy("Resources/AceStep"),
                 .copy("Resources/TripoSplat"), .copy("Resources/Overview"),
-                .copy("Resources/Trellis2"),
+                .copy("Resources/Trellis2"), .copy("Resources/WhatsNew"),
             ],
             swiftSettings: swiftSettings
         ),

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SidebarView: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.offersWhatsNew) private var offersWhatsNew
+    @AppStorage(WhatsNew.viewedKey) private var lastViewedEdition = ""
 
     var body: some View {
         List(selection: Binding<SidebarItem?>(
@@ -11,7 +13,11 @@ struct SidebarView: View {
             set: { new in
                 // List may write nil back when a row is deselected (the unhighlight above); that is not a navigation.
                 guard let new else { return }
-                if new.isHome { appState.goHome() } else { appState.selectedSection = new }
+                switch new {
+                case .home: appState.goHome()
+                case .whatsNew: appState.openWhatsNew()
+                default: appState.selectedSection = new
+                }
                 appState.resetFilters()
                 if new.isHome, ChatGate.isAvailable {
                     appState.chat.refreshPageModel(installedChatModels: appState.installedChatModels)
@@ -22,6 +28,10 @@ struct SidebarView: View {
                 ForEach(SidebarItem.primaryItems(chatAvailable: ChatGate.isAvailable), id: \.self) { _ in
                     Label("Home", systemImage: "house.fill")
                         .tag(SidebarItem.home)
+                }
+                if offersWhatsNew {
+                    whatsNewRow
+                        .tag(SidebarItem.whatsNew)
                 }
             }
 
@@ -89,6 +99,21 @@ struct SidebarView: View {
         .listStyle(.sidebar)
         .frame(minWidth: 200)
         .toolbar(removing: .sidebarToggle)
+    }
+
+    private var whatsNewRow: some View {
+        let isUnread = WhatsNew.isUnread(lastViewed: lastViewedEdition)
+        return HStack {
+            Label("What's New", systemImage: "sparkles")
+            Spacer(minLength: 4)
+            if isUnread {
+                Circle()
+                    .fill(.tint)
+                    .frame(width: 7, height: 7)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isUnread ? "What's New, unread" : "What's New")
     }
 
     private func installedModel(for modelId: String) -> ModelEntry? {

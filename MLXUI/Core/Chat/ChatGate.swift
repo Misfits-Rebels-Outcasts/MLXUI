@@ -29,12 +29,15 @@ nonisolated enum HomeRoutePolicy {
     }
 }
 
-/// HC-FIX-1 ruling M: which sidebar row is highlighted. Home is unhighlighted while a page is pushed over it; every
-/// other section is unchanged. Pure.
+/// HC-FIX-1 ruling M: which sidebar row is highlighted. Home and What's New are unhighlighted while a page is pushed
+/// over them; every other section is unchanged. Pure.
 nonisolated enum SidebarHighlight {
     static func highlighted(selected: SidebarItem, routeIsEmpty: Bool) -> SidebarItem? {
-        if selected.isHome, !routeIsEmpty { return nil }
-        return selected
+        guard !routeIsEmpty else { return selected }
+        switch selected {
+        case .home, .whatsNew: return nil
+        default: return selected
+        }
     }
 }
 

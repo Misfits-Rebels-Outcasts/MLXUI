@@ -21,6 +21,7 @@ public struct MLXUIAppScene: Scene {
     public var body: some Scene {
         WindowGroup {
             MLXUIRootView(runtime: runtime)
+                .environment(\.offersWhatsNew, true)
         }
         .windowResizability(.contentMinSize)   // min from content, no max clamp
         .defaultSize(width: 1400, height: 900)
@@ -41,6 +42,8 @@ public struct MLXUIAppScene: Scene {
                 .keyboardShortcut("k", modifiers: .command)
             }
             CommandGroup(replacing: .help) {
+                Button("What's New") { appState.openWhatsNew() }
+                Divider()
                 Link("AI Browser Help", destination: URL(string: "https://connectcode.net/mlxui_local_llm_ai_browser.html")!)
                 Link("AI Workflows (mlx-workflow)", destination: URL(string: "https://www.connectcode.net/mlx-workflow.html")!)
                 /*
@@ -97,6 +100,8 @@ public struct MLXUIRootView: View {
                                 case .chat: ChatPageView()
                                 case .dashboard: HomeView()
                                 }
+                            } else if case .whatsNew = appState.selectedSection {
+                                WhatsNewView()
                             } else if case .overview = appState.selectedSection, !AppState.hideAutomate {
                                 OverviewView()
                             } else if case .aiWorkflows = appState.selectedSection, !AppState.hideAutomate {

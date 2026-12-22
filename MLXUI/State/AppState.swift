@@ -814,6 +814,8 @@ final class AppState {
 
 enum SidebarItem: Hashable {
     case home
+    /// Offered only in MLXUI's own apps (`EnvironmentValues.offersWhatsNew`).
+    case whatsNew
     case browse(String)
     case overview
     case aiWorkflows
