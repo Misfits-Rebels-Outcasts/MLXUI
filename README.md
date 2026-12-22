@@ -3,7 +3,7 @@
 *Run MLX models visually — no terminal, no Python, no command-line flags.*
 
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-blue)](https://developer.apple.com/macos/)
-[![Swift](https://img.shields.io/badge/Swift-5.9+-orange)](https://swift.org)
+[![Swift](https://img.shields.io/badge/Swift-6.3+-orange)](https://swift.org)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-333333)](https://developer.apple.com/macos/)
 
@@ -96,6 +96,31 @@ install in the catalog are the same models your workflows use — no separate se
 
 <!-- Items marked *(hidden in-app)* are built but switched off behind an in-app flag right
      now — pruning candidates if you don't want to announce them before they're switched on. -->
+
+### TRELLIS.2 — turn a photo into a 3D model
+
+- **TRELLIS.2** turns a photo of one object into a textured 3D mesh, saved as a GLB file that opens in
+  Blender, Reality Composer and game engines. It runs natively in Swift/MLX, takes several minutes per
+  object and is a 7.1 GB download. A clear photo of a single object works best.
+- **In chat:** attach a photo in Home and ask for a 3D model. The result appears in the reply, and you can
+  drag to turn it around. **Save as workflow** works here too.
+- **In AI Workflows:** the new **Reconstruct Mesh** row takes an image and gives a GLB file.
+
+### More new models
+
+- **TripoSplat** rebuilds the object in a photo as a 3D Gaussian splat and exports a `.splat` file, from its
+  Run screen or the **Reconstruct Splat** row.
+- **Qwen3.5 0.8B Vision** answers simple questions about one image, in a 0.65 GB download.
+- **VoxCPM2 4-bit** is a multilingual text-to-speech model that exports 48 kHz WAV.
+- **Inkling 2 Mini** is a 26B mixture-of-experts model at 2-bit, listed once for chat and once for image
+  questions (one shared 9.8 GB download). It is for short chats: up to 2,048 prompt tokens and 256 generated.
+
+### Updated MLX libraries
+
+- Moved to **mlx-swift 0.33.1**, **mlx-swift-lm 3.33.0**, **swift-transformers 1.4.0** and
+  **mlx-audio-swift 0.2.2**. Building from source now needs Swift 6.3 or later; the app still runs on macOS 14.
+  [`RUNTIME_CHANGES.md`](RUNTIME_CHANGES.md) lists every package version.
+- Models can run slower in Debug builds with this mlx-swift version. Use the Release configuration to judge speed.
 
 ### Redact and Align — two new models, each with a Run screen and a workflow row
 
@@ -564,13 +589,14 @@ Every model listed here is downloadable and has a working Run UI.
 
 | Category | Models | Sizes |
 |----------|--------|-------|
-| **Chat & Text** (9) | Gemma 3, Ministral 3, Qwen3, Llama 3.1, Gemma 2, Qwen2.5, GPT-OSS, Devstral-Small 2, **Ternary-Bonsai-27B** | 1B – 27B |
-| **Vision** (4) | LFM2-VL, Gemma 3, Qwen3-VL | 1.6B – 12B |
+| **Chat & Text** | Gemma 2 / 3 / 4, Ministral 3, Qwen2.5 / 3 / 3.5 / 3.8, Llama 3.1, GPT-OSS, Devstral-Small 2, MiMo V2.6, **Ternary-Bonsai-27B**, **Inkling 2 Mini** | 1B – 27B |
+| **Vision** | LFM2-VL, Gemma 3 / 4, Qwen3-VL, Qwen3.5 (**0.8B** and 9B), **Inkling 2 Mini VQA** | 0.8B – 26B |
 | **OCR** (4) | PaddleOCR-VL, DeepSeek-OCR-2, dots.ocr, olmOCR 2 | 255M – 7B |
 | **Speech-to-Text** | Whisper tiny/small/large-v3, Voxtral-Mini, **Parakeet TDT 0.6B v3**, **Qwen3-ASR 1.7B** | 37M – 1.7B |
-| **Text-to-Speech** (4) | Kokoro, Qwen3-TTS, Chatterbox, Orpheus | 82M – 3B |
+| **Text-to-Speech** (5) | Kokoro, Qwen3-TTS, Chatterbox, Orpheus, **VoxCPM2** | 82M – 3B |
 | **Embeddings** (5) | all-MiniLM-L6, embeddinggemma, ModernBERT-embed, bge-m3, **Qwen3-VL Embedding 2B** (text + images) | 18M – 2B |
 | **Image Generation** | FLUX.1-Lite-8B, SDXL-Turbo, **FLUX.2 Klein 4B** | 3.5B – 8B |
+| **Image to 3D** (2) | **TRELLIS.2** (textured GLB mesh), **TripoSplat** (Gaussian splat) | 7.1 GB / 3.6 GB download |
 | **Audio** | **LFM2.5-Audio 1.5B** (voice), **DeepFilterNet 3** (cleanup), **Sortformer 4spk v2.1** (diarization), **SAM-Audio Base** (sound isolation) | — |
 | **Translation** (1) | **TranslateGemma 4B** | 4B |
 | **Depth** (1) | **Depth Anything V2 Small** | small |
@@ -580,7 +606,7 @@ Every model listed here is downloadable and has a working Run UI.
 | **Music Generation** (2) | **ACE-Step 1.5** (default, 48 kHz stereo), MusicGen-small (non-commercial) | 6.3 GB / ~2.5 GB download |
 | **Decision** (3) | **Laya 0.4B**, **CLM 8B**, **Clef Flash** | 0.4B – 9B |
 
-The bundled `browser.json` catalog currently lists **61 models**. New models
+The bundled `browser.json` catalog currently lists **67 models**. New models
 and Run UIs are added with every release.
 
 ### Engine coverage
@@ -612,6 +638,9 @@ and Run UIs are added with every release.
 | Image | Depth estimation (Depth Anything V2 Small) | ✅ | ✅ | ✅ | Native MLX (DINOv2 + DPT) |
 | Text | PII redaction (OpenAI Privacy Filter) | ✅ | ✅ | ✅ | Native MLX (MoE token classifier + Viterbi decoder) |
 | Speech | Forced alignment (Qwen3-ForcedAligner 0.6B) | ✅ | ✅ | ✅ | mlx-audio-swift |
+| Speech | TTS — VoxCPM2 | ✅ | ✅ | ✅ | mlx-audio-swift |
+| 3D | Image to textured mesh (TRELLIS.2) | ✅ | ✅ | ✅ | Native MLX + SpatialKit |
+| 3D | Image to Gaussian splat (TripoSplat) | ✅ | ✅ | ✅ | Native MLX |
 
 ✅ = built &emsp; ⬜ = available for contribution
 
@@ -651,7 +680,7 @@ storage layout, and engine-to-model dispatch.
 
 - macOS 14.0 (Sonoma) or later
 - Apple Silicon (M1 or later)
-- Xcode 15.0+
+- Xcode with Swift 6.3 or later (tested with Xcode 27.3)
 
 ### Build
 
@@ -677,7 +706,7 @@ back. Keeping both projects open in Xcode can make the second build fail with
 
 ### First run
 
-1. The app opens with a catalog of 59 models organized by category
+1. The app opens with a catalog of 67 models organized by category
 2. Browse or search with ⌘K
 3. Click **Install** on any model — it downloads from Hugging Face
 4. Once installed, click **Run** to open the model's dedicated interface
@@ -722,7 +751,7 @@ In short:
 - **Pipeline stages** — wire up existing modules into longer chains (e.g. OCR →
   summarize)
 - **Model architecture ports** — PaddleOCR, DeepSeek-OCR, dots.ocr (see
-  [`ModelSupport.swift`](PipelineStudio/Core/ModelSupport.swift))
+  [`ModelSupport.swift`](MLXUI/Core/ModelSupport.swift))
 - **Add catalog entries** — pick an architecture from the [To be supported](#to-be-supported--architectures-in-mlx-swift-lm-not-yet-in-browser2json)
   table above. 54 of 68 architectures already have ready-to-download 4-bit quants
   (marked ✅) and 2 more have bf16 uploads (marked 🟡). Find the model on
@@ -742,7 +771,7 @@ In short:
 ## Roadmap
 
 ### Done
-- [x] Browse, filter, and compare 61 models
+- [x] Browse, filter, and compare 67 models
 - [x] Hardware-aware RAM/bandwidth filtering
 - [x] One-click install from Hugging Face with progress tracking
 - [x] Gated-repo auth flow (Hugging Face token via Keychain)
@@ -797,6 +826,9 @@ In short:
 - [x] OpenAI Privacy Filter (Redact screen + Redact row) and Qwen3-ForcedAligner 0.6B (Align screen + Align row)
 - [x] Eight edge rows: Replace, Save File, Make PDF, Read/Make Barcode, Stage Print, Identify Speakers, Clean Audio
 - [x] "Add a setting…" offers each row's own settings; two more Basic flows (20 in all)
+- [x] TRELLIS.2 photo to 3D mesh (Run screen, Home chat and Reconstruct Mesh row) and TripoSplat (Reconstruct Splat row)
+- [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
+- [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2
 
 ### In progress
 - [ ] Local Server: MCP and served flows, then embeddings/audio endpoints and LAN access
@@ -809,7 +841,7 @@ In short:
 - [ ] Model comparison benchmark runner
 - [ ] Export pipeline as standalone app
 - [ ] Architecture ports (PaddleOCR, DeepSeek-OCR, dots.ocr — flagged in
-      [`ModelSupport.swift`](PipelineStudio/Core/ModelSupport.swift))
+      [`ModelSupport.swift`](MLXUI/Core/ModelSupport.swift))
 - [ ] Populate `browser2.json` with entries for the 68 unsupported mlx-swift-lm
       architectures (54 with existing 4-bit quants, 2 bf16-only, 12 need model conversion).
       See the [reconciliation table](#to-be-supported--architectures-in-mlx-swift-lm-not-yet-in-browser2json) above.
