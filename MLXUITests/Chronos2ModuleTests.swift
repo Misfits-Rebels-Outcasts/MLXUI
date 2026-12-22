@@ -265,9 +265,8 @@ struct Chronos2ModuleTests {
     }
 
     /// The app's reader returns JSON numbers as `NSNumber`, and Swift bridges `NSNumber(1)` to `Bool` — decision 7
-    /// rightly refuses booleans, so a `0`/`1` in a CSV must not be mistaken for one. The load path normalises the cells
-    /// back to `Int`/`Double` before CH-6 validates them (the CH-9 flow row reads the same table; CH-6 must handle it
-    /// there too).
+    /// rightly refuses booleans, so a `0`/`1` in a CSV must not be mistaken for one. `ForecastRequest` tells the two
+    /// apart, for this screen and the flow row alike.
     @Test func aTargetOfZeroesAndOnesIsNotMistakenForBooleans() async throws {
         let model = makeRunModel()
         model.open(try writeCSV("sales\n1\n0\n2\n3\n"))
@@ -346,7 +345,8 @@ struct Chronos2ModuleTests {
         #expect(model.hasResult)
 
         let exportURL = try temporaryFile(named: "sales-forecast.csv")
-        try model.exportCSV(to: exportURL)
+        let document = try #require(model.exportDocument())
+        try Data(document.text.utf8).write(to: exportURL)
         let written = try Data(contentsOf: exportURL)
         let text = try #require(String(data: written, encoding: .utf8))
         #expect(!text.contains("\r\n"), "LF line endings, so TableTool.readCSV can read the file back")
@@ -378,6 +378,7 @@ struct Chronos2ModuleTests {
         let model = makeRunModel()
         model.open(try writeCSV(salesCSV))
         #expect(!model.canExport)
+        #expect(model.exportDocument() == nil)
         #expect { try model.csvText() } throws: { error in
             (error as? LocalizedError)?.errorDescription?.contains("Run a forecast first") == true
         }
@@ -387,6 +388,75 @@ struct Chronos2ModuleTests {
         #expect(ForecastRunModel.suggestedFileName(sourceName: "sales.csv") == "sales-forecast.csv")
         #expect(ForecastRunModel.suggestedFileName(sourceName: nil) == "forecast.csv")
         #expect(ForecastRunModel.suggestedFileName(sourceName: "") == "forecast.csv")
+    }
+
+    // MARK: - A cancelled run never touches the next one
+
+    /// Holds each run until the test lets it go, by the run's horizon.
+    private actor Gate {
+        private var waiting: [Int: CheckedContinuation<Void, Never>] = [:]
+        private var opened: Set<Int> = []
+        func wait(_ id: Int) async {
+            if opened.contains(id) { return }
+            await withCheckedContinuation { waiting[id] = $0 }
+        }
+        func open(_ id: Int) {
+            opened.insert(id)
+            waiting.removeValue(forKey: id)?.resume()
+        }
+        func isWaiting(_ id: Int) -> Bool { waiting[id] != nil }
+    }
+
+    @Test func aCancelledRunFinishingLateLeavesTheNextRunAlone() async throws {
+        let gate = Gate(), finished = Gate()
+        let model = ForecastRunModel(modelID: "m", displayName: "Chronos-2",
+                                     modelDirectory: FileManager.default.temporaryDirectory) { request, _ in
+            await gate.wait(request.horizon)
+            await finished.open(request.horizon)
+            return ForecastRunModelTestsSupport.forecast(for: request)
+        }
+        model.open(try writeCSV(salesCSV))
+        model.selectTarget("sales")
+        model.setHorizon(2)
+        model.start()
+        while !(await gate.isWaiting(2)) { await Task.yield() }
+
+        model.setHorizon(3)          // cancels the first run
+        #expect(!model.isRunning)
+        let second = Task { await model.runToCompletion() }
+        while !(await gate.isWaiting(3)) { await Task.yield() }
+
+        await gate.open(2)           // the first run now finishes, late
+        await finished.wait(2)
+        for _ in 0 ..< 50 { await Task.yield() }
+        #expect(model.isRunning, "the second run is still going")
+        #expect(!model.hasResult)
+        model.drop([try writeCSV("other\n1\n2\n3\n")])
+        #expect(model.columns == ["month", "sales"], "a file dropped during a run is ignored")
+
+        await gate.open(3)
+        await second.value
+        #expect(!model.isRunning)
+        #expect(model.tableRows.count == 3)
+    }
+
+    // MARK: - What real CSVs look like
+
+    /// Excel's "CSV UTF-8" starts with a byte-order mark; it must not become part of the first column's name.
+    @Test func aByteOrderMarkIsNotPartOfTheFirstColumnName() throws {
+        let model = makeRunModel()
+        model.open(try writeCSV("\u{FEFF}month,sales\r\n2024-01,100\r\n2024-02,120\r\n2024-03,140\r\n"))
+        #expect(model.columns == ["month", "sales"])
+        #expect(model.rows.count == 3)
+    }
+
+    @Test func aHeaderWithSpacesForecasts() async throws {
+        let model = makeRunModel()
+        model.open(try writeCSV("month, sales\n2024-01,100\n2024-02,120\n2024-03,140\n"))
+        #expect(model.targetColumn == " sales")
+        await model.runToCompletion()
+        #expect(model.errorMessage == nil)
+        #expect(model.request?.targetColumn == " sales")
     }
 
     // MARK: - Errors are one plain sentence

@@ -1,6 +1,5 @@
 import Foundation
-import AppKit
-import CoreFoundation
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// The two quantile bands decision 8 offers. The band picker only chooses which of the model's 21 levels are requested
@@ -64,6 +63,22 @@ nonisolated struct ForecastChartData: Sendable, Equatable {
     var isEmpty: Bool { median.isEmpty }
 }
 
+/// The table handed to `fileExporter`.
+nonisolated struct ForecastCSVDocument: FileDocument {
+    static let readableContentTypes: [UTType] = [.commaSeparatedText]
+    var text: String
+    init(text: String) { self.text = text }
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents, let text = String(data: data, encoding: .utf8) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        self.text = text
+    }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(text.utf8))
+    }
+}
+
 /// CH-7 — the Chronos-2 Run screen's view model (decision 8). `@MainActor @Observable`; the view only binds to it.
 ///
 /// One place owns the whole screen:
@@ -86,7 +101,7 @@ final class ForecastRunModel {
 
     /// The issue names no horizon default; 12 is a sensible monthly series. `// implementer's call, pending owner confirmation`
     static let defaultHorizon = 12
-    static let horizonRange = 1 ... 1024
+    static let horizonRange = ForecastRequest.horizonRange
 
     /// Decision 8's caption, verbatim.
     static let caption = "A forecast is an estimate, not a promise. The shaded band is where the model expects the "
@@ -127,8 +142,9 @@ final class ForecastRunModel {
     private(set) var isRunning = false
 
     @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var accessingScopedResource = false
-    @ObservationIgnored private var sourceURL: URL?
+    /// The run whose result the screen is waiting for. A cancelled run finishes later, possibly after the next one
+    /// started, and must not touch that one's state.
+    @ObservationIgnored private var currentRun: UUID?
 
     init(modelID: String, displayName: String, modelDirectory: URL,
          step: @escaping Step = { request, directory in
@@ -170,10 +186,9 @@ final class ForecastRunModel {
     /// Open a `.csv` with the app's own reader (the same `TableTool.readCSV` a flow's Read CSV row uses, so cells are
     /// coerced the same way). A failure is one plain sentence; the previous table is left untouched.
     func open(_ url: URL) {
-        reset()
-        releaseSource()
-        sourceURL = url
-        accessingScopedResource = url.startAccessingSecurityScopedResource()
+        invalidateResult()
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         do {
             let table = try Self.readTable(from: url)
             guard !table.columns.isEmpty else {
@@ -193,7 +208,7 @@ final class ForecastRunModel {
 
     /// Drop one `.csv`. Other types are refused with a sentence rather than silently ignored.
     func drop(_ urls: [URL]) {
-        guard let url = urls.first else { return }
+        guard !isRunning, let url = urls.first else { return }
         guard Self.readableExtensions.contains(url.pathExtension.lowercased()) else {
             errorMessage = "Drop a .csv file — other file types aren't read here."
             return
@@ -202,8 +217,7 @@ final class ForecastRunModel {
     }
 
     func clear() {
-        reset()
-        releaseSource()
+        invalidateResult()
         columns = []
         rows = []
         targetColumn = nil
@@ -212,9 +226,7 @@ final class ForecastRunModel {
     }
 
     func teardown() {
-        task?.cancel()
-        task = nil
-        releaseSource()
+        cancelRun()
     }
 
     /// The CSV read with the app's own tool, on a temporary **copy** of the file.
@@ -246,7 +258,8 @@ final class ForecastRunModel {
         guard let text = String(data: data, encoding: .utf8) else {
             throw ForecastError.message("That file isn't UTF-8 text — save it as a UTF-8 CSV and try again.")
         }
-        let normalized = text
+        // Excel's "CSV UTF-8" starts with a byte-order mark, which would become part of the first column's name.
+        let normalized = (text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text)
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
         let copy = directory.appendingPathComponent("table.csv")
@@ -270,21 +283,6 @@ final class ForecastRunModel {
         } catch {
             throw ForecastError.message("That file isn't a table the app can read — save it as CSV and try again.")
         }
-    }
-
-    /// A table cell from the app's reader as the Swift value `ForecastRequest` documents: JSON numbers become `Int` or
-    /// `Double`, a JSON `true`/`false` is left as `NSNumber` (decision 7 refuses booleans as target values), and
-    /// everything else is passed through. Only `NSNumber` cells change.
-    nonisolated static func normalizedCell(_ cell: Any?) -> Any? {
-        guard let cell, let number = cell as? NSNumber else { return cell }
-        // A real JSON boolean decodes to a CFBoolean-backed number; `cell is Bool` alone cannot tell it apart from a
-        // numeric 0 or 1 (Swift bridges `NSNumber(1)` to `Bool`).
-        if CFGetTypeID(number) == CFBooleanGetTypeID() { return cell }
-        let value = number.doubleValue
-        if value.rounded() == value, value >= Double(Int.min), value <= Double(Int.max) {
-            return Int(value)
-        }
-        return value
     }
 
     /// The first column with a numeric cell in its first rows (the sensible default target), or `nil`.
@@ -351,11 +349,7 @@ final class ForecastRunModel {
         }
         let request: ForecastRequest
         do {
-            // The app's table reader round-trips through JSON, so every number arrives as `NSNumber` — and
-            // `NSNumber(1)` bridges to `Bool`, which decision 7 rightly refuses. Normalise the cells back to the Swift
-            // values `ForecastRequest` documents (Int / Double / String / nil) before CH-6 validates them.
-            let normalizedRows = rows.map { row in row.map { Self.normalizedCell($0) } }
-            request = try ForecastRequest(columns: columns, rows: normalizedRows, target: targetColumn,
+            request = try ForecastRequest(columns: columns, rows: rows, target: targetColumn,
                                           time: timeColumn, horizon: horizon, quantiles: band.levels)
         } catch {
             errorMessage = Self.sentence(for: error)
@@ -364,6 +358,8 @@ final class ForecastRunModel {
         self.request = request
         truncationNote = Self.truncationSentence(droppedPointCount: request.droppedPointCount)
         isRunning = true
+        let run = UUID()
+        currentRun = run
         let step = self.step
         let directory = modelDirectory
         task = Task {
@@ -375,19 +371,13 @@ final class ForecastRunModel {
                         try await Self.runStep(request, at: directory, step: step)
                     }
                 }
-                guard !Task.isCancelled else {
-                    self.finishWithoutResult()
-                    return
-                }
+                guard self.currentRun == run else { return }
                 self.apply(produced, to: request)
             } catch {
-                if error is CancellationError || Task.isCancelled {
-                    self.finishWithoutResult()
-                } else {
-                    self.errorMessage = Self.sentence(for: error)
-                    self.isRunning = false
-                }
+                guard self.currentRun == run else { return }
+                if !(error is CancellationError) { self.errorMessage = Self.sentence(for: error) }
             }
+            self.cancelRun()
         }
     }
 
@@ -410,7 +400,6 @@ final class ForecastRunModel {
         guard produced.quantiles.count == request.horizon,
               produced.quantiles.allSatisfy({ $0.count == ForecastRequest.modelQuantileLevels.count }) else {
             errorMessage = "The forecast came back with the wrong number of steps — try again."
-            isRunning = false
             return
         }
         let table = ForecastResult.table(for: request, quantiles: produced.quantiles)
@@ -418,44 +407,27 @@ final class ForecastRunModel {
         tableRows = table.rows
         forecast = produced
         chartData = makeChartData(for: request, forecast: produced, band: band)
-        isRunning = false
         errorMessage = nil
     }
 
-    private func finishWithoutResult() {
-        isRunning = false
-    }
-
-    private func reset() {
+    /// End the current run, finished or not; a run still in flight finds `currentRun` changed and does nothing.
+    private func cancelRun() {
         task?.cancel()
         task = nil
+        currentRun = nil
         isRunning = false
-        resetResult()
-        errorMessage = nil
     }
 
     /// Clear the previous run (a selection change invalidates its result; the next Forecast rebuilds it).
     private func invalidateResult() {
-        task?.cancel()
-        task = nil
-        isRunning = false
-        resetResult()
+        cancelRun()
         errorMessage = nil
-    }
-
-    private func resetResult() {
         forecast = nil
         request = nil
         tableColumns = []
         tableRows = []
         chartData = nil
         truncationNote = nil
-    }
-
-    private func releaseSource() {
-        if accessingScopedResource { sourceURL?.stopAccessingSecurityScopedResource() }
-        accessingScopedResource = false
-        sourceURL = nil
     }
 
     // MARK: - Chart data
@@ -554,27 +526,21 @@ final class ForecastRunModel {
         }
     }
 
-    /// Write the forecast table to `url` (the testable half of Export CSV).
-    func exportCSV(to url: URL) throws {
-        let text = try csvText()
+    /// Export CSV…'s document for `fileExporter`, or `nil` with the reason in `errorMessage`.
+    func exportDocument() -> ForecastCSVDocument? {
+        guard canExport else { return nil }
         do {
-            try text.write(to: url, atomically: true, encoding: .utf8)
+            return ForecastCSVDocument(text: try csvText())
         } catch {
-            throw ForecastError.message("The forecast table couldn't be saved there. Pick another folder and try again.")
+            errorMessage = Self.sentence(for: error)
+            return nil
         }
     }
 
-    /// Export CSV… — the same table, through a save panel.
-    func exportCSV() {
-        guard canExport else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = Self.suggestedFileName(sourceName: sourceName)
-        guard panel.runModal() == .OK, let target = panel.url else { return }
-        do {
-            try exportCSV(to: target)
-        } catch {
-            errorMessage = Self.sentence(for: error)
+    /// `fileExporter`'s outcome: only a failure needs a word.
+    func finishExport(_ result: Result<URL, any Error>) {
+        if case .failure = result {
+            errorMessage = "The forecast table couldn't be saved there. Pick another folder and try again."
         }
     }
 
@@ -586,13 +552,5 @@ final class ForecastRunModel {
 
     // MARK: - Error voice
 
-    /// One plain sentence, never a raw dump: a module's own written sentence wins, then MLX's guarded sentence, then
-    /// the flow error display.
-    nonisolated static func sentence(for error: Error) -> String {
-        if MLXErrorGuard.isMLXError(error) { return MLXErrorGuard.sentence(for: error) }
-        if let localized = error as? LocalizedError, let text = localized.errorDescription, !text.isEmpty {
-            return text
-        }
-        return FlowErrorDisplay.sentence(for: error)
-    }
+    nonisolated static func sentence(for error: any Error) -> String { ForecastError.sentence(for: error) }
 }

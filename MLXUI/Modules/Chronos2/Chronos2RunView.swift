@@ -1,13 +1,12 @@
 import SwiftUI
 import Charts
-import AppKit
 import UniformTypeIdentifiers
 
 /// `ModelUI` for Chronos-2: the Forecast Run screen (issue #15, decision 8).
 ///
 /// The sheet's `LeasingStage` is the registry identity that let `RunSheetHost` open this view; it is deliberately not
 /// used for the run, because a forecast's input is a `{columns, rows}` table and `MediaKind` has no table case. The
-/// view's model calls the engine (`Chronos2Engine`, through `Chronos2Stage.forecast`) directly, and the engine books
+/// view's model calls `Chronos2Engine.forecast` directly, and the engine books
 /// the run's memory itself — `Chronos2SDK` is `StageBooksOwnWeights`, so nothing is charged twice.
 struct Chronos2UI: ModelUI {
     func claim(_ model: ModelEntry) -> ClaimScore {
@@ -46,6 +45,8 @@ struct Chronos2RunView: View {
     @State private var model: ForecastRunModel
     @State private var showImporter = false
     @State private var isDropTargeted = false
+    @State private var exportDocument: ForecastCSVDocument?
+    @State private var isExporting = false
 
     /// `model` is injectable so a test can host a finished run state without running one (Depth Anything's pattern).
     @MainActor init(modelDisplayName: String, license: String?, licenseURL: String?, modelID: String,
@@ -90,6 +91,7 @@ struct Chronos2RunView: View {
             if case let .success(urls) = result, let url = urls.first { model.open(url) }
         }
         .dropDestination(for: URL.self) { urls, _ in
+            guard !model.isRunning else { return false }
             model.drop(urls)
             return true
         } isTargeted: { isDropTargeted = $0 }
@@ -240,7 +242,7 @@ struct Chronos2RunView: View {
                     .foregroundStyle(.secondary)
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     tableRow(model.tableColumns, header: true)
                     Divider()
                     ForEach(Array(model.tableRows.enumerated()), id: \.offset) { _, cells in
@@ -276,8 +278,15 @@ struct Chronos2RunView: View {
                 }
             }
             Spacer()
-            Button("Export CSV…") { model.exportCSV() }
+            Button("Export CSV…") {
+                exportDocument = model.exportDocument()
+                isExporting = exportDocument != nil
+            }
                 .disabled(!model.canExport)
+                .fileExporter(isPresented: $isExporting, document: exportDocument, contentType: .commaSeparatedText,
+                              defaultFilename: ForecastRunModel.suggestedFileName(sourceName: model.sourceName)) {
+                    model.finishExport($0)
+                }
             Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             Button(model.isRunning ? "Forecasting…" : "Forecast") { model.start() }
                 .keyboardShortcut(.defaultAction)
