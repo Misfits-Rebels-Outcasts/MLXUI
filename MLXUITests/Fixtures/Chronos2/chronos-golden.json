@@ -1,0 +1,825 @@
+{
+  "cases": {
+    "a": {
+      "about": "36 monthly values: linear trend + yearly season + fixed-seed noise (no missing)",
+      "horizons": {
+        "1": {
+          "applies_to_horizons": [
+            1,
+            12,
+            16
+          ],
+          "block_hidden": {
+            "file": "a_h1_block_hidden.f32",
+            "shape": [
+              12,
+              5,
+              768
+            ]
+          },
+          "final_hidden": {
+            "file": "a_h1_final_hidden.f32",
+            "shape": [
+              5,
+              768
+            ]
+          },
+          "future_embeds": {
+            "file": "a_h1_future_embeds.f32",
+            "shape": [
+              1,
+              768
+            ]
+          },
+          "head_raw": {
+            "file": "a_h1_head_raw.f32",
+            "shape": [
+              21,
+              16
+            ]
+          },
+          "input_embeds": {
+            "file": "a_h1_input_embeds.f32",
+            "shape": [
+              5,
+              768
+            ]
+          },
+          "quantiles": {
+            "file": "a_h1_quantiles.f32",
+            "shape": [
+              21,
+              1
+            ]
+          }
+        },
+        "1000": {
+          "quantiles": {
+            "file": "a_h1000_quantiles.f32",
+            "shape": [
+              21,
+              1000
+            ]
+          }
+        },
+        "1024": {
+          "block_hidden": {
+            "file": "a_h1024_block_hidden.f32",
+            "shape": [
+              12,
+              68,
+              768
+            ]
+          },
+          "final_hidden": {
+            "file": "a_h1024_final_hidden.f32",
+            "shape": [
+              68,
+              768
+            ]
+          },
+          "head_raw": {
+            "file": "a_h1024_head_raw.f32",
+            "shape": [
+              21,
+              1024
+            ]
+          },
+          "quantiles": {
+            "file": "a_h1024_quantiles.f32",
+            "shape": [
+              21,
+              1024
+            ]
+          }
+        },
+        "12": {
+          "applies_to_horizons": [
+            1,
+            12,
+            16
+          ],
+          "block_hidden": {
+            "file": "a_h1_block_hidden.f32",
+            "shape": [
+              12,
+              5,
+              768
+            ]
+          },
+          "final_hidden": {
+            "file": "a_h1_final_hidden.f32",
+            "shape": [
+              5,
+              768
+            ]
+          },
+          "future_embeds": {
+            "file": "a_h1_future_embeds.f32",
+            "shape": [
+              1,
+              768
+            ]
+          },
+          "head_raw": {
+            "file": "a_h1_head_raw.f32",
+            "shape": [
+              21,
+              16
+            ]
+          },
+          "input_embeds": {
+            "file": "a_h1_input_embeds.f32",
+            "shape": [
+              5,
+              768
+            ]
+          },
+          "quantiles": {
+            "file": "a_h12_quantiles.f32",
+            "shape": [
+              21,
+              12
+            ]
+          }
+        },
+        "16": {
+          "quantiles": {
+            "file": "a_h16_quantiles.f32",
+            "shape": [
+              21,
+              16
+            ]
+          }
+        },
+        "17": {
+          "quantiles": {
+            "file": "a_h17_quantiles.f32",
+            "shape": [
+              21,
+              17
+            ]
+          }
+        },
+        "64": {
+          "quantiles": {
+            "file": "a_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "a_context.f32",
+          "shape": [
+            36
+          ]
+        },
+        "mask": {
+          "file": "a_mask.f32",
+          "shape": [
+            36
+          ]
+        }
+      },
+      "intermediates": {
+        "attention_mask": {
+          "file": "a_attention_mask.f32",
+          "shape": [
+            3
+          ]
+        },
+        "context_embeds": {
+          "file": "a_context_embeds.f32",
+          "shape": [
+            3,
+            768
+          ]
+        },
+        "context_time_enc": {
+          "file": "a_context_time_enc.f32",
+          "shape": [
+            3,
+            16
+          ]
+        },
+        "loc": {
+          "file": "a_loc.f32",
+          "shape": [
+            1
+          ]
+        },
+        "patch_features": {
+          "file": "a_patch_features.f32",
+          "shape": [
+            3,
+            48
+          ]
+        },
+        "patched_context": {
+          "file": "a_patched_context.f32",
+          "shape": [
+            3,
+            16
+          ]
+        },
+        "patched_mask": {
+          "file": "a_patched_mask.f32",
+          "shape": [
+            3,
+            16
+          ]
+        },
+        "reg_embed": {
+          "file": "a_reg_embed.f32",
+          "shape": [
+            1,
+            768
+          ]
+        },
+        "scale": {
+          "file": "a_scale.f32",
+          "shape": [
+            1
+          ]
+        },
+        "scaled_context": {
+          "file": "a_scaled_context.f32",
+          "shape": [
+            36
+          ]
+        }
+      }
+    },
+    "b": {
+      "about": "500 daily values, weekly season (sin 2*pi*t/7) + slow season + noise",
+      "facts": {
+        "length": 500,
+        "loc": 212.7452392578125,
+        "missing": 0,
+        "n_context_patches": 32,
+        "n_output_patches": 4,
+        "observed": 500,
+        "scale": 13.63193416595459
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "b_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "b_context.f32",
+          "shape": [
+            500
+          ]
+        },
+        "mask": {
+          "file": "b_mask.f32",
+          "shape": [
+            500
+          ]
+        }
+      }
+    },
+    "c_constant": {
+      "about": "24 copies of 42.0 (scale == 0 -> InstanceNorm eps 1e-5)",
+      "facts": {
+        "length": 24,
+        "loc": 42.0,
+        "missing": 0,
+        "n_context_patches": 2,
+        "n_output_patches": 4,
+        "observed": 24,
+        "scale": 9.999999747378752e-06
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "c_constant_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "c_constant_context.f32",
+          "shape": [
+            24
+          ]
+        },
+        "mask": {
+          "file": "c_constant_mask.f32",
+          "shape": [
+            24
+          ]
+        }
+      }
+    },
+    "c_gaps": {
+      "about": "48 values; NaN run of 6 at indices 6..11 and an entirely missing patch (16..31)",
+      "facts": {
+        "length": 48,
+        "loc": 64.59666442871094,
+        "missing": 22,
+        "n_context_patches": 3,
+        "n_output_patches": 4,
+        "observed": 26,
+        "scale": 8.814602851867676
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "c_gaps_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "c_gaps_context.f32",
+          "shape": [
+            48
+          ]
+        },
+        "mask": {
+          "file": "c_gaps_mask.f32",
+          "shape": [
+            48
+          ]
+        }
+      }
+    },
+    "c_large": {
+      "about": "30 values of magnitude 1e9",
+      "facts": {
+        "length": 30,
+        "loc": 1014559552.0,
+        "missing": 0,
+        "n_context_patches": 2,
+        "n_output_patches": 4,
+        "observed": 30,
+        "scale": 8671254.0
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "c_large_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "c_large_context.f32",
+          "shape": [
+            30
+          ]
+        },
+        "mask": {
+          "file": "c_large_mask.f32",
+          "shape": [
+            30
+          ]
+        }
+      }
+    },
+    "c_negative": {
+      "about": "30 negative values around -500",
+      "facts": {
+        "length": 30,
+        "loc": -487.0438232421875,
+        "missing": 0,
+        "n_context_patches": 2,
+        "n_output_patches": 4,
+        "observed": 30,
+        "scale": 9.587263107299805
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "c_negative_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "c_negative_context.f32",
+          "shape": [
+            30
+          ]
+        },
+        "mask": {
+          "file": "c_negative_mask.f32",
+          "shape": [
+            30
+          ]
+        }
+      }
+    },
+    "c_short": {
+      "about": "48 values with only 2 observed (indices 20,21 = 3.0,4.0); below the app's 3-observed rule",
+      "facts": {
+        "length": 48,
+        "loc": 3.5,
+        "missing": 46,
+        "n_context_patches": 3,
+        "n_output_patches": 4,
+        "observed": 2,
+        "scale": 0.5
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "c_short_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "c_short_context.f32",
+          "shape": [
+            48
+          ]
+        },
+        "mask": {
+          "file": "c_short_mask.f32",
+          "shape": [
+            48
+          ]
+        }
+      }
+    },
+    "c_spike": {
+      "about": "40 values with one huge spike (1e6 at index 21)",
+      "facts": {
+        "length": 40,
+        "loc": 25055.02734375,
+        "missing": 0,
+        "n_context_patches": 3,
+        "n_output_patches": 4,
+        "observed": 40,
+        "scale": 156116.140625
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "c_spike_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "c_spike_context.f32",
+          "shape": [
+            40
+          ]
+        },
+        "mask": {
+          "file": "c_spike_mask.f32",
+          "shape": [
+            40
+          ]
+        }
+      }
+    },
+    "c_trailing_gap": {
+      "about": "40 values; last 6 observations are NaN (series ends in a gap)",
+      "facts": {
+        "length": 40,
+        "loc": 86.4643325805664,
+        "missing": 6,
+        "n_context_patches": 3,
+        "n_output_patches": 4,
+        "observed": 34,
+        "scale": 5.8695502281188965
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "c_trailing_gap_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "c_trailing_gap_context.f32",
+          "shape": [
+            40
+          ]
+        },
+        "mask": {
+          "file": "c_trailing_gap_mask.f32",
+          "shape": [
+            40
+          ]
+        }
+      }
+    },
+    "d_long": {
+      "about": "9,000 values for last-8192 truncation; all observed",
+      "facts": {
+        "length": 9000,
+        "loc": 1098.3099365234375,
+        "missing": 0,
+        "n_context_patches": 512,
+        "n_output_patches": 4,
+        "observed": 9000,
+        "scale": 59.469581604003906
+      },
+      "horizons": {
+        "64": {
+          "quantiles": {
+            "file": "d_long_h64_quantiles.f32",
+            "shape": [
+              21,
+              64
+            ]
+          }
+        }
+      },
+      "input": {
+        "context": {
+          "file": "d_long_context.f32",
+          "shape": [
+            9000
+          ]
+        },
+        "mask": {
+          "file": "d_long_mask.f32",
+          "shape": [
+            9000
+          ]
+        }
+      }
+    }
+  },
+  "meta": {
+    "attn_dropout": "none (eval mode)",
+    "attn_implementation": "sdpa (default; identical math to eager, scale=1.0)",
+    "capture": "torch CPU fp32, model.eval(), no_grad; batch dim squeezed; NaN in context = missing value. Preprocessing via model._prepare_patched_context / _prepare_patched_future / instance_norm; encoder by forward hooks on model.encoder.block[i] and model.encoder; raw head by a forward hook on model.output_patch_embedding + the model's rearrange 'b n (q p) -> b q (n p)'; final quantiles = instance_norm.inverse(head_raw, loc_scale), equal to Chronos2Pipeline.predict.",
+    "chronos_forecasting": "2.3.2",
+    "config_sha256": "ef1143bfdc9c0376d9a056eefca46cb4b1ec3d0ffacd541ff56feb40fb708031",
+    "context_length": 8192,
+    "corpus": {
+      "f32_bytes": 3340732,
+      "f32_files": 54
+    },
+    "d_ff": 3072,
+    "d_kv": 64,
+    "d_model": 768,
+    "device": "cpu",
+    "dtype": "float32",
+    "generated_by": "make_chronos_golden.py",
+    "generated_on": "2026-12-01",
+    "generator_command": "/private/tmp/chronos-ref/venv/bin/python -I make_chronos_golden.py /private/tmp/chronos-ref/model MLXUITests/Fixtures/Chronos2",
+    "input_patch_size": 16,
+    "input_patch_stride": 16,
+    "layer_norm_epsilon": 1e-06,
+    "layout": "Every .f32 is raw little-endian float32, C-order, batch dimension removed (all runs are one univariate series). Shapes are exactly the reference tensor shapes minus that leading 1. mask files are 1.0 observed / 0.0 missing. quantiles are [21, horizon]; head_raw is [21, ceil(horizon/16)*16] in arcsinh-standardised space; block_hidden is [12, seq, 768] stacking each encoder block's output (before the final layer norm); final_hidden is after encoder.final_layer_norm.",
+    "loaded_dtype": "float32",
+    "long_horizon": {
+      "horizon_1025": {
+        "finite": true,
+        "path": "first pass = 64 output patches, then autoregressive unrolling in 64-patch steps with the 9 unrolled quantiles [0.1..0.9]; chronos2/pipeline.py:656-718, helpers :384-465. Not used for horizons <= 1024, which are a single forward pass.",
+        "shape": [
+          1,
+          21,
+          1025
+        ],
+        "warnings": [
+          "We recommend keeping prediction length <= 1024. The quality of longer predictions may degrade since the model is not optimized for it. "
+        ]
+      },
+      "horizon_1030": {
+        "finite": true,
+        "path": "first pass = 64 output patches, then autoregressive unrolling in 64-patch steps with the 9 unrolled quantiles [0.1..0.9]; chronos2/pipeline.py:656-718, helpers :384-465. Not used for horizons <= 1024, which are a single forward pass.",
+        "shape": [
+          1,
+          21,
+          1030
+        ],
+        "warnings": [
+          "We recommend keeping prediction length <= 1024. The quality of longer predictions may degrade since the model is not optimized for it. "
+        ]
+      },
+      "limit_prediction_length_True": {
+        "error_message": "We recommend keeping prediction length <= 1024. The quality of longer predictions may degrade since the model is not optimized for it. You can turn off this check by setting `limit_prediction_length=False`.",
+        "error_type": "ValueError",
+        "result": "raised"
+      },
+      "model_prediction_length": 1024
+    },
+    "max_output_patches": 64,
+    "minimum_history": {
+      "app_rule": "at least 3 observed values (issue decision 7 fallback)",
+      "probes": {
+        "context_1_value": {
+          "finite": true,
+          "loc": 5.0,
+          "n_context_patches": 1,
+          "result": "forecast",
+          "scale": 9.999999747378752e-06,
+          "series": "single observed value, length 1",
+          "warnings": []
+        },
+        "context_2_values": {
+          "finite": true,
+          "loc": 5.5,
+          "n_context_patches": 1,
+          "result": "forecast",
+          "scale": 0.5,
+          "series": "two observed values, length 2",
+          "warnings": []
+        },
+        "context_3_values": {
+          "finite": true,
+          "loc": 6.0,
+          "n_context_patches": 1,
+          "result": "forecast",
+          "scale": 0.8164966106414795,
+          "series": "three observed values, length 3",
+          "warnings": []
+        },
+        "empty_context": {
+          "error_message": "cannot reshape tensor of 0 elements into shape [-1, 0] because the unspecified dimension size -1 can be any value and is ambiguous",
+          "error_type": "RuntimeError",
+          "result": "raised",
+          "series": "empty tensor (length 0)"
+        },
+        "observed_0_of_48": {
+          "finite": true,
+          "loc": 0.0,
+          "n_context_patches": 3,
+          "result": "forecast",
+          "scale": 1.0,
+          "series": "48 values, 0 observed (all NaN)",
+          "warnings": []
+        },
+        "observed_1_of_48": {
+          "finite": true,
+          "loc": 3.0,
+          "n_context_patches": 3,
+          "result": "forecast",
+          "scale": 9.999999747378752e-06,
+          "series": "48 values, 1 observed at index 20",
+          "warnings": []
+        },
+        "observed_2_of_48": {
+          "finite": true,
+          "loc": 3.5,
+          "n_context_patches": 3,
+          "result": "forecast",
+          "scale": 0.5,
+          "series": "48 values, 2 observed at indices 20,21",
+          "warnings": []
+        },
+        "observed_3_of_48": {
+          "finite": true,
+          "loc": 4.0,
+          "n_context_patches": 3,
+          "result": "forecast",
+          "scale": 0.8164966106414795,
+          "series": "48 values, 3 observed at indices 20..22",
+          "warnings": []
+        },
+        "predict_df_2_rows": {
+          "error_message": "Could not infer frequency: no time series has at least 3 regularly-spaced observations. Please provide an explicit `freq`.",
+          "error_type": "ValueError",
+          "result": "raised",
+          "series": "a 2-row long-format DataFrame (predict_df path)"
+        }
+      },
+      "reference_rule": "none: the reference enforces no minimum observed-value count on the inference path. The length filter in Chronos2Dataset runs only for TRAIN/VALIDATION, not TEST (which pipeline.predict uses); _validate_input checks shapes only; InstanceNorm substitutes loc=0/scale=1 for an all-missing series and eps=1e-5 for zero scale. The only 'at least 3' in the package is pandas timestamp-frequency inference in the predict_df path (chronos/df_utils.py:22-61), unrelated to observed values."
+    },
+    "model": "amazon/chronos-2",
+    "model_prediction_length": 1024,
+    "num_heads": 12,
+    "num_layers": 12,
+    "numpy": "2.2.6",
+    "output_patch_size": 16,
+    "pad_token_id": 0,
+    "pandas": "3.1.2",
+    "parameterCount": 119477664,
+    "published_precision": "fp32 as published in amazon/chronos-2 model.safetensors",
+    "python": "3.13.3",
+    "quantile_order": "The reference does not sort, clip or otherwise re-order quantiles: model.forward returns the head output untouched (chronos2/model.py:733-768) and the pipeline only slices/selects (chronos2/pipeline.py:714-716, 794-800). The 21 columns are in config order, ascending.",
+    "quantiles": [
+      0.01,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      0.99
+    ],
+    "reg_token_id": 1,
+    "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+    "rope_theta": 10000.0,
+    "safetensors_bytes": 477930472,
+    "safetensors_sha256": "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42",
+    "seed": 20261119,
+    "self_checks": {
+      "explicit_forward_equals_pipeline_predict": true,
+      "h12_equals_h16_first_12": true,
+      "h1_equals_h12_first_column": true,
+      "max_abs_diff_by_case": {
+        "a/h1": 0.0,
+        "a/h1000": 0.0,
+        "a/h1024": 0.0,
+        "a/h12": 0.0,
+        "a/h16": 0.0,
+        "a/h17": 0.0,
+        "a/h64": 0.0,
+        "b/h64": 0.0,
+        "c_constant/h64": 0.0,
+        "c_gaps/h64": 0.0,
+        "c_large/h64": 0.0,
+        "c_negative/h64": 0.0,
+        "c_short/h64": 0.0,
+        "c_spike/h64": 0.0,
+        "c_trailing_gap/h64": 0.0,
+        "d_long/h64": 0.0
+      },
+      "note": "Every case's stored quantiles were produced by the explicit forward and asserted equal to Chronos2Pipeline.predict (< 1e-6; measured 0.0 everywhere)."
+    },
+    "shared_forwards": {
+      "note": "ceil(h/16) == 1 for h in {1,12,16}, so those three horizons run the identical 5-token encoder forward (3 context patches + REG + 1 future patch). The h=1 future_embeds/input_embeds/block_hidden/final_hidden/head_raw files are therefore the h=12/h=16 tensors too; only the final quantiles differ, by post-inverse slicing [:, :h] (chronos2/pipeline.py:714-716). Verified bitwise in the generator.",
+      "patch1_horizons": [
+        1,
+        12,
+        16
+      ]
+    },
+    "single_forward": "All horizons in this corpus are <= 1024 = 64 output patches, so each is one model forward pass. num_output_patches = ceil(horizon/16), capped at 64 (chronos2/pipeline.py:670-674); the head always predicts whole 16-step patches and the pipeline slices to the horizon.",
+    "tensorCount": 170,
+    "time_encoding_scale": 8192,
+    "tolerances": {
+      "proposal": "CH-5 layer parity: per-tensor max |delta| <= 1e-3 for block_hidden/final_hidden (values are O(1..30)) and <= 1e-3 for head_raw (arcsinh-standardised, O(1)); final quantiles: max |delta| <= 1e-3 absolute or 1e-5 * (reference max - min), whichever is larger. CH-4 pre/post-processing: scaled_context <= 1e-5 * (max |scaled| + 1), loc/scale <= 1e-6 relative. These are proposals; the issue asks the PR to state the measured delta.",
+      "reference_precision": "float32 CPU"
+    },
+    "torch": "2.7.0",
+    "torch_dtype": "float32",
+    "torch_grad": "disabled (model.eval(), torch.no_grad())",
+    "transformers": "5.12.0",
+    "truncation": {
+      "effective_context_length": 8192,
+      "evidence": "Chronos2Model._prepare_patched_context truncates with context[..., -context_length:] (chronos2/model.py:402-405); Chronos2Dataset._construct_slice slices past[:, slice_idx-context_length:slice_idx] in TEST mode (chronos2/dataset.py:203-207).",
+      "identical_to_explicit_last_8192": true,
+      "input_length": 9000,
+      "kept": "last 8192 values (never the first 8192)",
+      "max_abs_diff_vs_first_8192": 43.7095947265625,
+      "max_abs_diff_vs_last_8192": 0.0
+    },
+    "use_arcsinh": true,
+    "use_reg_token": true
+  }
+}

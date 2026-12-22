@@ -109,7 +109,8 @@ struct CatFlowChatModuleTests {
         // TripoSplat: + the mlx-community/tripo_splat_mlx `.splat` entry (Image to 3D), 61 → 62. Same convention.
         // Inkling adds one chat and one vision card, 62 → 64.
         // TRELLIS.2 AM1: + the appautomaton/trellis2-mlx-8bit `.mesh` entry (Image to 3D), 66 → 67. Same convention.
-        #expect(entries.count == 67, "bundled catalog drifted: \(entries.count) entries")
+        // CH-1: + the amazon/chronos-2 `.forecast` entry (issue #15), 67 → 68. Same convention.
+        #expect(entries.count == 68, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -141,7 +142,7 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 67)
+        #expect(checked == 68)
         #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }

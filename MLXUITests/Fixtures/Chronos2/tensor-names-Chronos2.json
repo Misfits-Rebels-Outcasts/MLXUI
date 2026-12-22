@@ -1,0 +1,1322 @@
+{
+  "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "tensors": [
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.0.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.1.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.10.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.11.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.2.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.3.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.4.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.5.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.6.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.7.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.8.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.0.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.0.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.0.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.0.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.0.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.1.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.1.self_attention.k.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.1.self_attention.o.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.1.self_attention.q.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.1.self_attention.v.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.2.layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.2.mlp.wi.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.block.9.layer.2.mlp.wo.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "encoder.final_layer_norm.weight",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "input_patch_embedding.hidden_layer.bias",
+      "shape": [
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "input_patch_embedding.hidden_layer.weight",
+      "shape": [
+        3072,
+        48
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "input_patch_embedding.output_layer.bias",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "input_patch_embedding.output_layer.weight",
+      "shape": [
+        768,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "input_patch_embedding.residual_layer.bias",
+      "shape": [
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "input_patch_embedding.residual_layer.weight",
+      "shape": [
+        768,
+        48
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "output_patch_embedding.hidden_layer.bias",
+      "shape": [
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "output_patch_embedding.hidden_layer.weight",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "output_patch_embedding.output_layer.bias",
+      "shape": [
+        336
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "output_patch_embedding.output_layer.weight",
+      "shape": [
+        336,
+        3072
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "output_patch_embedding.residual_layer.bias",
+      "shape": [
+        336
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "output_patch_embedding.residual_layer.weight",
+      "shape": [
+        336,
+        768
+      ]
+    },
+    {
+      "dtype": "F32",
+      "name": "shared.weight",
+      "shape": [
+        2,
+        768
+      ]
+    }
+  ]
+}

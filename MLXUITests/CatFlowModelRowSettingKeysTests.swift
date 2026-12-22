@@ -42,6 +42,7 @@ struct CatFlowModelRowSettingKeysTests {
         case "Speak": return display == "Kokoro 82M" ? ["voice", "speed", "trim_silence", "seed"] : []
         case "Align": return display == "Qwen3 Aligner 0.6B" ? ["lang"] : []
         case "Redact": return display == "Privacy Filter" ? ["only"] : []
+        case "Forecast": return display == "Chronos-2" ? ["target", "horizon", "time", "quantiles"] : []
         case "Reconstruct Mesh": return display == "TRELLIS.2" ? ["seed", "texture_size", "face_target"] : []
         default: break
         }
@@ -323,7 +324,8 @@ struct CatFlowModelRowSettingKeysTests {
         let samples = ["seed": "7", "width": "512", "height": "512", "steps": "4", "scale": "2", "quantize": "8",
                        "top_k": "3", "max_tokens": "256", "temperature": "0.3", "speed": "1.2", "trim_silence": "true",
                        "query": "\"Rechnung\"", "expected": "\"Name, Datum\"", "to": "fr", "only": "email", "lang": "de",
-                       "voice": "af_heart", "texture_size": "512", "face_target": "50000"]
+                       "voice": "af_heart", "texture_size": "512", "face_target": "50000",
+                       "target": "sales", "horizon": "2", "time": "month", "quantiles": "0.1,0.5,0.9"]
         let sample = try #require(samples[key], "no sample value for \(key) (\(display) / \(task))")
         let manifest = CatalogBridge.entry(for: display).flatMap { CuratedManifest.load(manifestFile: $0.manifestFile) }
         guard let spec = manifest?.settings[key] else { return sample }
@@ -342,9 +344,10 @@ struct CatFlowModelRowSettingKeysTests {
 
     private func settingsVariants(_ keys: [String], _ display: String, _ task: String) throws -> [String] {
         let tokens = try keys.map { "\($0)=\(try legalValue($0, display, task))" }
-        // TranslateGemma requires `to=` and Rerank requires `query=`, so each goes along with every other key.
-        let needed = display == "TranslateGemma 4B" ? "to=" : (task == "Rerank" ? "query=" : nil)
-        let required = tokens.filter { token in needed.map { token.hasPrefix($0) } ?? false }
+        // The keys a row can't run without go along with every other key.
+        let needed = display == "TranslateGemma 4B" ? ["to="]
+            : ["Rerank": ["query="], "Forecast": ["target=", "horizon="]][task] ?? []
+        let required = tokens.filter { token in needed.contains { token.hasPrefix($0) } }
         return tokens.map { token in (required.filter { $0 != token } + [token]).joined(separator: "; ") }
             + [tokens.joined(separator: "; ")]
     }
@@ -364,6 +367,9 @@ struct CatFlowModelRowSettingKeysTests {
             let image = try Self.pixel()
             try #require(PNGEncoder.pngData(from: image)).write(to: url)
             return [Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])]
+        case "engines.forecast.forecast":
+            let rows: [[Any?]] = [["2025-01", 10], ["2025-02", 12], ["2025-03", 14]]
+            return [Asset(items: [try TableTool.tableItem(columns: ["month", "sales"], rows: rows, in: dir)])]
         case "engines.rerank.rerank":
             return [text(["Rechnung für Müller", "Wetterbericht"])]
         case "frames/Revise.frame.txt", "frames/Verify.frame.txt":       // both read a second input
@@ -438,7 +444,14 @@ struct CatFlowModelRowSettingKeysTests {
                                 return AS3Stub(result: result)
                             },
                             installedModelIDs: Set(catalog.map(\.id)), catalog: catalog,
-                            detectLanguage: { _ in "de" })
+                            detectLanguage: { _ in "de" },
+                            forecast: { _, request in
+                                let levels = ForecastRequest.modelQuantileLevels
+                                return Chronos2Forecast(
+                                    history: request.values,
+                                    quantiles: Array(repeating: levels, count: request.horizon),
+                                    horizon: request.horizon, quantileLevels: levels, droppedPointCount: 0)
+                            })
                         if Self.readerOnly.contains(pair.task) {
                             let config = try executor.stageConfig(for: desc, row: row, path: "2", model: entry)
                             _ = try sdks[entry.id]?.makeStage(for: entry, config: config)

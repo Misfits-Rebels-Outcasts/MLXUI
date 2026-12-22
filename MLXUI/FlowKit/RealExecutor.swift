@@ -72,6 +72,10 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// tests are deterministic and need no real recogniser. The default is the on-device `NLLanguageRecognizer`; a
     /// `nil` is a refusal, never a guess (owner decision 5).
     var detectLanguage: @Sendable (String) -> String? = { TranslateGemmaLanguageDetector.detectedCode(in: $0) }
+    /// SPEC-Q279: the `Forecast` row's only call into the Chronos-2 engine, injected like `askLaya` so tests need no weights.
+    var forecast: @Sendable (String, ForecastRequest) async throws -> Chronos2Forecast = { modelID, request in
+        try await Chronos2Stage(modelID: modelID).forecast(request)
+    }
     /// CFM-R9-5: the decider's fired tag, readable after `execute` (reference box so a value
     /// type can report it through the `FlowExecutor` existential, like `MockExecutor`).
     private let tagBox = TagBox()
@@ -578,6 +582,11 @@ nonisolated struct RealExecutor: FlowExecutor {
             let stage = try await makeModelStage(modelEntry, config)
             let result = try await stage.run(.text(text), progress: { _ in })
             return try persist(result, rowLabel: "\(path)")
+        }
+
+        // The `Forecast` row is table → table, which no frame or `SingleMediaStage` can carry (`ForecastRow.swift`).
+        if desc.refName == "engines.forecast.forecast" || modelEntry.runnerKind == .forecast {  // SPEC-Q279
+            return try await runForecast(modelEntry, row: row, inputs: inputs, path: path)
         }
 
         // Frame-backed: render the frame into a prompt, then run the LLM stage on it. The

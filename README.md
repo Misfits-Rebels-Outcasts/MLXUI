@@ -106,6 +106,16 @@ install in the catalog are the same models your workflows use — no separate se
   drag to turn it around. **Save as workflow** works here too.
 - **In AI Workflows:** the new **Reconstruct Mesh** row takes an image and gives a GLB file.
 
+### Chronos-2 — forecast a column of numbers
+
+- **Chronos-2** (Amazon) reads one column of past values, such as monthly sales, and predicts the next ones,
+  each with a low, a middle and a high estimate. It needs no training on your data. It runs natively in
+  Swift/MLX and is a 0.48 GB download. A forecast is an estimate, not a promise.
+- **Run screen:** open a CSV, pick the column, how far ahead and the band, and get a chart and a table you can
+  export as CSV.
+- **In AI Workflows:** the new **Forecast** row takes a table and gives the forecast as a table, ready for
+  **Chart** or **Table to Text**: `Forecast  Chronos-2; target=sales; time=month; horizon=6`.
+
 ### More new models
 
 - **TripoSplat** rebuilds the object in a photo as a 3D Gaussian splat and exports a `.splat` file, from its
@@ -572,6 +582,7 @@ Prism ML's [Ternary-Bonsai-27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2
   - Depth (Depth Anything V2) → photo in, depth map out
   - Redaction (OpenAI Privacy Filter) → text in, personal data replaced, side by side
   - Alignment (Qwen3-ForcedAligner) → audio + transcript → word timings, CSV/SRT/VTT export
+  - Forecasting (Chronos-2) → a CSV column in, a chart and a table of the next values out
 - **Pipeline runner** — chain models together (transcribe → summarize → speak) in a
   single workflow
 - **Command palette (⌘K)** — find and run any model instantly
@@ -602,11 +613,12 @@ Every model listed here is downloadable and has a working Run UI.
 | **Depth** (1) | **Depth Anything V2 Small** | small |
 | **Redaction** (1) | **OpenAI Privacy Filter** (PII redaction, 8 categories) | 1.5B |
 | **Alignment** (1) | **Qwen3-ForcedAligner 0.6B** (word timestamps) | 0.6B |
+| **Forecasting** (1) | **Chronos-2** (time series) | 0.12B |
 | **Video** | **RIFE 4.25** (frame interpolation) | small |
 | **Music Generation** (2) | **ACE-Step 1.5** (default, 48 kHz stereo), MusicGen-small (non-commercial) | 6.3 GB / ~2.5 GB download |
 | **Decision** (3) | **Laya 0.4B**, **CLM 8B**, **Clef Flash** | 0.4B – 9B |
 
-The bundled `browser.json` catalog currently lists **67 models**. New models
+The bundled `browser.json` catalog currently lists **68 models**. New models
 and Run UIs are added with every release.
 
 ### Engine coverage
@@ -641,6 +653,7 @@ and Run UIs are added with every release.
 | Speech | TTS — VoxCPM2 | ✅ | ✅ | ✅ | mlx-audio-swift |
 | 3D | Image to textured mesh (TRELLIS.2) | ✅ | ✅ | ✅ | Native MLX + SpatialKit |
 | 3D | Image to Gaussian splat (TripoSplat) | ✅ | ✅ | ✅ | Native MLX |
+| Table | Time-series forecasting (Chronos-2) | ✅ | ✅ | ✅ | Native MLX |
 
 ✅ = built &emsp; ⬜ = available for contribution
 
@@ -706,7 +719,7 @@ back. Keeping both projects open in Xcode can make the second build fail with
 
 ### First run
 
-1. The app opens with a catalog of 67 models organized by category
+1. The app opens with a catalog of 68 models organized by category
 2. Browse or search with ⌘K
 3. Click **Install** on any model — it downloads from Hugging Face
 4. Once installed, click **Run** to open the model's dedicated interface
@@ -771,7 +784,7 @@ In short:
 ## Roadmap
 
 ### Done
-- [x] Browse, filter, and compare 67 models
+- [x] Browse, filter, and compare 68 models
 - [x] Hardware-aware RAM/bandwidth filtering
 - [x] One-click install from Hugging Face with progress tracking
 - [x] Gated-repo auth flow (Hugging Face token via Keychain)
@@ -827,6 +840,7 @@ In short:
 - [x] Eight edge rows: Replace, Save File, Make PDF, Read/Make Barcode, Stage Print, Identify Speakers, Clean Audio
 - [x] "Add a setting…" offers each row's own settings; two more Basic flows (20 in all)
 - [x] TRELLIS.2 photo to 3D mesh (Run screen, Home chat and Reconstruct Mesh row) and TripoSplat (Reconstruct Splat row)
+- [x] Chronos-2 time-series forecasting (Run screen + Forecast row)
 - [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2
 

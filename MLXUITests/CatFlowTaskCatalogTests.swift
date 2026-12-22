@@ -14,9 +14,10 @@ struct CatFlowTaskCatalogTests {
         // PF-9 (SPEC-Q252, owner ruling 2026-11-18): the `Redact` text task joins CATALOG (+1, a `.model` task), 114 → 115 (`allTasks` 120 → 121, `.model` 46 → 47).
         // FA-6 (issue #13 decision 8): the `Align` row joins the catalog (+1, a `.model` task), 115 → 116 (`allTasks` 121 → 122, `.model` 47 → 48), rebased onto PF (trap 8).
         // Reconstruct Splat adds one model task. AM-W: Reconstruct Mesh adds one more, 117 → 118 (`allTasks` 123 → 124).
-        #expect(TaskCatalog.catalog.count == 118)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
+        // CH-9 (issue #15 decision 9): + Forecast, a model task, 118 → 119 (`allTasks` 124 → 125).
+        #expect(TaskCatalog.catalog.count == 119)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
         #expect(TaskCatalog.deciderTasks.count == 6)
-        #expect(TaskCatalog.allTasks().count == 124)
+        #expect(TaskCatalog.allTasks().count == 125)
     }
 
     @Test func noDuplicateTaskNames() {
@@ -32,7 +33,7 @@ struct CatFlowTaskCatalogTests {
         // PF-9: `Redact` is a `.model` task, 46 → 47. FA-6 (issue #13 decision 8): `Align` is a `.model` task, 47 → 48.
         #expect(histogram == [
             .instant: 60,  // ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + 2 barcodes
-             .model: 50, .net: 5, .trigger: 3,  // AM-W: + Reconstruct Mesh
+             .model: 51, .net: 5, .trigger: 3,  // AM-W: + Reconstruct Mesh; CH-9: + Forecast
             .human: 2, .staged: 3, .agent: 1,
         ])
     }
