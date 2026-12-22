@@ -1,13 +1,16 @@
 import Foundation
 
 /// WW2-3-1 (owner-approved 2026-10-22, journal 2026-552 §3): this branch's own Swift outputs, recorded under
-/// `Fixtures/{CLM,Clef}/swift-snapshot-mlx-swift-0.32.3/`. The Python goldens carry the mlx-core margins
+/// `Fixtures/<family>/swift-snapshot-mlx-swift-<version>/`. The Python goldens carry the mlx-core margins
 /// (CLM/Clef tests); the snapshots are tight, so the next Swift-side change shows up even inside those margins.
 ///
 /// Re-record deliberately, never to make a failing comparison pass: run the snapshot tests (output is printed, not written — see `write`) with
 /// `TEST_RUNNER_WW2_RECORD_SWIFT_SNAPSHOT=1` (xcodebuild forwards it), review the diff, and say why in the journal.
 enum SwiftSnapshot {
-    static let directoryName = "swift-snapshot-mlx-swift-0.32.3"
+    /// The mlx-swift version each family was last recorded on. CLM: re-recorded on 0.33.1 (owner, Boo, 2026-12-22,
+    /// "Accept: limit 0.055, new snapshots") because MLX core 0.32.5 moves its numbers; Python moves the same way on that
+    /// core. Clef: still 0.32.3, because its weights were not on the recording Mac.
+    static let recordedVersion = ["CLM": "0.33.1", "Clef": "0.32.3"]
     static let cosineTolerance = 1e-5
     static let probabilityTolerance = 1e-4
 
@@ -19,7 +22,7 @@ enum SwiftSnapshot {
     static func url(_ family: String, _ file: String) -> URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Fixtures/\(family)/\(directoryName)/\(file)")
+            .appendingPathComponent("Fixtures/\(family)/swift-snapshot-mlx-swift-\(recordedVersion[family] ?? "unrecorded")/\(file)")
     }
 
     /// The sandboxed test host cannot write into the checkout, so a recording is **printed** between markers;
