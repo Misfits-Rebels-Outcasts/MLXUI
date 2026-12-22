@@ -275,6 +275,10 @@ nonisolated enum TaskModels {
         // behind it (the aligner is in no other pool, and no other model serves `Align`).
         "Align": ["Qwen3 Aligner 0.6B"],
         "Text to Table": llmModels,
+        // NX: "Ministral 3B" seeds a new row; NuExtract3 is appended last. Without a list here the seed was the catalog's first
+        // LLM, Ternary-Bonsai-27B. Owner ruling (Boo, 2026-12-22), asked whether to change that to Ministral 3B, as
+        // recommended: "for the question, go with your recommendation".
+        "Extract Structured": llmModels + ["NuExtract3"],
         // LY-8 (RSI/DelegateLayaBacklog.md, 2026-09-27 gate D amendment, superseding LY-0's own
         // gate D "never the default"): Classify/Gate/Score had no pool entry before this —
         // `defaultModel(forTask:)` fell through to `derived.first?.displayName`, whichever LLM

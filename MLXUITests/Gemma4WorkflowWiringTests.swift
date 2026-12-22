@@ -230,7 +230,7 @@ struct Gemma4WorkflowWiringTests {
                     "\(task) should still seed Laya 0.4B")
         }
         let llmKeyed: Set<String> = ["Generate", "Summarize", "Translate", "Answer", "Rewrite", "Draft", "Ask", "Title",
-                                     "Critique", "Verify", "Revise", "Merge", "Text to Table", "Classify", "Gate", "Score"]
+                                     "Critique", "Verify", "Revise", "Merge", "Text to Table", "Extract Structured", "Classify", "Gate", "Score"]
         for task in TaskCatalog.catalog.keys where !llmKeyed.contains(task) && task != "Describe Image" {
             #expect(!TaskModels.models(forTask: task).contains { $0.hasPrefix("Gemma 4") }, "\(task)")
         }

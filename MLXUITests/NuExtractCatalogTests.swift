@@ -82,9 +82,7 @@ struct NuExtractCatalogTests {
                 .contains { $0.modelEntry?.id == entry.id }
             #expect(offered == (task == "Extract Structured"), "\(task)")
         }
-        // The task has no display-name pool, on purpose: its models are the catalog's own, in catalog order, so this one is last.
-        let offered = TaskModels.derivedModels(for: "Extract Structured", catalog: catalog, claimableModelIDs: claimable)
-        #expect(offered.compactMap(\.modelEntry).last?.id == entry.id)
+        #expect(TaskModels.models(forTask: "Extract Structured") == TaskModels.models(forTask: "Text to Table") + ["NuExtract3"])
         for task in TaskCatalog.catalog.keys.sorted() {
             #expect(TaskModels.defaultModel(forTask: task, catalog: catalog, claimableModelIDs: claimable)
                     == TaskModels.defaultModel(forTask: task, catalog: catalog.filter { $0.id != entry.id }, claimableModelIDs: claimable), "\(task)")
@@ -100,6 +98,19 @@ struct NuExtractCatalogTests {
         #expect(slot.modelEntry?.id == entry.id)
         #expect(equivalence == .same)
         #expect(note == nil)
+    }
+
+    /// Owner ruling (Boo, 2026-12-22): a new row starts with Ministral 3B. Checked through the editor's own add.
+    @Test func aNewRowStartsWithMinistral() throws {
+        let (state, catalog, _) = try loaded()
+        #expect(TaskModels.defaultModel(forTask: "Extract Structured", catalog: catalog,
+                                        claimableModelIDs: state.claimableModelIDs) == "Ministral 3B")
+        let editor = FlowEditorModel(name: "nx")
+        editor.modelCatalog = catalog
+        editor.claimableModelIDs = state.claimableModelIDs
+        editor.add(task: "Extract Structured")
+        #expect(editor.document.rows.last?.task == "Extract Structured")
+        #expect(editor.document.rows.last?.model == "Ministral 3B")
     }
 
     // MARK: - The written image config
