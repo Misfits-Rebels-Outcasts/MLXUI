@@ -73,6 +73,20 @@ extension MLXUIRuntime {
     }
 
     public func run(_ modelID: String, input: HostInput) async throws -> HostOutput {
+        try await run(modelID, input: input, config: .default)
+    }
+
+    /// Fills `template`, a JSON object naming the fields to extract, from a document's text or page image. Returns the
+    /// filled-in JSON as `.text`. Only an extraction model (NuExtract3) takes a template; any other model throws.
+    public func run(_ modelID: String, input: HostInput, template: String, instructions: String? = nil) async throws -> HostOutput {
+        let model = try entry(for: modelID)
+        guard model.runnerKind == .extract else { throw NuExtractError.notAnExtractionModel(model.displayName) }
+        try NuExtractJSON.validateTemplate(template)
+        return try await run(modelID, input: input,
+                             config: StageConfig(extractionTemplate: template, extractionInstructions: instructions))
+    }
+
+    private func run(_ modelID: String, input: HostInput, config: StageConfig) async throws -> HostOutput {
         if let refusal = RunAdmission.canLoadModel(surface: .runWindow) { throw refusal }
         let model = try entry(for: modelID)
         guard appState.flowReadyModelIDs.contains(modelID) else {
@@ -80,7 +94,7 @@ extension MLXUIRuntime {
         }
         let scope = FlowScope.plain("embedded-model")
         let executor = AppFlowExecutorFactory.make(scope: scope, appState: appState, servedLoadGate: false)
-        let stage = try await executor.makeModelStage(model, .default)
+        let stage = try await executor.makeModelStage(model, config)
         return try await HostOutput(stage.run(input.media, progress: { _ in }))
     }
 

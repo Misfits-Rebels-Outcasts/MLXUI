@@ -48,6 +48,10 @@ nonisolated struct StageConfig: Sendable, Hashable {
     /// `nil` = the engine's default. Per-run settings (the same weights load), so `weightsOnly` drops them.
     var meshTextureSize: Int?
     var meshFaceTarget: Int?
+    /// NuExtract3: the JSON template to fill and the optional instructions, set by the `Extract Structured` row, the Run
+    /// screen or a host. Per-run settings, so `weightsOnly` drops them; every other SDK ignores them.
+    var extractionTemplate: String?
+    var extractionInstructions: String?
 
     init(
         voice: String? = nil,
@@ -74,7 +78,9 @@ nonisolated struct StageConfig: Sendable, Hashable {
         targetLanguage: String? = nil,
         redactOnly: Set<PrivacyFilterCategory>? = nil,
         meshTextureSize: Int? = nil,
-        meshFaceTarget: Int? = nil
+        meshFaceTarget: Int? = nil,
+        extractionTemplate: String? = nil,
+        extractionInstructions: String? = nil
     ) {
         self.voice = voice
         self.speed = speed
@@ -98,6 +104,8 @@ nonisolated struct StageConfig: Sendable, Hashable {
         self.redactOnly = redactOnly
         self.meshTextureSize = meshTextureSize
         self.meshFaceTarget = meshFaceTarget
+        self.extractionTemplate = extractionTemplate
+        self.extractionInstructions = extractionInstructions
     }
 
     static let `default` = StageConfig()
@@ -110,6 +118,7 @@ nonisolated struct StageConfig: Sendable, Hashable {
         c.seed = nil; c.width = nil; c.height = nil; c.steps = nil; c.trimSilence = nil
         c.sourceLanguage = nil; c.targetLanguage = nil; c.redactOnly = nil
         c.meshTextureSize = nil; c.meshFaceTarget = nil
+        c.extractionTemplate = nil; c.extractionInstructions = nil
         return c
     }
 }
@@ -136,7 +145,7 @@ enum StageFactory {
         }
 
         switch model.runnerKind {
-        case .llm, .asr, .tts, .embedding, .vision, .ocr, .image, .music, .segmentation, .video, .upscale, .rerank, .decision, .diarization, .enhance, .voice, .interpolate, .separate, .translate, .depth, .redact, .align, .splat, .mesh, .forecast, .unsupported:
+        case .llm, .asr, .tts, .embedding, .vision, .ocr, .image, .music, .segmentation, .video, .upscale, .rerank, .decision, .diarization, .enhance, .voice, .interpolate, .separate, .translate, .depth, .redact, .align, .splat, .mesh, .forecast, .extract, .unsupported:
             throw StageError.unsupportedModel(id: model.id, kind: model.runnerKind)
         }
     }

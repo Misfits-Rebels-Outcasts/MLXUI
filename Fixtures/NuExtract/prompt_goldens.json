@@ -1,0 +1,96 @@
+{
+  "provenance": {
+    "generator": "Fixtures/NuExtract/make_prompt_goldens.py",
+    "python": "3.13.3",
+    "jinja2": "3.1.6",
+    "template": "Fixtures/NuExtract/chat_template.jinja",
+    "templateSHA256": "31e44d28615d268efdc3dcf59cb59bd2d51714d517455fbad97518d351b84119",
+    "model": "numind/NuExtract3-mlx-nvfp4 @ 8d2c9d85afd496cdd63d984067f81eeae8df7751"
+  },
+  "cases": [
+    {
+      "name": "text",
+      "context": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Invoice HOS-2026-00417\nTotal due EUR 2,032.40"
+              }
+            ]
+          }
+        ],
+        "add_generation_prompt": true,
+        "template": "{\"invoice_number\": \"verbatim-string\", \"total\": \"number\"}",
+        "enable_thinking": false
+      },
+      "expected": "<|im_start|>user\n【task】structured\n【template_start】{\"invoice_number\": \"verbatim-string\", \"total\": \"number\"}【template_end】\n【document_start】\nInvoice HOS-2026-00417\nTotal due EUR 2,032.40\n【document_end】<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    },
+    {
+      "name": "image",
+      "context": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image"
+              },
+              {
+                "type": "text",
+                "text": ""
+              }
+            ]
+          }
+        ],
+        "add_generation_prompt": true,
+        "template": "{\"invoice_number\": \"verbatim-string\", \"total\": \"number\"}",
+        "enable_thinking": false
+      },
+      "expected": "<|im_start|>user\n【task】structured\n【template_start】{\"invoice_number\": \"verbatim-string\", \"total\": \"number\"}【template_end】\n【document_start】\n<|vision_start|><|image_pad|><|vision_end|>\n【document_end】<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    },
+    {
+      "name": "instructions",
+      "context": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Invoice HOS-2026-00417"
+              }
+            ]
+          }
+        ],
+        "add_generation_prompt": true,
+        "template": "{\"invoice_number\": \"verbatim-string\", \"total\": \"number\"}",
+        "enable_thinking": false,
+        "instructions": "Write dates as year-month-day."
+      },
+      "expected": "<|im_start|>user\n【task】structured\n【template_start】{\"invoice_number\": \"verbatim-string\", \"total\": \"number\"}【template_end】\n【instructions_start】Write dates as year-month-day.【instructions_end】\n【document_start】\nInvoice HOS-2026-00417\n【document_end】<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    },
+    {
+      "name": "non_ascii",
+      "context": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Rechnung Nr. 7\nFälligkeitsdatum: 3. März 2026\nMontant réglé : 12,40 €"
+              }
+            ]
+          }
+        ],
+        "add_generation_prompt": true,
+        "template": "{\"records\": [{\"Fälligkeitsdatum\": \"verbatim-string\", \"Montant réglé\": \"verbatim-string\", \"a \\\"b\\\"\": \"verbatim-string\"}]}",
+        "enable_thinking": false
+      },
+      "expected": "<|im_start|>user\n【task】structured\n【template_start】{\"records\": [{\"Fälligkeitsdatum\": \"verbatim-string\", \"Montant réglé\": \"verbatim-string\", \"a \\\"b\\\"\": \"verbatim-string\"}]}【template_end】\n【document_start】\nRechnung Nr. 7\nFälligkeitsdatum: 3. März 2026\nMontant réglé : 12,40 €\n【document_end】<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    }
+  ]
+}

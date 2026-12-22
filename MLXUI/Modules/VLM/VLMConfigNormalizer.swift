@@ -54,4 +54,30 @@ enum VLMConfigNormalizer {
         else { return }
         try? out.write(to: url, options: .atomic)
     }
+
+    /// NuExtract3's MLX builds ship no `preprocessor_config.json`, and their `processor_config.json` nests the image fields
+    /// under `image_processor`. The pinned `Qwen3VLProcessorConfiguration` reads a flat file, so the load fails on
+    /// `image_mean`. This returns the flat form: the nested block plus `processor_class`. `nil` = nothing usable is nested.
+    nonisolated static func flattenedPreprocessorConfig(_ processorConfig: [String: Any]) -> [String: Any]? {
+        guard var flat = processorConfig["image_processor"] as? [String: Any], flat["image_mean"] != nil,
+              let processorClass = processorConfig["processor_class"] as? String else { return nil }
+        flat["processor_class"] = processorClass
+        return flat
+    }
+
+    /// Writes that flat file beside the installed weights, for NuExtract3 only and only when the file is absent: a file the
+    /// repo shipped is never overwritten. The model is recognised by the `template_start` marker in its own chat template,
+    /// because `qwen3_5` is shared with chat and vision models. Best-effort, like `normalizeConfigIfNeeded`.
+    nonisolated static func writeNuExtractPreprocessorConfigIfNeeded(at modelDir: URL) {
+        let target = modelDir.appendingPathComponent("preprocessor_config.json")
+        guard !FileManager.default.fileExists(atPath: target.path),
+              let template = try? String(contentsOf: modelDir.appendingPathComponent("chat_template.jinja"), encoding: .utf8),
+              template.contains("【template_start】"),
+              let data = try? Data(contentsOf: modelDir.appendingPathComponent("processor_config.json")),
+              let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let flat = flattenedPreprocessorConfig(config),
+              let out = try? JSONSerialization.data(withJSONObject: flat, options: [.prettyPrinted, .sortedKeys])
+        else { return }
+        try? out.write(to: target, options: .withoutOverwriting)
+    }
 }

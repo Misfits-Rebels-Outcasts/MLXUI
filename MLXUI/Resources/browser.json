@@ -1335,6 +1335,54 @@
           ],
           "descriptionSource": "VisualInference/Inkling-2-Mini-MLX-2bit",
           "summary": "Local text and image chat with a 26.4B looped mixture-of-experts checkpoint."
+        },
+        {
+          "id": "numind--NuExtract3-mlx-nvfp4",
+          "family": "nuextract",
+          "displayName": "NuExtract3",
+          "paramSize": "4B",
+          "paramCountB": 4.0,
+          "modelType": "vision",
+          "source": "mlx",
+          "format": "mlx-4bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "numind",
+          "hfModelId": "numind/NuExtract3-mlx-nvfp4",
+          "ramGB": 6.6,
+          "downloadSizeGB": 3.05,
+          "contextWindow": 16384,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/numind/NuExtract3/blob/main/LICENSE",
+          "description": "# NuExtract3\n\nNuMind's 4B vision-language model for reading documents, in NuMind's own MLX 4-bit (nvfp4) build. Give it a document and a template that names the fields you want, and it answers with JSON in the same shape.\n\n## What it does\n\nThe document can be text or a page image, such as an invoice, a receipt, a form or a contract. A field typed `verbatim-string` is copied as printed; `number`, `date` and `currency` ask for a normalised value. The model card lists it as multilingual.\n\nIn AI Workflows it is a model for the **Extract Structured** row: the row's columns become the template, the whole table comes back in one call, and it is the only model for that row that also reads a page image.\n\n## Good to know\n\n- One page image at a time. PDF pages need to be images first.\n- The app sends images at up to 1.3 megapixels, the model's own setting, so very small print on a dense page can be missed.\n- A document can be up to 16,384 tokens and an answer up to 8,192. An answer that is cut off or isn't valid JSON is refused, never shown in part.\n- The app runs it without its reasoning mode. The card's image-to-Markdown mode isn't offered here.\n- Check extracted values against the document before you rely on them.\n- Needs about 3.1 GB of disk.\n\n## License\n\nApache-2.0.",
+          "architecture": "Qwen3_5ForConditionalGeneration",
+          "languages": null,
+          "lastUpdated": "2026-05-19",
+          "taskTags": [
+            "image-text-to-text",
+            "structured-extraction"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "4-bit",
+              "format": "mlx-4bit",
+              "ramGB": 6.6,
+              "downloadSizeGB": 3.05,
+              "qualityPercent": 90,
+              "hfModelId": "numind/NuExtract3-mlx-nvfp4",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Reads a document or page image and fills in the fields you name, as JSON. About 3.1 GB."
         }
       ]
     },

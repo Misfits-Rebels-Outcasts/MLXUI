@@ -105,9 +105,10 @@ enum VLMEngine {
     /// the reservation when the call ends.
     nonisolated static func reserveCallWorkingSet(pool: ModelContainerPool, modelDir: URL,
                                                   maxWait: Duration = MemoryBudget.defaultMaxWait,
-                                                  requester: MemoryBudget.HolderKind? = nil) async throws -> MemoryBudget.Reservation {
+                                                  requester: MemoryBudget.HolderKind? = nil,
+                                                  kind: RunnerKind = .vision) async throws -> MemoryBudget.Reservation {
         let weights = ModelWeightCharge.bytes(directory: modelDir, catalogFallback: nil)
-        let need = weights + ModelLoadProfile.workingSetBytes(for: .vision)
+        let need = weights + ModelLoadProfile.workingSetBytes(for: kind)
         switch await pool.reserveWorkingSetReporting(totalNeedBytes: need, directory: modelDir, maxWait: maxWait,
                                                     requester: requester) {
         case .granted(let reservation): return reservation
@@ -124,6 +125,7 @@ enum VLMEngine {
         // missing the special-token ids the stock Qwen2.5-VL decoder requires. Fill them
         // in before the factory decodes it, else load fails with `keyNotFound`.
         VLMConfigNormalizer.normalizeConfigIfNeeded(at: directory)
+        VLMConfigNormalizer.writeNuExtractPreprocessorConfigIfNeeded(at: directory)
         return try await VLMModelFactory.shared.loadContainer(from: directory, using: HFTokenizerLoader())
     }
 }

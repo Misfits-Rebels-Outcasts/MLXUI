@@ -179,6 +179,12 @@ nonisolated enum ModelLoadProfile {
         // rounded up to 0.1 GB, 1.5. Chronos2Engine books this sum for each run (StageBooksOwnWeights; EngineCache books 0).
         // Implementer's call, pending owner confirmation.
         case .forecast: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 1_000_000_000, measured: true)
+        // NuExtract3 nvfp4 (3,034,266,429 B), `phys_footprint` peak in a Release test host, 18 GB Mac, mlx-swift 0.33.1,
+        // 2026-12-22. An A4 page image: 5.89 GB. The largest text allowed (about 16,300 prompt tokens, the reply filling its
+        // 8,192-token cap): 5.84 and 5.81 GB in fresh processes. The highest of any run, 6.519 GB, was a 14,400-token text at
+        // the end of a process that had already run the other tests. Booked: 3.338 GB (files x 1.10) + 3 GiB = 6.559 GB.
+        // The catalog `ramGB` is that highest peak rounded up to 0.1 GB, 6.6. Implementer's call, pending owner confirmation.
+        case .extract:  return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 3 * gib, measured: true)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         }
     }
