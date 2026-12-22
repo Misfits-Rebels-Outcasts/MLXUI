@@ -47,11 +47,6 @@ nonisolated struct Chronos2Stage: PipelineStage {
         try await Chronos2Engine.forecast(request, modelDirectory: modelDirectory)
     }
 
-    /// Convenience for callers that only know the catalog id (the same run as the instance method).
-    static func forecast(_ request: ForecastRequest, modelID: String) async throws -> Chronos2Forecast {
-        try await Chronos2Stage(modelID: modelID).forecast(request)
-    }
-
     /// There is no table `MediaKind`; a forecast runs from a table through `forecast(_:)`. Refused as one sentence so a
     /// misrouted row or view shows what to do instead of a raw error dump.
     func run(_ input: Media, progress: @Sendable @escaping (Double) -> Void) async throws -> Media {

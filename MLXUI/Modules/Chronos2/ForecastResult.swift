@@ -18,12 +18,8 @@ nonisolated enum ForecastResult {
         var columns: [String] = [request.time == nil ? "step" : (request.timeColumn ?? "step")]
         columns.append(contentsOf: request.quantileLevels.map(columnName(forLevel:)))
 
-        // A request only ever carries levels that are in the model's list; the nearest-level
-        // fallback keeps a hand-built request from indexing out of bounds.
-        let levelIndices: [Int?] = request.quantileLevels.map { level in
-            ForecastRequest.modelQuantileLevels.firstIndex(of: level)
-                ?? nearestLevelIndex(to: level)
-        }
+        // Every `ForecastRequest` init refuses a level outside the model's list, so each one has an index.
+        let levelIndices = request.quantileLevels.map { ForecastRequest.modelQuantileLevels.firstIndex(of: $0) }
         let timeValues = request.time?.continued(count: request.horizon)
             ?? (0 ..< request.horizon).map { ($0 + 1) as Any }
 
@@ -52,18 +48,5 @@ nonisolated enum ForecastResult {
     /// `0.01` → `p1`, `0.05` → `p5`, `0.1` → `p10`, `0.15` → `p15`, `0.5` → `p50`, `0.99` → `p99`.
     private static func columnName(forLevel level: Double) -> String {
         "p" + String(Int((level * 100).rounded()))
-    }
-
-    private static func nearestLevelIndex(to level: Double) -> Int {
-        var bestIndex = 0
-        var bestDistance = Double.infinity
-        for (index, candidate) in ForecastRequest.modelQuantileLevels.enumerated() {
-            let distance = abs(candidate - level)
-            if distance < bestDistance {
-                bestDistance = distance
-                bestIndex = index
-            }
-        }
-        return bestIndex
     }
 }

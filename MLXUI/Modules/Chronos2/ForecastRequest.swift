@@ -12,6 +12,14 @@ nonisolated enum ForecastError: Error, LocalizedError, Equatable {
             return sentence
         }
     }
+
+    /// The one plain sentence the Forecast row and the Run screen show for any failure, never a raw dump: MLX's guarded
+    /// sentence, an error's own written sentence, then the flow error display.
+    static func sentence(for error: any Error) -> String {
+        if MLXErrorGuard.isMLXError(error) { return MLXErrorGuard.sentence(for: error) }
+        if !(error is StageError), let text = (error as? any LocalizedError)?.errorDescription, !text.isEmpty { return text }
+        return FlowErrorDisplay.sentence(for: error)
+    }
 }
 
 /// A validated forecast request (issue #15, decision 5–7): the target series, the horizon, the
@@ -47,6 +55,9 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
     /// training/prediction windows, `_prepare_patched_context` accepts any length), so this is the
     /// app's own rule. If a reference minimum is ever found, it changes here only.
     static let minimumObservedValues = 3
+    /// Decision 5's levels when the row names none.
+    static let defaultQuantileLevels: [Double] = [0.1, 0.5, 0.9]
+    static let horizonRange = 1 ... 1024
     /// `amazon/chronos-2`'s `chronos_config.quantiles` (pinned revision
     /// `29ec3766d36d6f73f0696f85560a422f50e8498c`), ascending.
     static let modelQuantileLevels: [Double] = [
@@ -60,11 +71,10 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
     /// (`1...1024`), `time=` and `quantiles=` are optional (`quantiles` defaults to
     /// `0.1,0.5,0.9`). Absent settings arrive as `nil`; the empty string is treated as absent.
     init(columns: [String], rows: [[Any?]], target: String?, time: String?, horizon: String?, quantiles: String?) throws {
-        let targetName = Self.trimmed(target)
-        guard !targetName.isEmpty else { throw Self.missingTargetError() }
+        guard let target, !Self.trimmed(target).isEmpty else { throw Self.missingTargetError() }
         let horizonValue = try Self.parseHorizon(horizon)
         let levels = try Self.parseQuantiles(quantiles)
-        try self.init(columns: columns, rows: rows, target: targetName, time: time, horizon: horizonValue, quantiles: levels)
+        try self.init(columns: columns, rows: rows, target: target, time: time, horizon: horizonValue, quantiles: levels)
     }
 
     // MARK: - Typed construction (the Run screen)
@@ -72,26 +82,16 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
     /// Builds a request from typed values. `horizon` must be `1...1024`; `quantiles` must be a
     /// non-empty subset of `modelQuantileLevels`, each level once, kept in the given order.
     init(columns: [String], rows: [[Any?]], target: String, time: String?, horizon: Int, quantiles: [Double]) throws {
-        let targetName = Self.trimmed(target)
-        guard !targetName.isEmpty else { throw Self.missingTargetError() }
-        guard (1 ... 1024).contains(horizon) else {
+        guard !Self.trimmed(target).isEmpty else { throw Self.missingTargetError() }
+        guard Self.horizonRange.contains(horizon) else {
             throw ForecastError.message("Forecast: horizon= must be from 1 to 1024, not \(horizon).")
         }
         let levels = try Self.validateQuantiles(quantiles)
 
-        guard let targetIndex = columns.firstIndex(of: targetName) else {
-            throw Self.unknownColumnError(setting: "target", name: targetName, columns: columns)
-        }
-        let timeName = Self.trimmed(time)
-        let timeIndex: Int?
-        if timeName.isEmpty {
-            timeIndex = nil
-        } else {
-            guard let index = columns.firstIndex(of: timeName) else {
-                throw Self.unknownColumnError(setting: "time", name: timeName, columns: columns)
-            }
-            timeIndex = index
-        }
+        let targetIndex = try Self.columnIndex(of: target, setting: "target", in: columns)
+        let targetName = columns[targetIndex]
+        let timeIndex = try time.flatMap { Self.trimmed($0).isEmpty ? nil : $0 }
+            .map { try Self.columnIndex(of: $0, setting: "time", in: columns) }
 
         // The whole target column is checked first: every bad cell is refused by name and row,
         // before truncation hides anything.
@@ -116,18 +116,29 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
         var forecastTime: ForecastTime?
         if let timeIndex {
             let cells: [Any?] = rows.map { row in timeIndex < row.count ? row[timeIndex] : nil }
-            forecastTime = try Self.classifyTime(cells, column: timeName)
+            forecastTime = try Self.classifyTime(cells, column: columns[timeIndex])
         }
 
         self.columns = columns
         self.targetColumn = targetName
-        self.timeColumn = timeIndex == nil ? nil : timeName
+        self.timeColumn = timeIndex.map { columns[$0] }
         self.horizon = horizon
         self.quantileLevels = levels
         self.values = kept
         self.observedCount = observed
         self.droppedPointCount = dropped
         self.time = forecastTime
+    }
+
+    /// The column `name` asks for: the exact name first, then the same name ignoring spaces around either one. A
+    /// `month, sales` header gives a column called ` sales`, which no one would think to write with its space.
+    private static func columnIndex(of name: String, setting: String, in columns: [String]) throws -> Int {
+        let wanted = trimmed(name)
+        guard let index = columns.firstIndex(of: name) ?? columns.firstIndex(of: wanted)
+                ?? columns.firstIndex(where: { trimmed($0) == wanted }) else {
+            throw unknownColumnError(setting: setting, name: wanted, columns: columns)
+        }
+        return index
     }
 
     // MARK: - Settings parsing
@@ -142,7 +153,7 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
             throw ForecastError.message(
                 "Forecast: horizon= '\(text)' isn't a whole number — give a whole number of steps from 1 to 1024.")
         }
-        guard (1 ... 1024).contains(value) else {
+        guard horizonRange.contains(value) else {
             throw ForecastError.message("Forecast: horizon= must be from 1 to 1024, not \(value).")
         }
         return value
@@ -153,7 +164,7 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
     // implementer's call, pending owner confirmation: refuse an empty item rather than skip it,
     // and refuse a duplicate rather than collapse it.
     private static func parseQuantiles(_ raw: String?) throws -> [Double] {
-        guard let raw, !trimmed(raw).isEmpty else { return [0.1, 0.5, 0.9] }
+        guard let raw, !trimmed(raw).isEmpty else { return defaultQuantileLevels }
         var levels: [Double] = []
         for item in raw.split(separator: ",", omittingEmptySubsequences: false) {
             let text = item.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -269,6 +280,7 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
                 throw irregularTimeStepError(column: column, row: 2)
             }
             let step = firstStep.partialValue
+            guard step > 0 else { throw timeNotForwardError(column: column) }
             for (offset, value) in values.dropFirst().enumerated() {
                 let difference = value.subtractingReportingOverflow(values[offset])
                 guard !difference.overflow, difference.partialValue == step else {
@@ -365,6 +377,7 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
         guard let firstStep = ForecastTime.dayDifference(from: dates[0], to: dates[1]) else {
             throw irregularTimeStepError(column: column, row: 2)
         }
+        guard firstStep > 0 else { throw timeNotForwardError(column: column) }
         for index in 1 ..< dates.count {
             guard let difference = ForecastTime.dayDifference(from: dates[index - 1], to: dates[index]),
                   difference == firstStep else {
@@ -463,6 +476,12 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
         .message("Forecast: time= column '\(column)' at row \(row) breaks the constant step — every row must step by the same amount.")
     }
 
+    /// Repeated values, or a newest-first table: the forecast would continue into the past, from the wrong end.
+    // implementer's call, pending owner confirmation: refuse rather than re-sort the rows.
+    private static func timeNotForwardError(column: String) -> ForecastError {
+        .message("Forecast: time= column '\(column)' doesn't go forward at row 2 — put the oldest row first, with a later time on every row.")
+    }
+
     private static func monthStepError(column: String, row: Int) -> ForecastError {
         .message("Forecast: time= column '\(column)' at row \(row) doesn't advance exactly one calendar month — months must go forward one month at a time.")
     }
@@ -479,7 +498,7 @@ nonisolated struct ForecastRequest: Sendable, Equatable {
     }
 
     /// A level written the way the row writes it: `0.01` → `0.01`, `0.1` → `0.1`, `0.5` → `0.5`.
-    private static func levelText(_ level: Double) -> String {
+    static func levelText(_ level: Double) -> String {
         let percentage = Int((level * 100).rounded())
         var digits = String(percentage)
         if digits.count < 2 { digits = "0" + digits }

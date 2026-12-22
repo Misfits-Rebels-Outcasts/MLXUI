@@ -417,6 +417,31 @@ struct Chronos2ForecastCoreTests {
             == "Forecast: time= column 'month' at row 3 breaks the constant step — every row must step by the same amount.")
     }
 
+    /// A repeated value, or a newest-first table, would continue into the past from the wrong end.
+    @Test(arguments: [[3, 2, 1], [1, 1, 1], ["2024-03-31", "2024-03-30", "2024-03-29"],
+                      ["2024-01-31", "2024-01-31", "2024-01-31"]] as [[any Sendable]])
+    func timesMustGoForward(cells: [any Sendable]) {
+        let error = #expect(throws: ForecastError.self) {
+            try timeRequest(cells.map { $0 as Any? })
+        }
+        #expect(error?.errorDescription
+            == "Forecast: time= column 'month' doesn't go forward at row 2 — put the oldest row first, with a later time on every row.")
+    }
+
+    @Test func aColumnIsFoundByItsExactNameFirstThenIgnoringSpaces() throws {
+        let rows: [[Any?]] = [[1, 10, 100], [2, 20, 200], [3, 30, 300]]
+        func target(_ name: String, in columns: [String]) throws -> [Double?] {
+            try ForecastRequest(columns: columns, rows: rows, target: name, time: nil, horizon: 1, quantiles: [0.5]).values
+        }
+        #expect(try target("sales", in: ["month", " sales", "sales"]) == [100, 200, 300])
+        #expect(try target(" sales", in: ["month", " sales", "sales"]) == [10, 20, 30])
+        #expect(try target("sales", in: ["month", " sales ", "cost"]) == [10, 20, 30])
+        let timed = try ForecastRequest(columns: [" month", "sales", "x"], rows: rows, target: "sales", time: "month",
+                                        horizon: 1, quantiles: [0.5])
+        #expect(timed.timeColumn == " month")
+        #expect(timed.time?.continued(count: 1).first as? Int == 4)
+    }
+
     @Test func anEmptyTimeCellIsRefusedNamingItsRow() {
         let error = #expect(throws: ForecastError.self) {
             try timeRequest([10, nil, 30])
