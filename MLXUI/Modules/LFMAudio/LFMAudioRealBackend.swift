@@ -86,7 +86,7 @@ nonisolated final class LFMAudioRealBackend: LFMAudioBackend {
                                          topP: 1.0, audioTemperature: sampling.audioTemperature, audioTopK: sampling.audioTopK)
         let textTokens = chat.getTextTokens(), features = chat.getAudioFeatures(), modalities = chat.getModalities()
         // The library runs its whole loop inside this call (the stream's build closure is synchronous); iterating just drains it.
-        let stream: AsyncThrowingStream<(MLXArray, LFMModality), Error>
+        let stream: AsyncThrowingStream<(MaterializedArray, LFMModality), Error>
         switch mode {
         case .interleaved:
             stream = model.generateInterleaved(textTokens: textTokens, audioFeatures: features, modalities: modalities, config: config)

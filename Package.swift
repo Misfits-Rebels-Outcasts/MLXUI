@@ -22,10 +22,10 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.33.1"),
         .package(url: "https://github.com/ml-explore/mlx-swift-lm", exact: "3.33.0"),
-        .package(url: "https://github.com/Misfits-Rebels-Outcasts/mlx-audio-swift", exact: "0.1.6-mlxui.1"),
+        .package(url: "https://github.com/Misfits-Rebels-Outcasts/mlx-audio-swift", exact: "0.2.2"),
         .package(url: "https://github.com/argmaxinc/WhisperKit.git", exact: "1.0.0"),
         .package(url: "https://github.com/swhitty/FlyingFox", exact: "0.26.2"),
-        .package(url: "https://github.com/huggingface/swift-transformers", exact: "1.3.3"),
+        .package(url: "https://github.com/huggingface/swift-transformers", exact: "1.4.0"),
     ],
     targets: [
         .target(

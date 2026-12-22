@@ -354,18 +354,18 @@ Remote Swift Packages (Xcode-managed):
 
 | Package | Pin | Notes |
 |---|---|---|
-| `ml-explore/mlx-swift` | 0.32.3 | breaking API changes have shipped in patch releases |
-| `ml-explore/mlx-swift-lm` | 3.32.3 | provides `MLX`, `MLXLLM`, `MLXVLM`, `MLXEmbedders` |
-| `Misfits-Rebels-Outcasts/mlx-audio-swift` | `0.1.6-mlxui.1` (exact) | Fork of `Neywa-Labs/mlx-audio-swift` (formerly `Blaizzy/mlx-audio-swift`), at revision `5c4c12b`. Upstream tags from v0.1.7 contain 5c4c12b. Moving to an upstream tag is an update (newer code): it needs the full mlx-audio smoke list and the owner's approval; then retire the fork. |
+| `ml-explore/mlx-swift` | 0.33.1 | breaking API changes have shipped in patch releases |
+| `ml-explore/mlx-swift-lm` | 3.33.0 | provides `MLX`, `MLXLLM`, `MLXVLM`, `MLXEmbedders` |
+| `Misfits-Rebels-Outcasts/mlx-audio-swift` | `0.2.2` (exact) | Fork of `Neywa-Labs/mlx-audio-swift` (formerly `Blaizzy/mlx-audio-swift`). The tag is the same commit as upstream v0.2.2 (`ea001a1`); the fork carries no patches of its own. An update needs the full mlx-audio smoke list and the owner's approval. |
 | `argmaxinc/WhisperKit` | 1.0.0 | CoreML ASR, **superseded** by the MLX path; still linked |
 | `swhitty/FlyingFox` | 0.26.2 | HTTP server for the Local Server (MIT, no external deps; approved 2026-09-27, see `RSI/policies.md`). Wired into both app targets. |
 
 **`Vendor/PaddleOCRVL`** is a vendored MIT target in the root package. It uses
-Swift 5 defaults and the root's exact `swift-transformers` 1.3.3 pin. The upstream
+Swift 5 defaults and the root's exact `swift-transformers` 1.4.0 pin. The upstream
 package hard-pins conflicting versions (`RSI/journal/2026-42`).
 
-Transitive pins that matter when something conflicts: `swift-jinja` 2.5.2,
-`swift-huggingface` 0.13.0, `EventSource` 1.6.1, `swift-asn1` 1.8.1,
+Transitive pins that matter when something conflicts: `swift-jinja` 3.4.0,
+`swift-huggingface` 1.0.2, `EventSource` 1.6.1, `swift-asn1` 1.8.1,
 `swift-collections` 1.7.8, `swift-crypto` 4.5.2, `swift-numerics`, and `swift-syntax`.
 
 **Adding or upgrading any of these requires explicit owner approval**, recorded in `policies.md`.
