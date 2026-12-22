@@ -374,6 +374,14 @@ struct Chronos2ModuleTests {
         }
     }
 
+    @Test func theTableShowsSevenDigitsAndTheExportKeepsThemAll() async throws {
+        #expect(ForecastRunModel.tableCellText(123.45678901234) == "123.4568")
+        #expect(ForecastRunModel.tableCellText(1234567.0) == "1234567")
+        #expect(ForecastRunModel.tableCellText("2024-05") == "2024-05")
+        #expect(ForecastRunModel.tableCellText(3) == "3")
+        #expect(try ForecastRunModel.csvText(columns: ["p50"], rows: [[123.45678901234]]).contains("123.45678901234"))
+    }
+
     @Test func exportBeforeARunIsOneSentence() throws {
         let model = makeRunModel()
         model.open(try writeCSV(salesCSV))

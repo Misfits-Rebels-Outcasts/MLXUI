@@ -89,8 +89,7 @@ struct Chronos2CatalogTests {
         #expect(e.architecture == "Chronos2Model")
         // 477,930,472 B of weights + config.json 1,067 B = 0.478 GB, rounded to the catalog's 2 dp.
         #expect(e.downloadSizeGB == 0.48)
-        // Provisional: 0.48 GB of weights × 1.5 (CH-8 measures the real peak and the maintainers set the final figure).
-        #expect(e.ramGB == 0.72)
+        #expect(e.ramGB == 1.5)
         #expect(e.contextWindow == nil, "a forecaster has a series context (8,192 values), not a token window")
         // Decision 10: the card's licence spelling in the catalog is "apache-2.0".
         #expect(e.license == "apache-2.0")
@@ -206,27 +205,21 @@ struct Chronos2CatalogTests {
         #expect(!summary.localizedCaseInsensitiveContains("state-of-the-art"))
     }
 
-    /// CH-1: `ramGB` is provisional — 1.5 × the 0.48 GB of weights — and CH-8 / the maintainers replace it with a measured
-    /// peak. The About text says so plainly, and `ModelLoadProfile`'s provisional row is the conservative default (files
-    /// × 1.10, floored by ramGB), never a made-up measurement.
-    @Test func ramGBIsProvisionalAtOneAndAHalfTimesTheWeights() throws {
+    /// `ramGB` is the measured figure: 1.428 GB at the worst case the row allows (2026-12-22), rounded up to 0.1 GB.
+    @Test func ramGBIsTheMeasuredPeak() throws {
         let e = try chronos()
-        #expect(e.ramGB == 0.72)
-        #expect(e.variants?.first?.ramGB == 0.72)
+        #expect(e.ramGB == 1.5)
+        #expect(e.variants?.first?.ramGB == 1.5)
         let d = try #require(e.description)
-        #expect(d.contains("provisional"))
-        #expect(d.contains("0.48"))
-        #expect(d.contains("1.5"))
-        #expect(d.contains("0.72"))
-        #expect(d.localizedCaseInsensitiveContains("pending a measured peak"))
-        // CH-8 measured the real peak and replaced the provisional row: the booking is the measured per-call working
-        // set, never under the highest peak. The catalog `ramGB` above is still provisional (the maintainers set it).
+        #expect(d.contains("1.5 GB of RAM, measured"))
+        #expect(!d.contains("provisional"))
+        // The booking is never under that peak.
         let row = ModelLoadProfile.entry(for: .forecast)
         #expect(row.factor == ModelWeightCharge.loadFactor)
         #expect(row.measured, "CH-8 booked the measured working set")
-        #expect(row.workingSetBytes == 900_000_000)
+        #expect(row.workingSetBytes == 1_000_000_000)
         let booked = ModelWeightCharge.charge(onDiskBytes: 477_930_472) + row.workingSetBytes
-        #expect(booked >= 1_401_000_000, "the booking is never under the 1.401 GB measured peak")
+        #expect(booked >= 1_428_000_000, "the booking is never under the 1.428 GB measured peak")
     }
 
     // MARK: - Download selection (Trap 9)

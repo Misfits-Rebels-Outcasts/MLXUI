@@ -488,6 +488,13 @@ final class ForecastRunModel {
         return "\(cell)"
     }
 
+    /// A forecast cell as the on-screen table shows it. The exported file keeps every digit.
+    nonisolated static func tableCellText(_ cell: Any?) -> String {
+        guard let value = cell as? Double else { return TableTool.cellText(cell) }
+        return value.formatted(.number.precision(.significantDigits(1 ... 7)).grouping(.never)
+            .locale(Locale(identifier: "en_US_POSIX")))
+    }
+
     // MARK: - Export CSV
 
     /// The decision 5 table as CSV, written the way the app's own `Table to Text format=csv` writes it (so a test can

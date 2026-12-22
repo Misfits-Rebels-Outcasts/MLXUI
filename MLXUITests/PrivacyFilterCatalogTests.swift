@@ -121,7 +121,8 @@ struct PrivacyFilterCatalogTests {
         #expect(leaf.allModels.map(\.hfModelId) == [Self.hfID])
         let section = try #require(data.sidebarSections.first { $0.id == "infrastructure" })
         #expect(section.domainIds.contains("redact"))
-        #expect(section.domainIds.last == "redact", "owner decision 3: after Rerank")
+        let rerankIndex = try #require(section.domainIds.firstIndex(of: "rerank"))
+        #expect(section.domainIds.firstIndex(of: "redact") == rerankIndex + 1, "owner decision 3: after Rerank")
         #expect(data.sidebarSections.filter { $0.domainIds.contains("redact") }.map(\.id) == ["infrastructure"])
         #expect(data.domainIndex["redact"] != nil)
         // The Rerank leaf is untouched.

@@ -312,7 +312,6 @@ nonisolated final class Chronos2Model: Module {
         }
         let prepared = try Chronos2Preprocessor.prepare(context: context, mask: mask, config: config)
         let batch = context.dim(0)
-        let patches = prepared.numPatches
 
         // `input_patch_embedding` on the context patches, then the [REG] token (after the context, before the future).
         let contextEmbeds = inputPatchEmbedding(prepared.patchFeatures)

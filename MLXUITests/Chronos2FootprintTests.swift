@@ -4,8 +4,8 @@ import MLX
 import Testing
 @testable import MLXUIKit
 
-/// CH-8 — the footprint measurement for Chronos-2. It **measures**; it does not change the catalog's `ramGB` (the
-/// maintainers set that from their own run).
+/// CH-8 — the footprint measurement for Chronos-2. The catalog's `ramGB` and the `.forecast` booking come
+/// from its highest peak.
 ///
 /// Shape: `DepthAnythingFootprintTests` / the DeepFilterNet harness — `phys_footprint`
 /// (`task_info(TASK_VM_INFO)`, what Activity Monitor and jetsam count) sampled every 20 ms through the whole Run
@@ -130,11 +130,11 @@ struct Chronos2MemoryBookingTests {
     @Test func theLedgerBooksTheMeasuredWorkingSet() {
         let row = ModelLoadProfile.entry(for: .forecast)
         #expect(row.measured, "the row is measured (CH-8), not the provisional default")
-        #expect(row.workingSetBytes == 900_000_000, "the measured working set, rounded up to 0.05 GB")
+        #expect(row.workingSetBytes == 1_000_000_000, "the measured working set, with room for its spread")
         #expect(ModelLoadProfile.workingSetBytes(for: .forecast) == row.workingSetBytes)
-        // Never under the highest measured peak: 477,930,472 B of files x 1.10 + the working set >= 1.401 GB.
+        // Never under the highest measured peak: 477,930,472 B of files x 1.10 + the working set >= 1.428 GB.
         let files = Int64(477_930_472)
         let booked = ModelWeightCharge.charge(onDiskBytes: files) + row.workingSetBytes
-        #expect(booked >= 1_401_000_000, "the booking \(booked) B is under the measured 1.401 GB peak")
+        #expect(booked >= 1_428_000_000, "the booking \(booked) B is under the measured 1.428 GB peak")
     }
 }

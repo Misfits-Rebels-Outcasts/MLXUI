@@ -2792,7 +2792,7 @@ nonisolated private extension SettingHelpCatalog {
             key: "quantiles", summary: "Which points of the predicted range to put in the table.",
             howTheRowUsesIt: "Each level becomes one output column: `0.5` is `p50`, the middle prediction, and `0.1` is "
                 + "`p10`, the value the model expects the real one to stay above nine times in ten.",
-            format: "Levels from \(codeList(levels)), separated by `,`, each at most once. Anything else is refused "
+            format: "Levels from \(codeList(levels)), with a comma between them, each at most once. Anything else is refused "
                 + "when the row runs.",
             defaultValue: .constant(text: "`\(usual)`", symbol: "ForecastRequest.defaultQuantileLevels"),
             examples: ["0.1,0.5,0.9", "0.05,0.5,0.95"],

@@ -210,6 +210,7 @@ struct Chronos2RunView: View {
                 "Forecast (p50)": Color.accentColor,
             ])
             .chartLegend(position: .top, alignment: .leading)
+            .chartYScale(domain: .automatic(includesZero: false))
             .chartXAxis {
                 AxisMarks { value in
                     AxisGridLine()
@@ -246,7 +247,7 @@ struct Chronos2RunView: View {
                     tableRow(model.tableColumns, header: true)
                     Divider()
                     ForEach(Array(model.tableRows.enumerated()), id: \.offset) { _, cells in
-                        tableRow(cells.map { TableTool.cellText($0) }, header: false)
+                        tableRow(cells.map(ForecastRunModel.tableCellText), header: false)
                     }
                 }
                 .padding(6)

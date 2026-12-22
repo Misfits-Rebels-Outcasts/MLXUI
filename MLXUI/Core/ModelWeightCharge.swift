@@ -173,14 +173,12 @@ nonisolated enum ModelLoadProfile {
         // test host baseline included) on 2026-12-01, fresh process per phase, production engine on the published fp32
         // weights (477,930,472 B): the worst case decision 7 allows — 8,192 values at horizon 1,024 (64 output patches) —
         // peaked at 1,401 MB = 1.401 GB (wall 0.12 s); fixture (a) at horizon 12 peaked at 0.653 GB (wall 0.09 s) and
-        // fixture (b) at horizon 64 at 0.711 GB (wall 0.06 s). The files' charge is 525,723,519 B (x 1.10), so the
-        // growth above the weights is 875,108,481 B, rounded up to 0.05 GB = 0.90 GB. Booking = 1.4257 GB, above the
-        // highest measured peak, so it is never under-booked; the catalog `ramGB` is unchanged (the maintainers set it
-        // from their own run). Implements the per-call working-set form the `.enhance`/`.interpolate` rows use rather
-        // than a factor over the files (the peak is activations and the input table, not weights). Chronos2Engine books
-        // this sum for each run (StageBooksOwnWeights; EngineCache books 0).
+        // fixture (b) at horizon 64 at 0.711 GB (wall 0.06 s). The review's runs on 2026-12-22 (mlx-swift 0.33.1, the same
+        // worst case, seven fresh processes) ranged from 0.964 to 1.428 GB, so the working set leaves room above the
+        // highest: files' charge 525,723,519 B (x 1.10) + 1.00 GB = 1.526 GB. The catalog `ramGB` is that highest peak
+        // rounded up to 0.1 GB, 1.5. Chronos2Engine books this sum for each run (StageBooksOwnWeights; EngineCache books 0).
         // Implementer's call, pending owner confirmation.
-        case .forecast: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 900_000_000, measured: true)
+        case .forecast: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 1_000_000_000, measured: true)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         }
     }
