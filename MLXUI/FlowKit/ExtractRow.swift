@@ -48,6 +48,11 @@ nonisolated enum ExtractRow {
         return imageRefusal(model: model)
     }
 
+    /// Whether a row's issues include `imageIssue`'s refusal, i.e. an image reaches a row whose model can't read one.
+    static func refusesImage(_ issues: [FlowIssue], model: String?) -> Bool {
+        issues.contains { $0.code == "E202" && $0.message == imageRefusal(model: model) }
+    }
+
     // MARK: - The request
 
     /// `{"records": [{"<column>": "verbatim-string", ...}]}`, columns in the row's order. Written by hand because the order

@@ -290,8 +290,10 @@ final class FlowEditorModel {
             // E104 — which `structuralIssues()` turns straight into `saveBlockReason`, so
             // Save was disabled until the user re-picked the very model already on the row.
             // Inside the same `commitChange` as the insert, so one undo restores both.
-            reconcileModelsBlock()
+            // NX-6: the image check reads the flow's row numbers, so clause targets are re-aimed first.
             reaimClauseTargets(before: before, after: document.rows)
+            seedImageReader(newRow.id)
+            reconcileModelsBlock()
         }
     }
 
@@ -395,6 +397,17 @@ final class FlowEditorModel {
         replaceRow(id: rowID) { $0.chainBreak = true }
     }
 
+    /// NX-6 — a new `Extract Structured` row that is handed an image starts with NuExtract3, the model that reads one,
+    /// when this Mac offers it. Owner ruling, Boo, 2026-12-22: "yes for the rough edge".
+    /// The validator decides what reaches the row (chain breaks, blocks, passthrough rows, decider jumps); where it can't
+    /// tell, the default stays. Called on a freshly added row only, inside the add's `commitChange`.
+    private func seedImageReader(_ rowID: UUID) {
+        guard let r = row(withID: rowID), r.task == ExtractRow.task,
+              isRunnableModel(NuExtractCheckpoint.display, for: ExtractRow.task),
+              ExtractRow.refusesImage(issues(for: rowID), model: r.model) else { return }
+        replaceRow(id: rowID) { $0.model = NuExtractCheckpoint.display }
+    }
+
     /// Insert a block row (`<each>` / `<parallel>` / `<list>`) below the selection with one
     /// `Template` child (CFM-R8-FIX-6) — a block's body is entered by adding inside it.
     func insertBlock(kind: BlockKind, name blockName: String, after selectedID: UUID?) {
@@ -429,8 +442,10 @@ final class FlowEditorModel {
             startNewChainIfItIgnoresUpstream(newRow.id)
             seedSavePath(newRow.id)
             // BG-1 — same pin-on-seed rule as `add(task:)`, for the block-child seed path.
-            reconcileModelsBlock()
+            // NX-6: the image check reads the flow's row numbers, so clause targets are re-aimed first.
             reaimClauseTargets(before: before, after: document.rows)
+            seedImageReader(newRow.id)
+            reconcileModelsBlock()
         }
     }
 

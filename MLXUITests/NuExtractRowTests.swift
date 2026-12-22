@@ -177,6 +177,123 @@ struct NuExtractRowTests {
         #expect(ExtractRow.liftedForEach(.unionOf([.audio, .video]), task: "Trim", model: nil) == .unionOf([.audio, .video]))
     }
 
+    // MARK: - A new row's model (NX-6)
+
+    private func editor(_ rows: String, without hidden: String? = nil) throws -> FlowEditorModel {
+        let state = AppState()
+        state.loadBrowserData()
+        let model = FlowEditorModel(
+            name: "nx", document: try CatParser.parse("catflow 0.8\n" + rows),
+            workspace: FlowWorkspace(root: FileManager.default.temporaryDirectory.appendingPathComponent("nx6-\(UUID().uuidString)")))
+        model.modelCatalog = try #require(state.browserData).domains.flatMap { $0.allModels }
+        model.claimableModelIDs = state.claimableModelIDs
+        if let hidden {
+            let ids = model.modelCatalog.filter { $0.displayName == hidden }.map(\.id)
+            #expect(!ids.isEmpty)
+            model.claimableModelIDs.subtract(ids)
+        }
+        return model
+    }
+
+    /// Selects `after` (a row, or a block's header to add inside it), adds the row through the editor and returns it.
+    private func added(to model: FlowEditorModel, after: UUID?) throws -> Row {
+        model.selectedRowID = after
+        model.add(task: "Extract Structured")
+        let row = try #require(model.selectedRowID.flatMap { model.row(withID: $0) })
+        #expect(row.task == "Extract Structured")
+        #expect(!model.issues(for: row.id).contains { $0.code == "E202" || $0.code == "E104" }, "\(model.issues(for: row.id))")
+        return row
+    }
+
+    @Test func aNewRowAfterAnImageStartsWithNuExtract3() throws {
+        for rows in ["1. Read Image  a.png\n",
+                     "1. Generate Image  Z-Image Turbo; \"a receipt\"\n",
+                     "1. Read Image  a.png\n2. Gate  Ministral 3B; \"Is it readable?\"\n"] {   // passes its input through
+            let model = try editor(rows)
+            #expect(try added(to: model, after: model.document.rows.last?.id).model == "NuExtract3", "\(rows)")
+        }
+        let middle = try editor("1. Read Image  a.png\n2. Resize  (1)  width=64\n")
+        #expect(try added(to: middle, after: middle.document.rows.first?.id).model == "NuExtract3")
+        #expect(middle.document.rows.map(\.task) == ["Read Image", "Extract Structured", "Resize"])
+    }
+
+    /// The bridge resolves NuExtract3, so like every bridged model it needs no line in the `models:` block.
+    @Test func theNewRowSavesWithoutAPin() throws {
+        #expect(CatalogBridge.entry(for: "NuExtract3")?.pinnedID == NuExtractCheckpoint.repository)
+        let model = try editor("1. Read Image  a.png\n")
+        let row = try added(to: model, after: model.document.rows.last?.id)
+        model.setInstruction("vendor, total", for: row.id)
+        #expect(model.document.models["NuExtract3"] == nil)
+        #expect(model.structuralIssues().isEmpty, "\(model.structuralIssues())")
+    }
+
+    @Test func aNewRowWithoutAnImageStartsWithMinistral() throws {
+        let empty = try editor("")
+        #expect(try added(to: empty, after: nil).model == "Ministral 3B")
+        let text = try editor("1. Read Image  a.png\n2. Read Text  a.txt\n")
+        #expect(try added(to: text, after: text.document.rows.last?.id).model == "Ministral 3B")
+        // A blank line above row 2 cuts it off from the image, so what it passes on is unknown.
+        let broken = try editor("1. Read Image  a.png\n\n2. Gate  Ministral 3B; \"Is it readable?\"\n")
+        #expect(broken.document.rows.last?.chainBreak == true)
+        #expect(try added(to: broken, after: broken.document.rows.last?.id).model == "Ministral 3B")
+    }
+
+    @Test func aNewRowInsideABlockReadsTheBlocksInput() throws {
+        // The block's own first step, reached the way the editor reaches it: remove the step it came with, then add inside.
+        for (rows, expected) in [("1. Read Images  in/\n", "NuExtract3"), ("1. Read Text  a.txt\n2. Split\n", "Ministral 3B")] {
+            let model = try editor(rows)
+            model.insertBlock(kind: .each, name: "one", after: model.document.rows.last?.id)
+            let block = try #require(model.document.rows.last)
+            model.remove(try #require(block.children.first?.id))
+            #expect(try added(to: model, after: block.id).model == expected, "\(rows)")
+
+            let viaChild = try editor(rows)
+            viaChild.insertBlock(kind: .each, name: "one", after: viaChild.document.rows.last?.id)
+            let second = try #require(viaChild.document.rows.last)
+            viaChild.remove(try #require(second.children.first?.id))
+            viaChild.addChild(task: "Extract Structured", into: second.id)
+            #expect(viaChild.document.rows.last?.children.map(\.model) == [expected], "\(rows)")
+        }
+        let after = try editor("1. Read Images  in/\n2. <each one>\n    1. Resize  (input:1)  width=64\n")
+        #expect(try added(to: after, after: after.document.rows.last?.children.last?.id).model == "NuExtract3")
+        #expect(after.document.rows.last?.children.count == 2)
+    }
+
+    /// A row added at the number a decider jumps to: the jump moves on with its old row, so the image above feeds the new one.
+    @Test func aNewRowIsNotMistakenForAJumpTarget() throws {
+        let model = try editor("1. Read Image  a.png\n2. Read Text  a.txt\n3. Generate  Ministral 3B; \"x\"\n   -> 2\n")
+        #expect(model.document.rows[2].clause != nil)
+        #expect(try added(to: model, after: model.document.rows[0].id).model == "NuExtract3")
+    }
+
+    @Test func withoutNuExtract3TheDefaultStays() throws {
+        let model = try editor("1. Read Image  a.png\n", without: "NuExtract3")
+        model.selectedRowID = model.document.rows.last?.id
+        model.add(task: "Extract Structured")
+        #expect(model.document.rows.last?.model == "Ministral 3B")
+    }
+
+    @Test func oneUndoRemovesTheNewRow() throws {
+        let model = try editor("1. Read Image  a.png\n")
+        let before = model.document
+        _ = try added(to: model, after: model.document.rows.last?.id)
+        model.undo()
+        #expect(model.document == before)
+        #expect(!model.catText.contains("NuExtract3"))
+        #expect(model.undoStack.isEmpty)
+    }
+
+    @Test func rowsAlreadyInTheFlowKeepTheirModel() throws {
+        let model = try editor("1. Read Image  a.png\n2. Extract Structured  Ministral 3B; \"vendor\"\n")
+        let existing = try #require(model.document.rows.last)
+        #expect(try added(to: model, after: model.document.rows.first?.id).model == "NuExtract3")
+        #expect(model.row(withID: existing.id)?.model == "Ministral 3B")
+        let kept = try editor("1. Read Image  a.png\n2. Extract Structured  Ministral 3B; \"vendor\"\n")
+        kept.selectedRowID = kept.document.rows.last?.id
+        kept.add(task: "Save Text")
+        #expect(kept.document.rows[1].model == "Ministral 3B")
+    }
+
     // MARK: - The stage and the screen
 
     @Test func aStageWithoutATemplateRefuses() async throws {
