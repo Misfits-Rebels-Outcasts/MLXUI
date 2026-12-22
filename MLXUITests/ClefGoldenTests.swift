@@ -287,7 +287,7 @@ struct ClefGoldenTests {
     }
 
     /// WW2-3-1 (owner 2026-10-22, journal 552 §3): this branch's own head logits and probabilities for the same
-    /// three cases (`Fixtures/Clef/swift-snapshot-mlx-swift-0.32.3/head.json`); probability <= 1e-4, no ranking change.
+    /// three cases (`Fixtures/Clef/swift-snapshot-mlx-swift-0.33.1/head.json`); probability <= 1e-4, no ranking change.
     @Test func headMatchesTheBranchSnapshot() throws {
         let golden = try headGolden()
         let modelDirectory = try modelDirectory()

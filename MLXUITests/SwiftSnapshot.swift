@@ -9,8 +9,9 @@ import Foundation
 enum SwiftSnapshot {
     /// The mlx-swift version each family was last recorded on. CLM: re-recorded on 0.33.1 (owner, Boo, 2026-12-22,
     /// "Accept: limit 0.055, new snapshots") because MLX core 0.32.5 moves its numbers; Python moves the same way on that
-    /// core. Clef: still 0.32.3, because its weights were not on the recording Mac.
-    static let recordedVersion = ["CLM": "0.33.1", "Clef": "0.32.3"]
+    /// core. Clef: re-recorded on 0.33.1 (owner, Boo, 2026-12-22, "Save new baseline") for the same reason; one question
+    /// moved by 0.001, and Python with only the core changed from 0.32.2 to 0.32.5 gives the same old and new values.
+    static let recordedVersion = ["CLM": "0.33.1", "Clef": "0.33.1"]
     static let cosineTolerance = 1e-5
     static let probabilityTolerance = 1e-4
 
