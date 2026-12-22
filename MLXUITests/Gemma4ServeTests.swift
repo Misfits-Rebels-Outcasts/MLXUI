@@ -81,24 +81,22 @@ struct Gemma4ServeTests {
         let function = try #require(try parsed(try golden("h_call_flat_scalars")))
         #expect(function == ToolCall.Function(name: "do_thing", arguments: ["city": "Tokyo", "days": "3", "metric": "true"]))
         #expect(function != ToolCall.Function(name: "do_thing", arguments: ["city": "Tokyo", "days": 3, "metric": true]),
-                "the parser now types scalars: reconsider ToolCallFormatTable (see the nested-arguments test's comment)")
+                "the parser now types scalars: reconsider `.unknown` in ToolCallFormatTable")
     }
 
-    /// **The evidence behind `.unknown`.** An array or an object as an argument value is what the template writes
-    /// (`tags:[<|"|>a<|"|>,<|"|>b<|"|>]`, `opts:{j:<|"|>x<|"|>,k:1}`) and what coding-agent tool schemas are full
-    /// of, but `GemmaFunctionParser` reads a value up to the next comma, so the result is a garbled string plus
-    /// dropped arguments. That is not an exact match, and a wrong argument is worse than an ignored `tools` array.
-    /// This test records the current behaviour. **If it starts failing, the parser improved:** re-read the decision
-    /// in `ToolCallFormatTable.toolSupport` (and add SV-6/7/8 rows) before flipping it; do not just update the test.
+    /// An array or an object as an argument value (`tags:[<|"|>a<|"|>,<|"|>b<|"|>]`, `opts:{j:<|"|>x<|"|>,k:1}`), which
+    /// coding-agent tool schemas are full of, comes back exactly, numbers inside it included. Until mlx-swift-lm 3.33.0
+    /// the parser read a value up to the next comma and garbled these; that was the main evidence behind `.unknown`.
+    /// `ToolCallFormatTable.toolSupport` stays `.unknown` because a **top-level** number or boolean still comes back as a
+    /// string (`numbersAndBooleansComeBackAsStrings`, and `n` here).
     @Test(arguments: [
-        ("h_call_array_value", ["tags": ["a", "b"], "n": 1] as [String: any Sendable]),
+        ("h_call_array_value", ["tags": ["a", "b"], "n": "1"] as [String: any Sendable]),
         ("h_call_object_value", ["opts": ["k": 1, "j": "x"]] as [String: any Sendable]),
         ("h_call_array_of_objects", ["edits": [["path": "a.txt", "line": 3], ["path": "b.txt", "line": 9]]] as [String: any Sendable]),
     ] as [(String, [String: any Sendable])])
-    func nestedToolArgumentsDoNotRoundTripThroughTheGemma4Parser(name: String, arguments: [String: any Sendable]) throws {
-        let function = try parsed(try golden(name))
-        #expect(function != ToolCall.Function(name: "do_thing", arguments: arguments),
-                "\(name): the parser now reads nested values: reconsider ToolCallFormatTable (see this test's comment)")
+    func nestedToolArgumentsRoundTripThroughTheGemma4Parser(name: String, arguments: [String: any Sendable]) throws {
+        let function = try #require(try parsed(try golden(name)), "\(name): the parser found no call")
+        #expect(function == ToolCall.Function(name: "do_thing", arguments: arguments), "\(name)")
     }
 
     /// The tool traffic a client replays is flattened to text, exactly as for any family that does not accept tools
@@ -310,14 +308,9 @@ struct Gemma4ServeTests {
         #expect(!serveIDs.contains(unk), "the synthetic vocabulary must cover the whole prompt, or equality proves nothing")
     }
 
-    /// FINDING (MP1-S): the **tool declaration** the template writes differs from Python's by whitespace. swift-jinja
-    /// keeps a space after a `{` that is followed by a `-` tag (`properties:{ city:{ description:…` where Python
-    /// gives `properties:{city:{description:…`; minimal repro `a{ {{- 'x' }}` → `a{ x`, Python `a{x`). Every plain-chat
-    /// golden is byte-identical, so chat and Serve prompts are unaffected; only a request carrying `tools` would
-    /// see it, and `tools` are not accepted for this family (`.unknown`) so none reaches the template today. It is a
-    /// second reason, besides the parser, not to switch tools on yet. If this test starts failing, swift-jinja
-    /// was fixed: tighten `CommentWhitespaceControlTests`' `f_tools_declared` case to exact equality.
-    @Test func theToolDeclarationDiffersFromPythonOnlyByWhitespace() throws {
+    /// The **tool declaration** the template writes is Python's, character for character. (swift-jinja 2.x left a stray
+    /// space after a `{` followed by a `-` tag, `properties:{ city:{`; fixed by 3.4.0.)
+    @Test func theToolDeclarationMatchesPythonExactly() throws {
         let template = try String(contentsOf: root.appendingPathComponent("Fixtures/Gemma4/chat_template.jinja"), encoding: .utf8)
         let sanitized = ChatTemplateSanitizer.sanitized(template) ?? template
         let tool: [String: Any] = ["type": "function", "function": [
@@ -331,8 +324,6 @@ struct Gemma4ServeTests {
             "tools": try Value(any: [tool]),
         ])
         let python = try golden("f_tools_declared")
-        #expect(out.filter { !$0.isWhitespace } == python.filter { !$0.isWhitespace })
-        #expect(out != python, "swift-jinja now matches Python exactly on tool declarations: tighten the exact-equality exception")
-        #expect(out.contains("properties:{ city:"))
+        #expect(out == python)
     }
 }

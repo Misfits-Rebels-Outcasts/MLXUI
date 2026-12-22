@@ -30,9 +30,8 @@
 //  (it returns the comment body, dashes included, and never trims the neighbouring text). Remove
 //  `applyingCommentWhitespaceControl` and its call once a pinned swift-jinja release honours it: on every
 //  swift-jinja bump, run `CommentWhitespaceControlTests` with the call bypassed and see whether the
-//  Python goldens still pass. swift-jinja 2.5.2 trims comment markers even inside quoted
-//  strings. Escape the hash in those literals so preprocessing leaves it alone and the
-//  string lexer emits the original character.
+//  Python goldens still pass. (swift-jinja 2.5.2 also trimmed comment markers inside quoted strings;
+//  3.4.0 does not, so the escaping that protected them is gone. `CommentWhitespaceControlTests` keeps the cases.)
 //
 
 import Foundation
@@ -59,7 +58,7 @@ nonisolated enum ChatTemplateSanitizer {
             result = result.replacing(regex, with: "")
             changed = true
         }
-        if let stripped = applyingCommentWhitespaceControl(result, protectingQuotedDelimiters: true) {
+        if let stripped = applyingCommentWhitespaceControl(result) {
             result = stripped
             changed = true
         }
@@ -68,15 +67,12 @@ nonisolated enum ChatTemplateSanitizer {
 
     /// Applies Jinja's whitespace control to **comment tags only**: `{#-` removes the whitespace before the
     /// comment, `-#}` removes the whitespace after it, and the dashes are dropped from what is returned.
-    /// Protects quoted comment delimiters when requested for rendering with swift-jinja 2.5.2.
-    /// Returns nil when neither fix changes the template.
+    /// Returns nil when the template has no dashed comment.
     ///
     /// A small scanner rather than a regex, because a `{#` inside a string literal in `{{ … }}` / `{% … %}`
     /// is not a comment, and neither is anything inside `{% raw %}…{% endraw %}`. Whitespace is Unicode
     /// `White_Space`, the characters Python's `str.strip()` removes in practice.
-    static func applyingCommentWhitespaceControl(
-        _ template: String, protectingQuotedDelimiters: Bool = false
-    ) -> String? {
+    static func applyingCommentWhitespaceControl(_ template: String) -> String? {
         let s = Array(template.unicodeScalars)
         let n = s.count
         var out = String.UnicodeScalarView()
@@ -111,7 +107,6 @@ nonisolated enum ChatTemplateSanitizer {
             case "{", "%":
                 let isBlock = s[i + 1] == "%"
                 let start = i
-                var segmentStart = i
                 i += 2
                 var quote: Unicode.Scalar?
                 var depth = 0                                  // `{…}` dict literals inside the expression
@@ -120,13 +115,6 @@ nonisolated enum ChatTemplateSanitizer {
                     if let q = quote {
                         if c == "\\", i + 1 < n { i += 2; continue }
                         if c == q { quote = nil }
-                        if protectingQuotedDelimiters, c == "#", i + 1 < n,
-                           (s[i - 1] == "{" && s[i + 1] == "-" || s[i - 1] == "-" && s[i + 1] == "}") {
-                            out.append(contentsOf: s[segmentStart ..< i])
-                            out.append("\\")
-                            segmentStart = i
-                            changed = true
-                        }
                     } else if c == "'" || c == "\"" {
                         quote = c
                     } else if c == "{" {
@@ -140,7 +128,7 @@ nonisolated enum ChatTemplateSanitizer {
                     i += 1
                 }
                 i = min(i, n)
-                out.append(contentsOf: s[segmentStart ..< i])
+                out.append(contentsOf: s[start ..< i])
                 if isBlock, isRawOpen(s[start ..< i]) {
                     // Copy through `{% endraw %}` verbatim: a `{#` in there is text.
                     let close = "endraw".unicodeScalars.map { $0 }

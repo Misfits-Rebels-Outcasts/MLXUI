@@ -136,7 +136,7 @@ struct CLMEncoderTests {
     }
 
     /// WW2-3-1 (owner 2026-10-22, journal 552 §3): this branch's own embeddings
-    /// (`Fixtures/CLM/swift-snapshot-mlx-swift-0.32.3/embeddings.json`); cosine >= 1 - 1e-5 for every text.
+    /// (`Fixtures/CLM/swift-snapshot-mlx-swift-0.33.1/embeddings.json`); cosine >= 1 - 1e-5 for every text.
     @Test func embeddingsMatchTheBranchSnapshot() async throws {
         let (names, vectors) = try await embedAllTexts()
         let url = SwiftSnapshot.url("CLM", "embeddings.json")

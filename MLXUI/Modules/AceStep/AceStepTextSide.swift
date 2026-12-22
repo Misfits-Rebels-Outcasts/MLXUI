@@ -136,7 +136,7 @@ nonisolated final class AceStepTextEncoder: @unchecked Sendable {
                 throw AceStepWeightsError.missingTensor(AceStepWeights.qwenEmbedTokensName)
             }
             table = t
-            let weights = model.sanitize(weights: raw)
+            let weights = try model.sanitize(weights: raw)
             try model.update(parameters: ModuleParameters.unflattened(weights), verify: [.all])
         }
         eval(model)

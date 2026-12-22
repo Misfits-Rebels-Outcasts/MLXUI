@@ -21,11 +21,15 @@ Before 1.0, a minor release may break host integrations.
   that switches over `HostOutput` exhaustively needs a new case.
 - **Fixed** — The chat template sanitizer preserves quoted text such as
   `{#- literal -#}` when Swift Jinja 2.5.2 applies whitespace control to comments.
+- **Changed** — mlx-swift 0.32.3 → 0.33.1, mlx-swift-lm 3.32.3 → 3.33.0, swift-transformers 1.3.3 → 1.4.0 and
+  mlx-audio-swift `0.1.6-mlxui.1` → 0.2.2. The lock files follow with swift-huggingface 0.13.0 → 1.0.2,
+  swift-jinja 2.5.2 → 3.4.0 and yyjson 0.12.0 → 0.13.0. mlx-audio-swift 0.2.2 adds one transitive package,
+  `facebook/zstd` 1.6.0. swift-atomics, swift-nio and swift-system are no longer resolved.
 - **Breaking changes** — `HostOutput` gains the `mesh` case (above); nothing else in the public runtime API changes.
 
 ### Host requirements
 
-- Xcode 26 or later, Swift tools 6.2 and macOS 14 or later. The first resolve
+- Xcode with Swift 6.3 or later (mlx-swift 0.33 needs swift-tools 6.3) and macOS 14 or later. The first resolve
   downloads about 100 MB of repository history.
 - The accepted `.cat` header version is 0.8, including the gallery's `mlxflow 0.8` alias.
 - An embedding app links `MLXUIKit`. Its entry points include `MLXUIRuntime`,
@@ -44,23 +48,21 @@ These are the app's current lock-file pins.
 | --- | --- |
 | `eventsource` | 1.6.1 |
 | `flyingfox` | 0.26.2 |
-| `mlx-audio-swift` | `0.1.6-mlxui.1` (fork, revision `5c4c12b`) |
-| `mlx-swift` | 0.32.3 |
-| `mlx-swift-lm` | 3.32.3 |
+| `mlx-audio-swift` | 0.2.2 (fork, revision `ea001a1`, the same commit as upstream v0.2.2) |
+| `mlx-swift` | 0.33.1 |
+| `mlx-swift-lm` | 3.33.0 |
 | `swift-argument-parser` | 1.8.2 |
 | `swift-asn1` | 1.8.1 |
-| `swift-atomics` | 1.3.1 |
 | `swift-collections` | 1.7.8 |
 | `swift-crypto` | 4.5.2 |
-| `swift-huggingface` | 0.13.0 |
-| `swift-jinja` | 2.5.2 |
-| `swift-nio` | 2.101.2 |
+| `swift-huggingface` | 1.0.2 |
+| `swift-jinja` | 3.4.0 |
 | `swift-numerics` | 1.1.1 |
 | `swift-syntax` | 603.0.2 |
-| `swift-system` | 1.7.2 |
-| `swift-transformers` | 1.3.3 |
+| `swift-transformers` | 1.4.0 |
 | `whisperkit` | 1.0.0 |
-| `yyjson` | 0.12.0 |
+| `yyjson` | 0.13.0 |
+| `zstd` | 1.6.0 |
 
 ### Versioned host resolution
 

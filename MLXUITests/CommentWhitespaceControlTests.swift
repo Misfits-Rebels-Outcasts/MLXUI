@@ -90,13 +90,6 @@ struct CommentWhitespaceControlTests {
             var context: [String: Value] = [:]
             for (key, value) in c.context { context[key] = try Value(any: value.any) }
             let out = try renderAsTheAppDoes(template, context)
-            if c.name == "f_tools_declared" {
-                // The one known exception (MP1-S): swift-jinja leaves a stray space after a `{` that is followed by a
-                // `-` tag inside the tool-declaration macros. Whitespace-insensitive equality here; the exact
-                // difference is pinned in `Gemma4ServeTests.theToolDeclarationDiffersFromPythonOnlyByWhitespace`.
-                #expect(out.filter { !$0.isWhitespace } == c.expected.filter { !$0.isWhitespace }, "\(c.name)")
-                continue
-            }
             #expect(out == c.expected, "\(c.name): got \(out.debugDescription), Python gave \(c.expected.debugDescription)")
         }
     }

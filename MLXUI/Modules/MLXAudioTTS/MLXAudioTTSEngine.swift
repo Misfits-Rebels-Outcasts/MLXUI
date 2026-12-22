@@ -62,9 +62,9 @@ enum MLXAudioTTSEngine {
             if let vox = model as? VoxCPM2Model, voice == nil, referenceAudio == nil, sampling == nil {
                 return try await synthesizeVoxCPM2(text, model: vox)
             }
-            let refArray: MLXArray? = referenceAudio.map { buffer in
+            let refArray: MaterializedArray? = referenceAudio.map { buffer in
                 let resampled = (try? AudioResampler.resample(buffer, to: 24_000)) ?? buffer
-                return MLXArray(resampled.samples)
+                return MLXArray(resampled.samples).materialized()
             }
             let audio: MLXArray
             if let parameters = generationParameters(base: model.defaultGenerationParameters, sampling: sampling) {

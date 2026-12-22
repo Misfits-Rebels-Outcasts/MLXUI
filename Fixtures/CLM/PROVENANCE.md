@@ -162,3 +162,10 @@ checkout's `reference/clm_reference/heads/` copy) and the **encoder** (`Qwen/Qwe
 `b968826d...`), not to the HF repo's own revision — so a repo re-upload that doesn't change the
 heads/encoder weights themselves doesn't invalidate these. If the owner ever retrains/changes
 the heads, these must be regenerated from the updated `reference/clm_reference/heads/`.
+
+## Swift snapshots
+
+`swift-snapshot-mlx-swift-0.33.1/` (2026-12-22) replaces `swift-snapshot-mlx-swift-0.32.3/` as the snapshot the tests compare
+against; the older one is kept for reference. MLX core 0.32.5 moves CLM's numbers, and the Python engine moves the same way when
+only its core changes (0.31.1 to 0.32.5: up to 0.062, and `no-state/q` flips). Owner ruling, Boo, 2026-12-22: "Accept: limit 0.055,
+new snapshots". The Python goldens above are unchanged and still come from core 0.31.1.
