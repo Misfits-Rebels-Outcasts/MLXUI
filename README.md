@@ -118,6 +118,8 @@ install in the catalog are the same models your workflows use — no separate se
 
 ### More new models
 
+- **NuExtract3** (NuMind) reads a page image or text into the fields you name and gives them as JSON, from its Run screen.
+  In AI Workflows it fills the **Extract Structured** row, and it is the one model there that also reads a page image.
 - **TripoSplat** rebuilds the object in a photo as a 3D Gaussian splat and exports a `.splat` file, from its
   Run screen or the **Reconstruct Splat** row.
 - **Qwen3.5 0.8B Vision** answers simple questions about one image, in a 0.65 GB download.
@@ -583,6 +585,7 @@ Prism ML's [Ternary-Bonsai-27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2
   - Redaction (OpenAI Privacy Filter) → text in, personal data replaced, side by side
   - Alignment (Qwen3-ForcedAligner) → audio + transcript → word timings, CSV/SRT/VTT export
   - Forecasting (Chronos-2) → a CSV column in, a chart and a table of the next values out
+  - Extraction (NuExtract3) → a page image or text + a JSON template → the filled-in JSON
 - **Pipeline runner** — chain models together (transcribe → summarize → speak) in a
   single workflow
 - **Command palette (⌘K)** — find and run any model instantly
@@ -601,7 +604,7 @@ Every model listed here is downloadable and has a working Run UI.
 | Category | Models | Sizes |
 |----------|--------|-------|
 | **Chat & Text** | Gemma 2 / 3 / 4, Ministral 3, Qwen2.5 / 3 / 3.5 / 3.8, Llama 3.1, GPT-OSS, Devstral-Small 2, MiMo V2.6, **Ternary-Bonsai-27B**, **Inkling 2 Mini** | 1B – 27B |
-| **Vision** | LFM2-VL, Gemma 3 / 4, Qwen3-VL, Qwen3.5 (**0.8B** and 9B), **Inkling 2 Mini VQA** | 0.8B – 26B |
+| **Vision** | LFM2-VL, Gemma 3 / 4, Qwen3-VL, Qwen3.5 (**0.8B** and 9B), **Inkling 2 Mini VQA**, **NuExtract3** (documents into fields) | 0.8B – 26B |
 | **OCR** (4) | PaddleOCR-VL, DeepSeek-OCR-2, dots.ocr, olmOCR 2 | 255M – 7B |
 | **Speech-to-Text** | Whisper tiny/small/large-v3, Voxtral-Mini, **Parakeet TDT 0.6B v3**, **Qwen3-ASR 1.7B** | 37M – 1.7B |
 | **Text-to-Speech** (5) | Kokoro, Qwen3-TTS, Chatterbox, Orpheus, **VoxCPM2** | 82M – 3B |
@@ -654,6 +657,7 @@ and Run UIs are added with every release.
 | 3D | Image to textured mesh (TRELLIS.2) | ✅ | ✅ | ✅ | Native MLX + SpatialKit |
 | 3D | Image to Gaussian splat (TripoSplat) | ✅ | ✅ | ✅ | Native MLX |
 | Table | Time-series forecasting (Chronos-2) | ✅ | ✅ | ✅ | Native MLX |
+| Image / Text | Fields from a document (NuExtract3) | ✅ | ✅ | ✅ | MLXVLM |
 
 ✅ = built &emsp; ⬜ = available for contribution
 
@@ -841,6 +845,7 @@ In short:
 - [x] "Add a setting…" offers each row's own settings; two more Basic flows (20 in all)
 - [x] TRELLIS.2 photo to 3D mesh (Run screen, Home chat and Reconstruct Mesh row) and TripoSplat (Reconstruct Splat row)
 - [x] Chronos-2 time-series forecasting (Run screen + Forecast row)
+- [x] NuExtract3 document extraction (Run screen + Extract Structured row)
 - [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2
 

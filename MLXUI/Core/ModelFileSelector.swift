@@ -143,6 +143,7 @@ enum ModelFileSelector {
         case TripoSplatCheckpoint.repository: return TripoSplatCheckpoint.components
         case InklingEngine.repository: return InklingCheckpoint.components
         case Qwen35VisionCheckpoint.repository: return Qwen35VisionCheckpoint.components
+        case NuExtractCheckpoint.repository: return NuExtractCheckpoint.components
         case VoxCPM2Checkpoint.repository: return VoxCPM2Checkpoint.components
         case Trellis2Checkpoint.repository: return Trellis2Checkpoint.components
         default: return nil

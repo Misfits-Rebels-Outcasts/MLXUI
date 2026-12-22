@@ -2309,6 +2309,7 @@ final class FlowEditorModel {
         }
         guard let task = row.task else { return nil }
         if let desc = TaskCatalog.get(task) {
+            if task == ExtractRow.task { return (ExtractRow.accepts(model: row.model), desc.gives) }   // SPEC-Q280
             return (desc.accepts, desc.gives)
         }
         if let comp = context.definitions[task] {
@@ -2335,6 +2336,7 @@ final class FlowEditorModel {
         var gives = lastSig.gives
         if blockKind == .each {
             if case .single(let k) = accepts { accepts = .listOf(k) }
+            accepts = ExtractRow.liftedForEach(accepts, task: first.task, model: first.model)   // SPEC-Q280
             if case .single(let k) = gives { gives = .listOf(k) }
         }
         return (accepts, gives)

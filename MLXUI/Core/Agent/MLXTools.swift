@@ -108,6 +108,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         // MC2: TranslateGemma routes as its own `.translate` kind (see `ModelEntry.runnerKind`). The Local Server's
         // installed-model list filters on `.llm`, so without this mirror the translator would be listed and served.
         case "translategemma":            return .translate
+        case "nuextract":                 return .extract       // NX: never listed or served as a chat model
         default:                          break
         }
         switch modelType {

@@ -913,6 +913,7 @@ nonisolated enum FlowInterpreter {
             guard let firstAccepts = rowAcceptsAndRefKind(first)?.accepts else { return nil }
             if row.blockKind == .each {
                 if case .single(let k) = firstAccepts { return (.listOf(k), nil) }
+                return (ExtractRow.liftedForEach(firstAccepts, task: first.task, model: first.model), nil)   // SPEC-Q280
             }
             return (firstAccepts, nil)
         }
@@ -921,6 +922,7 @@ nonisolated enum FlowInterpreter {
         // in CATALOG else None`) — so a `.anyKind` decider accepts any traveling asset, not
         // the frame-refKind's text-only gate.
         let refKind = TaskCatalog.deciderTasks[row.task ?? ""] != nil ? nil : desc.refKind
+        // SPEC-Q280: an image reaches a text-only model's row too, so the executor can refuse it by name.
         return (desc.accepts, refKind)
     }
 

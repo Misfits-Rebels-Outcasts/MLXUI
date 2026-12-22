@@ -1,0 +1,47 @@
+{
+  "repository": "numind/NuExtract3-mlx-nvfp4",
+  "revision": "8d2c9d85afd496cdd63d984067f81eeae8df7751",
+  "fetched": "2026-12-22",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 1570
+    },
+    {
+      "path": "README.md",
+      "size": 437
+    },
+    {
+      "path": "chat_template.jinja",
+      "size": 6752
+    },
+    {
+      "path": "config.json",
+      "size": 3593
+    },
+    {
+      "path": "generation_config.json",
+      "size": 115
+    },
+    {
+      "path": "model.safetensors",
+      "size": 3034266429
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 80101
+    },
+    {
+      "path": "processor_config.json",
+      "size": 991
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 19989343
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 1168
+    }
+  ]
+}

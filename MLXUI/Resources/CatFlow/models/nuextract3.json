@@ -1,0 +1,20 @@
+{
+  "id": "numind/NuExtract3-mlx-nvfp4",
+  "display": "NuExtract3",
+  "kind": "local",
+  "engine": "mlx-vlm",
+  "tasks": [
+    "Extract Structured"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 3.05,
+    "ram_gb": 6.6
+  },
+  "source": "https://huggingface.co/numind/NuExtract3-mlx-nvfp4",
+  "license": "apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored -- catflow-mlx has no manifest for this model, so this was written from chronos-2.json's shape. tasks is [\"Extract Structured\"] only: the model is an .extract entry and RealExecutor's .extract branch (ExtractRow) serves that row alone. settings is empty because the row's settings string is its column list; decoding is greedy with thinking off, and the prompt and reply limits are NuExtractEngine's. The row also takes a page image with this model (SPEC-Q280). Pinned to revision 8d2c9d85afd496cdd63d984067f81eeae8df7751. resources.ram_gb is the highest measured memory peak, rounded up."
+}

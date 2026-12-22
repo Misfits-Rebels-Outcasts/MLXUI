@@ -75,5 +75,6 @@ let installedModules: [ModelModule.Type] = [
     // family only (Trap 11: by family, never by architecture — the checkpoint says `model_type: t5`).
     // Before `ChatModule`, which stays last.
     Chronos2Module.self,
+    NuExtractModule.self,   // the only .extract module; claims nuextract-family entries only
     ChatModule.self,
 ]

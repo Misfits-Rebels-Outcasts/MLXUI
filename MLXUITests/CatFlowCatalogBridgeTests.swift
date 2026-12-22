@@ -193,7 +193,8 @@ struct CatFlowCatalogBridgeTests {
         // Qwen3.5 0.8B Vision adds one row, 46 -> 47. VoxCPM2 adds one row, 47 -> 48.
         // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
         // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
-        #expect(CatalogBridge.entries.count == 50)
+        // NX adds "NuExtract3" (`.same`, an `Extract Structured` model), 50 -> 51.
+        #expect(CatalogBridge.entries.count == 51)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -446,7 +447,8 @@ struct CatFlowCatalogBridgeTests {
         // Qwen3.5 0.8B Vision adds one row, 46 -> 47. VoxCPM2 adds one row, 47 -> 48.
         // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
         // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
-        #expect(CatalogBridge.entries.count == 50)
+        // NX adds "NuExtract3" (`.same`, an `Extract Structured` model), 50 -> 51.
+        #expect(CatalogBridge.entries.count == 51)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam

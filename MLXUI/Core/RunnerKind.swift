@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -21,6 +21,9 @@ nonisolated extension ModelEntry {
         // would hand it to the chat sheet, the Local Server and every generic LLM workflow task; the dedicated
         // kind keeps all of those `.llm`-only paths from offering it (the LFM2.5-Audio → `.voice` pattern).
         case "translategemma":              return .translate
+        // NX: NuExtract3 is a Qwen3.5 vision fine-tune that only fills a JSON template. Its own kind keeps it out of chat, the
+        // Local Server, Describe Image, OCR and the generic LLM rows (the `.translate` pattern).
+        case "nuextract":                   return .extract
         default:                            break
         }
         switch modelType {
