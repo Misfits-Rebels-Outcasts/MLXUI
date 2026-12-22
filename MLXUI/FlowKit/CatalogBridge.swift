@@ -491,6 +491,15 @@ nonisolated enum CatalogBridge {
             equivalence: .same,
             manifestFile: "translategemma-4b-it-4bit.json",
             modelType: .llm),
+        // NuExtract3: the `Extract Structured` row's extraction model. `modelType: .vision` is the card's; the family
+        // override routes it as `.extract`. The manifest is MLXUI-authored (see its notes).
+        BridgeEntry(
+            display: NuExtractCheckpoint.display,
+            pinnedID: NuExtractCheckpoint.repository,
+            candidates: [NuExtractCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "nuextract3.json",
+            modelType: .vision),
         // MC4-8 (issue #8, decision 7): the multimodel embedder joins the `Embed` pool **last**. The
         // `.embedding` modelType is explicit: unlike the other rows it exists so `derivedModels(for:
         // "Embed")` names the card by this display, and `.same` because the catalog id is the pinned

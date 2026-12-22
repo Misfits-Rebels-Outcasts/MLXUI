@@ -506,6 +506,16 @@ nonisolated struct RealExecutor: FlowExecutor {
         // asked "another record?" (a yes/no tag via `fireTag`) and one bounded field value
         // at a time.
         if desc.refName == "engines.llm.extract_structured" {
+            // NuExtract3 fills the whole table in one call, from text or a page image.
+            if modelEntry.runnerKind == .extract {
+                return try await ExtractRow.extract(inputs: inputs, settings: row.settings, in: blobDirectory) { config in
+                    try await makeModelStage(modelEntry, config)
+                }
+            }
+            // SPEC-Q280: every other model reads text only; refused here, before any weights load.
+            if inputs.contains(where: { $0.items.contains { $0.kind == .image } }) {
+                throw FlowError.stageFailure(row: "\(path)", message: ExtractRow.imageRefusal(model: row.model))
+            }
             let stage = try await makeExtractionStage(modelEntry)
             let (gate, field) = Self.llmExtractionCalls(stage: stage, path: path)
             return try await ExtractStructuredStage.extract(

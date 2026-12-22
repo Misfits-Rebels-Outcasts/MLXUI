@@ -114,6 +114,7 @@ nonisolated enum RowSources {
               let to = row.task.flatMap({ TaskCatalog.get($0) }),
               let from = previous.task.flatMap({ TaskCatalog.get($0) }) else { return false }
         let given: Shape = from.gives == .sameAsInput ? .anyKind : from.gives
-        return Shape.bundleCompatible(accepts: to.accepts, given: [given], rk: to.refKind)
+        let accepts = row.task == ExtractRow.task ? ExtractRow.accepts(model: row.model) : to.accepts
+        return Shape.bundleCompatible(accepts: accepts, given: [given], rk: to.refKind)
     }
 }

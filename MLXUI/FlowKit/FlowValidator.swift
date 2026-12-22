@@ -458,6 +458,7 @@ nonisolated enum FlowValidator {
             var g = gives
             if row.blockKind == .each {
                 if case .single(let k) = a { a = .listOf(k) }
+                a = ExtractRow.liftedForEach(a, task: row.children.first?.task, model: row.children.first?.model)   // SPEC-Q280
                 if case .single(let k) = g { g = .listOf(k) }
             }
             return (a, g)
@@ -478,6 +479,7 @@ nonisolated enum FlowValidator {
             else { base = [] }
             accepts = .tupleOf([.image] + base)
         }
+        if task == ExtractRow.task { accepts = ExtractRow.accepts(model: row.model) }   // SPEC-Q280
         return (accepts, desc.gives)
     }
 
@@ -1038,8 +1040,10 @@ extension FlowValidator {
             if !row.refs.isEmpty {
                 if let bundle, !incomplete {
                     effectiveAccepts = bundle.count == 1 ? bundle[0] : nil
-                    if !isMultiInputBlock && !Shape.bundleCompatible(accepts: accepts, given: bundle, rk: refKind) {
-                        if bundle.count == 1, case .single(let acceptsKind) = accepts,
+                    if let refusal = ExtractRow.imageIssue(task: row.task, model: row.model, given: bundle) {   // SPEC-Q280
+                        issues.append(FlowIssue(row: path, code: "E202", message: refusal))
+                    } else if !isMultiInputBlock && !Shape.bundleCompatible(accepts: accepts, given: bundle, rk: refKind) {
+                        if bundle.count == 1, let acceptsKind = ExtractRow.oneOf(accepts, task: row.task, given: bundle[0]),
                            case .listOf(let bundleKind) = bundle[0], bundleKind == acceptsKind {
                             issues.append(FlowIssue(row: path, code: "E206", message: (try? ErrorCatalog.fill(
                                 code: "E206", values: ["n": path, "task": row.task ?? "", "kind": acceptsKind.rawValue,
@@ -1061,7 +1065,13 @@ extension FlowValidator {
             } else if !row.chainBreak && i > 0, let prevGives = resolved[position - 1], prevGives != nil {
                 if Shape.singleCompatible(accepts: accepts, given: prevGives!, rk: refKind) {
                     effectiveAccepts = prevGives
+                } else if !edgeTargets.contains(position),
+                          let refusal = ExtractRow.imageIssue(task: row.task, model: row.model, given: [prevGives!]) {   // SPEC-Q280
+                    issues.append(FlowIssue(row: path, code: "E202", message: refusal))
                 }
+            } else if i == 0, let blockInput = blockInputs?.first ?? nil,
+                      let refusal = ExtractRow.imageIssue(task: row.task, model: row.model, given: [blockInput]) {   // SPEC-Q280
+                issues.append(FlowIssue(row: path, code: "E202", message: refusal))
             }
 
             if row.blockKind == nil && position > 1 && !edgeTargets.contains(position)
@@ -1133,7 +1143,10 @@ extension FlowValidator {
                         childBlockInputs[0] = .single(k)
                     }
                 } else {
-                    let childInput = effectiveAccepts ?? accepts
+                    // SPEC-Q280: images arriving at a block that starts with this row keep their kind, so the row can refuse them.
+                    let arriving = !row.chainBreak && i > 0 && !edgeTargets.contains(position) ? (resolved[position - 1] ?? nil) : nil
+                    let images = arriving.flatMap { Shape.baseKind($0) == .image && row.children.first?.task == ExtractRow.task ? $0 : nil }
+                    let childInput = images ?? effectiveAccepts ?? accepts
                     if row.blockKind == .each, case .listOf(let k) = childInput {
                         childBlockInputs = [.single(k)]
                     } else {

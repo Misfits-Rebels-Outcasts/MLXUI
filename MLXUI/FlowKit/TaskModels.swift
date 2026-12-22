@@ -141,6 +141,8 @@ nonisolated enum TaskModels {
         // (`RealExecutor`'s `.translate` branch builds its structured request). No other task lists `.translate`, so the
         // model stays out of Summarize, Draft, the deciders and every other LLM task's pool.
         "Translate": [.translate],
+        // NuExtract3 is an `.extract` model that serves exactly this row (`ExtractRow`). It is not offered for Text to Table.
+        "Extract Structured": [.extract],
     ]
 
     /// **SPEC-Q214** (`catflow-mlx/SPEC_QUESTIONS.md`) — a `.model`-class task that runs

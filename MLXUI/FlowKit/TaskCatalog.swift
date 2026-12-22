@@ -169,7 +169,8 @@ nonisolated enum TaskCatalog {
         TaskDescriptor("Verify", t(.text), t(.text), .model, .frame, "frames/Verify.frame.txt"),
         TaskDescriptor("Revise", .listOf(.text), t(.text), .model, .frame, "frames/Revise.frame.txt"),
         TaskDescriptor("Merge", .listOf(.text), t(.text), .model, .frame, "frames/Merge.frame.txt"),
-        TaskDescriptor("Extract Structured", t(.text), t(.table), .model, .engine, "engines.llm.extract_structured"),
+        // SPEC-Q280: text, or a page image when the row's model is NuExtract3 (`ExtractRow.accepts` narrows it per row).
+        TaskDescriptor("Extract Structured", .unionOf([.text, .image]), t(.table), .model, .engine, "engines.llm.extract_structured"),
         // SPEC-Q252 (owner ruling 2026-11-18; PF-9): a new text -> text model task, `Redact`. The maintainers file the
         // language entry and the Python reference runtime's `engines/redact.py` in `catflow-mlx`; neither is part of this
         // change. The Swift port serves it from `RealExecutor.runModel`'s `.redact` branch via the Privacy Filter stage.

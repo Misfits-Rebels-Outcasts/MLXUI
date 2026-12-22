@@ -786,7 +786,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         ("FlowKit/Tools/VisionTools.swift", 30,
          "let high = Double(Int(s.value(for: \"high\") ?? String(Self.defaultHigh)) ?? Self.defaultHigh)"),
         ("FlowKit/Tools/CalcTools.swift", 329, "let stepRaw = s.value(for: \"step\") ?? Self.defaultStep"),
-        ("FlowKit/FlowValidator.swift", 2140, "let stepRaw = s.get(\"step\") ?? RangeTool.defaultStep"),
+        ("FlowKit/FlowValidator.swift", 2153, "let stepRaw = s.get(\"step\") ?? RangeTool.defaultStep"),
         ("FlowKit/Tools/CalcTools.swift", 423, "let kind = s.value(for: \"kind\") ?? Self.defaultKind"),
         ("FlowKit/Tools/IndexStoreTools.swift", 241, "let embedder = s.value(for: \"embedder\") ?? Self.autoEmbedder(inputs[1].items) ?? Self.fallbackEmbedder"),
         ("FlowKit/Tools/IndexStoreTools.swift", 242,
