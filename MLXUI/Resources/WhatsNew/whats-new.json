@@ -29,7 +29,7 @@
           "name": "Reconstruct Mesh",
           "title": "Make 3D a step in a workflow",
           "text": "Add the new Reconstruct Mesh step after any step that gives you an image.",
-          "example": "1. Read Image        mug.jpg\n2. Reconstruct Mesh  TRELLIS.2\n3. Save File         mug.glb"
+          "example": "1. Read Image        mug.jpg\n2. Reconstruct Mesh  TRELLIS.2\n3. Save File         to=\"mug.glb\""
         },
         {
           "kind": "model",
