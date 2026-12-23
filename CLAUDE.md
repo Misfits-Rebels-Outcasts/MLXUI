@@ -55,6 +55,7 @@ can run — see "CAT Flow" below.
   | `Web Search` → Tavily or Brave | the query text | **the user's own API key** | WS |
   | a remote model row → Anthropic / OpenAI / DeepSeek / Together / Groq / OpenRouter / Cohere | **the row's prompt — i.e. the user's document content** | **the user's own API key** | RM |
   | a LAN endpoint (`egress: "lan"`) | the row's prompt | none; the user's own machine | RM |
+| Fara1.5's Browse window (`Modules/Fara/FaraBrowser.swift`) → the sites the person lists, and the hosts those pages load from | what any browser sends, and what the model types there; Bing gets a search only if the person adds it | none; a non-persistent web view with no shared sign-ins | FA15-2 |
 
   Apple Foundation Models runs **on-device** — nothing leaves. Keys live in the macOS Keychain,
   are never written into a `.cat` file, and are never logged. A flow binding any provider must

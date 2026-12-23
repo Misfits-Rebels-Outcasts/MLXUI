@@ -9,6 +9,11 @@ nonisolated enum FaraError: Error, LocalizedError, Equatable {
     case noAction
     case unknownAction(String)
     case incompleteAction(String)
+    case noSite
+    case pageDidNotOpen(String)
+    case pageFailed
+    case noPicture
+    case goingInCircles
 
     var errorDescription: String? {
         switch self {
@@ -18,6 +23,11 @@ nonisolated enum FaraError: Error, LocalizedError, Equatable {
         case .noAction: "The model didn't choose a step. Try saying the goal another way."
         case .unknownAction(let name): "The model chose a step this app doesn't know (\(name)). Try again."
         case .incompleteAction(let name): "The model chose a step but left out a part of it (\(name)). Try again."
+        case .noSite: "List at least one site it may open, such as example.com."
+        case .pageDidNotOpen(let reason): "The first page didn't open. \(reason)"
+        case .pageFailed: "The page stopped answering. Start again, or try another page."
+        case .noPicture: "The page couldn't be captured. Start again, or try another page."
+        case .goingInCircles: "The model kept repeating the same step, so it was stopped. Try saying the goal another way."
         }
     }
 }
