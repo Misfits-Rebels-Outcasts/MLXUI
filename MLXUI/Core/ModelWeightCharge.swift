@@ -197,6 +197,8 @@ nonisolated enum ModelLoadProfile {
         // 6.40 GB = 7.784 GB. The catalog `ramGB` is the peak rounded up to 0.1, 7.8. Implementer's call, pending owner
         // confirmation.
         case .transcript: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 6_400_000_000, measured: true)
+        // Fara1.5 4B 8-bit: not measured yet; NuExtract3's figure for the same architecture and picture size.
+        case .webagent: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 3 * gib, measured: false)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         }
     }

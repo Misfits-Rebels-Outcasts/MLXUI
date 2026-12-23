@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, webagent, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -30,6 +30,9 @@ nonisolated extension ModelEntry {
         // MOSS writes speakers and times with the words. Its own kind keeps it out of `Transcribe`, which hands on plain text,
         // and out of the generic speech-to-text module.
         case "MOSS-Transcribe-Diarize":     return .transcript
+        // Fara1.5 is a Qwen3.5 vision fine-tune that only answers with a browser action. Its own kind keeps it out of chat, the
+        // Local Server and Describe Image (the `.extract` pattern).
+        case "fara":                        return .webagent
         default:                            break
         }
         switch modelType {

@@ -80,6 +80,7 @@ let installedModules: [ModelModule.Type] = [
     Chronos2Module.self,
     NuExtractModule.self,   // the only .extract module; claims nuextract-family entries only
     MossTranscribeModule.self,   // the only .transcript module; claims the pinned MOSS entry only
+    FaraModule.self,   // the only .webagent module; claims the pinned Fara1.5 entry only
     OmniVoiceModule.self,   // the only .voiceclone module; claims the pinned OmniVoice entry only
     ChatModule.self,
 ]
