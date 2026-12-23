@@ -3165,6 +3165,53 @@
           ],
           "descriptionSource": "curated",
           "summary": "A 9B decision model — the long-context decider for a state plus a typed question (MLXUI asks one question per call), with an 8,192-token context and none of the generation ability of a chat model."
+        },
+        {
+          "id": "Horizon-Labs--prompt-injection-guard-small",
+          "family": "InjectionGuard",
+          "displayName": "Prompt Injection Guard",
+          "paramSize": "0.14B",
+          "paramCountB": 0.14,
+          "modelType": "decision",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "Horizon-Labs",
+          "hfModelId": "Horizon-Labs/prompt-injection-guard-small",
+          "ramGB": 0.85,
+          "downloadSizeGB": 0.6,
+          "contextWindow": 8192,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/Horizon-Labs/prompt-injection-guard-small",
+          "description": "# Prompt Injection Guard\n\nA small text checker that scores how likely a text is to contain a prompt injection. RAM figure: 0.85 GB, an estimate (0.563 GB of weights × 1.5) until it is measured.",
+          "architecture": "ModernBertForSequenceClassification",
+          "languages": null,
+          "lastUpdated": "2026-12-09",
+          "taskTags": [
+            "text-classification"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 13585,
+          "communityLikes": 11,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 0.85,
+              "downloadSizeGB": 0.6,
+              "qualityPercent": 100,
+              "hfModelId": "Horizon-Labs/prompt-injection-guard-small",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "A small text checker that scores how likely a text is to contain a prompt injection."
         }
       ]
     },

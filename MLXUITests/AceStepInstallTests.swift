@@ -122,7 +122,8 @@ struct AceStepInstallTests {
             URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("MLXUI/Resources/browser.json")))).domains.flatMap { $0.allModels }
         let flagged = all.filter { ModelSupport.unsupportedReason(for: $0) != nil }.map(\.hfModelId)
-        #expect(flagged.isEmpty, "no catalog entry is flagged since TRELLIS.2 AM5: \(flagged)")
+        // Prompt Injection Guard is catalogued flagged from its AM1 until its module registers at AM4b.
+        #expect(flagged == ["Horizon-Labs/prompt-injection-guard-small"], "only Prompt Injection Guard is flagged: \(flagged)")
     }
 
     /// Only the ACE-Step module captures the entry (MC5-3i); MusicGen's claim still needs "musicgen" in the ids.
