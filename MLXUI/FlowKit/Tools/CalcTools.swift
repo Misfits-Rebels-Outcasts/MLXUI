@@ -449,7 +449,9 @@ nonisolated struct ChartTool: AssetStage {
         return Asset(items: [Item(kind: .image, value: nil, path: out, sourceText: nil)])
     }
 
-    /// A compact CoreGraphics bar/line/scatter renderer: 800×400, axes, x labels.
+    /// A compact CoreGraphics bar/line/scatter renderer: 800×400, axes, x labels. The bitmap
+    /// context's origin is bottom-left, so `y` grows upwards. Text goes through Core Text:
+    /// `NSString.draw` needs a current `NSGraphicsContext` and silently draws nothing without one.
     static func render(xs: [String], ys: [Double], kind: String, xLabel: String, yLabel: String) throws -> CGImage {
         let width = 800, height = 400, margin = 60
         let space = CGColorSpaceCreateDeviceRGB()
@@ -463,15 +465,30 @@ nonisolated struct ChartTool: AssetStage {
 
         let plotW = width - 2 * margin, plotH = height - 2 * margin
         let minY = (ys.min() ?? 0), maxY = (ys.max() ?? 1)
-        let lo = min(minY, 0), hi = max(maxY, lo + 1)
+        let lo = min(minY, 0), hi = max(maxY, lo + 1, 0)
         let span = max(hi - lo, 1)
 
+        // Bars sit in the middle of equal slots, so the first and last stay inside the frame.
+        let isBar = kind != "line" && kind != "scatter"
+        let slot = CGFloat(plotW) / CGFloat(isBar ? xs.count : max(xs.count - 1, 1))
         func xPos(_ i: Int) -> CGFloat {
-            let n = max(xs.count - 1, 1)
-            return CGFloat(margin) + CGFloat(i) * CGFloat(plotW) / CGFloat(n)
+            CGFloat(margin) + (CGFloat(i) + (isBar ? 0.5 : 0)) * slot
         }
         func yPos(_ v: Double) -> CGFloat {
-            CGFloat(height - margin) - CGFloat((v - lo) / span) * CGFloat(plotH)
+            CGFloat(margin) + CGFloat((v - lo) / span) * CGFloat(plotH)
+        }
+        func textLine(_ text: String, size: CGFloat) -> (line: CTLine, width: CGFloat) {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
+                .font: NSFont.systemFont(ofSize: size),
+                kCTForegroundColorFromContextAttributeName as NSAttributedString.Key: true,
+            ]))
+            return (line, CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)))
+        }
+        /// `anchor`: the part of the text that sits at `x` — 0 its left edge, 0.5 its middle, 1 its right edge.
+        func drawText(_ text: String, size: CGFloat, x: CGFloat, baseline: CGFloat, anchor: CGFloat) {
+            let (line, textWidth) = textLine(text, size: size)
+            ctx.textPosition = CGPoint(x: max(x - textWidth * anchor, 2), y: baseline)
+            CTLineDraw(line, ctx)
         }
 
         // Axes.
@@ -487,21 +504,19 @@ nonisolated struct ChartTool: AssetStage {
             ctx.strokeLineSegments(between: [CGPoint(x: CGFloat(margin), y: y),
                                              CGPoint(x: CGFloat(width - margin), y: y)])
             ctx.setFillColor(CGColor(gray: 0.4, alpha: 1))
-            let label = NSString(format: "%.1f", v)
-            label.draw(at: CGPoint(x: 4, y: y - 6), withAttributes: [.font: NSFont.systemFont(ofSize: 9)])
+            drawText(String(format: "%.1f", v), size: 9, x: CGFloat(margin) - 6, baseline: y - 3, anchor: 1)
         }
-        // X labels.
-        for (i, x) in xs.enumerated() {
-            ctx.setFillColor(CGColor(gray: 0.4, alpha: 1))
-            let label = (x as NSString)
-            label.draw(at: CGPoint(x: xPos(i) - 12, y: CGFloat(margin) - 14),
-                       withAttributes: [.font: NSFont.systemFont(ofSize: 9)])
+        // X labels, skipping some when they would run into each other.
+        let widest = xs.map { textLine($0, size: 9).width }.max() ?? 0
+        let every = max(Int(((widest + 6) / slot).rounded(.up)), 1)
+        ctx.setFillColor(CGColor(gray: 0.4, alpha: 1))
+        for i in stride(from: 0, to: xs.count, by: every) {
+            drawText(xs[i], size: 9, x: xPos(i), baseline: CGFloat(margin) - 14, anchor: 0.5)
         }
+        // Column names: x below the plot, y above its left edge, clear of the value labels.
         ctx.setFillColor(CGColor(gray: 0.3, alpha: 1))
-        (xLabel as NSString).draw(at: CGPoint(x: CGFloat(width) / 2 - 20, y: 4),
-                                  withAttributes: [.font: NSFont.systemFont(ofSize: 10)])
-        (yLabel as NSString).draw(at: CGPoint(x: 6, y: CGFloat(height) / 2),
-                                  withAttributes: [.font: NSFont.systemFont(ofSize: 10)])
+        drawText(xLabel, size: 10, x: CGFloat(width) / 2, baseline: 20, anchor: 0.5)
+        drawText(yLabel, size: 10, x: CGFloat(margin), baseline: CGFloat(height - margin) + 10, anchor: 0)
 
         let barColor = CGColor(red: 0.2, green: 0.5, blue: 0.9, alpha: 0.85)
         let lineColor = CGColor(red: 0.9, green: 0.3, blue: 0.2, alpha: 1)
@@ -510,9 +525,9 @@ nonisolated struct ChartTool: AssetStage {
         case "line":
             ctx.setStrokeColor(lineColor)
             ctx.setLineWidth(2)
-            var pts: [CGPoint] = []
-            for i in xs.indices { pts.append(CGPoint(x: xPos(i), y: yPos(ys[i]))) }
-            ctx.strokeLineSegments(between: pts)
+            // One connected path: `strokeLineSegments` would treat the points as separate pairs.
+            ctx.addLines(between: xs.indices.map { CGPoint(x: xPos($0), y: yPos(ys[$0])) })
+            ctx.strokePath()
         case "scatter":
             ctx.setFillColor(lineColor)
             for i in xs.indices {
@@ -521,13 +536,12 @@ nonisolated struct ChartTool: AssetStage {
             }
         default:   // bar
             ctx.setFillColor(barColor)
-            let step = xs.count > 1 ? CGFloat(plotW) / CGFloat(xs.count - 1) : 20
-            let barW = max(min(step * 0.6, 40), 4)
+            let barW = max(min(slot * 0.6, 40), 1)
             for i in xs.indices {
                 let cx = xPos(i)
                 let y = yPos(ys[i])
-                let top = min(y, baseline), bottom = max(y, baseline)
-                ctx.fill(CGRect(x: cx - barW / 2, y: top, width: barW, height: max(bottom - top, 1)))
+                let bottom = min(y, baseline), top = max(y, baseline)
+                ctx.fill(CGRect(x: cx - barW / 2, y: bottom, width: barW, height: max(top - bottom, 1)))
             }
         }
         guard let image = ctx.makeImage() else {
