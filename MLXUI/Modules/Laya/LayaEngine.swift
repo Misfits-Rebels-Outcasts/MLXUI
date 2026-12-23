@@ -105,7 +105,7 @@ private struct LayaAgentConfigFile: Decodable {
 /// `model.py::EncoderConfig.from_dict` — decodes `encoder/config.json`, validates it, and
 /// resolves `layer_types`/`rope_parameters` (falling back to the global/local theta pair when
 /// absent, as the embedder's own checkpoint has neither).
-func loadModernBERTEncoderConfig(from url: URL) throws -> (config: ModernBERTEncoderConfig, maxPositionEmbeddings: Int) {
+nonisolated func loadModernBERTEncoderConfig(from url: URL) throws -> (config: ModernBERTEncoderConfig, maxPositionEmbeddings: Int) {
     guard let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] else {
         throw LayaEngineError.invalidConfig("encoder/config.json is not a JSON object")
     }
