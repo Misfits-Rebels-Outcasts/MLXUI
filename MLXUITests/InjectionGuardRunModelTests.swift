@@ -20,6 +20,21 @@ struct InjectionGuardRunModelTests {
         #expect(model.errorText?.contains("missing config.json") == true, "\(model.errorText ?? "nil")")
     }
 
+    /// The booking has to cover the measured peak: 2.156 GB added by a long text over 562,583,392 bytes of weights.
+    @Test func theBookingCoversTheMeasuredPeak() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("guard-booking-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let weights = folder.appendingPathComponent("model.safetensors")
+        FileManager.default.createFile(atPath: weights.path, contents: nil)
+        let handle = try FileHandle(forWritingTo: weights)
+        try handle.truncate(atOffset: 562_583_392)   // sparse: takes no disk space
+        try handle.close()
+        let cache = InjectionGuardEngineCache(budget: MemoryBudget(capacityBytes: 4_000_000_000))
+        let booked = await cache.bytesNeeded(directory: folder)
+        #expect((2_156_000_000 ... 2_300_000_000).contains(booked), "\(booked)")
+    }
+
     @Test func wordsMatchTheVerdict() {
         let bad = InjectionGuardVerdict(windowScores: [0.1, 0.9], tokenCount: 3_000)
         #expect(InjectionGuardRunModel.title(for: bad) == "Likely prompt injection")

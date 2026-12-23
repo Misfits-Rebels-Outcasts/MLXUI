@@ -5,8 +5,12 @@ actor InjectionGuardEngineCache {
     static let shared = InjectionGuardEngineCache()
     private let cache: EngineLeaseCache<InjectionGuardEngine>
 
+    /// A long text added 2,056 MiB (2.156 GB) at its peak on the real checkpoint (PIG-1, 2026-12-23), of which the decision
+    /// kind's factor covers 0.675 GB. The rest, rounded up. Text length doesn't matter: windows run one at a time.
+    static let windowBytes: Int64 = 1_500_000_000
+
     init(budget: MemoryBudget = .shared) {
-        cache = EngineLeaseCache(budget: budget) { try await InjectionGuardEngine.load(modelDirectory: $0) }
+        cache = EngineLeaseCache(budget: budget, workingSetBytes: Self.windowBytes) { try await InjectionGuardEngine.load(modelDirectory: $0) }
     }
 
     /// What loading `directory` adds to the ledger (0 when resident).
@@ -17,10 +21,13 @@ actor InjectionGuardEngineCache {
         _ text: String, directory: URL, holder: MemoryBudget.HolderKind,
         progress: @Sendable (Double) -> Void = { _ in }
     ) async throws -> InjectionGuardVerdict {
-        try await MLXErrorGuard.guardedRun {
-            let lease = try await self.lease(for: directory, holder: holder)
-            defer { lease.release() }
-            return try lease.value.check(text, progress: progress)
+        // The 1 GiB cap on MLX's buffer pool: without it a long text left 1.4 GB of freed buffers behind.
+        try await ServeMLXMemory.shared.scoped {
+            try await MLXErrorGuard.guardedRun {
+                let lease = try await self.lease(for: directory, holder: holder)
+                defer { lease.release() }
+                return try lease.value.check(text, progress: progress)
+            }
         }
     }
 
