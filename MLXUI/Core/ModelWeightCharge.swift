@@ -192,6 +192,11 @@ nonisolated enum ModelLoadProfile {
         // 3.90 GB = 5.691 GB. The catalog `ramGB` is the peak rounded up to 0.1, 5.6. Implementer's call, pending owner
         // confirmation.
         case .voiceclone: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 3_900_000_000, measured: true)
+        // MOSS Transcribe, 2026-12-23 (`MossTranscribeSmokeTests`): a 30-minute recording, the longest it takes, peaked at
+        // 7.778 GB for the whole process; 10 minutes at 4.72 GB, a 25-second one at 2.72 GB. Files of 1.258 GB x 1.10 plus
+        // 6.40 GB = 7.784 GB. The catalog `ramGB` is the peak rounded up to 0.1, 7.8. Implementer's call, pending owner
+        // confirmation.
+        case .transcript: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 6_400_000_000, measured: true)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         }
     }

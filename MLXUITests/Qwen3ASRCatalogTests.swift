@@ -41,9 +41,11 @@ struct Qwen3ASRCatalogTests {
 
     @Test func isTheLastEntryInTheAsrLeaf() throws {
         let asr = try loadASRLeaf()
-        #expect(asr.last?.hfModelId == "mlx-community/Qwen3-ASR-1.7B-8bit")
+        // MT-1 appended MOSS Transcribe after it.
+        #expect(asr.last?.hfModelId == MossTranscribeCheckpoint.repository)
+        #expect(asr.dropLast().last?.hfModelId == "mlx-community/Qwen3-ASR-1.7B-8bit")
         // Appended after Parakeet, not in front of it.
-        #expect(asr.dropLast().last?.hfModelId == "mlx-community/parakeet-tdt-0.6b-v3")
+        #expect(asr.dropLast(2).last?.hfModelId == "mlx-community/parakeet-tdt-0.6b-v3")
     }
 
     @Test func familyCollidesWithNoOtherASRFamily() throws {

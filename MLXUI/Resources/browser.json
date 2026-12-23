@@ -2312,6 +2312,56 @@
           ],
           "descriptionSource": "mlx-community/Qwen3-ASR-1.7B-8bit",
           "summary": "Qwen3-ASR 1.7B speech-to-text model, converted to MLX (8-bit). 30 languages, with automatic language detection."
+        },
+        {
+          "id": "vanch007--mlx-MOSS-Transcribe-Diarize-8bit",
+          "family": "MOSS-Transcribe-Diarize",
+          "displayName": "MOSS Transcribe",
+          "paramSize": "0.9B",
+          "paramCountB": 0.908,
+          "modelType": "asr",
+          "source": "mlx",
+          "format": "mlx-8bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "vanch007",
+          "hfModelId": "vanch007/mlx-MOSS-Transcribe-Diarize-8bit",
+          "ramGB": 7.8,
+          "downloadSizeGB": 1.27,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize",
+          "description": "# MOSS Transcribe\n\nTurns a recording into a written conversation: the words, **who** said them, and **when**. Use it for meetings, interviews, calls and podcasts. You don't need to say which language is spoken or how many people there are.\n\nThe speakers are numbered (Speaker 1, Speaker 2), not named. You can copy the result as text or as a table.\n\nThis is an 8-bit MLX build of **MOSS-Transcribe-Diarize 0.9B** by OpenMOSS (Apache-2.0). Its makers list more than 50 languages, including English, German and French.\n\n**Limits:** recordings up to 30 minutes at a time; longer ones are refused, so split them into parts. A 30-minute recording needs about 7.8 GB of memory, and a short one about 3 GB. Speakers are numbered separately in each part. People who talk at the same time, or whose voices are very alike, can be mixed up.",
+          "architecture": "Whisper encoder + Qwen3 decoder",
+          "languages": [
+            "multilingual"
+          ],
+          "lastUpdated": "2026-12-21",
+          "taskTags": [
+            "automatic-speech-recognition",
+            "speaker-diarization"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 615,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "8-bit",
+              "format": "mlx-8bit",
+              "ramGB": 7.8,
+              "downloadSizeGB": 1.27,
+              "qualityPercent": 98,
+              "hfModelId": "vanch007/mlx-MOSS-Transcribe-Diarize-8bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Writes down who said what in a recording, with times. Finds the language and the speakers itself."
         }
       ]
     },

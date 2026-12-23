@@ -56,7 +56,7 @@ struct Qwen3ASRModuleTests {
         let data = try Data(contentsOf: repoRoot.appendingPathComponent("MLXUI/Resources/browser.json"))
         let catalog = try JSONDecoder().decode(BrowserData.self, from: data)
         let asr = try #require(catalog.domains.first { $0.id == "asr" }).allModels
-        #expect(asr.count == 6, "whisper x3, voxtral, parakeet, qwen3-asr: \(asr.map(\.id))")
+        #expect(asr.count == 7, "whisper x3, voxtral, parakeet, qwen3-asr, moss-transcribe: \(asr.map(\.id))")
 
         let full = ModelRegistry()
         for module in installedModules { module.register(into: full) }
@@ -75,6 +75,7 @@ struct Qwen3ASRModuleTests {
             else if family.contains("voxtral") { expected = ["voxtral"] }
             else if family.contains("parakeet") { expected = ["parakeet"] }
             else if family.contains("qwen3-asr") { expected = ["qwen3-asr"] }
+            else if family.contains("moss-transcribe") { expected = ["moss-transcribe"] }
             else { Issue.record("unexpected ASR family \(entry.family)"); continue }
             #expect(claimers == expected, "\(entry.id) is claimed by \(claimers.sorted())")
             winners[entry.id] = full.bestModule(for: entry)?.descriptor.id

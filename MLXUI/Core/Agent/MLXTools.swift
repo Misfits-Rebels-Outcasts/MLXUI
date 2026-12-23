@@ -110,6 +110,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         case "translategemma":            return .translate
         case "nuextract":                 return .extract       // NX: never listed or served as a chat model
         case "OmniVoice":                 return .voiceclone    // non-commercial weights: never offered as a tool
+        case "MOSS-Transcribe-Diarize":   return .transcript
         default:                          break
         }
         switch modelType {
