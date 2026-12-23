@@ -84,7 +84,9 @@ struct ClefWorkflowWiringTests {
             let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: claimable)
             #expect(derived.contains { $0.modelEntry?.id == "mlx-community--clef-flash-4bit" },
                     "\(task) must offer Clef Flash")
-            #expect(derived.last?.modelEntry?.id == "mlx-community--clef-flash-4bit",
+            // Prompt Injection Guard joined `Gate` after it.
+            #expect(derived.last { $0.modelEntry?.family != InjectionGuardCheckpoint.family }?.modelEntry?.id
+                        == "mlx-community--clef-flash-4bit",
                     "Clef Flash is appended **last** to \(task) (gate C1)")
             #expect(TaskModels.defaultModel(forTask: task, catalog: catalog, claimableModelIDs: claimable)
                         == "Laya 0.4B",
@@ -109,7 +111,8 @@ struct ClefWorkflowWiringTests {
     @MainActor
     @Test func clefIsAppendedLastInTheSeedTableAndLayaStaysFirst() throws {
         for task in ["Classify", "Gate", "Score"] {
-            let seed = TaskModels.seededModels(forTask: task)
+            // Prompt Injection Guard joined `Gate` after Clef Flash.
+            let seed = TaskModels.seededModels(forTask: task).filter { $0 != InjectionGuardCheckpoint.display }
             #expect(seed.first == "Laya 0.4B", "\(task): Laya 0.4B is the seed (gate D)")
             #expect(seed.contains("CLM 8B"), "\(task): CLM 8B is in the seed (CL-7)")
             #expect(seed.last == "Clef Flash", "\(task): Clef Flash is appended **last** (gate C1)")

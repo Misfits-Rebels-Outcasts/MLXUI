@@ -68,6 +68,10 @@ nonisolated struct RealExecutor: FlowExecutor {
         }
         return first.answer
     }
+    /// `InjectionGuardDecisionEngine`'s only call into the actual engine, injected like `askLaya`.
+    var askGuard: @Sendable (URL, String) async throws -> InjectionGuardVerdict = { directory, text in
+        try await InjectionGuardEngineCache.shared.check(text, directory: directory, holder: .flow)
+    }
     /// MC2-6: source-language detection for a `.translate` row (`TranslateGemma`), injected like `askLaya` so the wiring
     /// tests are deterministic and need no real recogniser. The default is the on-device `NLLanguageRecognizer`; a
     /// `nil` is a refusal, never a guess (owner decision 5).
@@ -914,7 +918,7 @@ nonisolated struct RealExecutor: FlowExecutor {
               case let .runnable(slot, _, _) = CatalogBridge.resolve(display, catalog: catalog),
               let model = slot.modelEntry,
               model.runnerKind == .decision,
-              decisionEngineFamilies.contains(model.family)
+              decisionEngineFamilies.contains(model.family) || model.family == InjectionGuardCheckpoint.family
         else { return nil }
         return model
     }
@@ -933,6 +937,12 @@ nonisolated struct RealExecutor: FlowExecutor {
     private func runDecisionDecider(_ desc: TaskDescriptor, row: Row, inputs: [Asset],
                                     modelEntry: ModelEntry, path: String) async throws -> Asset {
         let task = desc.name
+        // Not in `decisionEngineFamilies`: those are the deciders that read the row's question, and the ones the refusals
+        // below suggest instead.
+        if modelEntry.family == InjectionGuardCheckpoint.family,
+           let refusal = InjectionGuardDecisionEngine.refusal(task: task, tags: Self.declaredTags(row)) {
+            throw FlowError.stageFailure(row: path, message: refusal)
+        }
         // Judge, Think, Decide (and anything else reaching here) — a decision encoder only
         // serves the three frame-backed deciders whose answer is a typed choice/score, same
         // shape as AFM-2's Think refusal. The message names the row's own model, not a
@@ -947,6 +957,7 @@ nonisolated struct RealExecutor: FlowExecutor {
         case "Laya": engine = LayaDecisionEngine(askLaya: askLaya)
         case "CLM": engine = CLMDecisionEngine(askCLM: askCLM)
         case "Clef": engine = ClefDecisionEngine(askClef: askClef)
+        case InjectionGuardCheckpoint.family: engine = InjectionGuardDecisionEngine(askGuard: askGuard)
         default:
             // Any future `.decision` family no conformer claims yet — refuse clearly rather
             // than guess an engine, naming the row's own model **and** the models that are
@@ -976,6 +987,8 @@ nonisolated struct RealExecutor: FlowExecutor {
             // answer", and any other engine-side validation surface as a clear stage failure,
             // not a crash.
             throw FlowError.stageFailure(row: path, message: error.description)
+        } catch let error as InjectionGuardError {
+            throw FlowError.stageFailure(row: path, message: error.localizedDescription)
         }
 
         let (tag, expectedLevel) = Self.layaFiredTag(answer: answer, type: type, tags: tags)

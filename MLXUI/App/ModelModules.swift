@@ -50,6 +50,7 @@ let installedModules: [ModelModule.Type] = [
     // CF-5b: Clef Flash — the third `.decision` family. After CLM because the deciders are
     // registered in the order their pools list them (Laya first, the default).
     ClefModule.self,
+    InjectionGuardModule.self,   // answers one built-in question, so it serves `Gate` rows only
     SDXLTurboModule.self,
     FluxModule.self,
     TripoSplatModule.self,

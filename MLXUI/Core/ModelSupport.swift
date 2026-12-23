@@ -15,8 +15,6 @@ nonisolated enum ModelSupport {
     }
 
     private static let gaps: [Gap] = [
-        // Prompt Injection Guard (AM1, RSI/backlog.md): catalogued before its runner. Remove at AM4b.
-        Gap(idFragment: "prompt-injection-guard-small", reason: "The Prompt Injection Guard runner is in development."),
         // TRELLIS.2 → native Trellis2Module (AM5, RSI/DelegateTrellis2Backlog.md).
         // All catalog OCR / embedder architectures now have MLX runners:
         // PaddleOCR-VL → vendored PaddleOCRVL pipeline (SUP-1, journal/2026-42).
