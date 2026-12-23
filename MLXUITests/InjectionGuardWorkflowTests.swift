@@ -69,7 +69,7 @@ struct InjectionGuardWorkflowTests {
             let pool = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: claimable)
             #expect(pool.contains { $0.modelEntry?.family == InjectionGuardCheckpoint.family } == (task == "Gate"), "\(task)")
         }
-        #expect(TaskModels.seededModels(forTask: "Gate").last == InjectionGuardCheckpoint.display)
+        #expect(TaskModels.seededModels(forTask: "Gate").suffix(2) == [InjectionGuardCheckpoint.display, DeciderFlashCheckpoint.display])
         #expect(TaskModels.defaultModel(forTask: "Gate", catalog: catalog, claimableModelIDs: claimable) == "Laya 0.4B")
     }
 

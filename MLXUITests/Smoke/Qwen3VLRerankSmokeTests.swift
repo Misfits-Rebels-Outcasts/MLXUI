@@ -155,4 +155,38 @@ struct Qwen3VLRerankSmokeTests {
         ModelSmoke.check(Self.row, "run-screen.ranks", model.ranked.count == 2 && model.ranked[0].score > model.ranked[1].score,
                          model.ranked.map { String(format: "%.3f", $0.score) }.joined(separator: ", "))
     }
+
+    /// Two `Rerank` rows as a flow writes them: the row's name, query and `top_k`, through the app's own executor.
+    @Test func f_rerankRow() async throws {
+        let folder = try await ModelSmoke.checkpoint(for: Self.hfID)
+        let entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("rerank-smoke-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let executor = RealExecutor(
+            workspace: FlowWorkspace(root: base.appendingPathComponent("flows")), flowID: "f",
+            blobDirectory: base.appendingPathComponent("blobs"),
+            makeModelStage: { model, _ in
+                RerankScoringStage(id: model.id, name: model.displayName) { combined in
+                    let parts = combined.split(separator: "\n", maxSplits: 1).map(String.init)
+                    return String(try await Qwen3VLRerankEngineCache.shared.score(
+                        query: parts[0], document: .text(parts[1]), directory: folder, holder: .flow))
+                }
+            },
+            installedModelIDs: [entry.id], catalog: [entry])
+        for (name, query, texts) in [
+            ("german", "Wann öffnet das Büro?",
+             ["Der Zug nach Berlin fährt um acht Uhr ab.", "Das Büro hat zwölf Schreibtische.", "Das Büro öffnet montags um neun Uhr."]),
+            ("french", "Combien coûte l'abonnement ?",
+             ["Le musée est fermé le mardi.", "L'abonnement coûte douze euros par mois.", "L'abonnement peut être résilié à tout moment."]),
+        ] {
+            let row = Row(id: UUID(), task: "Rerank", model: Qwen3VLRerankCheckpoint.display, settings: "query=\"\(query)\"; top_k=2", tags: [])
+            let input = Asset(items: texts.map { Item(kind: .text, value: $0, path: nil, sourceText: nil) })
+            let output = try await executor.execute(
+                path: "1", row: row, inputs: [input], transcript: nil, context: nil, usedFlowContent: nil)
+            let best = name == "german" ? texts[2] : texts[1]
+            ModelSmoke.check(Self.row, "rerank-row.\(name)", output.items.count == 2 && output.items.first?.value == best,
+                             output.items.compactMap(\.value).joined(separator: " | "))
+        }
+    }
 }

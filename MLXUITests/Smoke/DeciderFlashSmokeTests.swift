@@ -134,4 +134,43 @@ struct DeciderFlashSmokeTests {
         ModelSmoke.check(Self.row, "run-screen.answers", model.answer?.choiceLabel == "billing",
                          "\(model.answer?.choiceLabel ?? model.errorText ?? "-"), \(model.latencyMS ?? -1) ms")
     }
+
+    /// `Classify`, `Gate` and `Score` rows in a parsed flow, run twice through the app's own executor and its cache.
+    @Test func h_workflowRows() async throws {
+        let folder = try await ModelSmoke.checkpoint(for: Self.hfID)
+        let entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("decider-smoke-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows"))
+        var real = RealExecutor(
+            workspace: workspace, flowID: "f", blobDirectory: base.appendingPathComponent("blobs"),
+            makeModelStage: { _, _ in throw StageError.unsupportedModel(id: "decider", kind: .llm) },
+            installedModelIDs: [entry.id], catalog: [entry])
+        real.askDeciderFlash = { _, state, question in
+            try await DeciderFlashEngineCache.shared.answer(state: state, question: question, directory: folder, holder: .flow)
+        }
+        let caching = CachingExecutor(
+            inner: real, store: FlowCacheStore(root: base.appendingPathComponent("cache")), cacheTier: "real",
+            catalog: [entry], runSeed: 0, workspace: workspace, flowID: "f")
+        for (name, text, row, expected) in [
+            ("classify.german", "Mir wurde die Rechnung zweimal abgebucht.",
+             "Classify   Decider Flash; \"Welche Abteilung ist zuständig?\"; tags: Technik, Buchhaltung, Vertrieb", "Buchhaltung"),
+            ("gate.french", "Nous sommes fermés le dimanche.",
+             "Gate   Decider Flash; \"Le magasin est-il ouvert le dimanche ?\"; tags: oui, non", "non"),
+            ("score.english", "I have asked three times and nobody answers! This is outrageous!",
+             "Score   Decider Flash; \"How upset is the customer?\"; tags: calm, annoyed, furious", "furious"),
+        ] {
+            let doc = try CatParser.parse("mlxflow 0.8\n1. Template   \"\(text)\"\n2. \(row)\n")
+            for run in 1 ... 2 {
+                let events = try await FlowInterpreter.run(doc, executor: caching)
+                let failed = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+                let done = events.first { $0.kind == .rowCompleted && $0.path == "2" }
+                ModelSmoke.check(Self.row, "row.\(name).run\(run)", failed.isEmpty && done?.firedTag == expected,
+                                 "\(done?.firedTag ?? "none") \(failed.joined(separator: "; "))")
+                ModelSmoke.check(Self.row, "row.\(name).run\(run).cache",
+                                 events.contains { $0.kind == .cacheHit && $0.path == "2" } == (run == 2))
+            }
+        }
+    }
 }

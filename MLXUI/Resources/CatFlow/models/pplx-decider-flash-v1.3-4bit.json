@@ -1,0 +1,15 @@
+{
+  "id": "Crabster2000/pplx-decider-flash-v1.3-mlx-4bit",
+  "display": "Decider Flash",
+  "kind": "local",
+  "engine": "decider-flash-mlx",
+  "tasks": ["Classify", "Gate", "Score"],
+  "settings": {},
+  "capabilities": { "constrained_decoding": true },
+  "resources": { "disk_gb": 2.39, "ram_gb": 6.3 },
+  "source": "https://huggingface.co/Crabster2000/pplx-decider-flash-v1.3-mlx-4bit",
+  "checksum": "sha256:71b932e0bcb1ba342684fc175f92ebedfdc80af9b771d4f98fc46d59c162fd11",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true
+}

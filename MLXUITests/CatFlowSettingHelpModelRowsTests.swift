@@ -637,11 +637,11 @@ struct CatFlowSettingHelpModelRowsTests {
     }
 
     @Test(arguments: [
-        ("FlowKit/RealExecutor.swift", 1213,
+        ("FlowKit/RealExecutor.swift", 1221,
          "return resolved[\"max_tokens\"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens"),
-        ("FlowKit/RealExecutor.swift", 1374,
+        ("FlowKit/RealExecutor.swift", 1382,
          "let speed = Float(settings.value(for: \"speed\") ?? \"\") ?? Self.defaultSpeakSpeed"),
-        ("FlowKit/RealExecutor.swift", 1400,
+        ("FlowKit/RealExecutor.swift", 1408,
          "let language = settings.value(for: \"lang\") ?? Self.defaultTranscribeLanguage"),
         ("Modules/SeedVR2/SeedVR2SDK.swift", 21,
          "SeedVR2Stage(modelID: model.id, scale: config.scale ?? Self.defaultScale)"),
@@ -790,8 +790,8 @@ struct CatFlowSettingHelpModelRowsTests {
             #expect(told == expected, "\(entry.name)")
         }
         let executor = try source("FlowKit/RealExecutor.swift").components(separatedBy: "\n")
-        #expect(executor[1245].contains("prompt = DeciderFrame.flatTexts(inputs)"))
-        #expect(executor[1250].contains("executor.generate(instructions: \"\", prompt: prompt"))
+        #expect(executor[1253].contains("prompt = DeciderFrame.flatTexts(inputs)"))
+        #expect(executor[1258].contains("executor.generate(instructions: \"\", prompt: prompt"))
     }
 
     @Test func aSubstituteSaysWhatLoads() throws {

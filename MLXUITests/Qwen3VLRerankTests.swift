@@ -78,12 +78,17 @@ struct Qwen3VLRerankTests {
         #expect(Qwen3VLRerankSDK().claim(small) == .no)
     }
 
-    /// No curated manifest yet, so no workflow row may offer it.
-    @Test func noWorkflowRowOffersIt() throws {
+    /// Second on `Rerank`, never the default (manifest approved by Boo, 2026-12-23).
+    @Test func theRerankRowOffersItLast() throws {
         let catalog = try catalog()
         let derived = TaskModels.derivedModels(for: "Rerank", catalog: catalog, claimableModelIDs: Set(catalog.map(\.id)))
-        #expect(!derived.isEmpty)
-        #expect(!derived.contains { $0.modelEntry?.hfModelId == Qwen3VLRerankCheckpoint.repository })
+        #expect(derived.last?.modelEntry?.hfModelId == Qwen3VLRerankCheckpoint.repository)
+        #expect(derived.count == 2)
+        let bridge = try #require(CatalogBridge.entry(for: Qwen3VLRerankCheckpoint.display))
+        let manifest = try #require(CuratedManifest.load(manifestFile: bridge.manifestFile))
+        #expect(manifest.id == Qwen3VLRerankCheckpoint.repository)
+        #expect(manifest.tasks == ["Rerank"])
+        #expect(manifest.resources?.ramGB == derived.last?.modelEntry?.ramGB)
     }
 
     @Test func browseShowsItAndStillHidesTheSmallReranker() throws {

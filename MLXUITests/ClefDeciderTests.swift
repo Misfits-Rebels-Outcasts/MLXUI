@@ -234,9 +234,9 @@ struct ClefDeciderTests {
         let layaRow = Row(id: UUID(), task: "Classify", model: "Laya 0.4B", settings: "x", tags: ["a", "b"])
         #expect(RealExecutor.decisionEngineBoundModel(for: clefRow, catalog: catalog)?.id == clefEntry().id)
         #expect(RealExecutor.decisionEngineBoundModel(for: layaRow, catalog: catalog)?.family == "Laya")
-        // The routing set and the refusal's sentence are the same three families.
+        // The routing set and the refusal's sentence are the same families.
         #expect(Set(RealExecutor.decisionEngineFamilyOrder.map(\.family)) == RealExecutor.decisionEngineFamilies)
-        #expect(RealExecutor.servedDeciderNames == ["Laya 0.4B", "CLM 8B", "Clef Flash"])
+        #expect(RealExecutor.servedDeciderNames == ["Laya 0.4B", "CLM 8B", "Clef Flash", "Decider Flash"])
     }
 
     // MARK: - Truncation reaches the run log, under F2's cap

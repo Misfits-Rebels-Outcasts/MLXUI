@@ -492,8 +492,7 @@ struct CatFlowTaskAvailabilityTests {
         let catalog = try bundledCatalog()
         let claimable = claimableIDs(catalog: catalog)
         let derived = TaskModels.derivedModels(for: "Rerank", catalog: catalog, claimableModelIDs: claimable)
-        #expect(derived.count == 1)
-        #expect(derived.first?.modelEntry?.hfModelId == "mlx-community/Qwen3-Reranker-0.6B-4bit")
+        #expect(derived.map { $0.modelEntry?.hfModelId } == ["mlx-community/Qwen3-Reranker-0.6B-4bit", Qwen3VLRerankCheckpoint.repository])
         #expect(TaskModels.defaultModel(forTask: "Rerank", catalog: catalog, claimableModelIDs: claimable) == "Qwen3 Reranker 0.6B")
     }
 

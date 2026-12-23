@@ -109,8 +109,13 @@ nonisolated struct FlowServedLoadGate: Sendable {
             if model.family == InjectionGuardCheckpoint.family {
                 return await InjectionGuardEngineCache.shared.bytesNeeded(directory: directory)
             }
+            if model.family == DeciderFlashCheckpoint.family {
+                return await DeciderFlashEngineCache.shared.bytesNeeded(directory: directory)
+            }
             return model.family == "CLM" ? await CLMEngineCache.shared.bytesNeeded(directory: directory)
                                          : await LayaEngineCache.shared.bytesNeeded(directory: directory)
+        case .rerank where model.family == Qwen3VLRerankCheckpoint.family:
+            return await Qwen3VLRerankEngineCache.shared.bytesNeeded(directory: directory)
         case .diarization:
             // MP4-3a: the engine cache books it like the ASR engines (per-run load; the `ModelLoadProfile` row is the measured MP4-3b peak).
             return await cache.bytesNeeded(for: model, config: .default, booksWeights: booksWeights)
