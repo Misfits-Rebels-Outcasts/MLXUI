@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -24,6 +24,9 @@ nonisolated extension ModelEntry {
         // NX: NuExtract3 is a Qwen3.5 vision fine-tune that only fills a JSON template. Its own kind keeps it out of chat, the
         // Local Server, Describe Image, OCR and the generic LLM rows (the `.translate` pattern).
         case "nuextract":                   return .extract
+        // OmniVoice's weights are non-commercial. Its own kind keeps it out of `Speak`, the generic TTS engine, Model Tools
+        // and the Local Server, which all read `.tts`.
+        case "OmniVoice":                   return .voiceclone
         default:                            break
         }
         switch modelType {

@@ -109,6 +109,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         // installed-model list filters on `.llm`, so without this mirror the translator would be listed and served.
         case "translategemma":            return .translate
         case "nuextract":                 return .extract       // NX: never listed or served as a chat model
+        case "OmniVoice":                 return .voiceclone    // non-commercial weights: never offered as a tool
         default:                          break
         }
         switch modelType {

@@ -5,8 +5,10 @@ struct ComparisonTableView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
 
-    private var rows: [(String, (ModelEntry) -> String, Bool)] {
-        [
+    private var rows: [(String, (ModelEntry) -> String, Bool)] { Self.rows(for: models) }
+
+    static func rows(for models: [ModelEntry]) -> [(String, (ModelEntry) -> String, Bool)] {
+        let rows: [(String, (ModelEntry) -> String, Bool)] = [
             ("Family", { $0.family }, false),
             ("Size", { $0.paramSize }, false),
             ("RAM", { String(format: "%.1f GB", $0.ramGB) }, true),
@@ -17,6 +19,8 @@ struct ComparisonTableView: View {
             ("Downloads", { $0.formattedDownloads() }, false),
             ("Source", { $0.source.rawValue.uppercased() }, false),
         ]
+        guard models.contains(where: { $0.licenseNotice != nil }) else { return rows }
+        return rows + [("License limits", { $0.licenseNotice ?? "—" }, false)]
     }
 
     var body: some View {
