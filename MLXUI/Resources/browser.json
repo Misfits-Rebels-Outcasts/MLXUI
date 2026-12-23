@@ -1351,7 +1351,7 @@
           "minMacOSVersion": "14.0",
           "hfRepo": "mlx-community",
           "hfModelId": "mlx-community/Fara1.5-4B-8bit",
-          "ramGB": 8.9,
+          "ramGB": 7.9,
           "downloadSizeGB": 5.16,
           "contextWindow": 8192,
           "license": "mit",
@@ -1376,7 +1376,7 @@
             {
               "quantization": "8-bit",
               "format": "mlx-8bit",
-              "ramGB": 8.9,
+              "ramGB": 7.9,
               "downloadSizeGB": 5.16,
               "qualityPercent": 98,
               "hfModelId": "mlx-community/Fara1.5-4B-8bit",
