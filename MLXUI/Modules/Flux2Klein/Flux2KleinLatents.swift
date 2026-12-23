@@ -95,14 +95,15 @@ nonisolated enum Flux2KleinLatents {
     // MARK: Position ids ([T, H, W, L], int32)
 
     /// Image tokens: T = 0, H and W the grid coordinates (row-major), L = 0. Shape `[gridHeight*gridWidth, 4]`.
-    static func imageIDs(gridHeight: Int, gridWidth: Int) -> MLXArray {
+    /// `time` is 0 for the picture being made and 10 for the reference photo of an edit (diffusers `_prepare_image_ids`: `10 + 10 x i`).
+    static func imageIDs(gridHeight: Int, gridWidth: Int, time: Int32 = 0) -> MLXArray {
         let n = gridHeight * gridWidth
         let h = MLXArray.arange(gridHeight, dtype: .int32).expandedDimensions(axis: 1)
         let w = MLXArray.arange(gridWidth, dtype: .int32).expandedDimensions(axis: 0)
         let hh = broadcast(h, to: [gridHeight, gridWidth]).reshaped([n])
         let ww = broadcast(w, to: [gridHeight, gridWidth]).reshaped([n])
         let zeros = MLXArray.zeros([n], dtype: .int32)
-        return stacked([zeros, hh, ww, zeros], axis: 1)
+        return stacked([time == 0 ? zeros : zeros + time, hh, ww, zeros], axis: 1)
     }
 
     /// Text tokens: T = H = W = 0, L = 0 ..< count. Shape `[count, 4]`.
@@ -120,4 +121,13 @@ nonisolated enum Flux2KleinLatents {
         let std = sqrt(variance.reshaped([1, c, 1, 1]) + Float(eps))
         return x * std + mean.reshaped([1, c, 1, 1])
     }
+
+    /// The inverse, for a photo's latents: `(x - mean) / sqrt(var + eps)`.
+    static func normalize(_ x: MLXArray, mean: MLXArray, variance: MLXArray, eps: Double = Flux2KleinDims.vaeBatchNormEps) -> MLXArray {
+        let c = mean.dim(0)
+        return (x - mean.reshaped([1, c, 1, 1])) / sqrt(variance.reshaped([1, c, 1, 1]) + Float(eps))
+    }
+
+    /// The latents an edit that redraws the photo starts from: `(1 - sigma) x photo + sigma x noise` (mflux `add_noise_by_interpolation`).
+    static func mix(photo: MLXArray, noise: MLXArray, sigma: Float) -> MLXArray { (1 - sigma) * photo + sigma * noise }
 }

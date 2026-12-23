@@ -197,8 +197,7 @@ nonisolated enum SettingHelpCatalog {
     /// SH-3 — the keys the bundled flows write on rows whose menu doesn't offer them, each with what the code does with
     /// it. `CatFlowSettingHelpMediaRowsTests` holds this set to a scan of the bundled `.cat` files, both ways.
     static var unoffered: [SettingHelpTodo: UnofferedSettingHelp] {
-        [SettingHelpTodo(task: "Edit Image", key: "strength"): editImageStrength,
-         SettingHelpTodo(task: "On Flow", key: "status"): onFlowStatus,
+        [SettingHelpTodo(task: "On Flow", key: "status"): onFlowStatus,
          SettingHelpTodo(task: "On Schedule", key: "every"): onScheduleEvery,
          SettingHelpTodo(task: "RagQuery", key: "top_k"): ragQueryTopK,
          SettingHelpTodo(task: "Read PDF", key: "layout"): readPDFLayout,
@@ -2005,12 +2004,6 @@ nonisolated private extension SettingHelpCatalog {
 // MARK: - Keys a bundled flow writes that the row's menu doesn't offer
 
 nonisolated private extension SettingHelpCatalog {
-    static var editImageStrength: UnofferedSettingHelp {
-        UnofferedSettingHelp(
-            text: "`Edit Image` can't run in this app yet, so nothing reads `strength`.",
-            readAt: [ReadSite(file: "FlowKit/TaskModels.swift", line: 225, token: "func isServedByExecutor")])
-    }
-
     static var onFlowStatus: UnofferedSettingHelp {
         UnofferedSettingHelp(
             text: "Nothing reads `status`: `On Flow` takes only the other flow's name. " + neverFires,
@@ -2057,7 +2050,7 @@ nonisolated private extension SettingHelpCatalog {
     static var transcribeTimestamps: UnofferedSettingHelp {
         UnofferedSettingHelp(
             text: "Nothing reads `timestamps`: the transcript is the same without it.",
-            readAt: [read("FlowKit/RealExecutor.swift", 1408, "lang")])
+            readAt: [read("FlowKit/RealExecutor.swift", 1422, "lang")])
     }
 }
 
@@ -2086,7 +2079,7 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(redactFile, 26, "only"),
                      ReadSite(file: redactFile, line: 28, token: "value.split(separator: \",\""),
                      ReadSite(file: redactFile, line: 29, token: "lowercased()"),
-                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1608, token: "resolved[\"only\"]"),
+                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 1624, token: "resolved[\"only\"]"),
                      ReadSite(file: "Modules/PrivacyFilter/PrivacyFilterRedactor.swift", line: 139,
                               token: "contains(span.category)")])
     }
@@ -2108,7 +2101,7 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [read(alignFile, 29, "lang"),
                      ReadSite(file: alignFile, line: 31, token: ".lowercased()"),
                      ReadSite(file: alignFile, line: 32, token: "libraryLanguageName(for: code)"),
-                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 743, token: "AlignRowRequest.languageCode")])
+                     ReadSite(file: "FlowKit/RealExecutor.swift", line: 757, token: "AlignRowRequest.languageCode")])
     }
 }
 
@@ -2146,11 +2139,13 @@ nonisolated private extension SettingHelpCatalog {
         case (.speak, "trim_silence"): return speakTrimSilence(reading.manifest)
         case (.speak, "seed"): return speakSeed(reading.model)
         case (.transcribe, "lang"): return transcribeLanguage(reading.model)
-        case (.diffusion, "seed"): return reading.model.map(diffusionSeed)
+        case (.diffusion, "seed"), (.photoEdit, "seed"): return reading.model.map(diffusionSeed)
         case (.diffusion, "width"), (.diffusion, "height"): return pictureSize(key, reading.manifest)
-        case (.diffusion, "steps"): return reading.model.map { diffusionSteps($0, reading.manifest) }
+        case (.photoEdit, "strength"): return photoStrength
+        case (.photoEdit, "width"), (.photoEdit, "height"): return pictureSize(key, reading.manifest, editing: true)
+        case (.diffusion, "steps"), (.photoEdit, "steps"): return reading.model.map { diffusionSteps($0, reading.manifest) }
         case (.diffusion, "scale"): return upscaleFactor(reading.manifest)
-        case (.diffusion, "quantize"): return quantizeBits(reading.manifest)
+        case (.diffusion, "quantize"), (.photoEdit, "quantize"): return quantizeBits(reading.manifest)
         case (.mesh, "seed"): return meshSeed
         case (.mesh, "texture_size"): return meshTextureSize(reading.manifest)
         case (.mesh, "face_target"): return meshFaceTarget(reading.manifest)
@@ -2281,7 +2276,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["256", "1024"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1570, token: "config.maxTokens = Int(value)"),
+                     ReadSite(file: executorFile, line: 1586, token: "config.maxTokens = Int(value)"),
                      ReadSite(file: chatFile, line: 35, token: "maxTokens: maxTokens")])
     }
 
@@ -2296,7 +2291,7 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["0", "0.8"],
             knownIssues: [],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1573, token: "config.temperature = value"),
+                     ReadSite(file: executorFile, line: 1589, token: "config.temperature = value"),
                      ReadSite(file: chatFile, line: 35, token: "temperature: temperature")])
     }
 
@@ -2373,8 +2368,8 @@ nonisolated private extension SettingHelpCatalog {
             knownIssues: ["A number written with a decimal point or an `e`, such as `100.5` or `1e3`, passes the check, "
                             + "but the row then asks for \(fallback) tokens."],
             readAt: [resolveSite(),
-                     ReadSite(file: executorFile, line: 1220, token: "ref.manifest.resolveEngineSettings"),
-                     ReadSite(file: executorFile, line: 1221, token: "fallbackProviderMaxTokens")])
+                     ReadSite(file: executorFile, line: 1234, token: "ref.manifest.resolveEngineSettings"),
+                     ReadSite(file: executorFile, line: 1235, token: "fallbackProviderMaxTokens")])
     }
 
     static func expectedColumns(namesModel: Bool) -> SettingHelp {
@@ -2395,7 +2390,7 @@ nonisolated private extension SettingHelpCatalog {
                             + "`name`: put quotes around it."],
             readAt: [read(tableStageFile, 26, "expected"),
                      ReadSite(file: tableStageFile, line: 33, token: "split(separator: \",\")"),
-                     ReadSite(file: executorFile, line: 696, token: "TextToTableStage.toTable")])
+                     ReadSite(file: executorFile, line: 710, token: "TextToTableStage.toTable")])
     }
 }
 
@@ -2435,7 +2430,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "`\(KokoroEngine.defaultVoice)`", symbol: "KokoroEngine.defaultVoice"),
             examples: ["af_bella", "am_adam"],
             knownIssues: [],
-            readAt: [read(executorFile, 1381, "voice"),
+            readAt: [read(executorFile, 1395, "voice"),
                      ReadSite(file: kokoroSDKFile, line: 19, token: "KokoroEngine.defaultVoice"),
                      ReadSite(file: kokoroFile, line: 75, token: "voice: voice"),
                      ReadSite(file: kokoroFile, line: 41, token: "refusal(forVoice: voice)")])
@@ -2451,7 +2446,7 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "RealExecutor.defaultSpeakSpeed"),
             examples: ["0.9", "1.2"],
             knownIssues: [],
-            readAt: [read(executorFile, 1382, "speed"),
+            readAt: [read(executorFile, 1396, "speed"),
                      ReadSite(file: kokoroFile, line: 64, token: "model.speed = speed")])
     }
 
@@ -2464,7 +2459,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("Off: the audio isn't trimmed, although the model's settings file says `\(listed)`."),
             examples: ["true", "false"],
             knownIssues: [],
-            readAt: [read(executorFile, 1396, "trim_silence"),
+            readAt: [read(executorFile, 1410, "trim_silence"),
                      ReadSite(file: kokoroFile, line: 88, token: "if trimSilence == true")])
     }
 
@@ -2480,7 +2475,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1387, "seed"),
+            readAt: [read(executorFile, 1401, "seed"),
                      ReadSite(file: kokoroFile, line: 68, token: "MLXRandom.seed(seed)")] + seedSites)
     }
 
@@ -2501,7 +2496,7 @@ nonisolated private extension SettingHelpCatalog {
                 : ignored,
             examples: ["de", "fr"],
             knownIssues: [],
-            readAt: [read(executorFile, 1408, "lang"),
+            readAt: [read(executorFile, 1422, "lang"),
                      ReadSite(file: whisperFile, line: 22, token: "let language = config.language")])
     }
 
@@ -2516,8 +2511,8 @@ nonisolated private extension SettingHelpCatalog {
             examples: ["refund policy", "Wie lange gilt die Garantie?"],
             knownIssues: ["A query of more than one word written by hand without quotes, as in `query=refund policy`, "
                             + "keeps only the first word."],
-            readAt: [read(executorFile, 1499, "query"),
-                     ReadSite(file: executorFile, line: 1510, token: "query.contains(\"\\n\")")])
+            readAt: [read(executorFile, 1515, "query"),
+                     ReadSite(file: executorFile, line: 1526, token: "query.contains(\"\\n\")")])
     }
 
     static var rerankTopK: SettingHelp {
@@ -2530,8 +2525,8 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .none("None: every item is kept."),
             examples: ["3", "5"],
             knownIssues: [],
-            readAt: [read(executorFile, 1515, "top_k"),
-                     ReadSite(file: executorFile, line: 1519, token: "topK < 0"),
+            readAt: [read(executorFile, 1531, "top_k"),
+                     ReadSite(file: executorFile, line: 1535, token: "topK < 0"),
                      ReadSite(file: rerankFile, line: 67, token: "order.prefix($0)")])
     }
 }
@@ -2554,7 +2549,7 @@ nonisolated private extension SettingHelpCatalog {
         let site: ReadSite
         if Flux2KleinBooking.isKlein(model) {
             how = "The random noise the picture starts from is made from this number. " + autoSeed
-            site = ReadSite(file: kleinStageFile, line: 117, token: "settings.seed ??")
+            site = ReadSite(file: kleinStageFile, line: 124, token: "settings.seed ??")
         } else if AceStepSDK.claimsAceStep(model) {
             how = "The random noise the music starts from is made from this number. " + autoSeed
             site = ReadSite(file: aceStageFile, line: 37, token: "settings.seed ??")
@@ -2570,7 +2565,7 @@ nonisolated private extension SettingHelpCatalog {
             site = ReadSite(file: upscaleEngineFile, line: 121, token: "seed ?? UInt64(Date()")
         } else {
             how = "The row hands the number to the model. " + autoSeed
-            site = ReadSite(file: executorFile, line: 1486, token: "number(\"seed\")")
+            site = ReadSite(file: executorFile, line: 1500, token: "number(\"seed\")")
         }
         return SettingHelp(
             key: "seed", summary: seedSummary,
@@ -2582,10 +2577,10 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: ignores ? ignored : derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1486, "seed"), site] + seedSites)
+            readAt: [read(executorFile, 1500, "seed"), site] + seedSites)
     }
 
-    static func pictureSize(_ key: String, _ manifest: CuratedManifest?) -> SettingHelp {
+    static func pictureSize(_ key: String, _ manifest: CuratedManifest?, editing: Bool = false) -> SettingHelp {
         let width = key == "width"
         return SettingHelp(
             key: key, summary: "The \(width ? "width" : "height") of the picture, in pixels.",
@@ -2594,18 +2589,18 @@ nonisolated private extension SettingHelpCatalog {
                 + "the row doesn't check. A size that isn't a positive multiple of 16, or is too big for this Mac's "
                 + "memory, is refused when the row runs; a value that isn't a whole number is dropped without a "
                 + "message.",
-            defaultValue: .constant(text: "\(Flux2KleinRunSettings.defaultSize) pixels",
-                                    symbol: "Flux2KleinRunSettings.defaultSize"),
+            defaultValue: editing ? .none("The photo's own shape, at most about 1 megapixel, or smaller on a Mac with less memory.")
+                : .constant(text: "\(Flux2KleinRunSettings.defaultSize) pixels", symbol: "Flux2KleinRunSettings.defaultSize"),
             examples: ["768", "1024"],
             knownIssues: ["A size enormously beyond the listed range can close the app instead of being refused."],
-            readAt: [read(executorFile, width ? 1487 : 1488, key),
+            readAt: [read(executorFile, width ? 1501 : 1502, key),
                      ReadSite(file: kleinSDKFile, line: width ? 39 : 40, token: "config.\(key) ??"),
-                     ReadSite(file: kleinSDKFile, line: 105, token: "Int64((busiest")])
+                     ReadSite(file: kleinSDKFile, line: 114, token: "Int64((busiest")])
     }
 
     static func diffusionSteps(_ model: ModelEntry, _ manifest: CuratedManifest?) -> SettingHelp {
         let summary = "How many steps the model takes to make its result."
-        let readSite = read(executorFile, 1489, "steps")
+        let readSite = read(executorFile, 1503, "steps")
         if AceStepSDK.claimsAceStep(model) {
             let range = AceStepRunSettings.stepsRange
             let steps = AceStepSamplerConfig().steps
@@ -2617,7 +2612,7 @@ nonisolated private extension SettingHelpCatalog {
                 defaultValue: .constant(text: "\(steps) steps", symbol: "AceStepSamplerConfig().steps"),
                 examples: ["8", "16"],
                 knownIssues: [],
-                readAt: [readSite, read(executorFile, 1474, "steps"),
+                readAt: [readSite, read(executorFile, 1488, "steps"),
                          ReadSite(file: aceStageFile, line: 40, token: "request.steps = steps")])
         }
         if isMusicGen(model) {
@@ -2643,7 +2638,19 @@ nonisolated private extension SettingHelpCatalog {
             knownIssues: [],
             readAt: [readSite,
                      ReadSite(file: kleinSDKFile, line: 41, token: "config.steps ??"),
-                     ReadSite(file: kleinEngineFile, line: 350, token: "request.steps >= 1")])
+                     ReadSite(file: kleinEngineFile, line: 372, token: "request.steps >= 1")])
+    }
+
+    static var photoStrength: SettingHelp {
+        SettingHelp(
+            key: "strength", summary: "How much of the photo stays.",
+            howTheRowUsesIt: "The redraw starts part way, from the photo mixed with noise. A higher number keeps more of the photo and "
+                + "takes fewer steps; `0` ignores the photo, and `1` changes nothing.",
+            format: "A number from `0` to `1`. Anything else is refused when the row runs.",
+            defaultValue: .constant(text: "`\(Flux2KleinEditMode.defaultStrength)`", symbol: "Flux2KleinEditMode.defaultStrength"),
+            examples: ["0.5", "0.75"],
+            knownIssues: [],
+            readAt: [ReadSite(file: "FlowKit/PhotoEditRow.swift", line: 22, token: "static func strength(")])
     }
 
     static func upscaleFactor(_ manifest: CuratedManifest?) -> SettingHelp {
@@ -2656,7 +2663,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "\(SeedVR2SDK.defaultScale) times", symbol: "SeedVR2SDK.defaultScale"),
             examples: ["2", "4"],
             knownIssues: [],
-            readAt: [read(executorFile, 1454, "scale"),
+            readAt: [read(executorFile, 1468, "scale"),
                      ReadSite(file: upscaleSDKFile, line: 21, token: "config.scale ?? Self.defaultScale"),
                      ReadSite(file: upscaleEngineFile, line: 84, token: "SeedVR2Preflight.check")])
     }
@@ -2673,9 +2680,9 @@ nonisolated private extension SettingHelpCatalog {
                                     symbol: "Flux2KleinRunSettings.defaultQuantize"),
             examples: ["4", "8"],
             knownIssues: [],
-            readAt: [read(executorFile, 1483, "quantize"),
-                     ReadSite(file: kleinSDKFile, line: 73, token: "present(\"quantize\")"),
-                     ReadSite(file: kleinEngineFile, line: 171, token: "static func peaks(")])
+            readAt: [read(executorFile, 1497, "quantize"),
+                     ReadSite(file: kleinSDKFile, line: 82, token: "present(\"quantize\")"),
+                     ReadSite(file: kleinEngineFile, line: 181, token: "static func peaks(")])
     }
 }
 
@@ -2694,7 +2701,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1712, "seed"),
+            readAt: [read(executorFile, 1730, "seed"),
                      ReadSite(file: meshStageFile, line: 93, token: "config.seed"),
                      ReadSite(file: meshEngineFile, line: 100, token: "RandomState(seed: settings.seed)")] + seedSites)
     }
@@ -2710,7 +2717,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "\(size) pixels", symbol: "Trellis2Engine.Settings().textureSize"),
             examples: ["1024", "2048"],
             knownIssues: [],
-            readAt: [read(executorFile, 1719, "texture_size"),
+            readAt: [read(executorFile, 1737, "texture_size"),
                      ReadSite(file: meshStageFile, line: 94, token: "config.meshTextureSize"),
                      ReadSite(file: meshEngineFile, line: 13, token: "var textureSize: Int = 1024")])
     }
@@ -2725,7 +2732,7 @@ nonisolated private extension SettingHelpCatalog {
             defaultValue: .constant(text: "\(faces) triangles", symbol: "Trellis2Engine.Settings().faceTarget"),
             examples: ["200000", "50000"],
             knownIssues: [],
-            readAt: [read(executorFile, 1726, "face_target"),
+            readAt: [read(executorFile, 1744, "face_target"),
                      ReadSite(file: meshStageFile, line: 95, token: "config.meshFaceTarget"),
                      ReadSite(file: meshEngineFile, line: 15, token: "var faceTarget: Int = 200_000")])
     }

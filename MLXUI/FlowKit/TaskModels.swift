@@ -119,7 +119,9 @@ nonisolated enum TaskModels {
     /// Optional family constraints — filled only where a task genuinely needs one (a `.cat`
     /// row for `Transcribe` wants whisper/voxtral-family ASR, but every `.asr` catalog entry
     /// today already is one, so the table stays empty until a case names itself).
-    private static let taskFamilies: [String: String] = [:]
+    private static let taskFamilies: [String: String] = [
+        "Edit Image": "flux.2-klein-4b", "Instruct Edit": "flux.2-klein-4b",   // the only picture model here that takes a photo
+    ]
 
     /// LY-6 (`RSI/DelegateLayaBacklog.md`, Phase LY-B) — a second, explicit capability table,
     /// alongside `taskKinds` rather than folded into it: Classify/Gate/Score's *usual* runner
@@ -177,7 +179,7 @@ nonisolated enum TaskModels {
 
     /// CFM-R14-FIX-2 — the refName prefixes `RealExecutor` genuinely serves. Availability must
     /// depend on **the executor having a path for the task**, not only on a model existing for
-    /// its kind. A `.image`-kind model exists for `Edit Image`/`Inpaint`/the latent family, but
+    /// its kind. A `.image`-kind model exists for `Inpaint`/the latent family, but
     /// no stage accepts what those rows hand it, so offering one would be a confidently wrong
     /// answer. `engines.diffusion.segment` was deliberately absent while hazard H2 / `CFM-R13-6`
     /// was the owner's to answer; it was **ruled option (1) 2026-08-27** (a headless default),
@@ -190,6 +192,7 @@ nonisolated enum TaskModels {
         "engines.vlm.",          // Describe Image / OCR (image → text)
         "engines.embed.",        // Embed (text → vector)
         "engines.diffusion.generate_image",   // text → image
+        "engines.diffusion.edit_image",       // Edit Image, Instruct Edit (photo + text → image) — `PhotoEditRow`
         "engines.diffusion.generate_video",   // text → video
         "engines.diffusion.generate_sound",   // text → music
         "engines.diffusion.segment",          // Segment (image → binary mask) — CFM-R15-1
@@ -315,8 +318,8 @@ nonisolated enum TaskModels {
         // now seeds it (1.87 GB, MIT) for a new OCR row; gallery 22/30/55 name it explicitly.
         "OCR": ["GLM-OCR", "olmOCR-2 7B", "dots.ocr"],
         "Generate Image": ["Z-Image Turbo", "FLUX.2 Klein 4B"],
-        "Edit Image": ["Z-Image Turbo"],
-        "Instruct Edit": ["FLUX.1 Kontext"],
+        "Edit Image": ["Z-Image Turbo", "FLUX.2 Klein 4B"],
+        "Instruct Edit": ["FLUX.1 Kontext", "FLUX.2 Klein 4B"],
         "Inpaint": ["FLUX.1 Fill"],
         "Upscale": ["SeedVR2 3B"],
         "Generate Video": ["Wan2.1 1.3B"],

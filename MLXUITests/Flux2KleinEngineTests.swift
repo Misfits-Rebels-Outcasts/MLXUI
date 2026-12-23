@@ -129,6 +129,7 @@ final class Klein3hTinyStages: Flux2KleinStageSource, @unchecked Sendable {
     private weak var encoder: Flux2KleinTextEncoder?
     private weak var dit: Flux2KleinTransformer?
     private weak var vae: Flux2KleinVAE?
+    private weak var photoReader: Flux2KleinVAEEncoder?
 
     init(log: Klein3hLog = Klein3hLog(), limit: Klein3hFakeLimit? = nil) { self.log = log; self.limit = limit }
 
@@ -137,7 +138,7 @@ final class Klein3hTinyStages: Flux2KleinStageSource, @unchecked Sendable {
 
     static let transformerShape = Flux2KleinTransformerShape(embedder: Klein3d.shape, heads: 4, headDim: 16, mlpRatio: 3.0, doubleBlocks: 1, singleBlocks: 2)
 
-    private var aliveCount: Int { (encoder == nil ? 0 : 1) + (dit == nil ? 0 : 1) + (vae == nil ? 0 : 1) }
+    private var aliveCount: Int { (encoder == nil ? 0 : 1) + (dit == nil ? 0 : 1) + (vae == nil ? 0 : 1) + (photoReader == nil ? 0 : 1) }
 
     /// Token ids the tiny vocabulary (128) can hold, shaped like the real thing: 512 ids, the first 8 real.
     func encodePrompt(_ prompt: String) async throws -> Flux2KleinEncodedPrompt {
@@ -171,12 +172,21 @@ final class Klein3hTinyStages: Flux2KleinStageSource, @unchecked Sendable {
         return v
     }
 
+    func makeVAEEncoder() throws -> Flux2KleinVAEEncoder {
+        log.made(.vaeEncoder, alive: aliveCount, limit: limit?.value ?? -1)
+        let g = try Klein3gFix.tiny()
+        let e = try Flux2KleinVAEEncoder.load(shape: g.shape, tensors: g.weights)
+        photoReader = e
+        return e
+    }
+
     /// Called by the observer on `.released(c)`: is that component's object really gone?
     func checkReleased(_ c: Flux2KleinComponent) {
         switch c {
         case .textEncoder: log.releasedCheck(c, alive: encoder != nil)
         case .transformer: log.releasedCheck(c, alive: dit != nil)
         case .vae: log.releasedCheck(c, alive: vae != nil)
+        case .vaeEncoder: log.releasedCheck(c, alive: photoReader != nil)
         }
     }
 }
@@ -213,6 +223,7 @@ private let tinyRequest = Flux2KleinRequest(prompt: "a tiny test prompt", width:
         case let .cacheLimitApplied(c, _): return "limit:\(c.rawValue)"
         case let .loaded(c): return "loaded:\(c.rawValue)"
         case .embeddingsEvaluated: return "embeddings"
+        case .photoEvaluated: return "photo"
         case let .denoiseStep(i): return "step:\(i)"
         case .latentsEvaluated: return "latents"
         case let .released(c): return "released:\(c.rawValue)"

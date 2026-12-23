@@ -87,6 +87,7 @@ struct CatFlowSettingCoverageTests {
         Reader("RealExecutor.swift", RealExecutor.transcribeSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.diffusionSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.kleinSettingKeys),
+        Reader("PhotoEditRow.swift", RealExecutor.editImageSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.rerankSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.meshSettingKeys),
         Reader("RealExecutor.swift", RealExecutor.llmRunConfigReads),
@@ -148,8 +149,6 @@ struct CatFlowSettingCoverageTests {
         "Score": .nothing,                // a decider reads no key: RealExecutor.swift:840
         "Judge": .nothing,                // a decider reads no key: RealExecutor.swift:840
         "Think": .nothing,                // a decider reads no key: RealExecutor.swift:840
-        "Edit Image": .nothing,           // no executor path, so no model: TaskModels.swift:171
-        "Instruct Edit": .nothing,        // no executor path: TaskModels.swift:171
         "Inpaint": .nothing,              // no executor path: TaskModels.swift:171
         "Denoise": .nothing,              // no executor path: TaskModels.swift:171
         "Animate": .nothing,              // no executor path: TaskModels.swift:171

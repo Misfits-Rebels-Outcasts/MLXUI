@@ -121,7 +121,7 @@ struct CatFlowSaveToolsTests {
     /// 60–66 only **8-VoiceoverBed**, **7-UpscaleSmall** (SeedVR2 3B now in catalog,
     /// SV-AM1) and — since CFM-R15-1 — **6-CutOutSubject** (SAM Base bridges onto
     /// `mlx-community/sam3-4bit`) have a model the bridge can resolve. The rest refuse at the
-    /// live gate (Generate Image / Edit Image / Segment / the latent rows have no bridge model).
+    /// live gate (the latent rows have no bridge model).
     @Test func flowsUnblockedBySaveImageAreRunnableNow() throws {
         let catalog = try makeCatalog()
         func runs(_ fid: String) -> String? {
@@ -137,8 +137,8 @@ struct CatFlowSaveToolsTests {
         // here the substitute still resolves (readiness is install-only), so they pass the live gate.
         #expect(runs("60-GenerateProductShot") == nil)
         #expect(runs("66-SeedSweep") == nil)
-        // These still refuse: Edit Image is unserved (the preflight names the task).
-        #expect(runs("61-EditInPlace") != nil, "61-EditInPlace should refuse at the live gate")
+        // FLUX.2 Klein edits photos since 2026-12-23, so 61's `Edit Image` row runs on the same substitute.
+        #expect(runs("61-EditInPlace") == nil)
         // MC3-8 (owner decision 8): 62-SeeDepth runs now — `Estimate Depth` is served by Depth Anything V2 Small and
         // its "Depth Pro" row bridges onto it with a shown substitution, so the live gate accepts it.
         #expect(runs("62-SeeDepth") == nil, "62-SeeDepth runs since MC3-8")

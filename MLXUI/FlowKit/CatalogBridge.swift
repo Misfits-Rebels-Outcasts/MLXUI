@@ -449,7 +449,7 @@ nonisolated enum CatalogBridge {
         // mlx-community bf16 snapshot that the app quantizes at load (flows default to quantize 8), the manifest pins `black-forest-labs/FLUX.2-klein-4B`: a different repo
         // of the same checkpoint, so `.requantized` (silent, as the Whisper Large v3 and LFM2-VL rows). The manifest is a byte-identical copy of
         // `catflow-mlx/models/curated/flux2-klein-4b.json` (never edited; its "FLUX.2 Community License" vs the card's Apache-2.0 is a SPEC-Q, backlog MP7-1 D).
-        // Only `Generate Image` is served: `Init/Encode/Decode Latent` stay unserved (no stage exposes them). The manifest's `lora`, `controlnet`, `preview`, `negative`, a
+        // `Generate Image`, `Edit Image` and `Instruct Edit` are served: `Init/Encode/Decode Latent` stay unserved (no stage exposes them). The manifest's `lora`, `controlnet`, `preview`, `negative`, a
         // non-default `guidance` and a `quantize` outside 4/8 are refused by name in `RealExecutor.stageConfig`, never dropped.
         BridgeEntry(
             display: "FLUX.2 Klein 4B",

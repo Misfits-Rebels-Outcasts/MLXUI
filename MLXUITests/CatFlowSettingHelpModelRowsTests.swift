@@ -165,7 +165,7 @@ struct CatFlowSettingHelpModelRowsTests {
             let menus = rows.map { RowSettingKeys.menu(for: $0, catalog: catalog) }
             let every = Set(menus.flatMap { $0 })
             #expect(every == ["expected", "face_target", "height", "horizon", "lang", "max_tokens", "only", "quantiles",
-                              "quantize", "query", "scale", "seed", "speed", "steps", "target", "temperature",
+                              "quantize", "query", "scale", "seed", "speed", "steps", "strength", "target", "temperature",
                               "texture_size", "time", "to", "top_k", "trim_silence", "voice", "width"])
             var offering = 0
             for (row, menu) in zip(rows, menus) {
@@ -191,6 +191,7 @@ struct CatFlowSettingHelpModelRowsTests {
             .speak: ["voice", "speed", "trim_silence", "seed"], .transcribe: ["lang"],
             .generate: ["max_tokens", "temperature"],
             .diffusion: ["seed", "width", "height", "steps", "scale", "quantize"],
+            .photoEdit: ["seed", "width", "height", "steps", "strength", "quantize"],
             .mesh: ["seed", "texture_size", "face_target"],
             .forecast: ["target", "horizon", "time", "quantiles"],
         ]
@@ -235,6 +236,8 @@ struct CatFlowSettingHelpModelRowsTests {
         ("Kokoro 82M", "Speak", .speak),
         ("Whisper Small", "Transcribe", .transcribe),
         ("FLUX.2 Klein 4B", "Generate Image", .diffusion),
+        ("FLUX.2 Klein 4B", "Edit Image", .photoEdit),
+        ("FLUX.2 Klein 4B", "Instruct Edit", .photoEdit),
         ("Chronos-2", "Forecast", .forecast),
     ])
     func theRowTakesThePathTheExecutorTakes(display: String, task: String, path: ModelRowReading.Path) throws {
@@ -285,6 +288,7 @@ struct CatFlowSettingHelpModelRowsTests {
             "Flux2KleinRunSettings.defaultSize": "\(Flux2KleinRunSettings.defaultSize) pixels",
             "Flux2KleinRunSettings.defaultSteps": "\(Flux2KleinRunSettings.defaultSteps) steps",
             "Flux2KleinRunSettings.defaultQuantize": "`\(Flux2KleinRunSettings.defaultQuantize)`",
+            "Flux2KleinEditMode.defaultStrength": "`\(Flux2KleinEditMode.defaultStrength)`",
             "AceStepSamplerConfig().steps": "\(AceStepSamplerConfig().steps) steps",
             "SeedVR2SDK.defaultScale": "\(SeedVR2SDK.defaultScale) times",
             "PrivacyFilterCategory.allCases": "All 8 kinds: `person`, `email`, `phone`, `url`, `address`, `date`, "
@@ -424,7 +428,7 @@ struct CatFlowSettingHelpModelRowsTests {
                 let name: Comment = "\(entry.name) / \(example)"
                 let settings = quoted(entry.key, example)
                 switch entry.reading.path {
-                case .speak, .diffusion, .transcribe, .rerank, .mesh:
+                case .speak, .diffusion, .photoEdit, .transcribe, .rerank, .mesh:
                     let desc = try #require(TaskCatalog.get(entry.task))
                     let model = try #require(entry.reading.model, name)
                     let whole = entry.key == "top_k" ? "query=x; \(settings)" : settings
@@ -441,6 +445,7 @@ struct CatFlowSettingHelpModelRowsTests {
                     case "steps": #expect(config.steps == Int(example), name)
                     case "scale": #expect(config.scale == Int(example), name)
                     case "quantize": #expect(config.quantize == Int(example), name)
+                    case "strength": #expect(config.strength == Double(example), name)
                     case "lang": #expect(config.language == example, name)
                     case "query": #expect(config.query == example, name)
                     case "top_k": #expect(config.topK == Int(example), name)
@@ -499,7 +504,7 @@ struct CatFlowSettingHelpModelRowsTests {
                 }
             }
         }
-        #expect(seen.count == 14, "a path had no sample checked: \(seen)")
+        #expect(seen.count == 15, "a path had no sample checked: \(seen)")
     }
 
     @Test func noSampleLooksLikeASecretOrNamesMalay() throws {
@@ -574,13 +579,21 @@ struct CatFlowSettingHelpModelRowsTests {
             case (.speak, "trim_silence"):
                 #expect(help.defaultValue.text.contains("says `\(try #require(fallback, name))`"), name)
                 #expect(help.defaultValue.text.hasPrefix("Off"), name)
-            case (.speak, "seed"), (.diffusion, "seed"), (.mesh, "seed"):
+            case (.speak, "seed"), (.diffusion, "seed"), (.photoEdit, "seed"), (.mesh, "seed"):
                 #expect(spec != nil, "a derived seed needs a manifest that declares it: \(entry.name)")
             case (.diffusion, "width"), (.diffusion, "height"):
                 try showsRange()
                 #expect(help.defaultValue.text == "\(Flux2KleinRunSettings.defaultSize) pixels", name)
                 #expect(help.examples.allSatisfy { (Int($0) ?? 1) % 16 == 0 }, name)
-            case (.diffusion, "steps"):
+            case (.photoEdit, "width"), (.photoEdit, "height"):
+                try showsRange()
+                #expect(help.defaultValue.text.contains("The photo's own shape"), name)
+                #expect(help.examples.allSatisfy { (Int($0) ?? 1) % 16 == 0 }, name)
+            case (.photoEdit, "strength"):
+                #expect(listed == "0 to 1" && help.format.contains("from `0` to `1`"), name)
+                #expect(fallback.flatMap(Double.init) == Flux2KleinEditMode.defaultStrength, name)
+                #expect(help.examples.allSatisfy { (0 ... 1).contains(Double($0) ?? -1) }, name)
+            case (.diffusion, "steps"), (.photoEdit, "steps"):
                 let model = try #require(entry.reading.model, name)
                 if AceStepSDK.claimsAceStep(model) {
                     let range = AceStepRunSettings.stepsRange
@@ -596,7 +609,7 @@ struct CatFlowSettingHelpModelRowsTests {
                 try showsRange()
                 #expect(help.defaultValue.text == "\(SeedVR2SDK.defaultScale) times", name)
                 #expect(fallback.flatMap(Double.init) == Double(SeedVR2SDK.defaultScale), name)
-            case (.diffusion, "quantize"):
+            case (.diffusion, "quantize"), (.photoEdit, "quantize"):
                 #expect(help.format.contains(try #require(listed, name)), name)
                 #expect(help.defaultValue.text == "`\(Flux2KleinRunSettings.defaultQuantize)`", name)
                 #expect(help.examples.allSatisfy { Flux2KleinQuantization.acceptedRowQuantize.contains(Int($0) ?? 0) },
@@ -620,7 +633,7 @@ struct CatFlowSettingHelpModelRowsTests {
             }
             checked.insert("\(entry.reading.path) / \(key)")
         }
-        #expect(checked.count == 33, "\(checked.sorted())")
+        #expect(checked.count == 39, "\(checked.sorted())")
     }
 
     // MARK: - 3: the defaults that were literals inside a reader (SH-Q10)
@@ -637,11 +650,11 @@ struct CatFlowSettingHelpModelRowsTests {
     }
 
     @Test(arguments: [
-        ("FlowKit/RealExecutor.swift", 1221,
+        ("FlowKit/RealExecutor.swift", 1235,
          "return resolved[\"max_tokens\"].flatMap(Int.init) ?? Self.fallbackProviderMaxTokens"),
-        ("FlowKit/RealExecutor.swift", 1382,
+        ("FlowKit/RealExecutor.swift", 1396,
          "let speed = Float(settings.value(for: \"speed\") ?? \"\") ?? Self.defaultSpeakSpeed"),
-        ("FlowKit/RealExecutor.swift", 1408,
+        ("FlowKit/RealExecutor.swift", 1422,
          "let language = settings.value(for: \"lang\") ?? Self.defaultTranscribeLanguage"),
         ("Modules/SeedVR2/SeedVR2SDK.swift", 21,
          "SeedVR2Stage(modelID: model.id, scale: config.scale ?? Self.defaultScale)"),
@@ -790,8 +803,8 @@ struct CatFlowSettingHelpModelRowsTests {
             #expect(told == expected, "\(entry.name)")
         }
         let executor = try source("FlowKit/RealExecutor.swift").components(separatedBy: "\n")
-        #expect(executor[1253].contains("prompt = DeciderFrame.flatTexts(inputs)"))
-        #expect(executor[1258].contains("executor.generate(instructions: \"\", prompt: prompt"))
+        #expect(executor[1267].contains("prompt = DeciderFrame.flatTexts(inputs)"))
+        #expect(executor[1272].contains("executor.generate(instructions: \"\", prompt: prompt"))
     }
 
     @Test func aSubstituteSaysWhatLoads() throws {
@@ -835,8 +848,8 @@ struct CatFlowSettingHelpModelRowsTests {
             #expect(FlowPreflight.blockedReason(result, totalRAMGB: 512)
                     == "Row 1: \(entry.task) is not supported in this app yet.", "\(entry.name)")
         }
-        #expect(refused == ["Animate", "Bake LoRA", "Blend", "Decode Latent", "Denoise", "Edit Image", "Encode Latent",
-                            "Init Latent", "Inpaint", "Instruct Edit", "Load Checkpoint", "Pin Model"],
+        #expect(refused == ["Animate", "Bake LoRA", "Blend", "Decode Latent", "Denoise", "Encode Latent",
+                            "Init Latent", "Inpaint", "Load Checkpoint", "Pin Model"],
                 "\(refused.sorted())")
     }
 

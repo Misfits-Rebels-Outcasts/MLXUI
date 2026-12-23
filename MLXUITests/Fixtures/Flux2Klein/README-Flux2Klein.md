@@ -30,3 +30,9 @@ N(0, 1/fan_in) so every residual branch has real size): `w.*` weights, `in.*` in
 second sigma under `alt.*` (primary sigma 0.005, alt sigma 0.7). g3a is untouched. Fixture folder total after this slice: 1,913,542 bytes (owner ruling: under 2,000,000).
 
 Regenerate (only with the owner's say-so): in a venv with `requirements.txt` installed, `python3 tiny_goldens.py --out <dir>`.
+
+Image editing addition (2026-12-23): `g4_edit.safetensors` (20,356 bytes) from `edit_goldens.py` with the versions in `requirements.txt`: the official
+`Flux2KleinPipeline` helpers on the g3a and g3d weights. It holds a 48 x 32 photo, its latent mean, the normalised reference latents and their position ids, and a
+2-step denoise with the reference tokens attached. No weights are written.
+
+`python3 edit_goldens.py <this folder> <out file>`

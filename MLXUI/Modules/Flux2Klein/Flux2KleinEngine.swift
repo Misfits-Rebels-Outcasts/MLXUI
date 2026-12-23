@@ -6,6 +6,7 @@ import MLX
 //
 //   tokenize -> TEXT ENCODER loaded (streamed, >= 8 bit) -> embeddings evaluated -> encoder released -> cache cleared
 //            -> DiT loaded (streamed, quantized) -> denoise (4 steps) -> latents evaluated -> DiT released -> cache cleared
+//            (an edit reads the photo with the VAE's encoder half before the DiT, alone in memory like the rest: Flux2KleinEdit.swift)
 //            -> VAE loaded -> decode -> VAE released -> cache cleared -> CGImage
 //
 // Never two of {encoder, DiT, VAE} at once (owner done-when a); the stage order is observable through `Flux2KleinLifecycleEvent`, and the components come from a
@@ -20,6 +21,8 @@ import MLX
 
 nonisolated enum Flux2KleinComponent: String, Sendable, CaseIterable {
     case textEncoder, transformer, vae
+    /// The photo reader of an editing run; a text-to-image run never loads it.
+    case vaeEncoder
 }
 
 /// What the engine reports, in order, as it works. A test reads the sequence; production passes no observer.
@@ -28,6 +31,7 @@ nonisolated enum Flux2KleinLifecycleEvent: Equatable, Sendable {
     case cacheLimitApplied(Flux2KleinComponent, bytes: Int)
     case loaded(Flux2KleinComponent)
     case embeddingsEvaluated
+    case photoEvaluated
     case denoiseStep(index: Int)
     case latentsEvaluated
     case released(Flux2KleinComponent)
@@ -49,6 +53,8 @@ nonisolated struct Flux2KleinRequest: Sendable, Equatable {
     /// Evaluate after every transformer block (done-when d). ON by default (implementer's call, pending owner confirmation): measured at 1024 x 1024, int8, MLX peak 5.67 GB -> 5.22 GB
     /// (footprint 6.00 -> 5.44 GB) at the same speed within noise (7.31 s vs 7.47 s); lower at every size measured (MP7-3h-report.md). Same arithmetic: the tiny golden shows max-abs 0.
     var evaluatesEachBlock: Bool = true
+    /// Set for an editing run, which then needs the photo as well (`generate(_:photo:)`).
+    var edit: Flux2KleinEditMode?
 }
 
 /// Test-facing injection (never set in production): a fixed noise tensor (patchified NCHW float32 `[1, 128, H/16, W/16]`, what diffusers' `prepare_latents` draws before packing)
@@ -56,6 +62,8 @@ nonisolated struct Flux2KleinRequest: Sendable, Equatable {
 nonisolated struct Flux2KleinInjection: @unchecked Sendable {
     var noise: MLXArray?
     var embeddings: MLXArray?
+    /// The photo as the encoder reads it, `[1, 3, H, W]` in [-1, 1], instead of `generate`'s `photo` (the edit golden).
+    var photoPixels: MLXArray?
     /// Called with the step index and the (evaluated) packed latents `[1, tokens, channels]` after each denoise step.
     var stepProbe: (@Sendable (Int, MLXArray) -> Void)?
     init(noise: MLXArray? = nil, embeddings: MLXArray? = nil) { self.noise = noise; self.embeddings = embeddings }
@@ -168,23 +176,30 @@ nonisolated enum Flux2KleinMemoryPlan {
         var busiest: Double { max(encoder, transformer, vae) }
     }
 
-    static func peaks(width: Int, height: Int, quantize: Int, evaluatesEachBlock: Bool = true) -> Peaks {
-        let pixels = Double(width) * Double(height)
+    /// An edit that follows an instruction carries the photo's tokens too, at most as many as the result's, so the DiT's working memory is planned for twice the pixels.
+    /// The photo reader never needs more than the decoder at the same size (measured in the smoke run), so it adds no line of its own.
+    static func peaks(width: Int, height: Int, quantize: Int, evaluatesEachBlock: Bool = true, edit: Flux2KleinEditMode? = nil) -> Peaks {
+        let outputPixels = Double(width) * Double(height)
+        let pixels = edit == .instruct ? 2 * outputPixels : outputPixels
         let weights = ditWeightsGB(quantize: quantize)
         let forward = evaluatesEachBlock ? ditActivationBaseGB + ditActivationGBPerPixel * pixels
                                          : ditActivationBaseNoEvalGB + ditActivationGBPerPixelNoEval * pixels
         return Peaks(encoder: encoderPeakGB,
                      transformer: weights + max(ditLoadTransientGB, forward),
-                     vae: vaeWeightsGB + vaeGBPerPixel * pixels)
+                     vae: vaeWeightsGB + vaeGBPerPixel * outputPixels)
+    }
+
+    static func fits(width: Int, height: Int, quantize: Int, budgetBytes: Int64, edit: Flux2KleinEditMode? = nil) -> Bool {
+        peaks(width: width, height: height, quantize: quantize, edit: edit).busiest * safetyMargin * 1e9 <= Double(budgetBytes)
     }
 
     /// The largest SQUARE side (a multiple of 16) whose busiest stage fits in `budgetBytes`; 0 when not even the smallest does.
-    static func largestSquareSide(quantize: Int, budgetBytes: Int64, evaluatesEachBlock: Bool = true) -> Int {
+    static func largestSquareSide(quantize: Int, budgetBytes: Int64, evaluatesEachBlock: Bool = true, edit: Flux2KleinEditMode? = nil) -> Int {
         let multiple = Flux2KleinLatents.sizeMultiple
         var lo = 0, hi = 1024                       // sides in units of `multiple`
         func fits(_ units: Int) -> Bool {
             let side = units * multiple
-            return peaks(width: side, height: side, quantize: quantize, evaluatesEachBlock: evaluatesEachBlock).busiest * safetyMargin * 1e9 <= Double(budgetBytes)
+            return peaks(width: side, height: side, quantize: quantize, evaluatesEachBlock: evaluatesEachBlock, edit: edit).busiest * safetyMargin * 1e9 <= Double(budgetBytes)
         }
         guard fits(1) else { return 0 }
         lo = 1
@@ -196,12 +211,14 @@ nonisolated enum Flux2KleinMemoryPlan {
     }
 
     /// Throws `Flux2KleinEngineError.sizeExceedsMemory` naming the row, the size asked and the largest that fits. Assumes the size is already a valid multiple of 16.
-    static func check(width: Int, height: Int, quantize: Int, row: String, budgetBytes: Int64, evaluatesEachBlock: Bool = true) throws {
-        let busiest = peaks(width: width, height: height, quantize: quantize, evaluatesEachBlock: evaluatesEachBlock).busiest * safetyMargin
+    static func check(width: Int, height: Int, quantize: Int, row: String, budgetBytes: Int64, evaluatesEachBlock: Bool = true,
+                      edit: Flux2KleinEditMode? = nil) throws {
+        let busiest = peaks(width: width, height: height, quantize: quantize, evaluatesEachBlock: evaluatesEachBlock, edit: edit).busiest * safetyMargin
         guard busiest * 1e9 > Double(budgetBytes) else { return }
         throw Flux2KleinEngineError.sizeExceedsMemory(row: row, width: width, height: height, quantize: quantize, neededGB: busiest,
                                                       availableGB: Double(budgetBytes) / 1e9,
-                                                      largestSide: largestSquareSide(quantize: quantize, budgetBytes: budgetBytes, evaluatesEachBlock: evaluatesEachBlock))
+                                                      largestSide: largestSquareSide(quantize: quantize, budgetBytes: budgetBytes, evaluatesEachBlock: evaluatesEachBlock,
+                                                                                      edit: edit))
     }
 }
 
@@ -220,7 +237,7 @@ nonisolated struct Flux2KleinCacheLimits: Sendable, Equatable {
         switch component {
         case .textEncoder: return textEncoder
         case .transformer: return transformer
-        case .vae: return vae
+        case .vae, .vaeEncoder: return vae
         }
     }
 }
@@ -273,6 +290,7 @@ nonisolated protocol Flux2KleinStageSource: Sendable {
     func makeTextEncoder(quantize: Int) throws -> Flux2KleinTextEncoder
     func makeTransformer(quantize: Int) throws -> Flux2KleinTransformer
     func makeVAE() throws -> Flux2KleinVAE
+    func makeVAEEncoder() throws -> Flux2KleinVAEEncoder
 }
 
 nonisolated extension Flux2KleinStageSource {
@@ -313,6 +331,10 @@ nonisolated struct Flux2KleinInstalledStages: Flux2KleinStageSource {
     func makeVAE() throws -> Flux2KleinVAE {
         try Flux2KleinVAE.load(vaeDirectory: modelDirectory.appendingPathComponent("vae"), computeDType: vaeDType)
     }
+
+    func makeVAEEncoder() throws -> Flux2KleinVAEEncoder {
+        try Flux2KleinVAEEncoder.load(vaeDirectory: modelDirectory.appendingPathComponent("vae"))
+    }
 }
 
 // MARK: - The engine
@@ -348,9 +370,10 @@ nonisolated struct Flux2KleinEngine: Sendable {
     static func validate(_ request: Flux2KleinRequest, budgetBytes: Int64) throws {
         try validate(quantize: request.quantize, row: request.row)
         guard request.steps >= 1 else { throw Flux2KleinEngineError.invalidSteps(request.steps) }
+        if case let .redraw(strength)? = request.edit, !(0 ... 1).contains(strength) { throw Flux2KleinEditError.badStrength(strength) }
         try Flux2KleinLatents.validateSize(width: request.width, height: request.height)   // SPEC-Q242
         try Flux2KleinMemoryPlan.check(width: request.width, height: request.height, quantize: request.quantize, row: request.row, budgetBytes: budgetBytes,
-                                          evaluatesEachBlock: request.evaluatesEachBlock)
+                                          evaluatesEachBlock: request.evaluatesEachBlock, edit: request.edit)
     }
 
     /// {4, 8} only: a limit of this build (owner ruling 2026-11-01), narrower than the loader's `ditSupportedBits`.
@@ -362,11 +385,16 @@ nonisolated struct Flux2KleinEngine: Sendable {
 
     /// Runs the staged pipeline. `@concurrent`: a nonisolated async function runs on the caller's executor, and the forward passes would beachball the main actor.
     /// Callers on the main actor wrap it in `MLXErrorGuard.guardedRun` (KICKOFF 17c); readbacks inside use `MLXErrorGuard`.
-    @concurrent func generate(_ request: Flux2KleinRequest, injection: Flux2KleinInjection? = nil,
+    /// `photo` is read only when `request.edit` is set, and then it is required.
+    @concurrent func generate(_ request: Flux2KleinRequest, photo: ImageMedia? = nil, injection: Flux2KleinInjection? = nil,
                               progress: @escaping @Sendable (Flux2KleinProgress) -> Void = { _ in }) async throws -> Flux2KleinResult {
         try Self.validate(request, budgetBytes: budgetBytes())
         let (gridWidth, gridHeight) = try Flux2KleinLatents.validateSize(width: request.width, height: request.height)
         let imageSeqLen = gridWidth * gridHeight
+        if request.edit != nil, injection?.photoPixels == nil {
+            guard let photo else { throw Flux2KleinEditError.missingPhoto }
+            try Flux2KleinPhoto.validate(width: photo.cgImage.width, height: photo.cgImage.height)
+        }
         let dtype = stages.computeDType
         if let noise = injection?.noise, noise.shape != [1, stages.packedChannels, gridHeight, gridWidth] {
             throw Flux2KleinEngineError.injectedShapeMismatch("noise must be [1, \(stages.packedChannels), \(gridHeight), \(gridWidth)], got \(noise.shape)")
@@ -394,20 +422,50 @@ nonisolated struct Flux2KleinEngine: Sendable {
         try MLXErrorGuard.evaluate(embeddings)
         try Task.checkCancellation()
 
+        // 1b. An edit reads the photo: VAE encoder -> latents (evaluated) -> encoder released -> cache cleared.
+        var photoLatents: MLXArray?
+        if let edit = request.edit {
+            guard let pixels = try injection?.photoPixels ?? photo.map({ try Self.photoPixels($0.cgImage, request: request, edit: edit) }) else {
+                throw Flux2KleinEditError.missingPhoto
+            }
+            photoLatents = try await resident(.vaeEncoder, cache: cache, reports: &reports, load: { try stages.makeVAEEncoder() }) { encoder in
+                let latents = try encoder.packedLatents(pixels: pixels)         // evaluated
+                emit(.photoEvaluated)
+                return latents
+            }
+            try Task.checkCancellation()
+        }
+
         // 2. DiT (streamed) -> denoise -> latents evaluated -> DiT released -> cache cleared.
         let latents: MLXArray = try await resident(.transformer, cache: cache, reports: &reports,
                                                    load: { try stages.makeTransformer(quantize: request.quantize) }) { dit in
             let noise = try injection?.noise ?? Flux2KleinLatents.makeNoise(width: request.width, height: request.height, seed: request.seed,
                                                                       channels: stages.packedChannels)
-            var x = Flux2KleinLatents.packToSequence(noise.asType(dtype))
-            try MLXErrorGuard.evaluate(x)
-            let imgIDs = Flux2KleinLatents.imageIDs(gridHeight: gridHeight, gridWidth: gridWidth)
-            let txtIDs = Flux2KleinLatents.textIDs(count: embeddings.dim(1))
             let sigmas = Flux2KleinSampler.sigmas(steps: request.steps, imageSeqLen: imageSeqLen)
-            for i in 0 ..< request.steps {
+            let firstStep = request.edit?.firstStep(of: request.steps) ?? 0
+            var start = noise
+            var imgIDs = Flux2KleinLatents.imageIDs(gridHeight: gridHeight, gridWidth: gridWidth)
+            var reference: MLXArray?
+            if let photoLatents {
+                switch request.edit {
+                case .instruct:
+                    reference = Flux2KleinLatents.packToSequence(photoLatents.asType(dtype))
+                    imgIDs = concatenated([imgIDs, Flux2KleinLatents.imageIDs(gridHeight: photoLatents.dim(2), gridWidth: photoLatents.dim(3), time: 10)], axis: 0)
+                case .redraw where firstStep > 0:
+                    start = Flux2KleinLatents.mix(photo: photoLatents, noise: noise.asType(.float32), sigma: sigmas[firstStep])
+                case .redraw, nil:
+                    break
+                }
+            }
+            var x = Flux2KleinLatents.packToSequence(start.asType(dtype))
+            try MLXErrorGuard.evaluate(x)
+            let txtIDs = Flux2KleinLatents.textIDs(count: embeddings.dim(1))
+            for i in firstStep ..< request.steps {
                 try Task.checkCancellation()
                 let sigma = MLXArray([Flux2KleinSampler.transformerSigma(sigmas[i], dtype: dtype)])
-                let prediction = try dit(hidden: x, encoder: embeddings, sigma: sigma, imgIDs: imgIDs, txtIDs: txtIDs, evaluatesEachBlock: request.evaluatesEachBlock)
+                let hidden = reference.map { concatenated([x, $0], axis: 1) } ?? x
+                var prediction = try dit(hidden: hidden, encoder: embeddings, sigma: sigma, imgIDs: imgIDs, txtIDs: txtIDs, evaluatesEachBlock: request.evaluatesEachBlock)
+                if reference != nil { prediction = prediction[0..., 0 ..< imageSeqLen] }     // the photo's own rows are dropped, as diffusers does
                 x = Flux2KleinSampler.stepUpcasting(sample: x, velocity: prediction, sigma: sigmas[i], sigmaNext: sigmas[i + 1])
                 try MLXErrorGuard.evaluate(x)
                 injection?.stepProbe?(i, x)
@@ -459,6 +517,14 @@ nonisolated struct Flux2KleinEngine: Sendable {
     }
 
     // MARK: Pixels
+
+    /// The photo as the encoder reads it: an instruction edit keeps the photo's own shape, a redraw needs exactly the result's size.
+    private static func photoPixels(_ image: CGImage, request: Flux2KleinRequest, edit: Flux2KleinEditMode) throws -> MLXArray {
+        let output = Flux2KleinPhoto.Size(width: request.width, height: request.height)
+        if case .redraw = edit { return try Flux2KleinPhoto.pixels(image, size: output, fill: true) }
+        let limit = min(Flux2KleinPhoto.maximumPixels, output.pixels)
+        return try Flux2KleinPhoto.pixels(image, size: Flux2KleinPhoto.referenceSize(width: image.width, height: image.height, output: output), fill: false, maxPixels: limit)
+    }
 
     /// `[1, 3, H, W]` in roughly [-1, 1] -> 8-bit RGB: `x / 2 + 1 / 2`, clamp, x 255, round (diffusers' `VaeImageProcessor.postprocess` + `numpy_to_pil`).
     private static func cgImage(from nchw: MLXArray) throws -> CGImage {

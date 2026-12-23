@@ -234,8 +234,8 @@ struct Flux2KleinWorkflowTests {
     @Test func theManifestIsAByteIdenticalCopyOfCatflowMlxs() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let ours = try Data(contentsOf: root.appendingPathComponent("MLXUI/Resources/CatFlow/models/flux2-klein-4b.json"))
-        // The sha256 of `catflow-mlx/models/curated/flux2-klein-4b.json` when copied (MP7-W). Never edit the manifest; a different manifest is a new copy and a new hash here.
-        #expect(Self.sha256(ours) == "a7539dfbe377cf1c233e5348161b674556b1c2e1290631e4ba34018533725cd6")
+        // The sha256 of `catflow-mlx/models/curated/flux2-klein-4b.json` when copied (MP7-W); the photo-editing tasks and `strength` were added to both copies on 2026-12-23 (owner approved). Never edit the manifest; a different manifest is a new copy and a new hash here.
+        #expect(Self.sha256(ours) == "1da660d3fe2322ab701db80cd338d85a34c490ae6ac5d555521f5d25074f61fd")
         let manifest = try JSONDecoder().decode(CuratedManifest.self, from: ours)
         #expect(manifest.display == "FLUX.2 Klein 4B" && manifest.id == "black-forest-labs/FLUX.2-klein-4B")
         #expect(manifest.tasks?.contains("Generate Image") == true)
@@ -254,7 +254,10 @@ struct Flux2KleinWorkflowTests {
             #expect(!TaskModels.isServedByExecutor(task), Comment(rawValue: task))
             #expect(TaskModels.derivedModels(for: task, catalog: try Self.catalog(), claimableModelIDs: [klein.id]).isEmpty, Comment(rawValue: task))
         }
-        #expect(!TaskModels.isServedByExecutor("Edit Image"))
+        for task in ["Edit Image", "Instruct Edit"] {
+            #expect(TaskModels.isServedByExecutor(task))
+            #expect(TaskModels.derivedModels(for: task, catalog: try Self.catalog(), claimableModelIDs: Set(try Self.catalog().map(\.id))).map(\.displayName) == ["FLUX.2 Klein 4B"], "no other picture model takes a photo")
+        }
     }
 
     // MARK: MP7-W-f: gallery 60 and 66 (owner, Boo, 2026-11-01): the exact display "Z-Image Turbo (4-bit)" is a `.substitute` onto Klein
@@ -322,13 +325,15 @@ struct Flux2KleinWorkflowTests {
         #expect(bare == nil || !(bare ?? "").contains("runnable-model table"), Comment(rawValue: bare ?? "nil"))
     }
 
-    @Test @MainActor func galleryFlow61StaysRefusedBecauseEditImageIsUnserved() throws {
-        let catalog = try Self.catalog()
-        let klein = try Self.klein()
+    @Test @MainActor func galleryFlow61RunsOnTheKleinSubstitute() throws {
+        let catalog = try Self.catalog(), klein = try Self.klein()
         let doc = try Self.galleryDoc("61-EditInPlace.cat")
         let reason = FlowRunnability.refusalReason(for: doc, catalog: catalog, installed: [klein.id], totalRAMGB: 19, claimableModelIDs: Self.claimable(catalog))
-        #expect(reason != nil)
-        #expect(!TaskModels.isServedByExecutor("Edit Image"))
+        #expect(reason == nil, Comment(rawValue: reason ?? "nil"))
+        let row = try #require(doc.rows.first { $0.task == "Edit Image" })
+        #expect(row.model == Self.zImage)
+        let config = try executor().stageConfig(for: try #require(TaskCatalog.get("Edit Image")), row: row, path: "3", model: klein)
+        #expect(config.strength == 0.6 && config.seed == 7 && config.flowTask == "Edit Image")
     }
 
     private static func sha256(_ data: Data) -> String {

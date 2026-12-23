@@ -56,6 +56,8 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
             Case(task: "Describe Image", model: "Gemma 3 4B", settings: "\"Beschreibe das Bild.\"", inputs: [.image]),
             Case(task: "OCR", model: "GLM-OCR", inputs: [.image]),
             Case(task: "Generate Image", model: "FLUX.2 Klein 4B", settings: "seed=7", inputs: [.text]),
+            Case(task: "Edit Image", model: "FLUX.2 Klein 4B", settings: "strength=0.5", inputs: [.image, .text]),
+            Case(task: "Instruct Edit", model: "FLUX.2 Klein 4B", inputs: [.image, .text]),
             Case(task: "Generate Sound", model: "MusicGen", inputs: [.text]),
             // No `CatalogBridge` row: resolved by the catalog's own Hugging Face id, as a derived pick is.
             Case(task: "Generate Video", model: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", inputs: [.text]),
@@ -121,13 +123,14 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
             try AudioWriter.writeWAV(AudioBuffer(samples: [Float](repeating: 0, count: 16_000), sampleRate: 16_000), to: url)
             return Asset(items: [Item(kind: .audio, value: nil, path: url, sourceText: nil)])
         case .image:
-            // Never read: the row stops at the stage build.
+            // A real picture: the photo-editing rows read its shape before the stage build.
             let url = temp.appendingPathComponent("fa-scope-\(UUID().uuidString).png")
+            try Klein3hReal.writePNG(KleinEdit.photo(96, 64), to: url)
             return Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])
         }
     }
 
-    /// A new served model task must be added to `otherRows`. Not listed: tasks the executor doesn't serve (`Edit Image`,
+    /// A new served model task must be added to `otherRows`. Not listed: tasks the executor doesn't serve (`Inpaint`,
     /// `Inpaint`, the latent rows, …), and a decider on a `.decision` model, which asks its engine directly and builds no
     /// stage (the six deciders are driven on an LLM). `Forecast` (CH-9, issue #15 decision 9) joins the exemption beside
     /// `Align` for the same reason: `RealExecutor` builds `Chronos2Stage` directly rather than through `makeModelStage`, so

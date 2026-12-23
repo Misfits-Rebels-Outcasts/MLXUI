@@ -94,6 +94,10 @@ struct CatFlowSettingsListEditorTests {
 
         #expect(menu("Generate Image", model: "FLUX.2 Klein 4B", catalog: catalog)
                 == ["seed", "width", "height", "steps", "quantize"])
+        #expect(menu("Edit Image", model: "FLUX.2 Klein 4B", catalog: catalog)
+                == ["seed", "width", "height", "steps", "strength", "quantize"])
+        #expect(menu("Instruct Edit", model: "FLUX.2 Klein 4B", catalog: catalog)
+                == ["seed", "width", "height", "steps", "quantize"])
         #expect(menu("Generate Sound", model: "ACE-Step 1.5", catalog: catalog) == ["seed", "steps"])
         #expect(menu("Upscale", model: "SeedVR2 3B", catalog: catalog) == ["seed", "scale"])
         for task in ["Generate Image", "Generate Sound", "Generate Video", "Edit Image", "Upscale"] {

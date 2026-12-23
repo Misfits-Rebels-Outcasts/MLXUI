@@ -1858,7 +1858,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         let entries = Set(SettingHelpCatalog.unoffered.keys)
         #expect(written.subtracting(entries).isEmpty, "no entry for \(written.subtracting(entries))")
         #expect(entries.subtracting(written).isEmpty, "no bundled flow writes \(entries.subtracting(written))")
-        #expect(entries.count == 8)
+        #expect(entries.count == 7)
     }
 
     @Test func anUnofferedEntryReplacesTheNotOfferedSentenceAndHasNoUse() throws {
@@ -1930,8 +1930,8 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(session.armedDescription == "Run after Ingest.cat finishes (trigger)")
     }
 
-    @Test func editImageIsNotServed() {
-        #expect(!TaskModels.isServedByExecutor("Edit Image"))
+    @Test func editImageIsServed() {
+        #expect(TaskModels.isServedByExecutor("Edit Image"))
     }
 
     @Test func setFieldWritesAnyKeyAsAColumn() throws {
