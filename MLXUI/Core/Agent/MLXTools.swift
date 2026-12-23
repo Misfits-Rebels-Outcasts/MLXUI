@@ -111,6 +111,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         case "nuextract":                 return .extract       // NX: never listed or served as a chat model
         case "OmniVoice":                 return .voiceclone    // non-commercial weights: never offered as a tool
         case "MOSS-Transcribe-Diarize":   return .transcript
+        case "fara":                      return .webagent      // never listed or served as a chat model
         default:                          break
         }
         switch modelType {
