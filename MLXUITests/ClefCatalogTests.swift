@@ -109,7 +109,7 @@ struct ClefCatalogTests {
         let decision = try #require(catalog.domains.first { $0.id == "decision" })
         let ids = decision.allModels.map(\.id)
         #expect(ids == ["aac6fef--laya-mlx", "RealityCat--CLM-v0.1-8B-MLX-8bit", "mlx-community--clef-flash-4bit",
-                        "Horizon-Labs--prompt-injection-guard-small"])
+                        "Horizon-Labs--prompt-injection-guard-small", "Crabster2000--pplx-decider-flash-v1.3-mlx-4bit"])
         let clef = try #require(decision.allModels.first { $0.family == "Clef" })
         #expect(clef.family == "Clef")
         #expect(clef.displayName == "Clef Flash")

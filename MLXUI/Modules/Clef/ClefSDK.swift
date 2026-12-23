@@ -66,7 +66,7 @@ nonisolated struct ClefStage: PipelineStage {
 /// `{"type": "choice"|"score"|"noul", "instructions": <string|json>, "criteria": <json>,
 /// "state": <free text|json>}`. Parsed with `ClefJSONParser`, never `JSONSerialization`: the latter
 /// turns every number into an `NSNumber`, losing the int/float distinction `ClefJSON.render` needs.
-nonisolated private struct ClefStageRequest {
+nonisolated struct ClefStageRequest {
     let type: ClefQuestionType
     let instructions: ClefJSON?
     let criteria: ClefJSON?
@@ -128,7 +128,7 @@ nonisolated struct ClefSDK: ModelSDK, StageBooksOwnWeights {
 
     /// The same wire shape `LayaSDK.encode` and `CLMSDK.encode` produce — all three answer with a
     /// `LayaAnswer`.
-    private static func encode(_ answer: LayaAnswer) throws -> String {
+    static func encode(_ answer: LayaAnswer) throws -> String {
         var json: [String: Any] = [
             "type": answer.type.rawValue,
             "confidence": answer.confidence,

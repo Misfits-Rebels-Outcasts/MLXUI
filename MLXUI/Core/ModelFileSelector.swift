@@ -149,6 +149,7 @@ enum ModelFileSelector {
         case InjectionGuardCheckpoint.repository: return InjectionGuardCheckpoint.components
         case OmniVoiceCheckpoint.repository: return OmniVoiceCheckpoint.components
         case Qwen3VLRerankCheckpoint.repository: return Qwen3VLRerankCheckpoint.components
+        case DeciderFlashCheckpoint.repository: return DeciderFlashCheckpoint.components
         default: return nil
         }
     }

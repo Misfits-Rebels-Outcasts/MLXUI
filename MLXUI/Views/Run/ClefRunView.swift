@@ -19,12 +19,15 @@ import SwiftUI
 /// deliberately: `ClefPrompt.questionOptions` sorts a choice's criteria by id and keeps an empty
 /// description, and a bare array would not encode the option ids the answer comes back keyed by.
 /// `ClefEngine.answer` takes `ClefJSON` state/instructions/criteria directly.
+///
+/// Decider Flash uses this screen too, with its own `ClefRunBackend`.
 struct ClefRunView: View {
     @Environment(\.dismiss) private var dismiss
 
     let modelDisplayName: String
     let license: String?
     let modelID: String
+    var backend = ClefRunBackend.clef
 
     @Environment(\.servedLoadConfirmer) private var confirmer      // SC-5a (gate D)
     @State private var model = ClefRunModel()
@@ -93,7 +96,7 @@ struct ClefRunView: View {
             .labelsHidden()
             VStack(alignment: .leading, spacing: 4) {
                 Text("Instructions").font(.subheadline.bold())
-                TextField("What should Clef decide?", text: $instructions)
+                TextField(backend.prompt, text: $instructions)
                     .textFieldStyle(.roundedBorder)
             }
             switch questionType {
@@ -137,7 +140,7 @@ struct ClefRunView: View {
     private var runningRow: some View {
         HStack(spacing: 8) {
             ProgressView().scaleEffect(0.6).frame(width: 16, height: 16)
-            Text(model.hasLoadedOnce ? "Deciding…" : "Loading Clef Flash (about 6 GB)…")
+            Text(model.hasLoadedOnce ? "Deciding…" : backend.loading)
                 .font(.callout).foregroundStyle(.secondary)
             Spacer()
         }
@@ -241,8 +244,31 @@ struct ClefRunView: View {
         model.run(
             modelID: modelID, state: text, type: questionType,
             instructions: .string(trimmedInstructions), criteria: criteria,
-            confirmer: confirmer, displayName: modelDisplayName)
+            confirmer: confirmer, displayName: modelDisplayName, backend: backend)
     }
+}
+
+/// What the Run screen needs from the model behind it.
+nonisolated struct ClefRunBackend: Sendable {
+    /// The instructions field's placeholder.
+    let prompt: String
+    /// Shown while the first decision loads the model.
+    let loading: String
+    let bytesNeeded: @Sendable (URL) async -> Int64
+    let answer: @Sendable (URL, String, ClefQuestionType, ClefJSON, ClefJSON?) async throws -> LayaAnswer?
+
+    static let clef = ClefRunBackend(
+        prompt: "What should Clef decide?",
+        loading: "Loading Clef Flash (about 6 GB)…",
+        bytesNeeded: { await ClefEngineCache.shared.bytesNeeded(directory: $0) },
+        answer: { directory, state, type, instructions, criteria in
+            // SC-2b: leased for the pass (shared budget, real size).
+            let lease = try await ClefEngineCache.shared.lease(for: directory, holder: .runWindow)
+            defer { lease.release() }
+            return try await lease.value.answer(
+                state: .string(state),
+                questions: [(id: "run", type: type, instructions: instructions, criteria: criteria)]).first?.answer
+        })
 }
 
 /// One editable option row (a choice label or a score level's description).
@@ -296,7 +322,8 @@ final class ClefRunModel {
     var hasLoadedOnce = false
 
     func run(modelID: String, state: String, type: ClefQuestionType, instructions: ClefJSON, criteria: ClefJSON?,
-             confirmer: ServedLoadConfirmer? = nil, displayName: String = "this model") {
+             confirmer: ServedLoadConfirmer? = nil, displayName: String = "this model",
+             backend: ClefRunBackend = .clef) {
         isRunning = true
         answer = nil
         errorText = nil
@@ -312,7 +339,7 @@ final class ClefRunModel {
                 if let refusal = RunAdmission.canLoadModel(surface: .runWindow) { throw refusal }
                 // SC-5a (gate D): ask before pushing out a served model. Cancel: the pass doesn't start, no error.
                 if let confirmer {
-                    let needed = await ClefEngineCache.shared.bytesNeeded(directory: directory)
+                    let needed = await backend.bytesNeeded(directory)
                     guard await confirmer.confirm(modelName: displayName, loadBytes: needed, requester: .runWindow) else {
                         await MainActor.run { self.isRunning = false }
                         return
@@ -320,18 +347,13 @@ final class ClefRunModel {
                 }
                 // MLX-ERR-2: inside the detached task (see `LayaRunModel.run`'s note) —
                 // mlx-swift's handler is `@TaskLocal`, so the guard must not sit outside it.
-                let results = try await MLXErrorGuard.guardedRun {
-                    // SC-2b: leased for the pass (shared budget, real size).
-                    let lease = try await ClefEngineCache.shared.lease(for: directory, holder: .runWindow)
-                    defer { lease.release() }
-                    return try await lease.value.answer(
-                        state: .string(state),
-                        questions: [(id: "run", type: type, instructions: instructions, criteria: criteria)])
+                let answer = try await MLXErrorGuard.guardedRun {
+                    try await backend.answer(directory, state, type, instructions, criteria)
                 }
                 let elapsedMS = Date().timeIntervalSince(start) * 1000
                 await MainActor.run {
                     self.latencyMS = elapsedMS
-                    self.answer = results.first?.answer
+                    self.answer = answer
                     self.isRunning = false
                     self.hasLoadedOnce = true
                 }
