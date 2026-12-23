@@ -26,6 +26,8 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
     ]
 
     static let durationRange = 10.0 ... 240.0
+    /// R2's wording, with the size read from the pinned files.
+    nonisolated static let plannerInstallTitle = "Install planner for better singing, \(String(format: "%.1f", AceStepPlannerAddOn.downloadGB)) GB"
     static let defaultDuration = 60.0
 
     // Inputs. The seed is text so a half-typed number is not rewritten under the cursor; empty = a random one each run.
@@ -35,6 +37,8 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
     /// and the language. Closed (the default), a run is instrumental whatever text sits in the lyrics field: the lyrics are ignored and the language is `unknown`, exactly the path AM-T passed.
     var vocalsEnabled = false
     var language = "en"
+    /// MC6 (R7): on by default, and only in effect when the planner is installed and there are lyrics.
+    var usePlanner = true
     var seedText = ""
     var duration = AceStepRunModel.defaultDuration {
         didSet {
@@ -59,6 +63,8 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
     var didGenerate: Bool { wavData != nil }
     private(set) var request: AceStepRequest?
 
+    /// The optional planner model's install state (MC6, R2).
+    let planner: AceStepPlannerInstaller
     private let generator: Generator
     private var task: Task<Void, Never>?
     private var generation = 0
@@ -66,7 +72,9 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
 
     /// Production: the installed model folder through the engine. Tests pass their own `generator`.
     /// `handedStage` is the Run sheet's `LeasingStage` (`RunSheetHost`): the production generator runs THROUGH it, so each run leases its memory from the shared `MemoryBudget` (MC5-T-book).
-    init(modelID: String = "", directory: URL? = nil, handedStage: (any PipelineStage)? = nil, generator: Generator? = nil) {
+    init(modelID: String = "", directory: URL? = nil, handedStage: (any PipelineStage)? = nil, planner: AceStepPlannerInstaller? = nil,
+         generator: Generator? = nil) {
+        self.planner = planner ?? .shared
         self.generator = generator ?? Self.leasedGenerator(modelID: modelID, base: AceStepEngine.generator(modelID: modelID, directory: directory), handedStage: handedStage)
         super.init()
     }
@@ -123,17 +131,19 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
         usedSeed = seed
         // Instrumental unless the Vocals section is open AND has lyrics (the engine then sends upstream's `[Instrumental]` / `unknown`); the language only matters for a vocal run.
         let typedLyrics = vocalsEnabled ? lyrics.trimmingCharacters(in: .whitespacesAndNewlines) : ""
-        let request = AceStepRequest(caption: caption.trimmingCharacters(in: .whitespacesAndNewlines),
+        var request = AceStepRequest(caption: caption.trimmingCharacters(in: .whitespacesAndNewlines),
                                      lyrics: typedLyrics, language: typedLyrics.isEmpty ? "unknown" : language,
                                      duration: Self.clamp(duration), seed: seed)
+        request.usePlanner = usePlanner && planner.isInstalled && !request.isInstrumental
+        if request.usePlanner { phaseLabel = Self.label(for: .plan(done: 0, of: 0)) }
         self.request = request
         generation += 1
         let mine = generation
-        let generator = self.generator
+        let generator = self.generator, run = request
         task = Task { [weak self] in
             do {
                 let audio = try await MLXErrorGuard.guardedRun {
-                    try await generator(request) { phase in
+                    try await generator(run) { phase in
                         Task { @MainActor in self?.report(phase, generation: mine) }
                     }
                 }
@@ -160,7 +170,7 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
 
     private func report(_ phase: AceStepPhase, generation g: Int) {
         guard g == generation, isRunning, !isCancelling else { return }
-        progress = phase.fraction
+        progress = request?.usePlanner == true ? phase.fractionWithPlanner : phase.fraction
         phaseLabel = Self.label(for: phase)
     }
 
@@ -193,6 +203,7 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
 
     nonisolated static func label(for phase: AceStepPhase) -> String {
         switch phase {
+        case .plan: return "Planning the song…"
         case .text: return "Reading your description…"
         case .condition: return "Getting ready…"
         case .denoise(let step, let total): return "Making the music: step \(step) of \(total)"
@@ -203,6 +214,9 @@ final class AceStepRunModel: NSObject, AVAudioPlayerDelegate {
     /// Plain-language error text. A damaged or incomplete install says so and points to reinstalling; nothing here downloads.
     nonisolated static func message(for error: Error) -> String {
         if let weights = error as? AceStepWeightsError {
+            if case .missingFile(let path) = weights, path.hasPrefix(AceStepPlannerAddOn.folderName) {
+                return "\(String(describing: weights)). Turn off Use planner, or install the planner again."
+            }
             return "\(String(describing: weights)). Reinstall ACE-Step 1.5 from Browse to repair it."
         }
         return MLXErrorGuard.sentence(for: error)
@@ -280,6 +294,7 @@ struct AceStepRunView: View {
         }
         .padding(18)
         .frame(width: 620, height: 720)
+        .onAppear { model.planner.refresh() }
         .onDisappear { model.cancel(); model.stopPlayback() }
     }
 
@@ -311,6 +326,7 @@ struct AceStepRunView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Without the planner model, singing is partial and varies by seed. Try a few seeds.")
                     .font(.caption).foregroundStyle(.secondary)
+                plannerRow
                 TextEditor(text: $model.lyrics)
                     .font(.body)
                     .frame(minHeight: 110)
@@ -328,6 +344,33 @@ struct AceStepRunView: View {
             }
             .padding(.top, 6)
         }
+    }
+
+    /// The planner add-on: the install button, its progress, then the toggle. Nothing downloads before the button is pressed.
+    @ViewBuilder private var plannerRow: some View {
+        let planner = model.planner
+        switch planner.state {
+        case .installed:
+            Toggle("Use planner", isOn: $model.usePlanner).font(.caption).disabled(model.isRunning)
+        case .downloading(let done, let total):
+            HStack(spacing: 8) {
+                ProgressView(value: Double(done), total: Double(max(total, 1))).frame(maxWidth: 200)
+                Text("Downloading the planner: \(DataNormalizer.downloadSize(gb: Double(done) / 1e9)) of \(DataNormalizer.downloadSize(gb: Double(total) / 1e9))")
+                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Button("Cancel") { planner.cancel() }.controlSize(.small)
+            }
+        case .verifying:
+            HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking the planner…").font(.caption).foregroundStyle(.secondary) }
+        case .notInstalled:
+            plannerInstallButton
+        case .failed(let message):
+            Text(message).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            plannerInstallButton
+        }
+    }
+
+    private var plannerInstallButton: some View {
+        Button(AceStepRunModel.plannerInstallTitle) { model.planner.install() }.controlSize(.small)
     }
 
     private var options: some View {

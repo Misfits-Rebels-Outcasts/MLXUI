@@ -166,6 +166,74 @@ struct AceStepSmokeTests {
         }
     }
 
+    // MARK: P. with the planner (MC6-T; `MLXUI_SMOKE_ONLY=planner|planner60|planner240|plannercancel|vocals`)
+
+    @Test(.enabled(if: AceStepSmoke.only == "planner"))
+    func p1_plannedTenSecondsRepeats() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: AceStepSmoke.hfID)
+        func song(_ seed: UInt64, planner: Bool = true) async throws -> AceStepSmoke.RunResult {
+            try await AceStepSmoke.run(dir: dir, label: "10 s planner \(planner) seed \(seed)", seconds: 10, seed: seed, caption: AceStepSmoke.vocalCaption, lyrics: AceStepSmoke.vocalLyrics, planner: planner)
+        }
+        let first = try await song(7)
+        ModelSmoke.check(AceStepSmoke.auto, "planner.was-used", first.request?.usePlanner == true, "usePlanner \(first.request?.usePlanner ?? false)")
+        AceStepSmoke.oracle("planner10s", first.wav, requested: 10, channels: 2)
+        AceStepSmoke.memoryGate("planner10s", first)
+        ModelSmoke.check(AceStepSmoke.auto, "planner.same-seed-identical", try await song(7).wav == first.wav, "\(first.wav.count) bytes")
+        ModelSmoke.check(AceStepSmoke.auto, "planner.different-seed-differs", try await song(8).wav != first.wav, "seed 8 vs seed 7")
+        let without = try await song(7, planner: false)
+        ModelSmoke.check(AceStepSmoke.auto, "planner.changes-the-song", without.wav != first.wav && without.request?.usePlanner == false, "with and without, same seed")
+    }
+
+    @Test(.enabled(if: AceStepSmoke.only == "planner60" || AceStepSmoke.only == "planner240"))
+    func p2_plannedLongSongsStayUnderTheGate() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: AceStepSmoke.hfID)
+        let seconds = AceStepSmoke.only == "planner240" ? 240.0 : 60.0, name = "planner\(Int(seconds))s"
+        let run = try await AceStepSmoke.run(dir: dir, label: "\(Int(seconds)) s planner", seconds: seconds, seed: 7, caption: AceStepSmoke.vocalCaption, lyrics: AceStepSmoke.vocalLyrics, planner: true)
+        ModelSmoke.check(AceStepSmoke.auto, "\(name).planner-was-used", run.request?.usePlanner == true, "")
+        AceStepSmoke.oracle(name, run.wav, requested: seconds, channels: 2)
+        AceStepSmoke.memoryGate(name, run)
+    }
+
+    @Test(.enabled(if: AceStepSmoke.only == "plannercancel"))
+    func p3_cancelWhilePlanningGivesTheMemoryBack() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: AceStepSmoke.hfID)
+        MLX.Memory.clearCache()
+        let base = ModelSmoke.physMiB()
+        let model = AceStepRunModel(modelID: AceStepSmoke.hfID, directory: dir, planner: try AceStepSmoke.plannerInstaller(dir: dir))
+        model.caption = AceStepSmoke.vocalCaption; model.vocalsEnabled = true; model.lyrics = AceStepSmoke.vocalLyrics; model.seedText = "7"; model.duration = 240
+        model.generate()
+        let started = Date()
+        while model.isRunning, model.progress < 0.02, Date().timeIntervalSince(started) < 120 { try await Task.sleep(for: .milliseconds(20)) }
+        let planning = model.phaseLabel == AceStepRunModel.label(for: .plan(done: 0, of: 0)), loaded = ModelSmoke.physMiB()
+        let cancelAt = Date()
+        model.cancel()
+        await model.finished()
+        let idle = Date().timeIntervalSince(cancelAt)
+        var after = ModelSmoke.physMiB()
+        for _ in 0 ..< 100 where after >= base + AceStepSmoke.cancelSlackMiB { try await Task.sleep(for: .milliseconds(100)); after = ModelSmoke.physMiB() }
+        ModelSmoke.check(AceStepSmoke.auto, "plannercancel.while-planning", planning && !model.isRunning && model.wavData == nil && model.errorText == nil, String(format: "%.1f s to idle", idle))
+        ModelSmoke.check(AceStepSmoke.auto, "plannercancel.memory-returns", after < base + AceStepSmoke.cancelSlackMiB, String(format: "base %.0f, planning %.0f, after %.0f MiB", base, loaded, after))
+        let next = try await AceStepSmoke.run(dir: dir, label: "10 s after planner cancel", seconds: 10, seed: 7, caption: AceStepSmoke.vocalCaption, lyrics: AceStepSmoke.vocalLyrics, planner: true)
+        AceStepSmoke.oracle("after-planner-cancel", next.wav, requested: 10, channels: 2)
+    }
+
+    /// R8's listening matrix: English, Mandarin, German, French, seeds 1 to 3, 30 s, with the planner. The owner's verdict decides whether the label loses "experimental".
+    @Test(.enabled(if: AceStepSmoke.only == "vocals"))
+    func p4_vocalClipsForReview() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: AceStepSmoke.hfID)
+        let songs = [("english", "en", AceStepSmoke.vocalCaption, AceStepSmoke.vocalLyrics), ("mandarin", "zh", AceStepSmoke.mandarinCaption, AceStepSmoke.mandarinLyrics),
+                     ("german", "de", AceStepSmoke.vocalCaption, AceStepSmoke.germanLyrics), ("french", "fr", AceStepSmoke.vocalCaption, AceStepSmoke.frenchLyrics)]
+        for (name, code, caption, lyrics) in songs {
+            for seed in [UInt64(1), 2, 3] {
+                let run = try await AceStepSmoke.run(dir: dir, label: "30 s \(name) planner seed \(seed)", seconds: 30, seed: seed, caption: caption, lyrics: lyrics, language: code, planner: true)
+                AceStepSmoke.oracle("planner-\(name)-seed\(seed)", run.wav, requested: 30, channels: 2)
+                ModelSmoke.check(AceStepSmoke.auto, "planner-\(name)-seed\(seed).request", run.request?.usePlanner == true && run.request?.language == code, "language \(run.request?.language ?? "nil")")
+                try ModelSmoke.artifact(AceStepSmoke.review, "ace-step-planner-\(name)-seed\(seed)-30s.wav", data: run.wav,
+                                        judge: "\(name.capitalized) with the planner, seed \(seed): is it sung from start to end, in \(name.capitalized), and can you follow the words? Lyrics: \(lyrics.replacingOccurrences(of: "\n", with: " / ").replacingOccurrences(of: "|", with: " "))")
+            }
+        }
+    }
+
     // MARK: F. a one-row flow through RealExecutor
 
     @Test(.enabled(if: AceStepSmoke.selected("f")))
@@ -317,6 +385,17 @@ nonisolated enum AceStepSmoke {
         return try JSONDecoder().decode(BrowserData.self, from: data).domains.flatMap { $0.allModels }
     }
 
+    static let germanLyrics = "[Verse 1]\nDer Morgen liegt noch auf dem See\nDie Boote schlafen dicht am Steg\nEin leiser Wind zeigt uns den Weg\n\n[Chorus]\nKomm mit mir in das helle Licht\nDie Nacht ist fern, sie hält uns nicht\nIch sing für dich ein neues Lied"
+
+    /// The Run screen's own install state, looking at the checkpoint folder: a throwaway store whose ACE-Step folder is a link to it. Read only; `install` is never called.
+    @MainActor
+    static func plannerInstaller(dir: URL) throws -> AceStepPlannerInstaller {
+        let store = ModelStore(baseDirectory: FileManager.default.temporaryDirectory.appendingPathComponent("acestep-smoke-store-\(UUID().uuidString)"))
+        try FileManager.default.createDirectory(at: store.modelsDirectory, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: store.directory(forHFModelID: hfID), withDestinationURL: dir)
+        return AceStepPlannerInstaller(store: store)
+    }
+
     // MARK: A run through the button's own path, with the footprint tracked per phase
 
     final class PhaseTracker: @unchecked Sendable {
@@ -328,7 +407,7 @@ nonisolated enum AceStepSmoke {
         private var stopped = false
         func enter(_ phase: AceStepPhase) {
             let name: String
-            switch phase { case .text, .condition: name = "load"; case .denoise: name = "denoise"; case .decode: name = "decode" }
+            switch phase { case .plan: name = "plan"; case .text, .condition: name = "load"; case .denoise: name = "denoise"; case .decode: name = "decode" }
             lock.lock(); defer { lock.unlock() }
             guard name != current else { return }
             ends[current] = ModelSmoke.physMiB(); current = name; if !order.contains(name) { order.append(name) }
@@ -354,13 +433,15 @@ nonisolated enum AceStepSmoke {
 
     /// One Generate press: the run model on the checkpoint folder, the whole process sampled every 20 ms, FOOTPRINT lines per phase and for the run. Aborts at the stop line.
     @MainActor
-    static func run(dir: URL, label: String, seconds: Double, seed: UInt64, caption: String = AceStepSmoke.caption, lyrics: String = "", language: String = "en") async throws -> RunResult {
+    static func run(dir: URL, label: String, seconds: Double, seed: UInt64, caption: String = AceStepSmoke.caption, lyrics: String = "", language: String = "en",
+                    planner: Bool = false) async throws -> RunResult {
         MLX.Memory.clearCache()
         let tracker = PhaseTracker()
         let inner = AceStepEngine.generator(modelID: hfID, directory: dir)
-        let model = AceStepRunModel(modelID: hfID, generator: { request, onPhase in
+        let model = AceStepRunModel(modelID: hfID, planner: try plannerInstaller(dir: dir), generator: { request, onPhase in
             try await inner(request) { phase in tracker.enter(phase); onPhase(phase) }
         })
+        model.usePlanner = planner
         model.caption = caption; model.vocalsEnabled = !lyrics.isEmpty; model.lyrics = lyrics; model.language = language; model.seedText = String(seed); model.duration = seconds
         let base = ModelSmoke.physMiB()
         tracker.note(base)
@@ -388,6 +469,12 @@ nonisolated enum AceStepSmoke {
         try #require(model.errorText == nil, "\(label): the run failed: \(model.errorText ?? "")")
         let wav = try #require(model.wavData, "\(label): no WAV")
         return RunResult(wav: wav, usedSeed: model.usedSeed, request: model.request, baseMiB: base, peakMiB: peak, hitStopLine: tracker.hitStopLine)
+    }
+
+    /// R4: 12.0 GB whole-process, planner included.
+    static func memoryGate(_ name: String, _ run: RunResult) {
+        let peak = gb(run.peakMiB)
+        ModelSmoke.check(auto, "\(name).peak-at-most-12.0-GB", peak <= ramGateGB && !run.hitStopLine, String(format: "whole-process peak %.2f GB, base %.2f GB", peak, gb(run.baseMiB)))
     }
 
     // MARK: Chunk-join check (MC5-T review item)

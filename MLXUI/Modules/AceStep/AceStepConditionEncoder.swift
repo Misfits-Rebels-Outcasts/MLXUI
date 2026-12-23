@@ -404,9 +404,10 @@ nonisolated final class AceStepConditionEncoder: @unchecked Sendable {
     func contextLatents(duration: Double) throws -> MLXArray { try contextLatents(frames: Self.latentFrames(duration: duration)) }
 
     /// The same for an explicit frame count `T` (the engine passes the noise's own length, so the two always agree).
-    func contextLatents(frames T: Int) throws -> MLXArray {
+    /// `hints` (`[T, 64]`, MC6): the planner's latents in the place of the silence.
+    func contextLatents(frames T: Int, hints: MLXArray? = nil) throws -> MLXArray {
         guard let silenceLatent else { throw AceStepWeightsError.missingFile("silence_latent_f32.bin") }
-        let src = AceStepSilenceLatent.slice(silenceLatent, length: T)
+        let src = hints ?? AceStepSilenceLatent.slice(silenceLatent, length: T)
         let chunk = MLXArray.ones([T, src.dim(1)], dtype: src.dtype)
         return concatenated([src, chunk], axis: -1).expandedDimensions(axis: 0)
     }

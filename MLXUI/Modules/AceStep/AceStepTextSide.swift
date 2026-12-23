@@ -22,9 +22,13 @@ nonisolated enum AceStepPrompt {
 
     /// `SFT_GEN_PROMPT.format(instruction, caption, metas)`. `metas` has no bpm, time signature or key (N/A) and the duration as
     /// `int(duration)` seconds: truncation toward zero, like Python's `int()`.
-    static func textString(caption: String, duration: Double) -> String {
-        let metas = "- bpm: N/A\n- timesignature: N/A\n- keyscale: N/A\n- duration: \(Int(duration)) seconds\n"
-        return "# Instruction\n\(instruction)\n\n# Caption\n\(caption)\n\n# Metas\n\(metas)<|endoftext|>\n"
+    ///
+    /// With a `plan` (MC6, readme T26) the instruction is the planner's, and the caption, tempo, time signature and key are the ones it wrote.
+    static func textString(caption: String, duration: Double, plan: AceStepPlanMetadata? = nil) -> String {
+        func meta(_ value: String?) -> String { value.flatMap { $0.isEmpty ? nil : $0 } ?? "N/A" }
+        let metas = "- bpm: \(meta(plan?.bpm))\n- timesignature: \(meta(plan?.timesignature))\n- keyscale: \(meta(plan?.keyscale))\n- duration: \(Int(duration)) seconds\n"
+        let instruction = plan == nil ? instruction : AceStepPlannerPrompt.instruction
+        return "# Instruction\n\(instruction)\n\n# Caption\n\(plan?.caption ?? caption)\n\n# Metas\n\(metas)<|endoftext|>\n"
     }
 
     /// `_format_lyrics(lyrics, language)`. An instrumental song still takes the lyric path, with `[Instrumental]` and `unknown` (T18).
@@ -77,8 +81,8 @@ nonisolated struct AceStepTokenizer: @unchecked Sendable {
         return ids
     }
 
-    func encodeText(caption: String, duration: Double) -> [Int] {
-        encode(AceStepPrompt.textString(caption: caption, duration: duration), maxLength: AceStepPrompt.maxTextTokens)
+    func encodeText(caption: String, duration: Double, plan: AceStepPlanMetadata? = nil) -> [Int] {
+        encode(AceStepPrompt.textString(caption: caption, duration: duration, plan: plan), maxLength: AceStepPrompt.maxTextTokens)
     }
 
     func encodeLyrics(lyrics: String, language: String, instrumental: Bool) -> [Int] {

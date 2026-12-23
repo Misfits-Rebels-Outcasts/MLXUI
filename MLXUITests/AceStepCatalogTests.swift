@@ -93,13 +93,14 @@ struct AceStepCatalogTests {
         #expect(e.languages == nil)
     }
 
-    /// v1 is a style prompt and optional lyrics to music, with no planner LM. The text must not claim anything that
+    /// v1 is a style prompt and optional lyrics to music. MC6 (START-MC6 R2, "The catalog entry's size and RAM notes show both figures") adds the optional planner, so "planner" left the
+    /// banned list and may appear only in the add-on paragraph (`theAddOnFiguresAreShown`). The text must not claim anything that
     /// is not built, and names the bundled Apache-2.0 text encoder (R8). It does not raise the VAE licence question.
     @Test func aboutTextMakesNoClaimBeyondV1() throws {
         let e = try entry()
         let text = ((e.description ?? "") + "\n" + (e.summary ?? "")).lowercased()
         #expect(!text.isEmpty)
-        for banned in ["language model", " lm ", "lm-", "planner", "cover", "edit", "repaint", "extract", "lego",
+        for banned in ["language model", " lm ", "lm-", "cover", "edit", "repaint", "extract", "lego",
                        "50+", "vocal-to", "chain-of-thought", "10 minute", "10-minute"] {
             #expect(!text.contains(banned), "About text must not mention '\(banned)'")
         }
@@ -113,6 +114,21 @@ struct AceStepCatalogTests {
         let withoutNotice = text.replacingOccurrences(of: Self.enterpriseNote.lowercased(), with: "")
         #expect(!withoutNotice.contains("commercial"), "commercial appears only inside the enterprise note")
         #expect(text.contains("mit"))
+    }
+
+    /// MC6-2 (R2): both sizes and the RAM with and without the planner, and that it is optional.
+    @Test func theAddOnFiguresAreShown() throws {
+        let e = try entry()
+        let paragraphs = (e.description ?? "").components(separatedBy: "\n\n").filter { $0.lowercased().contains("planner") }
+        #expect(paragraphs.count == 1 && e.summary?.lowercased().contains("planner") == false)
+        let addOn = try #require(paragraphs.first)
+        #expect(addOn.hasPrefix("**Optional add-on:**") && addOn.contains("only when you press its button"))
+        let planner = AceStepPlannerAddOn.downloadBytes, both = planner + Int64(AceStepInstallTests.selectedBytes())
+        #expect(addOn.contains(String(format: "%.2f GB more, %.2f GB with the main install", Double(planner) / 1e9, Double(both) / 1e9)))
+        #expect(addOn.contains("does not raise the RAM figure"))
+        let notes = try catalogNotes()
+        #expect(notes.contains("1,350,127,349 B") && notes.contains("7,682,859,708 B together") && both == 7_682_859_708)
+        #expect(notes.contains("148d8ea") && notes.contains("not part of downloadSizeGB"))
     }
 
     static let stabilityLine = "This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved."
