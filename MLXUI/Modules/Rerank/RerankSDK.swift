@@ -35,7 +35,8 @@ nonisolated struct RerankSDK: ModelSDK {
     let id = "rerank"
 
     func claim(_ model: ModelEntry) -> ClaimScore {
-        guard model.runnerKind == .rerank, model.source == .mlx else { return .no }
+        guard model.runnerKind == .rerank, model.source == .mlx,
+              model.family != Qwen3VLRerankCheckpoint.family else { return .no }
         return .exact
     }
 

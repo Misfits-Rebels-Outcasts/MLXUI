@@ -148,6 +148,7 @@ enum ModelFileSelector {
         case Trellis2Checkpoint.repository: return Trellis2Checkpoint.components
         case InjectionGuardCheckpoint.repository: return InjectionGuardCheckpoint.components
         case OmniVoiceCheckpoint.repository: return OmniVoiceCheckpoint.components
+        case Qwen3VLRerankCheckpoint.repository: return Qwen3VLRerankCheckpoint.components
         default: return nil
         }
     }

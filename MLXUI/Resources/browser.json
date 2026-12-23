@@ -3065,6 +3065,56 @@
           ],
           "descriptionSource": "mlx-community/Qwen3-Reranker-0.6B-4bit",
           "summary": "A 0.6B causal-LM reranker (Qwen3-Reranker) scored by a yes/no relevance question rather than a classification head; MLX 4-bit conversion, one forward pass per candidate."
+        },
+        {
+          "id": "mlx-community--Qwen3-VL-Reranker-2B-8bit",
+          "family": "Qwen3-VL-Reranker",
+          "displayName": "Qwen3-VL Reranker 2B",
+          "paramSize": "2B",
+          "paramCountB": 2.0,
+          "modelType": "rerank",
+          "source": "mlx",
+          "format": "mlx-8bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/Qwen3-VL-Reranker-2B-8bit",
+          "ramGB": 5.0,
+          "downloadSizeGB": 2.65,
+          "contextWindow": 8192,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/Qwen/Qwen3-VL-Reranker-2B",
+          "description": "# Qwen3-VL Reranker 2B\n\nRanks things by how well they answer a question. Give it one question and a list of text passages, photos, screenshots or scanned pages, and it scores each one from 0% to 100% and sorts them, best first.\n\nIt goes well after a search: a search finds likely candidates quickly, and a reranker reads each one next to the question to pick the right one.\n\n## Good to know\n\n- It reads images directly, so a scanned page or a screenshot needs no OCR first.\n- It scores one item at a time, so longer lists take longer. Up to 100 items at a time.\n- Each question and item together can be up to 8,192 tokens. Longer items are refused, not cut.\n- Compare scores within one search only. A 60% in one search isn't the same as a 60% in another.\n- It ranks what you give it. It doesn't write answers or search the web.\n- Video isn't supported.\n- Runs on the installed folder only. Nothing is downloaded at run time.\n\n## License and credits\n\nApache-2.0. Made by the Qwen team ([Qwen/Qwen3-VL-Reranker-2B](https://huggingface.co/Qwen/Qwen3-VL-Reranker-2B)). This is the 8-bit MLX conversion by mlx-community. The 4-bit one isn't used, because its scores are far from the original's.\n\nRAM figure: 5.0 GB, the peak measured for the largest image with a long caption. A short passage needs about 3 GB.",
+          "architecture": "Qwen3VLForConditionalGeneration",
+          "languages": [
+            "multilingual"
+          ],
+          "lastUpdated": "2026-03-14",
+          "taskTags": [
+            "text-ranking",
+            "image-text-retrieval"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 182,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "8-bit",
+              "format": "mlx-8bit",
+              "ramGB": 5.0,
+              "downloadSizeGB": 2.65,
+              "qualityPercent": 97,
+              "hfModelId": "mlx-community/Qwen3-VL-Reranker-2B-8bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Ranks text and images by how well they answer a question."
         }
       ]
     },

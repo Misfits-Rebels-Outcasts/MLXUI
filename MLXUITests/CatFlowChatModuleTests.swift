@@ -113,7 +113,8 @@ struct CatFlowChatModuleTests {
         // NX: + the numind/NuExtract3-mlx-nvfp4 `.extract` entry, 68 → 69. Same convention.
         // Prompt Injection Guard AM1: + the Horizon-Labs/prompt-injection-guard-small `.decision` entry, 69 → 70. Same convention.
         // OmniVoice OV-1: + the mlx-community/OmniVoice-bf16 `.voiceclone` entry, 70 → 71. Same convention.
-        #expect(entries.count == 71, "bundled catalog drifted: \(entries.count) entries")
+        // Qwen3-VL Reranker VR-1: + the mlx-community/Qwen3-VL-Reranker-2B-8bit `.rerank` entry, 71 → 72. Same convention.
+        #expect(entries.count == 72, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -145,7 +146,7 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 71)
+        #expect(checked == 72)
         #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }

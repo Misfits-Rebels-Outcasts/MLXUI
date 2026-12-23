@@ -505,7 +505,7 @@ struct CatFlowTaskAvailabilityTests {
         let data = try Data(contentsOf: url)
         let browserData = try JSONDecoder().decode(BrowserData.self, from: data)
         let rerank = try #require(browserData.domains.first { $0.id == "rerank" })
-        #expect(rerank.allModels.count == 1)
+        #expect(rerank.allModels.count == 2)   // + Qwen3-VL Reranker 2B, appended last (2026-12-23)
         #expect(rerank.allModels.first?.hfModelId == "mlx-community/Qwen3-Reranker-0.6B-4bit")
     }
 }

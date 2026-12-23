@@ -45,6 +45,7 @@ let installedModules: [ModelModule.Type] = [
     OCRModule.self,
     EmbeddingModule.self,
     RerankModule.self,
+    Qwen3VLRerankModule.self,   // ranks text and images; claims the pinned Qwen3-VL-Reranker entry only
     LayaModule.self,
     CLMModule.self,
     // CF-5b: Clef Flash — the third `.decision` family. After CLM because the deciders are
