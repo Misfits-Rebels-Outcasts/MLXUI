@@ -38,10 +38,8 @@ final class AppState {
     /// to show the section.
     static let hideMyWorkspace = true //comeback x
 
-    /// Set to `true` to hide the "Rerank" domain (and its one model, Qwen3-Reranker-0.6B)
-    /// from Browse → Infrastructure, which holds only the embedding and rerank domains (the
-    /// decision models have their own Deciders section). The Infrastructure section itself
-    /// still renders while Embeddings has models. Mirrors `hideVideoGeneration`.
+    /// Set to `true` to hide the text-only "Qwen3-Reranker-0.6B" from Browse → Infrastructure. It has no Run screen of its
+    /// own; `Rerank` rows still offer it. The Rerank domain itself shows, for Qwen3-VL Reranker 2B. Mirrors `hideQwen359B`.
     static let hideQwenReranker = true
 
     /// Set to `true` to hide the "Qwen3.5-9B" model badge from Browse → Chat & Text. Only
@@ -438,7 +436,7 @@ final class AppState {
     }
 
     /// Domain ids for a browse section, minus domains hidden by `hideVideoGeneration` /
-    /// `hideImageSegmentation` / `hideSeedVR2` / `hideQwenReranker`.
+    /// `hideImageSegmentation` / `hideSeedVR2`.
     private func domainIDsForSection(_ sectionID: String) -> [String] {
         guard let data = browserData else { return [] }
         let ids = data.sidebarSections.first(where: { $0.id == sectionID })?.domainIds ?? []
@@ -446,7 +444,6 @@ final class AppState {
             !(Self.hideVideoGeneration && $0 == "videogen")
                 && !(Self.hideImageSegmentation && $0 == "segmentation")
                 && !(Self.hideSeedVR2 && $0 == "upscale")
-                && !(Self.hideQwenReranker && $0 == "rerank")
         }
     }
 
@@ -486,6 +483,9 @@ final class AppState {
             }
             if Self.hideQwen359B {
                 models.removeAll { $0.id == "mlx-community--Qwen3.5-9B-MLX-4bit" }
+            }
+            if Self.hideQwenReranker {
+                models.removeAll { $0.id == "mlx-community--Qwen3-Reranker-0.6B-4bit" }
             }
             if Self.hideQwen3827B {
                 models.removeAll { $0.id == "mlx-community--Qwen3.8-27B-4bit" }

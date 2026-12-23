@@ -148,7 +148,7 @@ nonisolated enum TaskModels {
     /// Families that serve fewer tasks than their runner kind does. Prompt Injection Guard answers one built-in question, so
     /// it is offered on `Gate` only, never on Classify or Score (owner ruling, Boo, 2026-12-23).
     private static let familyTasks: [String: Set<String>] = [
-        InjectionGuardCheckpoint.family: ["Gate"],
+        InjectionGuardCheckpoint.family: ["Gate"], Qwen3VLRerankCheckpoint.family: [],   // no `Rerank` until it has a manifest
     ]
 
     /// **SPEC-Q214** (`catflow-mlx/SPEC_QUESTIONS.md`) — a `.model`-class task that runs

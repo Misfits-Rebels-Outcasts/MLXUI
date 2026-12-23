@@ -291,7 +291,7 @@ nonisolated enum Qwen3VLEmbedError: LocalizedError {
 
 // MARK: - Loading the trimmed model
 
-extension Qwen3VLEmbedModel {
+nonisolated extension Qwen3VLEmbedModel {
 
     /// The top-level `quantization` block of the 4-bit repo's `config.json`.
     private struct Quantization: Codable {
