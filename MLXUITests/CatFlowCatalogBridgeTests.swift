@@ -195,7 +195,8 @@ struct CatFlowCatalogBridgeTests {
         // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
         // NX adds "NuExtract3" (`.same`, an `Extract Structured` model), 50 -> 51.
         // Prompt Injection Guard adds one `.same` row (`Gate` only), 51 -> 52.
-        #expect(CatalogBridge.entries.count == 52)
+        // Qwen3-VL Reranker 2B (`Rerank`) and Decider Flash (`Classify`, `Gate`, `Score`), both `.same`, 52 -> 54.
+        #expect(CatalogBridge.entries.count == 54)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -450,7 +451,8 @@ struct CatFlowCatalogBridgeTests {
         // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
         // NX adds "NuExtract3" (`.same`, an `Extract Structured` model), 50 -> 51.
         // Prompt Injection Guard adds one `.same` row (`Gate` only), 51 -> 52.
-        #expect(CatalogBridge.entries.count == 52)
+        // Qwen3-VL Reranker 2B (`Rerank`) and Decider Flash (`Classify`, `Gate`, `Score`), both `.same`, 52 -> 54.
+        #expect(CatalogBridge.entries.count == 54)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam
@@ -491,7 +493,7 @@ struct CatFlowCatalogBridgeTests {
         let claimable = Set(catalog.filter { registry.bestModule(for: $0) != nil }.map(\.id))
         #expect(TaskModels.defaultModel(forTask: "Rerank", catalog: catalog, claimableModelIDs: claimable) == "Qwen3 Reranker 0.6B")
         let derived = TaskModels.derivedModels(for: "Rerank", catalog: catalog, claimableModelIDs: claimable)
-        #expect(derived.count == 1)
+        #expect(derived.count == 2, "Qwen3 Reranker 0.6B, then Qwen3-VL Reranker 2B")
     }
 
     @Test func qwen35NineBManifestShips() throws {
@@ -655,8 +657,9 @@ struct CatFlowCatalogBridgeTests {
             #expect(TaskModels.defaultModel(forTask: task, catalog: catalog, claimableModelIDs: claimable) == "Laya 0.4B",
                     "\(task) should still default to Laya 0.4B, unchanged by the deciders joining")
             let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: claimable)
-            // Prompt Injection Guard joined `Gate` after them.
-            let tail = derived.compactMap(\.modelEntry).filter { $0.family != InjectionGuardCheckpoint.family }.suffix(2).map(\.hfModelId)
+            // Prompt Injection Guard joined `Gate` after them, and Decider Flash joined all three.
+            let tail = derived.compactMap(\.modelEntry)
+                .filter { $0.family != InjectionGuardCheckpoint.family && $0.family != DeciderFlashCheckpoint.family }.suffix(2).map(\.hfModelId)
             #expect(tail == ["RealityCat/CLM-v0.1-8B-MLX-8bit", "mlx-community/clef-flash-4bit"],
                     "\(task)'s derived pool should end with CLM 8B then Clef Flash, got \(tail)")
         }

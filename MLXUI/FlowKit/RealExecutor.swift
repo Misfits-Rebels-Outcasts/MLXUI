@@ -72,6 +72,10 @@ nonisolated struct RealExecutor: FlowExecutor {
     var askGuard: @Sendable (URL, String) async throws -> InjectionGuardVerdict = { directory, text in
         try await InjectionGuardEngineCache.shared.check(text, directory: directory, holder: .flow)
     }
+    /// `DeciderFlashDecisionEngine`'s only call into the actual engine, injected like `askLaya`.
+    var askDeciderFlash: @Sendable (URL, String, DeciderFlashQuestion) async throws -> LayaAnswer = { directory, state, question in
+        try await DeciderFlashEngineCache.shared.answer(state: state, question: question, directory: directory, holder: .flow)
+    }
     /// MC2-6: source-language detection for a `.translate` row (`TranslateGemma`), injected like `askLaya` so the wiring
     /// tests are deterministic and need no real recogniser. The default is the on-device `NLLanguageRecognizer`; a
     /// `nil` is a refusal, never a guess (owner decision 5).
@@ -894,13 +898,14 @@ nonisolated struct RealExecutor: FlowExecutor {
     /// CL-7: every family a `DecisionEngine` conformer claims — the single source of truth
     /// `decisionEngineBoundModel(for:catalog:)` below checks against. Keep the two in sync: a
     /// third engine needs a case in the switch below **and** an entry in this set.
-    static let decisionEngineFamilies: Set<String> = ["Laya", "CLM", "Clef"]
+    static let decisionEngineFamilies: Set<String> = ["Laya", "CLM", "Clef", DeciderFlashCheckpoint.family]
 
     /// The families in the order the refusal sentence lists them, with the model names to use.
     /// `decisionEngineFamilies` is the set that decides routing; this is only its prose — a test
     /// asserts the two agree, so a fourth engine cannot leave the sentence stale.
     static let decisionEngineFamilyOrder: [(family: String, modelName: String)] = [
         ("Laya", "Laya 0.4B"), ("CLM", "CLM 8B"), ("Clef", "Clef Flash"),
+        (DeciderFlashCheckpoint.family, DeciderFlashCheckpoint.display),
     ]
 
     /// The served deciders' names, for `runDecisionDecider`'s `default:` refusal.
@@ -958,6 +963,7 @@ nonisolated struct RealExecutor: FlowExecutor {
         case "CLM": engine = CLMDecisionEngine(askCLM: askCLM)
         case "Clef": engine = ClefDecisionEngine(askClef: askClef)
         case InjectionGuardCheckpoint.family: engine = InjectionGuardDecisionEngine(askGuard: askGuard)
+        case DeciderFlashCheckpoint.family: engine = DeciderFlashDecisionEngine(askDeciderFlash: askDeciderFlash)
         default:
             // Any future `.decision` family no conformer claims yet — refuse clearly rather
             // than guess an engine, naming the row's own model **and** the models that are
@@ -988,6 +994,8 @@ nonisolated struct RealExecutor: FlowExecutor {
             // not a crash.
             throw FlowError.stageFailure(row: path, message: error.description)
         } catch let error as InjectionGuardError {
+            throw FlowError.stageFailure(row: path, message: error.localizedDescription)
+        } catch let error as DeciderFlashError {
             throw FlowError.stageFailure(row: path, message: error.localizedDescription)
         }
 

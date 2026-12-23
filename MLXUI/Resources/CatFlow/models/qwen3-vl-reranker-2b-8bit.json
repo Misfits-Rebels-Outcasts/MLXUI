@@ -1,0 +1,15 @@
+{
+  "id": "mlx-community/Qwen3-VL-Reranker-2B-8bit",
+  "display": "Qwen3-VL Reranker 2B",
+  "kind": "local",
+  "engine": "mlx-rerank-vl",
+  "tasks": ["Rerank"],
+  "settings": {},
+  "capabilities": {},
+  "resources": { "disk_gb": 2.65, "ram_gb": 5.0 },
+  "source": "https://huggingface.co/mlx-community/Qwen3-VL-Reranker-2B-8bit",
+  "checksum": "sha256:eaa18be55760ccb6edaa9a9bae79d4faa9a4e038a020e61c479f1d04c3dd8c0e",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true
+}

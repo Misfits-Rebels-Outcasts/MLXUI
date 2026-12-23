@@ -143,14 +143,72 @@ struct DeciderFlashTests {
         #expect(ClefSDK().claim(try entry()) == .no)
     }
 
-    /// No curated manifest yet, so no workflow row may offer it.
-    @Test func noWorkflowRowOffersIt() throws {
+    // MARK: Workflow rows
+
+    @Test func theDeciderRowsOfferItLastAndLayaStaysTheDefault() throws {
         let catalog = try catalog()
-        for task in ["Classify", "Gate", "Score"] {
-            let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: Set(catalog.map(\.id)))
-            #expect(!derived.isEmpty)
-            #expect(!derived.contains { $0.modelEntry?.hfModelId == DeciderFlashCheckpoint.repository }, "\(task)")
+        let claimable = Set(catalog.map(\.id))
+        for task in ["Classify", "Gate", "Score", "Judge", "Rerank"] {
+            let pool = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: claimable)
+            let offered = ["Classify", "Gate", "Score"].contains(task)
+            #expect((pool.last?.modelEntry?.family == DeciderFlashCheckpoint.family) == offered, "\(task)")
+            #expect(pool.contains { $0.modelEntry?.family == DeciderFlashCheckpoint.family } == offered, "\(task)")
+            if offered {
+                #expect(TaskModels.defaultModel(forTask: task, catalog: catalog, claimableModelIDs: claimable) == "Laya 0.4B")
+            }
         }
+        let bridge = try #require(CatalogBridge.entry(for: DeciderFlashCheckpoint.display))
+        let manifest = try #require(CuratedManifest.load(manifestFile: bridge.manifestFile))
+        #expect(manifest.id == DeciderFlashCheckpoint.repository)
+        #expect(manifest.tasks == ["Classify", "Gate", "Score"])
+        #expect(manifest.resources?.ramGB == (try entry()).ramGB)
+    }
+
+    private func run(
+        _ task: String, tags: [String], ask: @escaping @Sendable (DeciderFlashQuestion) throws -> LayaAnswer
+    ) async throws -> (tag: String?, output: Asset) {
+        let catalog = try catalog()
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("decider-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        var executor = RealExecutor(
+            workspace: FlowWorkspace(root: base.appendingPathComponent("flows")), flowID: "probe",
+            blobDirectory: base.appendingPathComponent("blobs"),
+            makeModelStage: { _, _ in throw StageError.unsupportedModel(id: "probe", kind: .llm) },
+            installedModelIDs: Set(catalog.map(\.id)), catalog: catalog)
+        executor.askDeciderFlash = { _, state, question in
+            #expect(state == "I was billed twice.")
+            return try ask(question)
+        }
+        let row = Row(id: UUID(), task: task, model: DeciderFlashCheckpoint.display, settings: "Who handles this?", tags: tags)
+        let input = Asset(items: [Item(kind: .text, value: "I was billed twice.", path: nil, sourceText: nil)])
+        let output = try await executor.execute(
+            path: "1", row: row, inputs: [input], transcript: nil, context: nil, usedFlowContent: nil)
+        return (executor.lastTag, output)
+    }
+
+    @Test func rowsAskTheirQuestionAndFireTheTag() async throws {
+        for task in ["Classify", "Gate"] {
+            let result = try await run(task, tags: ["billing", "sales"]) { question in
+                #expect(question.type == .choice && question.instructions == "Who handles this?")
+                #expect(question.options.map(\.line) == ["billing", "sales"])
+                return question.answer([0.2, 0.8])
+            }
+            #expect(result.tag == "sales")
+        }
+        let score = try await run("Score", tags: ["low", "medium", "high"]) { question in
+            #expect(question.type == .score && question.options.map(\.line) == ["low", "medium", "high"])
+            return question.answer([0.05, 0.05, 0.9])
+        }
+        #expect(score.tag == "high")
+    }
+
+    @Test func itsRefusalsNameTheRow() async throws {
+        await #expect(performing: { try await run("Gate", tags: ["a", "b"]) { _ in throw DeciderFlashError.inputTooLong(tokens: 9_000) } },
+                      throws: { error in
+            guard case FlowError.stageFailure(let row, let message) = error else { return false }
+            return row == "1" && message.contains("8,192")
+        })
     }
 
     // MARK: Run screen

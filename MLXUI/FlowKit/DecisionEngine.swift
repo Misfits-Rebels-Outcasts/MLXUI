@@ -79,6 +79,21 @@ nonisolated struct ClefDecisionEngine: DecisionEngine {
     }
 }
 
+/// Decider Flash. The same question Clef gets: tags as bare options for Classify and Gate, tags as ordered levels for Score.
+// SPEC-Q234 (`catflow-mlx/SPEC_QUESTIONS.md`): the fifth non-generative decision engine.
+nonisolated struct DeciderFlashDecisionEngine: DecisionEngine {
+    /// The one call into the real engine, injected so a test needs no weights.
+    let askDeciderFlash: @Sendable (URL, String, DeciderFlashQuestion) async throws -> LayaAnswer
+
+    func decide(directory: URL, state: String, ask: DecisionAsk) async throws -> LayaAnswer {
+        let criteria: ClefJSON = ask.type == .score
+            ? .array(ask.tags.map { .string($0) })
+            : .object(ask.tags.map { ClefJSONField(key: $0, value: .string("")) })
+        return try await askDeciderFlash(directory, state, DeciderFlashQuestion(
+            type: ClefQuestionType(ask.type), instructions: .string(ask.instructions), criteria: criteria))
+    }
+}
+
 extension ClefQuestionType {
     /// The shared decider question type → this engine's (`LayaQuestionType` is the wire type
     /// `DecisionAsk` carries; the two enums have the same three cases).

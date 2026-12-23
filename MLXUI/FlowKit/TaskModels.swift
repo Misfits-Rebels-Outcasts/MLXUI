@@ -148,7 +148,7 @@ nonisolated enum TaskModels {
     /// Families that serve fewer tasks than their runner kind does. Prompt Injection Guard answers one built-in question, so
     /// it is offered on `Gate` only, never on Classify or Score (owner ruling, Boo, 2026-12-23).
     private static let familyTasks: [String: Set<String>] = [
-        InjectionGuardCheckpoint.family: ["Gate"], Qwen3VLRerankCheckpoint.family: [], DeciderFlashCheckpoint.family: [],   // no rows until they have manifests
+        InjectionGuardCheckpoint.family: ["Gate"],
     ]
 
     /// **SPEC-Q214** (`catflow-mlx/SPEC_QUESTIONS.md`) — a `.model`-class task that runs
@@ -269,7 +269,7 @@ nonisolated enum TaskModels {
         "Merge": llmModels,
         // MP6-W: "LFM2.5-Audio 1.5B" appended **last** -- the seed ("Kokoro 82M") does not move, never the default.
         "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B", "VoxCPM2 4-bit"],
-        "Rerank": ["BGE Reranker", "Qwen3 Reranker 0.6B"],
+        "Rerank": ["BGE Reranker", "Qwen3 Reranker 0.6B", Qwen3VLRerankCheckpoint.display],
         // MC3-8: the one runnable model for the task; nothing else is appended behind it.
         "Reconstruct Splat": ["TripoSplat"],
         "Reconstruct Mesh": ["TRELLIS.2"],
@@ -298,9 +298,9 @@ nonisolated enum TaskModels {
         // CF-8 (RSI/DelegateClefBacklog.md, gate C1): `"Clef Flash"` is **appended last**, after
         // CLM — same discipline, the seed does not move; `defaultModel(forTask:)` for all three
         // stays `"Laya 0.4B"`.
-        "Classify": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash"],
-        "Gate": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash", InjectionGuardCheckpoint.display],
-        "Score": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash"],
+        "Classify": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash", DeciderFlashCheckpoint.display],
+        "Gate": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash", InjectionGuardCheckpoint.display, DeciderFlashCheckpoint.display],
+        "Score": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash", DeciderFlashCheckpoint.display],
         // MoC-6-2 (RSI/DelegateMoCBacklog.md): appended last, same discipline as MoC-2-4 —
         // the seed ("LFM2-VL 1.6B") does not move.
         // MP1-W: "Gemma 4 E4B Vision" appended last again -- the seed does not move.

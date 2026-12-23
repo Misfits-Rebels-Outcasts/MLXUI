@@ -330,6 +330,19 @@ nonisolated enum CatalogBridge {
             candidates: [InjectionGuardCheckpoint.repository],
             equivalence: .same,
             manifestFile: "prompt-injection-guard-small.json"),
+        // Both are appended last to their rows' model lists, never the default (manifests approved by Boo, 2026-12-23).
+        BridgeEntry(
+            display: Qwen3VLRerankCheckpoint.display,
+            pinnedID: Qwen3VLRerankCheckpoint.repository,
+            candidates: [Qwen3VLRerankCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "qwen3-vl-reranker-2b-8bit.json"),
+        BridgeEntry(
+            display: DeciderFlashCheckpoint.display,
+            pinnedID: DeciderFlashCheckpoint.repository,
+            candidates: [DeciderFlashCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "pplx-decider-flash-v1.3-4bit.json"),
         // Q38-3 (RSI/DelegateQwen38Backlog.md) -- the 3-bit Qwen3.8 27B card from Q38-2. B1 as
         // ruled by the owner 2026-10-03: its **own** display name ("Qwen3.8 27B 3-bit"), `.same`
         // equivalence, resolving to exactly the one catalog card, which is byte-identical to this
