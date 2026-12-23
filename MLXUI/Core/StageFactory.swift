@@ -150,7 +150,7 @@ enum StageFactory {
         }
 
         switch model.runnerKind {
-        case .llm, .asr, .tts, .embedding, .vision, .ocr, .image, .music, .segmentation, .video, .upscale, .rerank, .decision, .diarization, .enhance, .voice, .interpolate, .separate, .translate, .depth, .redact, .align, .splat, .mesh, .forecast, .extract, .voiceclone, .transcript, .unsupported:
+        case .llm, .asr, .tts, .embedding, .vision, .ocr, .image, .music, .segmentation, .video, .upscale, .rerank, .decision, .diarization, .enhance, .voice, .interpolate, .separate, .translate, .depth, .redact, .align, .splat, .mesh, .forecast, .extract, .voiceclone, .transcript, .webagent, .unsupported:
             throw StageError.unsupportedModel(id: model.id, kind: model.runnerKind)
         }
     }

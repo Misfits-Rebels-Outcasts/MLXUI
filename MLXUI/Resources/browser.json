@@ -1337,6 +1337,56 @@
           "summary": "Local text and image chat with a 26.4B looped mixture-of-experts checkpoint."
         },
         {
+          "id": "mlx-community--Fara1.5-4B-8bit",
+          "family": "fara",
+          "displayName": "Fara1.5 4B",
+          "paramSize": "4B",
+          "paramCountB": 4.0,
+          "modelType": "vision",
+          "source": "mlx",
+          "format": "mlx-8bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/Fara1.5-4B-8bit",
+          "ramGB": 7.9,
+          "downloadSizeGB": 5.16,
+          "contextWindow": 8192,
+          "license": "mit",
+          "licenseUrl": "https://huggingface.co/microsoft/Fara1.5-4B",
+          "description": "# Fara1.5 4B\n\nMicrosoft's model for getting things done on web pages, in an 8-bit MLX build. Give it a screenshot of a page and a goal, and it tells you the next step: where to click, what to type, whether to scroll, or what it needs to ask you.\n\n## What it does here\n\nIt marks one step at a time on your screenshot and explains why. **It only suggests.** The app doesn't click, type or open anything for you.\n\n## Good to know\n\n- Trained on web pages in English. It works from the picture alone and can't see the rest of a long page.\n- A window of about 1440 by 900 works best. Larger screenshots are scaled down to about 1.3 megapixels.\n- It can pick the wrong place, and text on a page can mislead it, so check each step before you follow it.\n- Microsoft advises against using it for legal, health or financial decisions.\n- Your screenshot stays on this Mac.\n\n## License\n\nMIT.",
+          "architecture": "Qwen3_5ForConditionalGeneration",
+          "languages": [
+            "en"
+          ],
+          "lastUpdated": "2026-05-21",
+          "taskTags": [
+            "image-text-to-text",
+            "computer-use"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 43,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "8-bit",
+              "format": "mlx-8bit",
+              "ramGB": 7.9,
+              "downloadSizeGB": 5.16,
+              "qualityPercent": 98,
+              "hfModelId": "mlx-community/Fara1.5-4B-8bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Looks at a screenshot of a web page and marks the next step toward your goal. It only suggests."
+        },
+        {
           "id": "numind--NuExtract3-mlx-nvfp4",
           "family": "nuextract",
           "displayName": "NuExtract3",
