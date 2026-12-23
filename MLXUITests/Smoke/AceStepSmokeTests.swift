@@ -328,7 +328,7 @@ nonisolated enum AceStepSmoke {
         private var stopped = false
         func enter(_ phase: AceStepPhase) {
             let name: String
-            switch phase { case .text, .condition: name = "load"; case .denoise: name = "denoise"; case .decode: name = "decode" }
+            switch phase { case .plan: name = "plan"; case .text, .condition: name = "load"; case .denoise: name = "denoise"; case .decode: name = "decode" }
             lock.lock(); defer { lock.unlock() }
             guard name != current else { return }
             ends[current] = ModelSmoke.physMiB(); current = name; if !order.contains(name) { order.append(name) }

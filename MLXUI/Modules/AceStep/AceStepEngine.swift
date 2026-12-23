@@ -7,7 +7,7 @@ import MLXNN
 // -> peak-normalised 48 kHz stereo. It only composes 3c (weights), 3d (text), 3e (conditioning), 3f (DiT), 3g (sampler), 3h (VAE).
 //
 // STAGED RESIDENCY (one component at a time, each released, with Memory.clearCache(), before the next loads):
-//   text (Qwen3-Embedding 0.88 GB + lyric table 0.31 GB) -> condition encoder (1.2 GB) -> DiT (3.15 GB) -> VAE (0.34 GB read as f32, f16 resident).
+//   [planner (1.33 GB, only when a request asks for it, MC6)] -> text (Qwen3-Embedding 0.88 GB + lyric table 0.31 GB) -> condition encoder (1.2 GB) -> DiT (3.15 GB) -> VAE (0.34 GB read as f32, f16 resident).
 // What survives a stage is small: the text inputs, then `encoder_hidden_states` [1, L, 2048] and `context_latents` [1, T, 128], then the latents [1, T, 64].
 // The DiT is released before the VAE loads (nothing of it is needed after the last step), so the busiest moment is the DiT stage.
 //
@@ -27,11 +27,18 @@ nonisolated struct AceStepRequest: Sendable, Equatable {
     var seed: UInt64 = 0
     /// Denoise steps (MC5-W, SPEC-Q251): the turbo default is 8; the sampler's `1 - i/steps` schedule takes any count, and a flow row may ask for 1...20.
     var steps: Int = AceStepSamplerConfig().steps
+    /// MC6: let the installed planner write the song's plan and audio codes first. Ignored for an instrumental song (R7). Only the Run screen sets it.
+    var usePlanner = false
+    /// Filled in by the engine once the planner has run: the text prompt then carries the planner's caption, tempo, key and time signature.
+    var planMetadata: AceStepPlanMetadata?
 
     var isInstrumental: Bool { lyrics.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    var runsPlanner: Bool { usePlanner && !isInstrumental }
 }
 
 nonisolated enum AceStepPhase: Sendable, Equatable {
+    /// Only with the planner, and then first: codes written, codes wanted.
+    case plan(done: Int, of: Int)
     case text
     case condition
     case denoise(step: Int, of: Int)
@@ -40,15 +47,22 @@ nonisolated enum AceStepPhase: Sendable, Equatable {
     /// 0...1 overall progress: text 0-5%, condition 5-10%, denoise 10-85%, decode 85-98%.
     var fraction: Double {
         switch self {
+        case .plan: return 0.0
         case .text: return 0.0
         case .condition: return 0.05
         case .denoise(let s, let n): return 0.10 + 0.75 * Double(s) / Double(max(n, 1))
         case .decode(let c, let n): return 0.85 + 0.13 * Double(c) / Double(max(n, 1))
         }
     }
+
+    /// The same for a run that starts with the planner, which takes the first 30%.
+    var fractionWithPlanner: Double {
+        if case .plan(let done, let total) = self { return 0.3 * Double(done) / Double(max(total, 1)) }
+        return 0.3 + 0.7 * fraction
+    }
 }
 
-nonisolated enum AceStepComponent: String, Sendable { case text, condition, dit, vae }
+nonisolated enum AceStepComponent: String, Sendable { case planner, text, condition, dit, vae }
 
 nonisolated enum AceStepEvent: Sendable, Equatable {
     case cacheLimitApplied(bytes: Int)
@@ -124,7 +138,7 @@ nonisolated struct AceStepInstalledTextSource: AceStepTextSource {
 
     func inputs(for request: AceStepRequest) async throws -> AceStepTextInputs {
         let tokenizer = try await AceStepTokenizer(directory: directory)
-        let textIds = tokenizer.encodeText(caption: request.caption, duration: request.duration)
+        let textIds = tokenizer.encodeText(caption: request.caption, duration: request.duration, plan: request.planMetadata)
         let lyricIds = tokenizer.encodeLyrics(lyrics: request.lyrics, language: request.language, instrumental: request.isInstrumental)
         let encoder = try await AceStepTextEncoder.load(directory: directory)
         return try encoder.inputs(textIds: textIds, lyricIds: lyricIds)
@@ -155,6 +169,8 @@ nonisolated struct AceStepEngine: Sendable {
     var configuration = Configuration.standard
     /// nil = the installed Qwen3 folder.
     var textSource: (any AceStepTextSource)?
+    /// nil = the installed planner folder. Used only when the request asks for the planner.
+    var planSource: (any AceStepPlanSource)?
     var silenceLatent: @Sendable () throws -> MLXArray = { try AceStepSilenceLatent.load() }
     var readCacheLimit: @Sendable () -> Int = { Memory.cacheLimit }
     var writeCacheLimit: @Sendable (Int) -> Void = { Memory.cacheLimit = $0 }
@@ -168,11 +184,12 @@ nonisolated struct AceStepEngine: Sendable {
     static let vaeConfig = "vae/config.json"
 
     /// Files a run needs, relative to the model folder (the Qwen3 ones only when the engine loads its own text side).
-    func requiredFiles() -> [String] {
+    func requiredFiles(planner: Bool = false) -> [String] {
         var files = [Self.turboConfig, AceStepWeights.turboPath, Self.vaeConfig, AceStepWeights.vaePath]
         if textSource == nil {
             files += ["\(AceStepTokenizer.folderName)/tokenizer.json", "\(AceStepTokenizer.folderName)/config.json", AceStepWeights.qwenPath]
         }
+        if planner, planSource == nil { files += AceStepPlannerAddOn.components.map { "\(AceStepPlannerAddOn.folderName)/\($0.path)" } }
         return files
     }
 
@@ -183,7 +200,7 @@ nonisolated struct AceStepEngine: Sendable {
         guard request.duration >= configuration.minDuration, request.duration <= configuration.maxDuration else {
             throw AceStepEngineError.durationOutOfRange(request.duration, min: configuration.minDuration, max: configuration.maxDuration)
         }
-        for file in requiredFiles() where !FileManager.default.fileExists(atPath: directory.appendingPathComponent(file).path) {
+        for file in requiredFiles(planner: request.runsPlanner) where !FileManager.default.fileExists(atPath: directory.appendingPathComponent(file).path) {
             throw AceStepWeightsError.missingFile(file)
         }
     }
@@ -226,6 +243,20 @@ nonisolated struct AceStepEngine: Sendable {
         let frames = Int(request.duration * 25)
         let turboConfigData = try Data(contentsOf: directory.appendingPathComponent(Self.turboConfig))
 
+        // 0. Plan (MC6, R4): the planner is loaded, asked and gone before anything of the music model is read. Its text and codes are all that is left.
+        var request = request
+        var codes: [Int] = []
+        if request.runsPlanner {
+            emit(.phase(.plan(done: 0, of: AceStepPlanner.codeCount(duration: request.duration))))
+            let source = planSource ?? AceStepInstalledPlanSource(directory: directory, didLoad: { emit(.loaded(.planner)); relieveHost() })
+            let plan = try await source.plan(for: request) { emit(.phase(.plan(done: $0, of: $1))) }
+            codes = plan.codes
+            request.planMetadata = plan.metadata
+            emit(.released(.planner))
+            releaseStageMemory()
+            try Task.checkCancellation()
+        }
+
         // 1. Text.
         emit(.phase(.text))
         var text: AceStepTextInputs? = try await (textSource ?? AceStepInstalledTextSource(directory: directory)).inputs(for: request)
@@ -248,7 +279,7 @@ nonisolated struct AceStepEngine: Sendable {
             let packed = try encoder.encode(inputs)
             // The DiT runs on f32 activations (the oracle's stage-b dtype note); the weights stay bf16.
             encoderHidden = packed.hidden.asType(.float32)
-            context = try encoder.contextLatents(frames: frames).asType(.float32)
+            context = try encoder.contextLatents(frames: frames, hints: hints(codes, config: turboConfigData, frames: frames, silence: silence)).asType(.float32)
             eval(encoderHidden, context)
         }
         text = nil
@@ -296,6 +327,13 @@ nonisolated struct AceStepEngine: Sendable {
     }
 
     // MARK: Pieces
+
+    /// The planner's codes as source latents `[frames, 64]`; nil without a plan.
+    private func hints(_ codes: [Int], config: Data, frames: Int, silence: MLXArray) throws -> MLXArray? {
+        guard !codes.isEmpty else { return nil }
+        let detokenizer = try AceStepDetokenizer(configJSON: config, weights: AceStepWeights.loadDetokenizer(directory: directory))
+        return AceStepDetokenizer.fit(try detokenizer.latents(codes), frames: frames, silence: silence)
+    }
 
     static func noise(frames: Int, seed: UInt64) throws -> MLXArray {
         MLXRandom.normal([1, frames, 64], key: MLXRandom.key(seed))
