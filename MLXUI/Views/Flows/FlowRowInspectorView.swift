@@ -1830,9 +1830,16 @@ struct FlowRowInspectorView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else if let decisionModel = RealExecutor.decisionEngineBoundModel(for: row, catalog: catalog) {
-                Text("\(decisionModel.displayName) reads the criterion, the tags and the input directly; there is no prompt frame.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                if decisionModel.family == InjectionGuardCheckpoint.family {
+                    let refusal = InjectionGuardDecisionEngine.refusal(task: task, tags: RealExecutor.declaredTags(row))
+                    Text(refusal ?? "\(decisionModel.displayName) checks the input for planted instructions. It doesn't read the question.")
+                        .font(.caption2)
+                        .foregroundStyle(refusal == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
+                } else {
+                    Text("\(decisionModel.displayName) reads the criterion, the tags and the input directly; there is no prompt frame.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             } else {
                 switch Result(catching: { try renderedFramePreview(task: task, desc: desc, row: row) }) {
                 case .success(let rendered):

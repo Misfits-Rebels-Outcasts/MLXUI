@@ -122,3 +122,36 @@ nonisolated struct CLMDecisionEngine: DecisionEngine {
         return try await askCLM(directory, .string(state), ask.type, .string(ask.instructions), criteria)
     }
 }
+
+/// Prompt Injection Guard on a `Gate` row. It answers one built-in question and can't read the row's own, so it takes only
+/// the tags `safe` and `injection` and refuses every other row by name (owner ruling, Boo, 2026-12-23).
+// SPEC-Q234 (`catflow-mlx/SPEC_QUESTIONS.md`): the fourth non-generative decision engine.
+nonisolated struct InjectionGuardDecisionEngine: DecisionEngine {
+    static let safeTag = "safe"
+    static let injectionTag = "injection"
+
+    /// The one call into the real engine, injected so a test needs no weights.
+    let askGuard: @Sendable (URL, String) async throws -> InjectionGuardVerdict
+
+    /// Why a row can't use the guard, or `nil` when it can.
+    static func refusal(task: String, tags: [String]) -> String? {
+        guard task == "Gate" else {
+            return "\(InjectionGuardCheckpoint.display) works only in Gate rows. Pick another model for this row."
+        }
+        guard tags.count == 2, Set(tags) == [safeTag, injectionTag] else {
+            return "\(InjectionGuardCheckpoint.display) only answers whether text holds a prompt injection. "
+                + "Use the tags safe and injection, or pick another model for this row."
+        }
+        return nil
+    }
+
+    func decide(directory: URL, state: String, ask: DecisionAsk) async throws -> LayaAnswer {
+        let verdict = try await askGuard(directory, state)
+        let probabilities = ask.tags.map { $0 == Self.injectionTag ? verdict.score : 1 - verdict.score }
+        var answer = LayaAnswer(
+            type: .choice, confidence: max(verdict.score, 1 - verdict.score), probabilities: probabilities,
+            optionLabels: ask.tags, stateTruncated: false)
+        answer.choiceLabel = verdict.isInjection ? Self.injectionTag : Self.safeTag
+        return answer
+    }
+}

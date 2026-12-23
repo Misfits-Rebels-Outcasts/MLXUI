@@ -194,7 +194,8 @@ struct CatFlowCatalogBridgeTests {
         // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
         // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
         // NX adds "NuExtract3" (`.same`, an `Extract Structured` model), 50 -> 51.
-        #expect(CatalogBridge.entries.count == 51)
+        // Prompt Injection Guard adds one `.same` row (`Gate` only), 51 -> 52.
+        #expect(CatalogBridge.entries.count == 52)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -448,7 +449,8 @@ struct CatFlowCatalogBridgeTests {
         // TRELLIS.2 adds "TRELLIS.2" (`.same`, the `Reconstruct Mesh` row's only model), 48 -> 49.
         // CH-9 (issue #15 decision 9) adds "Chronos-2" (`.same` onto amazon/chronos-2), 49 -> 50.
         // NX adds "NuExtract3" (`.same`, an `Extract Structured` model), 50 -> 51.
-        #expect(CatalogBridge.entries.count == 51)
+        // Prompt Injection Guard adds one `.same` row (`Gate` only), 51 -> 52.
+        #expect(CatalogBridge.entries.count == 52)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam
@@ -653,7 +655,8 @@ struct CatFlowCatalogBridgeTests {
             #expect(TaskModels.defaultModel(forTask: task, catalog: catalog, claimableModelIDs: claimable) == "Laya 0.4B",
                     "\(task) should still default to Laya 0.4B, unchanged by the deciders joining")
             let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: claimable)
-            let tail = derived.suffix(2).compactMap { $0.modelEntry?.hfModelId }
+            // Prompt Injection Guard joined `Gate` after them.
+            let tail = derived.compactMap(\.modelEntry).filter { $0.family != InjectionGuardCheckpoint.family }.suffix(2).map(\.hfModelId)
             #expect(tail == ["RealityCat/CLM-v0.1-8B-MLX-8bit", "mlx-community/clef-flash-4bit"],
                     "\(task)'s derived pool should end with CLM 8B then Clef Flash, got \(tail)")
         }

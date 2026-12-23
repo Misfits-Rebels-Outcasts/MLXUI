@@ -106,6 +106,9 @@ nonisolated struct FlowServedLoadGate: Sendable {
             if await ModelContainerPool.shared.residentBytes(directory: directory) != nil { return 0 }
             return ModelWeightCharge.bytes(directory: directory, catalogFallback: fallback)
         case .decision:
+            if model.family == InjectionGuardCheckpoint.family {
+                return await InjectionGuardEngineCache.shared.bytesNeeded(directory: directory)
+            }
             return model.family == "CLM" ? await CLMEngineCache.shared.bytesNeeded(directory: directory)
                                          : await LayaEngineCache.shared.bytesNeeded(directory: directory)
         case .diarization:

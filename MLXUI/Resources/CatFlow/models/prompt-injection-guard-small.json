@@ -1,0 +1,15 @@
+{
+  "id": "Horizon-Labs/prompt-injection-guard-small",
+  "display": "Prompt Injection Guard",
+  "kind": "local",
+  "engine": "injection-guard-mlx",
+  "tasks": ["Gate"],
+  "settings": {},
+  "capabilities": { "constrained_decoding": true },
+  "resources": { "disk_gb": 0.6, "ram_gb": 2.3 },
+  "source": "https://huggingface.co/Horizon-Labs/prompt-injection-guard-small",
+  "checksum": "sha256:f60c7f0cb7af48f610ae0f20e799f5f3e4c18765b5a02d82f832672c905ecfe0",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true
+}

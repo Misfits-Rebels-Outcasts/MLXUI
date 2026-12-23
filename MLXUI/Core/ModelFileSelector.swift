@@ -146,6 +146,7 @@ enum ModelFileSelector {
         case NuExtractCheckpoint.repository: return NuExtractCheckpoint.components
         case VoxCPM2Checkpoint.repository: return VoxCPM2Checkpoint.components
         case Trellis2Checkpoint.repository: return Trellis2Checkpoint.components
+        case InjectionGuardCheckpoint.repository: return InjectionGuardCheckpoint.components
         default: return nil
         }
     }

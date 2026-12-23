@@ -417,10 +417,14 @@ actor EngineLeaseCache<Engine: Sendable> {
     private let load: @Sendable (URL) async throws -> Engine
     nonisolated let budget: MemoryBudget
 
-    init(budget: MemoryBudget = .shared, load: @escaping @Sendable (URL) async throws -> Engine) {
+    /// Booked on top of `charge(directory:)`, for an engine whose measured peak is far over the decision kind's factor.
+    private let workingSetBytes: Int64
+
+    init(budget: MemoryBudget = .shared, workingSetBytes: Int64 = 0, load: @escaping @Sendable (URL) async throws -> Engine) {
         self.budget = budget
         self.pool = ResidentPool(budget: budget)
         self.load = load
+        self.workingSetBytes = workingSetBytes
     }
 
     /// What loading `directory` books: every safetensors file under it (an engine may keep its encoder and heads in
@@ -435,19 +439,19 @@ actor EngineLeaseCache<Engine: Sendable> {
     func lease(for directory: URL, holder: MemoryBudget.HolderKind? = nil,
                maxWait: Duration = MemoryBudget.defaultMaxWait) async throws -> Lease {
         let load = self.load
-        return try await pool.lease(for: directory.path, bytes: Self.charge(directory: directory),
+        return try await pool.lease(for: directory.path, bytes: Self.charge(directory: directory) + workingSetBytes,
                                     maxWait: maxWait, holder: holder) { try await load(directory) }
     }
 
     /// Unleased (tests, callers that only need the load to have happened).
     func engine(for directory: URL) async throws -> Engine {
         let load = self.load
-        return try await pool.value(for: directory.path, bytes: Self.charge(directory: directory)) { try await load(directory) }
+        return try await pool.value(for: directory.path, bytes: Self.charge(directory: directory) + workingSetBytes) { try await load(directory) }
     }
 
     /// SC-5a: what a Run window's load of `directory` adds to the ledger — 0 when the engine is already resident.
     func bytesNeeded(directory: URL) async -> Int64 {
-        await pool.residentBytes(for: directory.path) != nil ? 0 : Self.charge(directory: directory)
+        await pool.residentBytes(for: directory.path) != nil ? 0 : Self.charge(directory: directory) + workingSetBytes
     }
 
     var residentKeys: [String] { get async { await pool.residentKeys } }

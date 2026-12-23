@@ -323,6 +323,13 @@ nonisolated enum CatalogBridge {
             candidates: ["mlx-community/clef-flash-4bit"],
             equivalence: .same,
             manifestFile: "clef-flash-4bit.json"),
+        // Prompt Injection Guard: appended to `taskModels["Gate"]` only, never the default.
+        BridgeEntry(
+            display: InjectionGuardCheckpoint.display,
+            pinnedID: InjectionGuardCheckpoint.repository,
+            candidates: [InjectionGuardCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "prompt-injection-guard-small.json"),
         // Q38-3 (RSI/DelegateQwen38Backlog.md) -- the 3-bit Qwen3.8 27B card from Q38-2. B1 as
         // ruled by the owner 2026-10-03: its **own** display name ("Qwen3.8 27B 3-bit"), `.same`
         // equivalence, resolving to exactly the one catalog card, which is byte-identical to this

@@ -145,6 +145,12 @@ nonisolated enum TaskModels {
         "Extract Structured": [.extract],
     ]
 
+    /// Families that serve fewer tasks than their runner kind does. Prompt Injection Guard answers one built-in question, so
+    /// it is offered on `Gate` only, never on Classify or Score (owner ruling, Boo, 2026-12-23).
+    private static let familyTasks: [String: Set<String>] = [
+        InjectionGuardCheckpoint.family: ["Gate"],
+    ]
+
     /// **SPEC-Q214** (`catflow-mlx/SPEC_QUESTIONS.md`) — a `.model`-class task that runs
     /// **without** a model when none is named. `Text to Table`'s deterministic fast path
     /// (`TableTool.parseDelimitedTable`, DA-6) inverts CSV a sibling `Table to Text` row
@@ -293,7 +299,7 @@ nonisolated enum TaskModels {
         // CLM — same discipline, the seed does not move; `defaultModel(forTask:)` for all three
         // stays `"Laya 0.4B"`.
         "Classify": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash"],
-        "Gate": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash"],
+        "Gate": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash", InjectionGuardCheckpoint.display],
         "Score": ["Laya 0.4B"] + llmModels + ["CLM 8B", "Clef Flash"],
         // MoC-6-2 (RSI/DelegateMoCBacklog.md): appended last, same discipline as MoC-2-4 —
         // the seed ("LFM2-VL 1.6B") does not move.
@@ -478,6 +484,7 @@ nonisolated enum TaskModels {
             guard entry.runnerKind == kind || extraKinds.contains(entry.runnerKind),
                   claimableModelIDs.contains(entry.id),
                   ModelSupport.unsupportedReason(for: entry) == nil else { return false }
+            if let tasks = familyTasks[entry.family], !tasks.contains(task) { return false }
             if let family, !(entry.id + " " + entry.hfModelId).lowercased().contains(family) {
                 return false
             }
