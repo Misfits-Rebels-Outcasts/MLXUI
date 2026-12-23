@@ -48,7 +48,8 @@ struct CatFlowModelRowSettingKeysTests {
         }
         switch display {
         case "ACE-Step 1.5", "MusicGen": return ["seed", "steps"]
-        case "FLUX.2 Klein 4B", "Z-Image Turbo (4-bit)": return ["seed", "width", "height", "steps", "quantize"]
+        case "FLUX.2 Klein 4B", "Z-Image Turbo (4-bit)":
+            return ["seed", "width", "height", "steps"] + (task == "Edit Image" ? ["strength"] : []) + ["quantize"]
         case "SeedVR2 3B": return ["seed", "scale"]
         default: return []
         }
@@ -321,7 +322,7 @@ struct CatFlowModelRowSettingKeysTests {
 
     /// A legal value, taken from the manifest's enum or range where it has one.
     func legalValue(_ key: String, _ display: String, _ task: String) throws -> String {
-        let samples = ["seed": "7", "width": "512", "height": "512", "steps": "4", "scale": "2", "quantize": "8",
+        let samples = ["seed": "7", "strength": "0.5", "width": "512", "height": "512", "steps": "4", "scale": "2", "quantize": "8",
                        "top_k": "3", "max_tokens": "256", "temperature": "0.3", "speed": "1.2", "trim_silence": "true",
                        "query": "\"Rechnung\"", "expected": "\"Name, Datum\"", "to": "fr", "only": "email", "lang": "de",
                        "voice": "af_heart", "texture_size": "512", "face_target": "50000",
@@ -367,6 +368,10 @@ struct CatFlowModelRowSettingKeysTests {
             let image = try Self.pixel()
             try #require(PNGEncoder.pngData(from: image)).write(to: url)
             return [Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)])]
+        case PhotoEditRow.refName:
+            let url = dir.appendingPathComponent("foto.png")
+            try Klein3hReal.writePNG(KleinEdit.photo(96, 64), to: url)
+            return [Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)]), text(["Mach das Fahrrad blau."])]
         case "engines.forecast.forecast":
             let rows: [[Any?]] = [["2025-01", 10], ["2025-02", 12], ["2025-03", 14]]
             return [Asset(items: [try TableTool.tableItem(columns: ["month", "sales"], rows: rows, in: dir)])]
@@ -390,7 +395,7 @@ struct CatFlowModelRowSettingKeysTests {
         switch desc.refName {
         case "engines.tts.speak", "engines.diffusion.generate_sound":
             return .audio(AudioBuffer(samples: [0, 0], sampleRate: 16_000))
-        case "engines.diffusion.generate_image", "engines.diffusion.upscale":
+        case "engines.diffusion.generate_image", "engines.diffusion.upscale", PhotoEditRow.refName:
             return .image(ImageMedia(cgImage: try Self.pixel()))
         case "engines.asr.align": return .text("text,start,end\nGuten,0.000,0.500\n")
         case "engines.rerank.rerank": return .text("0.5")

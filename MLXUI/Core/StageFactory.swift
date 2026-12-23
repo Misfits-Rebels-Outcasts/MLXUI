@@ -52,6 +52,9 @@ nonisolated struct StageConfig: Sendable, Hashable {
     /// screen or a host. Per-run settings, so `weightsOnly` drops them; every other SDK ignores them.
     var extractionTemplate: String?
     var extractionInstructions: String?
+    /// The `Edit Image` row's `strength=` (0 to 1, how much of the photo stays), validated by `RealExecutor`. `nil` = the stage's default. A per-run setting, so
+    /// `weightsOnly` drops it; only FLUX.2 Klein reads it.
+    var strength: Double?
 
     init(
         voice: String? = nil,
@@ -80,7 +83,8 @@ nonisolated struct StageConfig: Sendable, Hashable {
         meshTextureSize: Int? = nil,
         meshFaceTarget: Int? = nil,
         extractionTemplate: String? = nil,
-        extractionInstructions: String? = nil
+        extractionInstructions: String? = nil,
+        strength: Double? = nil
     ) {
         self.voice = voice
         self.speed = speed
@@ -106,6 +110,7 @@ nonisolated struct StageConfig: Sendable, Hashable {
         self.meshFaceTarget = meshFaceTarget
         self.extractionTemplate = extractionTemplate
         self.extractionInstructions = extractionInstructions
+        self.strength = strength
     }
 
     static let `default` = StageConfig()
@@ -118,7 +123,7 @@ nonisolated struct StageConfig: Sendable, Hashable {
         c.seed = nil; c.width = nil; c.height = nil; c.steps = nil; c.trimSilence = nil
         c.sourceLanguage = nil; c.targetLanguage = nil; c.redactOnly = nil
         c.meshTextureSize = nil; c.meshFaceTarget = nil
-        c.extractionTemplate = nil; c.extractionInstructions = nil
+        c.extractionTemplate = nil; c.extractionInstructions = nil; c.strength = nil
         return c
     }
 }

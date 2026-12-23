@@ -5,6 +5,8 @@
   "engine": "mlx-diffusion",
   "tasks": [
     "Generate Image",
+    "Edit Image",
+    "Instruct Edit",
     "Init Latent",
     "Encode Latent",
     "Decode Latent"
@@ -35,6 +37,13 @@
       "max": 4294967295,
       "maps_to": "seed",
       "auto_ok": true
+    },
+    "strength": {
+      "type": "number",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "maps_to": "image_strength"
     },
     "guidance": {
       "type": "number",

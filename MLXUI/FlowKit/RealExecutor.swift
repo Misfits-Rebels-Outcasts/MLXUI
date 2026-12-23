@@ -656,6 +656,20 @@ nonisolated struct RealExecutor: FlowExecutor {
             return try await rerank.run(input) { _ in }
         }
 
+        // `Edit Image` and `Instruct Edit` take a photo and words (`PhotoEditRow`), so they can't go through `SingleMediaStage`.
+        if desc.refName == PhotoEditRow.refName {
+            guard Flux2KleinBooking.isKlein(modelEntry) else {
+                throw FlowError.stageFailure(row: "\(path)", message: "\(display(row)) can't edit a photo; use FLUX.2 Klein 4B.")
+            }
+            let (photo, prompt) = try PhotoEditRow.inputs(inputs, settings: row.settings, task: desc.name, path: "\(path)")
+            let config = try PhotoEditRow.sized(stageConfig(for: desc, row: row, path: "\(path)", model: modelEntry), photo: photo)
+            let stage = try await makeModelStage(modelEntry, config)
+            let result = try await Flux2KleinEditPhoto.$current.withValue(ImageMedia(cgImage: photo)) {
+                try await stage.run(.text(prompt)) { _ in }
+            }
+            return try persist(result, rowLabel: "\(path)")
+        }
+
         // Plain model: wrap the registry stage in SingleMediaStage (unwraps one Item,
         // runs, persists heavy outputs file-backed). A row with no upstream input falls
         // back to the settings' first bare token as the text prompt for the prompt-driven
@@ -1488,7 +1502,9 @@ nonisolated struct RealExecutor: FlowExecutor {
                 height: number("height").flatMap(Int.init),
                 steps: number("steps").flatMap(Int.init),
                 scale: scale,
-                quantize: quantize
+                flowTask: desc.refName == PhotoEditRow.refName ? desc.name : nil,
+                quantize: quantize,
+                strength: desc.refName == PhotoEditRow.refName ? try PhotoEditRow.strength(settings, task: desc.name, path: path) : nil
             )
         }
         if desc.refName.hasPrefix("engines.rerank.") {
@@ -1673,6 +1689,8 @@ nonisolated extension RealExecutor {
     static let diffusionSettingKeys = ["seed", "width", "height", "steps", "scale"]
     /// `quantize` is read for a FLUX.2 Klein row only (RealExecutor.swift:1433).
     static let kleinSettingKeys = ["quantize"]
+    /// `strength` is read for an `Edit Image` row only (`PhotoEditRow.strength`).
+    static let editImageSettingKeys = ["strength"]
     /// `Rerank` in `stageConfig`: `query` RealExecutor.swift:1449, `top_k` :1465. Read from the row, not from a manifest.
     static let rerankSettingKeys = ["query", "top_k"]
     /// The engine argument names (a manifest setting's `maps_to`) `llmRunConfig` reads: `max_tokens`

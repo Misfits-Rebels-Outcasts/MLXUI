@@ -201,6 +201,7 @@ private enum Klein {
         "g3f_scalars.json": "e4b74bd9779fd55ed57c9ad1013346dbb4ab45ba9370bb6223f366fa35bdce90",
         "g3f_scheduler.safetensors": "7fe30e628538349fa3ab4877c37270ecf8920af91868e661641cf1d52159f395",
         "g3g_glue.safetensors": "64d95a6a39b7f5cf641bd394db228de91e0c6420dbceea89a70532f5754216f8",
+        "g4_edit.safetensors": "4544e338dc457e55526942977f9418b0812ba2555749423273c06afa62c46751",   // edit_goldens.py, 2026-12-23
     ]
 
     @Test func everyGoldenIsByteIdenticalToWhatTheScriptWrote() throws {

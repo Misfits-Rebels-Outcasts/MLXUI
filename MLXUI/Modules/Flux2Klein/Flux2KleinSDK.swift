@@ -39,9 +39,18 @@ nonisolated struct Flux2KleinSDK: ModelSDK {
         let settings = Flux2KleinRunSettings(width: config.width ?? Flux2KleinRunSettings.defaultSize,
                                              height: config.height ?? Flux2KleinRunSettings.defaultSize,
                                              steps: config.steps ?? Flux2KleinRunSettings.defaultSteps,
-                                             seed: config.seed, quantize: quantize)
+                                             seed: config.seed, quantize: quantize, edit: Self.editMode(for: config))
         try Flux2KleinEngine.validate(settings.request(prompt: "", seed: 0, row: rowLabel), budgetBytes: Flux2KleinMemoryPlan.defaultBudgetBytes)
         return Flux2KleinStage(modelID: model.id, settings: settings, rowLabel: rowLabel)
+    }
+
+    /// Which editing run a flow row asks for, from its task; nil for `Generate Image` and every other caller.
+    static func editMode(for config: StageConfig) -> Flux2KleinEditMode? {
+        switch config.flowTask {
+        case "Instruct Edit": return .instruct
+        case "Edit Image": return .redraw(strength: config.strength ?? Flux2KleinEditMode.defaultStrength)
+        default: return nil
+        }
     }
 
     // MARK: Settings the stage cannot honour
@@ -100,8 +109,8 @@ nonisolated enum Flux2KleinBooking {
 
     /// MP7-4-FIX-1 (owner, 2026-11-01): what ONE run books: the busiest staged peak at this size and quantize, times the same 1.15 margin the size cap uses. A 1344 x 1344 run
     /// (8.25 GB measured) therefore cannot share the Mac with a model `MemoryBudget` admitted against the 6.05 GB figure.
-    static func bytes(width: Int, height: Int, quantize: Int) -> Int64 {
-        let busiest = Flux2KleinMemoryPlan.peaks(width: width, height: height, quantize: quantize).busiest
+    static func bytes(width: Int, height: Int, quantize: Int, edit: Flux2KleinEditMode? = nil) -> Int64 {
+        let busiest = Flux2KleinMemoryPlan.peaks(width: width, height: height, quantize: quantize, edit: edit).busiest
         return Int64((busiest * Flux2KleinMemoryPlan.safetyMargin * 1e9).rounded())
     }
 
@@ -112,6 +121,6 @@ nonisolated enum Flux2KleinBooking {
     static func leaseOverride(for model: ModelEntry, config: StageConfig) -> Int64? {
         guard isKlein(model) else { return nil }
         return bytes(width: config.width ?? Flux2KleinRunSettings.defaultSize, height: config.height ?? Flux2KleinRunSettings.defaultSize,
-                     quantize: config.quantize ?? Flux2KleinRunSettings.defaultQuantize)
+                     quantize: config.quantize ?? Flux2KleinRunSettings.defaultQuantize, edit: Flux2KleinSDK.editMode(for: config))
     }
 }

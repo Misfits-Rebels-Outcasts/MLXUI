@@ -19,6 +19,24 @@ final class Flux2KleinRunModel {
     /// The Run UI offers no quantize choice (owner, 2026-11-01): every run is 8-bit.
     let quantize = Flux2KleinRunSettings.defaultQuantize
 
+    /// The photo to edit; nil makes a new picture from the prompt.
+    private(set) var photo: CGImage?
+    var editChoice = EditChoice.instruct
+    /// How much of the photo a redraw keeps, 0 to 1.
+    var strength = Flux2KleinEditMode.defaultStrength
+
+    /// The two ways to use a photo, in the words the picker shows.
+    enum EditChoice: String, CaseIterable {
+        case instruct = "Follow an instruction"
+        case redraw = "Redraw from a description"
+    }
+
+    /// What this run does with the photo; nil without one.
+    var editMode: Flux2KleinEditMode? {
+        guard photo != nil else { return nil }
+        return editChoice == .instruct ? .instruct : .redraw(strength: strength)
+    }
+
     var isRunning = false
     var progress = 0.0
     var phase: Flux2KleinPhase?
@@ -48,8 +66,8 @@ final class Flux2KleinRunModel {
     }
 
     /// The preset sizes this Mac can make at `quantize`, smallest first. Empty when not even the smallest preset fits.
-    nonisolated static func offeredSizes(quantize: Int, budgetBytes: Int64) -> [Int] {
-        let largest = Flux2KleinMemoryPlan.largestSquareSide(quantize: quantize, budgetBytes: budgetBytes)
+    nonisolated static func offeredSizes(quantize: Int, budgetBytes: Int64, edit: Flux2KleinEditMode? = nil) -> [Int] {
+        let largest = Flux2KleinMemoryPlan.largestSquareSide(quantize: quantize, budgetBytes: budgetBytes, edit: edit)
         return sizePresets.filter { $0 <= largest }
     }
 
@@ -59,18 +77,18 @@ final class Flux2KleinRunModel {
     }
 
     /// The sizes the Presets menu lists (this Mac's, not every preset).
-    var offeredSizes: [Int] { Self.offeredSizes(quantize: quantize, budgetBytes: budgetBytes()) }
+    var offeredSizes: [Int] { Self.offeredSizes(quantize: quantize, budgetBytes: budgetBytes(), edit: editMode) }
 
     // MARK: Settings
 
     /// The settings the fields describe, or the sentence saying why they can't run. Everything the engine would refuse is refused here first, in the engine's own words
     /// (size not a multiple of 16: SPEC-Q242; over the cap: names the size asked and the largest this Mac can make).
     func resolve() -> Result<Flux2KleinRunSettings, Flux2KleinSettingsRefusal> {
-        Self.resolve(width: widthText, height: heightText, steps: stepsText, seed: seedText, quantize: quantize, budgetBytes: budgetBytes())
+        Self.resolve(width: widthText, height: heightText, steps: stepsText, seed: seedText, quantize: quantize, budgetBytes: budgetBytes(), edit: editMode)
     }
 
     nonisolated static func resolve(width: String, height: String, steps: String, seed: String, quantize: Int,
-                                    budgetBytes: Int64) -> Result<Flux2KleinRunSettings, Flux2KleinSettingsRefusal> {
+                                    budgetBytes: Int64, edit: Flux2KleinEditMode? = nil) -> Result<Flux2KleinRunSettings, Flux2KleinSettingsRefusal> {
         func whole(_ text: String) -> Int? { Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) }
         guard let w = whole(width) else { return .failure(.init(message: "Width must be a whole number of pixels.")) }
         guard let h = whole(height) else { return .failure(.init(message: "Height must be a whole number of pixels.")) }
@@ -81,7 +99,7 @@ final class Flux2KleinRunModel {
             guard let parsed = UInt64(seedTrimmed) else { return .failure(.init(message: "Seed must be a whole number, or blank for a random one.")) }
             seedValue = parsed
         }
-        let settings = Flux2KleinRunSettings(width: w, height: h, steps: s, seed: seedValue, quantize: quantize)
+        let settings = Flux2KleinRunSettings(width: w, height: h, steps: s, seed: seedValue, quantize: quantize, edit: edit)
         do {
             try Flux2KleinEngine.validate(settings.request(prompt: "", seed: 0, row: Flux2KleinStage.runWindowLabel), budgetBytes: budgetBytes)
         } catch {
@@ -99,11 +117,36 @@ final class Flux2KleinRunModel {
     var canRun: Bool { !isRunning && !promptIsEmpty && settingsRefusal == nil }
 
     /// The largest square this Mac can make at the chosen quantize, for the caption under the size fields.
-    var largestSquare: Int { Flux2KleinMemoryPlan.largestSquareSide(quantize: quantize, budgetBytes: budgetBytes()) }
+    var largestSquare: Int { Flux2KleinMemoryPlan.largestSquareSide(quantize: quantize, budgetBytes: budgetBytes(), edit: editMode) }
 
     func applySizePreset(_ side: Int) {
         widthText = "\(side)"
         heightText = "\(side)"
+    }
+
+    // MARK: Photo
+
+    /// Takes a photo to edit and sets the size to its shape, or says why it can't be edited.
+    func setPhoto(_ image: CGImage) {
+        do { try Flux2KleinPhoto.validate(width: image.width, height: image.height) } catch {
+            errorText = (error as? LocalizedError)?.errorDescription ?? String(describing: error)
+            return
+        }
+        errorText = nil
+        photo = image
+        useThePhotosShape()
+    }
+
+    func useThePhotosShape() {
+        guard let photo, let editMode else { return }
+        let size = Flux2KleinPhoto.outputSize(width: photo.width, height: photo.height, mode: editMode, quantize: quantize, budgetBytes: budgetBytes())
+        widthText = "\(size.width)"
+        heightText = "\(size.height)"
+    }
+
+    func removePhoto() {
+        photo = nil
+        applySizePreset(Self.defaultSide(quantize: quantize, budgetBytes: budgetBytes()))
     }
 
     // MARK: Run
@@ -128,6 +171,7 @@ final class Flux2KleinRunModel {
         usedSeed = seed
         usedSettings = settings
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let photo = settings.edit == nil ? nil : self.photo.map(ImageMedia.init(cgImage:))
         // Strong capture is deliberate: the run's task holds the stage, the stage holds this closure, and all of it is released when the run ends.
         let onPhase: @Sendable (Flux2KleinPhase) -> Void = { phase in
             Task { @MainActor in
@@ -143,7 +187,7 @@ final class Flux2KleinRunModel {
             do {
                 // MLX-ERR-2 (see MLXErrorGuard.guardedRun): the main actor starts it, the engine runs off it (`@concurrent`).
                 let result = try await MLXErrorGuard.guardedRun {
-                    try await stage.run(.text(text)) { _ in }
+                    try await Flux2KleinEditPhoto.$current.withValue(photo) { try await stage.run(.text(text)) { _ in } }
                 }
                 guard self.generation == mine else { return }
                 if case let .image(media) = result { self.image = media.cgImage }
@@ -190,6 +234,8 @@ struct Flux2KleinRunView: View {
     let handedStage: any PipelineStage
 
     @State private var model: Flux2KleinRunModel
+    @State private var showImporter = false
+    @State private var isTargeted = false
 
     init(modelDisplayName: String, license: String?, modelID: String, handedStage: any PipelineStage, model: Flux2KleinRunModel? = nil) {
         self.modelDisplayName = modelDisplayName
@@ -203,17 +249,25 @@ struct Flux2KleinRunView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
             Divider()
-            promptField
-            options
-            if model.isRunning { progressRow }
-            if let image = model.image { resultView(image) }
-            if model.wasStopped { Text("Stopped.").font(.callout).foregroundStyle(.secondary) }
-            if let error = model.errorText { RunErrorBar(message: error) }
-            Spacer(minLength: 0)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    photoField
+                    promptField
+                    options
+                    if model.isRunning { progressRow }
+                    if let image = model.image { resultView(image) }
+                    if model.wasStopped { Text("Stopped.").font(.callout).foregroundStyle(.secondary) }
+                    if let error = model.errorText { RunErrorBar(message: error) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             footer
         }
         .padding(18)
         .frame(width: 640, height: 780)
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.image]) { result in
+            if case let .success(url) = result { loadPhoto { try? Flux2KleinPhoto.read(url) } }
+        }
     }
 
     // MARK: Sections
@@ -223,18 +277,64 @@ struct Flux2KleinRunView: View {
             Image(systemName: "photo.artframe").foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(modelDisplayName).font(.headline)
-                Text("Text → image").font(.caption).foregroundStyle(.secondary)
+                Text("Make a picture from words, or edit a photo").font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
         }
     }
 
+    private var photoField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Photo to edit (optional)").font(.subheadline.bold())
+            HStack(alignment: .top, spacing: 12) {
+                if let photo = model.photo {
+                    Image(nsImage: NSImage(cgImage: photo, size: .zero))
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 130, height: 100)
+                        .accessibilityLabel("The photo to edit")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Picker("How to edit", selection: $model.editChoice) {
+                            ForEach(Flux2KleinRunModel.EditChoice.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                        .fixedSize()
+                        if model.editChoice == .redraw {
+                            Slider(value: $model.strength, in: 0 ... 1, step: 0.05) { Text("Keep the photo") }
+                                .frame(maxWidth: 320)
+                        }
+                        HStack {
+                            Button("Choose Photo…") { showImporter = true }
+                            Button("Remove") { model.removePhoto() }
+                        }
+                    }
+                } else {
+                    Button("Choose Photo…") { showImporter = true }
+                    Text("or drop one here. Without a photo, the prompt makes a new picture.").font(.callout).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(10)
+            .background(isTargeted ? Color.accentColor.opacity(0.15) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [6])))
+            .onDrop(of: [.image], isTargeted: $isTargeted) { dropPhoto($0) }
+        }
+        .disabled(model.isRunning)
+    }
+
+    private var promptTitle: String {
+        switch model.editMode {
+        case nil: return "Prompt"
+        case .instruct: return "What to change, such as \u{201C}make the sky darker\u{201D}"
+        case .redraw: return "Describe the whole picture you want"
+        }
+    }
+
     private var promptField: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Prompt").font(.subheadline.bold())
+            Text(promptTitle).font(.subheadline.bold())
             TextEditor(text: $model.prompt)
                 .font(.body)
-                .frame(minHeight: 90)
+                .frame(height: 80)
                 .padding(6)
                 .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
                 .disabled(model.isRunning)
@@ -249,12 +349,13 @@ struct Flux2KleinRunView: View {
                 Text("×")
                 TextField("Height", text: $model.heightText).textFieldStyle(.roundedBorder).frame(width: 80)
                 Menu("Presets") {
+                    if model.photo != nil { Button("Same shape as the photo") { model.useThePhotosShape() } }
                     ForEach(model.offeredSizes, id: \.self) { side in
                         Button("\(side) × \(side)") { model.applySizePreset(side) }
                     }
                 }
                 .fixedSize()
-                .disabled(model.offeredSizes.isEmpty)
+                .disabled(model.offeredSizes.isEmpty && model.photo == nil)
                 Spacer()
             }
             Text(sizeCaption).font(.caption).foregroundStyle(.secondary).padding(.leading, 70)
@@ -308,6 +409,7 @@ struct Flux2KleinRunView: View {
                 Label("Ready", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.subheadline.bold())
                 if let seed = model.usedSeed { Text("Seed \(seed)").font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
                 Button { save(image) } label: { Label("Save PNG…", systemImage: "square.and.arrow.down") }
+                Button("Edit This Picture") { model.setPhoto(image) }.disabled(model.isRunning)
                 AskInChatButton { .image(image, name: "flux2-klein-image") }
                 Spacer()
             }
@@ -327,6 +429,23 @@ struct Flux2KleinRunView: View {
             .keyboardShortcut(.defaultAction)
             .disabled(!model.canRun)
         }
+    }
+
+    // MARK: Photo
+
+    private func loadPhoto(_ read: @escaping @Sendable () -> CGImage?) {
+        Task {
+            let image = await Task.detached(priority: .userInitiated, operation: read).value
+            if let image { model.setPhoto(image) } else { model.errorText = Flux2KleinEditError.unreadablePhoto.errorDescription }
+        }
+    }
+
+    private func dropPhoto(_ providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first else { return false }
+        provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+            Task { @MainActor in loadPhoto { data.flatMap(NuExtractPage.decode) } }
+        }
+        return true
     }
 
     // MARK: Save

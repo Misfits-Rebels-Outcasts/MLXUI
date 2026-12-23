@@ -145,6 +145,11 @@ nonisolated extension RowSettingKeys {
         }
         guard desc.refName.hasPrefix("engines.diffusion.") else { return [] }
         let klein = Flux2KleinBooking.isKlein(model) ? RealExecutor.kleinSettingKeys : []
+        if desc.refName == PhotoEditRow.refName {
+            guard !klein.isEmpty else { return [] }
+            let strength = desc.name == "Edit Image" ? RealExecutor.editImageSettingKeys : []
+            return declared(RealExecutor.diffusionSettingKeys + strength + klein, manifest)
+        }
         return declared(RealExecutor.diffusionSettingKeys + klein, manifest)
     }
 
@@ -177,7 +182,7 @@ nonisolated extension RowSettingKeys {
 /// The branch `menu` takes for a model row, for the help that describes it (owner ruling SH-Q5).
 nonisolated struct ModelRowReading: Sendable {
     enum Path: Sendable, Equatable {
-        case textToTable, system, provider, align, translate, redact, frame, rerank, speak, transcribe, generate, diffusion
+        case textToTable, system, provider, align, translate, redact, frame, rerank, speak, transcribe, generate, diffusion, photoEdit
         case mesh, forecast
     }
 
@@ -232,6 +237,7 @@ nonisolated extension RowSettingKeys {
         case "engines.llm.generate": return .generate
         default: break
         }
+        if desc.refName == PhotoEditRow.refName { return Flux2KleinBooking.isKlein(model) ? .photoEdit : nil }
         return desc.refName.hasPrefix("engines.diffusion.") ? .diffusion : nil
     }
 }

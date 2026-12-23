@@ -426,16 +426,17 @@ Known inconsistencies in the tree itself — fix or rule on them, don't propagat
 - **`MLXUITests` carries a target-level `MACOSX_DEPLOYMENT_TARGET = 26.4`** while both app targets
   take **14.0** from `Config/Shared.xcconfig`. A test target with a higher floor than the app can
   compile against APIs the shipping binary cannot use.
-- **`AppState.hiddenFlowNumbers` is `[61, 67, 68]`** (owner ruling, Boo, 2026-11-01, which
-  supersedes the 2026-08-25 hide-60–69 ruling, `CFM-R12-FIX-13`; 62 left the set with MC3, 2026-11-08):
-  gallery 60, 62, 66 and 69 are shown, and the three flows the live gate still refuses are hidden
-  (61 Edit Image, 67/68 the latent and checkpoint pipelines). Gallery 62 runs because its "Depth Pro"
-  row resolves through the `.substitute` bridge row onto Depth Anything V2 Small. `GalleryHiddenFlowsTests`
-  pins the set to "the bundled 6x flows refused at the live gate", so a newly runnable flow is a
-  deliberate change. **But `AppState.hideAdvanceGallery = true` still hides every non-basic bundled
-  flow**, so in the app today AI Workflows shows only the 20 Basic flows (shelf numbers 1–20, gallery 63–65, 70–76 and 78–89 by `_metadata.json` number) and none of 60/62/66/69 is
-  visible (owner, 2026-11-01: keep it as is; out of MP7's scope). `hiddenFlowNumbers` takes effect
-  when the Advance Gallery returns.
+- **`AppState.hiddenFlowNumbers` is `[67, 68]`** (owner ruling, Boo, 2026-11-01, which supersedes the 2026-08-25
+  hide-60–69 ruling, `CFM-R12-FIX-13`; 62 left the set with MC3, 2026-11-08, and 61 when FLUX.2 Klein learned to edit
+  photos, 2026-12-23): the set holds the 6x flows the live gate still refuses (67/68, the latent and checkpoint
+  pipelines). Gallery 61's "Z-Image Turbo (4-bit)" row runs on FLUX.2 Klein through the `.substitute` bridge row, and 62's
+  "Depth Pro" row on Depth Anything V2 Small. `GalleryHiddenFlowsTests` pins the set to "the bundled 6x flows refused at
+  the live gate", so a newly runnable flow is a deliberate change. **But `AppState.hideAdvanceGallery = true` still hides
+  every non-basic bundled flow**, so in the app today AI Workflows shows only the 20 Basic flows (shelf numbers 1–20,
+  gallery 63–65, 70–76 and 78–89 by `_metadata.json` number) and none of 60/61/62/66/69 is visible (owner, 2026-11-01:
+  keep it as is; out of MP7's scope). `hiddenFlowNumbers` takes effect when the Advance Gallery returns.
+- **Photo editing** (`Edit Image`, `Instruct Edit`) runs only on FLUX.2 Klein 4B. The photo is run input, not part of
+  `StageConfig`: it travels in the task-local `Flux2KleinEditPhoto.current`, set around `stage.run` as `AlignTranscript` is.
 - **Flow 17 (Story From a Photo) holds two resident copies of Gemma 4 E4B at once** (`VLMEngine`'s `ModelContainerPool.vlm` and `ModelContainerPool.shared`, separate pools keyed by directory): ~4 GiB extra, so it needs ~12.5 GiB peak (smoke limit 13 GiB). Follow-up item in `RSI/backlog.md`.
 - **WhisperKit is still linked** although the MLX-first guardrail superseded it (A2).
 - **Qwen3-ASR, the forced aligner and GLM-OCR abort under Xcode with Metal API Validation on** (an MLX bug, fixed in mlx

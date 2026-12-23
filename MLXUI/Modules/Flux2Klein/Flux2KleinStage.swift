@@ -11,6 +11,7 @@ import Foundation
 nonisolated enum Flux2KleinPhase: Equatable, Sendable {
     case loadingTextEncoder
     case encoding
+    case readingPhoto
     case loadingImageModel
     case denoising(step: Int, of: Int)
     case loadingDecoder
@@ -22,6 +23,7 @@ nonisolated enum Flux2KleinPhase: Equatable, Sendable {
         case let .cacheLimitApplied(component, _):         // the first event of every stage, before its component is read from disk
             switch component {
             case .textEncoder: return .loadingTextEncoder
+            case .vaeEncoder: return .readingPhoto
             case .transformer: return .loadingImageModel
             case .vae: return .loadingDecoder
             }
@@ -30,9 +32,10 @@ nonisolated enum Flux2KleinPhase: Equatable, Sendable {
             case .textEncoder: return .encoding
             case .transformer: return .denoising(step: 0, of: steps)
             case .vae: return .decoding
+            case .vaeEncoder: return nil
             }
         case let .denoiseStep(index): return .denoising(step: index + 1, of: steps)
-        case .embeddingsEvaluated, .latentsEvaluated, .released, .cacheCleared: return nil
+        case .embeddingsEvaluated, .photoEvaluated, .latentsEvaluated, .released, .cacheCleared: return nil
         }
     }
 
@@ -41,6 +44,7 @@ nonisolated enum Flux2KleinPhase: Equatable, Sendable {
         switch self {
         case .loadingTextEncoder: return 0.01
         case .encoding: return 0.04
+        case .readingPhoto: return 0.06
         case .loadingImageModel: return 0.07
         case let .denoising(step, steps): return 0.12 + 0.80 * Double(min(max(step, 0), max(steps, 1))) / Double(max(steps, 1))
         case .loadingDecoder: return 0.94
@@ -52,6 +56,7 @@ nonisolated enum Flux2KleinPhase: Equatable, Sendable {
         switch self {
         case .loadingTextEncoder: return "Loading the text encoder…"
         case .encoding: return "Reading the prompt…"
+        case .readingPhoto: return "Reading the photo…"
         case .loadingImageModel: return "Loading the image model…"
         case let .denoising(step, steps): return step == 0 ? "Starting to denoise (\(steps) steps)…" : "Denoising: step \(step) of \(steps)"
         case .loadingDecoder: return "Loading the decoder…"
@@ -71,9 +76,11 @@ nonisolated struct Flux2KleinRunSettings: Sendable, Equatable {
     var steps = Flux2KleinRunSettings.defaultSteps
     var seed: UInt64?
     var quantize = Flux2KleinRunSettings.defaultQuantize
+    /// Set for an editing run; the photo itself arrives with the run (`Flux2KleinEditPhoto`).
+    var edit: Flux2KleinEditMode?
 
     func request(prompt: String, seed concreteSeed: UInt64, row: String) -> Flux2KleinRequest {
-        Flux2KleinRequest(prompt: prompt, width: width, height: height, steps: steps, seed: concreteSeed, quantize: quantize, row: row)
+        Flux2KleinRequest(prompt: prompt, width: width, height: height, steps: steps, seed: concreteSeed, quantize: quantize, row: row, edit: edit)
     }
 
     /// A random seed that fits a 32-bit key (what the Run UI shows and the user can type back).
@@ -92,7 +99,7 @@ nonisolated struct Flux2KleinStage: PipelineStage, LeaseSized {
     var accepts: MediaKind { .text }
     var produces: MediaKind { .image }
     /// What one run at these settings books from the shared budget (`Flux2KleinBooking.bytes(width:height:quantize:)`).
-    var leaseBytes: Int64? { Flux2KleinBooking.bytes(width: settings.width, height: settings.height, quantize: settings.quantize) }
+    var leaseBytes: Int64? { Flux2KleinBooking.bytes(width: settings.width, height: settings.height, quantize: settings.quantize, edit: settings.edit) }
 
     /// Builds the engine for a run; the observer is how phases reach `onPhase`. Production: the installed folder. Tests: the tiny stage source.
     typealias EngineFactory = @Sendable (_ observer: @escaping @Sendable (Flux2KleinLifecycleEvent) -> Void) throws -> Flux2KleinEngine
@@ -124,11 +131,13 @@ nonisolated struct Flux2KleinStage: PipelineStage, LeaseSized {
         }
         // Everything the engine would refuse, refused before the first byte of weights is read (and before a seed is spent).
         try Flux2KleinEngine.validate(request, budgetBytes: Flux2KleinMemoryPlan.defaultBudgetBytes)
+        let photo = settings.edit == nil ? nil : Flux2KleinEditPhoto.current
+        if settings.edit != nil, photo == nil { throw Flux2KleinEditError.missingPhoto }
         try Task.checkCancellation()
         let engine = try makeEngine { event in
             if let phase = Flux2KleinPhase.phase(after: event, steps: steps) { report(phase) }
         }
-        let result = try await engine.generate(request)
+        let result = try await engine.generate(request, photo: photo)
         progress(1.0)
         return .image(ImageMedia(cgImage: result.image))
     }

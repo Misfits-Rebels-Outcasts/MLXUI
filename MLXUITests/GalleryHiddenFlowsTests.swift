@@ -22,9 +22,9 @@ struct GalleryHiddenFlowsTests {
             let doc = try GalleryLoader.loadDocument(flowID: flow.flowID)
             if FlowRunnability.refusalReason(for: doc, catalog: catalog, installed: [], totalRAMGB: 32, claimableModelIDs: claimable) != nil { refused.insert(flow.number) }
         }
-        #expect(refused == [61, 67, 68], Comment(rawValue: "\(refused.sorted())"))
+        #expect(refused == [67, 68], Comment(rawValue: "\(refused.sorted())"))
         #expect(AppState.hiddenFlowNumbers == refused, "hidden = refused; a flow that becomes runnable must be un-hidden on purpose")
-        #expect(AppState.hiddenFlowNumbers.isDisjoint(with: [60, 66, 69]))
+        #expect(AppState.hiddenFlowNumbers.isDisjoint(with: [60, 61, 66, 69]))
     }
 
     /// The flows `FlowPreflight`'s "task not served" guard refuses, and why. A task that becomes served drops out of this list: update it on purpose.
@@ -39,9 +39,9 @@ struct GalleryHiddenFlowsTests {
             }
         }
         // 68 (Base Style) is refused earlier for "isn't in the runnable-model table", not by this guard.
+        // 61 runs since FLUX.2 Klein edits photos (2026-12-23).
         // 62 runs since MC3-8 (Estimate Depth is served and "Depth Pro" bridges to Depth Anything V2 Small).
         #expect(found.sorted() == [
-            "61 61-EditInPlace: Row 3: Edit Image is not supported in this app yet.",
             "67 67-DriveTheLatent: Row 1: Init Latent is not supported in this app yet.",
             "67 67-DriveTheLatent: Row 2: Denoise is not supported in this app yet.",
             "67 67-DriveTheLatent: Row 3: Decode Latent is not supported in this app yet.",

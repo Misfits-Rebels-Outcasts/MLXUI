@@ -247,9 +247,9 @@ struct CatFlowTaskAvailabilityTests {
             // Expected by decision 7's acceptance list: "any test that loops over every task and needs an entry".
             "Redact": .available,           // .redact — engines.redact.redact (PF-9)
 
-            // `.image` model exists, but `engines.diffusion.edit_image` / `.inpaint` are not on
-            // the served allow-list — no stage accepts the tuple these rows hand the executor.
-            "Edit Image": .needsNewerSupport, "Instruct Edit": .needsNewerSupport,
+            // FLUX.2 Klein edits photos (`PhotoEditRow`, 2026-12-23).
+            "Edit Image": .available, "Instruct Edit": .available,
+            // `.image` model exists, but `engines.diffusion.inpaint` is not on the served allow-list.
             "Inpaint": .needsNewerSupport,
             // The latent family — `.image` kind in `taskKinds`, but not executor-served.
             "Init Latent": .needsNewerSupport, "Encode Latent": .needsNewerSupport,
@@ -337,15 +337,16 @@ struct CatFlowTaskAvailabilityTests {
         // Image are bridged; Generate Image derives Flux + SDXL-Turbo (the executor serves
         // generate_image). Segment was pending the owner's CFM-R13-6 ruling and became
         // available 2026-08-27 when the ruling landed option (1) — the executor now serves
-        // engines.diffusion.segment and SAM3 derives (CFM-R15-1). The latent family, Edit
-        // Image, and Inpaint map to `.image` but no stage accepts what those rows hand the
+        // engines.diffusion.segment and SAM3 derives (CFM-R15-1). The latent family
+        // and Inpaint map to `.image` but no stage accepts what those rows hand the
         // executor, so they stay marked. Upscale stopped being marked in BG-2 (2026-10-10), and
         // Estimate Depth in MC3-8, when Depth Anything V2 Small got its `taskKinds` entry and served prefix.
         let available = { (name: String) in
             TaskAvailability.isAvailable(name, catalog: catalog, claimableModelIDs: claimable)
         }
         #expect(available("Segment"))
-        #expect(!available("Edit Image"))
+        #expect(available("Edit Image"))
+        #expect(available("Instruct Edit"))
         #expect(!available("Inpaint"))
         #expect(!available("Init Latent"))
         #expect(!available("Decode Latent"))
@@ -462,7 +463,7 @@ struct CatFlowTaskAvailabilityTests {
             #expect(TaskModels.isServedByExecutor(name), "\(name) should be executor-served")
         }
         // NOT served: a catalog model may exist for the kind, but the executor has no path.
-        // The latent family and the edit/inpaint rows have no stage accepting what they hand
+        // The latent family and the inpaint row have no stage accepting what they hand
         // the executor. `Rerank` moved to
         // the served list in MoC-3-1 (RSI/DelegateMoCBacklog.md) — `engines.rerank.` is now
         // allow-listed, even though no `.rerank` catalog entry exists yet (MoC-4). Served and
@@ -471,7 +472,7 @@ struct CatFlowTaskAvailabilityTests {
         // (RSI/DelegateBasicImageFlowsBacklog.md) moved `Upscale` out of this list: the
         // SeedVR2 runner has shipped since SV-AM4/SV-AM-W, `seedvr2-3b.json` names the task,
         // and `CatalogBridge` has the "SeedVR2 3B" row — only the prefix was missing.
-        let unserved = ["Edit Image", "Instruct Edit", "Inpaint",
+        let unserved = ["Inpaint",
                         "Init Latent", "Encode Latent", "Decode Latent", "Denoise",
                         "Animate"]
         for name in unserved {
