@@ -3334,6 +3334,56 @@
           ],
           "descriptionSource": "curated",
           "summary": "Checks text for planted instructions before another model reads it, and returns one score: safe or injection. One layer of protection, not a guarantee."
+        },
+        {
+          "id": "Crabster2000--pplx-decider-flash-v1.3-mlx-4bit",
+          "family": "DeciderFlash",
+          "displayName": "Decider Flash",
+          "paramSize": "4B",
+          "paramCountB": 4.2,
+          "modelType": "decision",
+          "source": "mlx",
+          "format": "mlx-4bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "Crabster2000",
+          "hfModelId": "Crabster2000/pplx-decider-flash-v1.3-mlx-4bit",
+          "ramGB": 6.3,
+          "downloadSizeGB": 2.39,
+          "contextWindow": 8192,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/perplexity-ai/pplx-decider-flash-v1.3",
+          "description": "# Decider Flash\n\nAnswers a question about a text, without writing any text itself. Give it a passage and ask one of three kinds of question: a **choice** between options you name, a **score** on a scale you describe, or a **yes or no**. It returns the answer with a percentage for each option.\n\nUse it to sort support requests, rate how urgent a message is, or check whether a document meets a condition. It reads English, German, French and other languages.\n\nThis is a 4-bit MLX build of Perplexity's **pplx-decider-flash-v1.3** (Apache-2.0, based on Qwen3.5-4B), a smaller model trained to copy their 27B decider. It reads each text in both directions before it answers.\n\n**Limits:** it reads up to 8,192 tokens at a time and refuses longer text instead of cutting it. It sees only the options you give it, and it doesn't calculate. The 4-bit build can answer borderline questions differently from the full-size model: its maker measured the same yes or no on 164 of 172 questions. This version is text only; the original can also read images and find exact passages.",
+          "architecture": "Qwen3_5Model",
+          "languages": [
+            "multilingual"
+          ],
+          "lastUpdated": "2026-12-17",
+          "taskTags": [
+            "text-classification",
+            "zero-shot-classification"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 42,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "4-bit",
+              "format": "mlx-4bit",
+              "ramGB": 6.3,
+              "downloadSizeGB": 2.39,
+              "qualityPercent": 95,
+              "hfModelId": "Crabster2000/pplx-decider-flash-v1.3-mlx-4bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Answers a choice, a score or a yes/no question about a text, with a percentage for each option."
         }
       ]
     },
