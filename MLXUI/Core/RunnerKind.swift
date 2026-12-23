@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -27,6 +27,9 @@ nonisolated extension ModelEntry {
         // OmniVoice's weights are non-commercial. Its own kind keeps it out of `Speak`, the generic TTS engine, Model Tools
         // and the Local Server, which all read `.tts`.
         case "OmniVoice":                   return .voiceclone
+        // MOSS writes speakers and times with the words. Its own kind keeps it out of `Transcribe`, which hands on plain text,
+        // and out of the generic speech-to-text module.
+        case "MOSS-Transcribe-Diarize":     return .transcript
         default:                            break
         }
         switch modelType {
