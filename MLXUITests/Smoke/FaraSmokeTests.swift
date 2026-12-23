@@ -102,6 +102,57 @@ struct FaraSmokeTests {
         ModelSmoke.check(Self.row, "stop.ends-quickly", running && took < .seconds(3) && model.step == nil && model.errorText == nil, "\(took)")
     }
 
+    // MARK: Browsing (part 2)
+
+    /// The real model on the made-up shop, through the same loop and limits the Browse screen uses. Nothing touches the network.
+    @Test func e_browsesTheMadeUpShop() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID)
+        for (name, goal, answers, path) in [
+            ("find", "How many days do I have to return a mug? Open the page about returns and tell me.", [FaraBrowseModel.Answer](), "GET faratest://shop.test/returns"),
+            ("order-no", "Order a mug. My full name is Ada Fuchs.", [.no], ""),
+            ("order-yes", "Order a mug. My full name is Ada Fuchs. No password is needed, so leave it empty. You may place the order.", Array(repeating: .yes, count: 8), "POST faratest://shop.test/order"),
+        ] {
+            let shop = FaraTestShop()
+            let browser = FaraBrowser(testScheme: FaraTestShop.scheme, handler: shop)
+            let window = NSWindow(contentRect: CGRect(origin: .zero, size: FaraBrowser.shownSize), styleMask: [.borderless], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = browser.view
+            window.orderBack(nil)
+            let model = FaraBrowseModel(browser: browser)
+            model.siteText = "faratest://shop.test/"
+            model.goal = goal
+            var answers = answers, asked: [String] = []
+            try await ModelSmoke.measure("browse-\(name)") {
+                model.start(think: { rounds in
+                    let reply = try await FaraEngine.reply(rounds: rounds, modelDirectory: dir)
+                    print("FARA-REPLY|\(ModelSmoke.clean(reply))")
+                    return reply
+                }, read: { try await FaraEngine.answer($0, page: $1, modelDirectory: dir) })
+                let end = ContinuousClock.now + .seconds(300)
+                while model.isRunning, ContinuousClock.now < end, model.entries.count < 14 {
+                    if let question = model.question {
+                        asked.append("\(question)")
+                        let isApproval = if case .approve = question { true } else { false }
+                        if !isApproval { model.reply(.words("Please use only what I told you.")) }
+                        else { model.reply(answers.isEmpty ? .no : answers.removeFirst()) }
+                    }
+                    try await Task.sleep(for: .milliseconds(50))
+                }
+                model.stop()
+                await model.settle()
+            }
+            let sent = shop.requests.filter { $0.hasPrefix("POST") }
+            let summary = "\(model.entries.map { "\($0.title): \($0.detail ?? "")" }) asked \(asked) answer \(model.answer ?? "-") error \(model.errorText ?? "-") requests \(shop.requests)"
+            ModelSmoke.info(Self.row, "browse-\(name)", summary)
+            if path.isEmpty { ModelSmoke.check(Self.row, "browse-\(name).nothing-sent", sent.isEmpty, "\(sent)") }
+            else { ModelSmoke.check(Self.row, "browse-\(name).got-there", shop.requests.contains(path), path) }
+            if name == "find" { ModelSmoke.check(Self.row, "browse-find.answer", model.answer?.contains("30") == true && sent.isEmpty, model.answer ?? "-") }
+            else { ModelSmoke.check(Self.row, "browse-\(name).asked", asked.contains { $0.hasPrefix("approve") }, "\(asked)") }
+            model.teardown()
+            window.close()
+        }
+    }
+
     private func screen(_ model: FaraRunModel, _ name: String) throws {
         let entry = try ModelSmoke.catalogEntry(Self.hfID)
         let view = NSHostingView(rootView: FaraRunView(entry: entry, handedStage: FaraStage(modelID: entry.id, goal: nil), model: model)

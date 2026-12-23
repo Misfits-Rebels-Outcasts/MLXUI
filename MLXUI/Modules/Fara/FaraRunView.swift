@@ -96,7 +96,8 @@ final class FaraRunModel {
     }
 }
 
-/// Choose a screenshot, say the goal, see the next step marked on the picture. Nothing is clicked.
+/// Two ways to use Fara1.5. Screenshot: choose a picture, say the goal, see the next step marked, and nothing is clicked. Browse: see
+/// `FaraBrowseView`.
 struct FaraRunView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -106,28 +107,48 @@ struct FaraRunView: View {
     @State private var model: FaraRunModel
     @State private var importing = false
     @State private var isDropTargeted = false
+    @State private var mode = Mode.screenshot
+    @State private var browse: FaraBrowseModel
+
+    enum Mode: String, CaseIterable { case screenshot = "Screenshot", browse = "Browse" }
 
     /// `model` is injectable so a test can host a finished run without weights.
-    @MainActor init(entry: ModelEntry, handedStage: any PipelineStage, model: FaraRunModel? = nil) {
+    @MainActor init(entry: ModelEntry, handedStage: any PipelineStage, model: FaraRunModel? = nil, browse: FaraBrowseModel? = nil) {
         self.entry = entry
         self.handedStage = handedStage
         _model = State(initialValue: model ?? FaraRunModel())
+        _browse = State(initialValue: browse ?? FaraBrowseModel())
+        _mode = State(initialValue: browse == nil ? .screenshot : .browse)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(entry.displayName).font(.headline)
-                Text("Give it a screenshot of a web page and a goal, and it marks the next step. It only suggests: nothing is clicked or typed.")
-                    .font(.caption).foregroundStyle(.secondary)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(entry.displayName).font(.headline)
+                    Text(mode == .screenshot
+                         ? "Give it a screenshot of a web page and a goal, and it marks the next step. It only suggests: nothing is clicked or typed."
+                         : "It browses in this window, only on the sites you list, and asks before a step that could submit, buy or send something.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if mode == .browse, let address = browse.browser.address {
+                        Text(address.absoluteString).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle).help(address.absoluteString)
+                    }
+                }
+                Spacer()
+                Picker("Mode", selection: $mode) { ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) } }
+                    .pickerStyle(.segmented).labelsHidden().fixedSize().disabled(model.isRunning || browse.isRunning)
             }
-            Divider()
-            pictureSection
-            goalSection
-            if let step = model.step { stepSection(step) }
-            if model.isRunning { runningRow }
-            if model.didStop { Text("Stopped.").font(.callout).foregroundStyle(.secondary) }
-            if let error = model.errorText { RunErrorBar(message: error) }
+            if mode == .browse {
+                FaraBrowseView(modelID: entry.id, model: browse)
+            } else {
+                Divider()
+                pictureSection
+                goalSection
+                if let step = model.step { stepSection(step) }
+                if model.isRunning { runningRow }
+                if model.didStop { Text("Stopped.").font(.callout).foregroundStyle(.secondary) }
+                if let error = model.errorText { RunErrorBar(message: error) }
+            }
             footer
         }
         .padding(18)
@@ -136,7 +157,7 @@ struct FaraRunView: View {
             if case .success(let url) = selection { model.choose(url) }
         }
         .dropDestination(for: URL.self) { urls, _ in
-            guard !model.isRunning, let url = urls.first else { return false }
+            guard mode == .screenshot, !model.isRunning, let url = urls.first else { return false }
             model.choose(url)
             return true
         } isTargeted: { isDropTargeted = $0 }
@@ -148,7 +169,10 @@ struct FaraRunView: View {
                     .allowsHitTesting(false)
             }
         }
-        .onDisappear { model.teardown() }
+        .onDisappear {
+            model.teardown()
+            browse.teardown()
+        }
     }
 
     private var pictureSection: some View {
@@ -166,7 +190,7 @@ struct FaraRunView: View {
                         .overlay {
                             if let point = model.step?.point {
                                 GeometryReader { area in
-                                    marker.position(x: area.size.width * point.x, y: area.size.height * point.y)
+                                    FaraMarker().position(x: area.size.width * point.x, y: area.size.height * point.y)
                                 }
                             }
                         }
@@ -177,17 +201,6 @@ struct FaraRunView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-    }
-
-    /// A ring with a dot at the exact place, readable on light and dark pages.
-    private var marker: some View {
-        ZStack {
-            Circle().strokeBorder(.white, lineWidth: 6).frame(width: 40, height: 40)
-            Circle().strokeBorder(.red, lineWidth: 3).frame(width: 37, height: 37)
-            Circle().fill(.red).stroke(.white, lineWidth: 1).frame(width: 7, height: 7)
-        }
-        .shadow(radius: 2)
-        .accessibilityLabel("The suggested place")
     }
 
     private var goalSection: some View {
@@ -235,10 +248,14 @@ struct FaraRunView: View {
             if let license = entry.license {
                 Text("License: \(DataNormalizer.normalizeLicense(license))").font(.caption).foregroundStyle(.secondary)
             }
-            Text("Text on a page can mislead it, so check a step before you follow it.").font(.caption).foregroundStyle(.secondary)
+            Text(mode == .screenshot ? "Text on a page can mislead it, so check a step before you follow it."
+                                     : "A page can mislead it or act on its own, so watch it work. Don't use it for anything you can't undo.")
+                .font(.caption).foregroundStyle(.secondary)
             Spacer()
             Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
-            Button("Show Next Step") { run() }.keyboardShortcut(.defaultAction).disabled(!model.canRun)
+            if mode == .screenshot {
+                Button("Show Next Step") { run() }.keyboardShortcut(.defaultAction).disabled(!model.canRun)
+            }
         }
     }
 

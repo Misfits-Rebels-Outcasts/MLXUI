@@ -6,7 +6,7 @@ import SwiftUI
 enum FaraModule: ModelModule {
     static let descriptor = ModelModuleDescriptor(
         id: "fara",
-        displayName: "Fara1.5 (next step on a web page)",
+        displayName: "Fara1.5 (web pages, one step at a time)",
         modalities: ["text", "image"],
         modelTypes: [.vision],
         backingPackage: "ml-explore/mlx-swift-lm",
@@ -14,7 +14,8 @@ enum FaraModule: ModelModule {
         maintainers: ["Microsoft Research", "Apple MLX"],
         notes: """
         A screenshot and a goal in, one suggested step out, through mlx-swift-lm's qwen3_5 vision runner and Microsoft's own \
-        prompt. It suggests only; nothing is clicked. Claims the pinned entry only.
+        prompt. The screenshot half suggests only. The Browse half acts in a web view of its own, on listed sites, and asks before \
+        anything that could submit, buy or send. Claims the pinned entry only.
         """
     )
 
