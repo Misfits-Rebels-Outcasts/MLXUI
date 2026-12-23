@@ -52,6 +52,17 @@ struct ModelDetailView: View {
                         .background(.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
                 }
 
+                if let notice = model.licenseNotice {
+                    Label(notice, systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+                }
+
                 // WW2-3-7: shown, not failed — a model that needs a newer macOS is dimmed with the reason.
                 if let needs = ModelSupport.osRequirement(for: model) {
                     Label("\(ModelSupport.osRequirementTitle(needs)): this model's audio can't be run safely on this macOS.",

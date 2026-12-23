@@ -77,5 +77,6 @@ let installedModules: [ModelModule.Type] = [
     // Before `ChatModule`, which stays last.
     Chronos2Module.self,
     NuExtractModule.self,   // the only .extract module; claims nuextract-family entries only
+    OmniVoiceModule.self,   // the only .voiceclone module; claims the pinned OmniVoice entry only
     ChatModule.self,
 ]

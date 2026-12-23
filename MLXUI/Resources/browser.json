@@ -2587,6 +2587,57 @@
           "descriptionSource": "mlx-community/orpheus-3b-0.1-ft-bf16",
           "summary": "This model mlx-community/orpheus-3b-0.1-ft-bf16 was",
           "notes": "downloadSizeGB corrected to the real HF file sizes (6.63 GB); ramGB raised to download size x 1.2 where it was lower (CAT-SIZE-1, 2026-11-16)."
+        },
+        {
+          "id": "mlx-community--OmniVoice-bf16",
+          "family": "OmniVoice",
+          "displayName": "OmniVoice",
+          "paramSize": "0.6B",
+          "paramCountB": 0.6,
+          "modelType": "tts",
+          "source": "mlx",
+          "format": "mlx-bf16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/OmniVoice-bf16",
+          "ramGB": 5.6,
+          "downloadSizeGB": 1.64,
+          "contextWindow": null,
+          "license": "cc-by-nc-4.0",
+          "licenseUrl": "https://huggingface.co/k2-fsa/OmniVoice",
+          "description": "# OmniVoice\n\n**Non-commercial: OmniVoice's weights are licensed CC BY-NC 4.0. Don't use its output in a commercial product or service.**\n\nTurns text into speech in 646 languages, on this Mac. It works in three ways:\n\n- **Default voice:** type text and the model picks a voice. The same text, settings and seed give the same recording.\n- **Clone a voice:** give it 3 to 30 seconds of someone speaking and the exact words they say. Clips of 5 to 20 seconds work best. Only clone a voice you have permission to use.\n- **Describe a voice:** combine words such as `female`, `elderly`, `low pitch`, `whisper` or `british accent`. The model knows a fixed list of words, which the Run screen offers.\n\n## Good to know\n\n- Its authors say voice cloning is the most stable mode, and that very short texts of one or two seconds can fail without a voice clip.\n- Text can be up to 2,000 characters. Longer passages are spoken in parts of about 15 seconds and joined.\n- Tags such as `[laughter]` and `[sigh]` add those sounds.\n- Quality varies by language: some of the 646 had only a few hours of training audio.\n- The output is 24 kHz mono. You can play it or save it as a WAV file.\n- It is not available in AI Workflows, Chat tools or the Local Server, because its output may not be used commercially.\n- Runs on the installed folder only. Nothing is downloaded at run time.\n\n## License and credits\n\nOmniVoice was made by the k2-fsa team ([k2-fsa/OmniVoice](https://huggingface.co/k2-fsa/OmniVoice)). Its code is Apache-2.0. **Its pre-trained weights are CC BY-NC 4.0**, because of their training data. This is the bfloat16 MLX conversion by mlx-community.\n\nRAM figure: 5.6 GB, the peak measured for the longest text and a long voice clip. A short sentence needs about 4 GB.",
+          "architecture": "OmniVoice",
+          "languages": [
+            "English",
+            "German",
+            "French"
+          ],
+          "lastUpdated": "2026-06-28",
+          "taskTags": [
+            "text-to-speech"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": null,
+          "communityLikes": null,
+          "variants": [
+            {
+              "quantization": "bf16",
+              "format": "mlx-bf16",
+              "ramGB": 5.6,
+              "downloadSizeGB": 1.64,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/OmniVoice-bf16",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Speech in 646 languages, voice cloning and voice design. Non-commercial."
         }
       ]
     },

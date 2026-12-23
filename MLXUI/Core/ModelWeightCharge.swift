@@ -185,6 +185,13 @@ nonisolated enum ModelLoadProfile {
         // the end of a process that had already run the other tests. Booked: 3.338 GB (files x 1.10) + 3 GiB = 6.559 GB.
         // The catalog `ramGB` is that highest peak rounded up to 0.1 GB, 6.6. Implementer's call, pending owner confirmation.
         case .extract:  return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 3 * gib, measured: true)
+        // OmniVoice bf16 (1,628,057,281 B, `audio_tokenizer/` included), whole-process `phys_footprint` peak through the Run
+        // screen's path, 20 ms sampler, 2026-12-23 (`OmniVoiceSmokeTests`): 2,000 characters in High quality with a 28.4 s clip
+        // 5,292 MiB = 5.549 GB; one 23 s pass after a clip just under 20 s 4.94 GB; short sentences 4.2 to 5.0 GB. The growth
+        // is the audio encoder and decoder's activations, which windowed decoding keeps flat. Booked: files x 1.10 (1.791 GB) +
+        // 3.90 GB = 5.691 GB. The catalog `ramGB` is the peak rounded up to 0.1, 5.6. Implementer's call, pending owner
+        // confirmation.
+        case .voiceclone: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 3_900_000_000, measured: true)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
         }
     }
