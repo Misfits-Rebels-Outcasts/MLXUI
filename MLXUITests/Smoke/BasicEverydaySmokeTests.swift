@@ -162,16 +162,17 @@ struct BasicEverydaySmokeTests {
         try await run("24-WhoSpokeWhen") { dir, _ in
             let saved = try text(dir.appendingPathComponent("meeting-record.md"))
             print("RAW|BV5-24|\(saved)")
-            let turns = saved.split(separator: "\n").filter { $0.hasPrefix("| Speaker ") }.map { line in
-                line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+            // The model starts a new row at each pause, so rows in a run by one speaker are one turn (ten rows, 2026-12-24).
+            var turns: [(speaker: String, start: Double, end: Double)] = []
+            for line in saved.split(separator: "\n") where line.hasPrefix("| Speaker ") {
+                let cells = line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+                let start = try #require(cells.dropFirst().first.flatMap(Double.init)), end = try #require(cells.dropFirst(2).first.flatMap(Double.init))
+                if let last = turns.last, last.speaker == cells[0] { turns[turns.count - 1].end = end } else { turns.append((cells[0], start, end)) }
             }
-            ModelSmoke.check(Self.row, "24.order-1-2-1-2", turns.map { $0.first ?? "" } == ["Speaker 1", "Speaker 2", "Speaker 1", "Speaker 2"], saved)
+            ModelSmoke.check(Self.row, "24.order-1-2-1-2", turns.map(\.speaker) == ["Speaker 1", "Speaker 2", "Speaker 1", "Speaker 2"], saved)
             let expected = [(0.30, 5.09), (5.49, 13.01), (13.41, 17.05), (17.46, 20.86)]
-            let near = turns.count == 4 && zip(turns, expected).allSatisfy { turn, want in
-                guard turn.count == 3, let start = Double(turn[1]), let end = Double(turn[2]) else { return false }
-                return abs(start - want.0) <= 1 && abs(end - want.1) <= 1
-            }
-            ModelSmoke.check(Self.row, "24.turns-within-1-s", near, saved)
+            let near = turns.count == 4 && zip(turns, expected).allSatisfy { abs($0.start - $1.0) <= 1 && abs($0.end - $1.1) <= 1 }
+            ModelSmoke.check(Self.row, "24.turns-within-1-s", near, "\(turns)")
             let lower = saved.lowercased()
             ModelSmoke.check(Self.row, "24.transcript-has-sign-maker", lower.contains("sign maker") || lower.contains("signmaker"), saved)
         }
