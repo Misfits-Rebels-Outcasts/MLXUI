@@ -5,6 +5,9 @@ import Foundation
 /// `exit` destroys MLX's static scheduler. A generation still evaluating at that moment reads freed memory, and the app
 /// crashes while quitting (`PC-CRASH-1`, defect 1). So the app delegate cancels what is here and waits for it to end
 /// before it lets the app terminate.
+///
+/// Weights still loading crash it the same way, and Dedicated server mode loads every served model at launch, so
+/// `ModelContainerPool.loadFromDisk` is counted here too (`track`).
 nonisolated final class ServeGenerations: @unchecked Sendable {
     static let shared = ServeGenerations()
 
@@ -15,11 +18,12 @@ nonisolated final class ServeGenerations: @unchecked Sendable {
     private let lock = NSLock()
     private var tasks: [UInt64: Task<Void, Never>] = [:]
     private var nextID: UInt64 = 0
+    private var loads = 0
     private var closing = false
 
     var isBusy: Bool {
         lock.lock(); defer { lock.unlock() }
-        return !tasks.isEmpty
+        return !tasks.isEmpty || loads > 0
     }
 
     /// Runs `operation` as a tracked task. Once closed, the task starts already cancelled.
@@ -38,6 +42,26 @@ nonisolated final class ServeGenerations: @unchecked Sendable {
         tasks[id] = task
         if closing { task.cancel() }
         return task
+    }
+
+    /// Runs a model load that a quit must wait for: it can't be interrupted, only waited out. Once closed, no load
+    /// starts.
+    @concurrent
+    func track<Value: Sendable>(_ load: @Sendable () async throws -> Value) async throws -> Value {
+        try beginLoad()
+        defer { endLoad() }
+        return try await load()
+    }
+
+    private func beginLoad() throws {
+        lock.lock(); defer { lock.unlock() }
+        if closing { throw CancellationError() }
+        loads += 1
+    }
+
+    private func endLoad() {
+        lock.lock(); defer { lock.unlock() }
+        loads -= 1
     }
 
     /// Cancels every generation, now and from here on. There is no way back: the app is quitting.

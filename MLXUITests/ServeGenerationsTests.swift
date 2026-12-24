@@ -48,4 +48,38 @@ struct ServeGenerationsTests {
         await generations.run {}.value
         #expect(!generations.isBusy)
     }
+
+    @Test func drainWaitsForAModelStillLoading() async throws {
+        let generations = ServeGenerations()
+        let started = Flag(), ended = Flag()
+        let load = Task {
+            try await generations.track {
+                started.set()
+                await Task.detached { try? await Task.sleep(for: .milliseconds(150)) }.value
+                ended.set()
+            }
+        }
+        while !started.isSet { try await Task.sleep(for: .milliseconds(2)) }
+        generations.close()
+        #expect(generations.isBusy)
+        #expect(await generations.drain(timeout: .seconds(5)))
+        #expect(ended.isSet)
+        try await load.value
+    }
+
+    @Test func aLoadThatFailsIsForgotten() async {
+        struct Broken: Error {}
+        let generations = ServeGenerations()
+        await #expect(throws: Broken.self) { try await generations.track { throw Broken() } }
+        #expect(!generations.isBusy)
+    }
+
+    @Test func noLoadStartsAfterClosing() async {
+        let generations = ServeGenerations()
+        generations.close()
+        let ran = Flag()
+        await #expect(throws: CancellationError.self) { try await generations.track { ran.set() } }
+        #expect(!ran.isSet)
+        #expect(!generations.isBusy)
+    }
 }

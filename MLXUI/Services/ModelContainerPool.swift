@@ -696,6 +696,13 @@ actor ModelContainerPool: ServePreloading {
     /// This remains **the one place in the app that sets `configuration.toolCallFormat`**: chat
     /// sheet, flow rows and the Local Server all get their container from this pool.
     nonisolated static func loadFromDisk(directory: URL, architecture: String?) async throws -> ModelContainer {
+        // A quit waits for this load to end (`ServeGenerations`).
+        try await ServeGenerations.shared.track {
+            try await readFromDisk(directory: directory, architecture: architecture)
+        }
+    }
+
+    private nonisolated static func readFromDisk(directory: URL, architecture: String?) async throws -> ModelContainer {
         let configData = configData(directory: directory)
         let modelType = modelTypeString(configData: configData) ?? architecture ?? ""
         if modelType == InklingEngine.architecture {

@@ -7,7 +7,7 @@ public final class MLXUIAppDelegate: NSObject, NSApplicationDelegate {
             status: LocalServerController.shared.server.status)
     }
 
-    /// PC-B1: a server generation still running when the process exits crashes it, so stop those first.
+    /// PC-B1: a server generation or model load still running when the process exits crashes it, so end those first.
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let generations = ServeGenerations.shared
         generations.close()
