@@ -660,36 +660,31 @@ struct FlowEditorView: View {
                 }
                 FlowStatusDot(status: status(for: row))
                     .padding(.top, 4)
-                if let range = serialized.lineRanges[row.id] {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        // QR12R2-1: a block's clause line is drawn after its header.
-                        let clause = serialized.clauseRanges[row.id].map { serialized.lines[$0] } ?? []
-                        Text((Array(serialized.lines[range]) + clause).joined(separator: "\n"))
-                            .font(.system(.body, design: .monospaced))
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                // QR12R2-1: a block's clause line is drawn after its header.
+                let clause = serialized.clauseRanges[row.id].map { serialized.lines[$0] } ?? []
+                let text = serialized.lineRanges[row.id].map { (Array(serialized.lines[$0]) + clause).joined(separator: "\n") } ?? ""
+                let signature = showsKindRail ? model.rowSignature(row.id) : nil
+                FlowRowTextLayout(text: text, onSelect: { model.selectedRowID = row.id }) {
+                    if let signature {
+                        KindRail(accepts: signature.accepts, gives: signature.gives,
+                                 inputs: model.railInputs(for: row.id),
+                                 mismatch: model.inputMismatch(for: row.id),
+                                 outputHighlighted: hoveredRailSource == row.id,
+                                 onHoverSource: { hoveredRailSource = $0 },
+                                 onSelectSource: { model.selectedRowID = $0 },
+                                 preview: resultPreview(for: row),
+                                 thumbnail: session.railPreviews.thumbnails[row.id],
+                                 onSelectOutput: { model.selectedRowID = row.id; inspectorTab = .output })
                             .contentShape(Rectangle())
+                            .onTapGesture { model.selectedRowID = row.id }
                     }
-                    .onTapGesture { model.selectedRowID = row.id }
                 }
-                if showsKindRail, let sig = model.rowSignature(row.id) {
-                    KindRail(accepts: sig.accepts, gives: sig.gives,
-                             inputs: model.railInputs(for: row.id),
-                             mismatch: model.inputMismatch(for: row.id),
-                             outputHighlighted: hoveredRailSource == row.id,
-                             onHoverSource: { hoveredRailSource = $0 },
-                             onSelectSource: { model.selectedRowID = $0 },
-                             preview: resultPreview(for: row),
-                             thumbnail: session.railPreviews.thumbnails[row.id],
-                             onSelectOutput: { model.selectedRowID = row.id; inspectorTab = .output })
-                        .contentShape(Rectangle())
-                        .onTapGesture { model.selectedRowID = row.id }
-                        .task(id: RailPreviewKey(rowID: row.id, generation: session.railPreviews.generation,
-                                                 version: session.railPreviews.versions[row.id, default: 0],
-                                                 hasResult: session.outputs[row.id] != nil)) {
-                            // KR-3: only with the setting on — off means nothing is decoded.
-                            await session.railPreviews.request(rowID: row.id, asset: session.outputs[row.id],
-                                                               enabled: showsKindRail)
-                        }
+                .task(id: RailPreviewKey(rowID: row.id, generation: session.railPreviews.generation,
+                                         version: session.railPreviews.versions[row.id, default: 0],
+                                         hasResult: session.outputs[row.id] != nil)) {
+                    // KR-3: only with the setting on — off means nothing is decoded.
+                    await session.railPreviews.request(rowID: row.id, asset: session.outputs[row.id],
+                                                       enabled: signature != nil)
                 }
             }
             .padding(.vertical, 3)

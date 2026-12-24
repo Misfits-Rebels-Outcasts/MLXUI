@@ -1139,10 +1139,8 @@ struct FlowListView: View {
         // fresh flow (e.g. 15-HouseStyle's `Read Text draft.md`) failed with
         // "couldn't read" until the user had clicked it. Idempotent: only missing
         // files are copied, so user edits to inputs survive.
-        try? flowWorkspace.prepare(
-            flowID: locationID,
-            sourceDir: GalleryLoader.resourcesDirectory,
-            bundledAssets: GalleryLoader.bundledAssets(flowID: flowID))
+        inputAdvisory = FlowInputAdvisory.seedingSamples(for: doc, flowID: flowID, scope: makeScope(),
+                                                         sourceDir: GalleryLoader.resourcesDirectory)
         finishLoad(doc)
     }
 

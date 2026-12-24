@@ -16,6 +16,15 @@ nonisolated enum FlowInputAdvisory {
         advisory(in: document.rows, document: document, scope: scope, prefix: "")
     }
 
+    /// Copies a bundled flow's sample inputs into its folder, then advises. In that order: an advisory computed before the copy
+    /// says a sample "isn't in the flow's folder yet" when it is about to be there, and stays up on a flow that can't run yet.
+    static func seedingSamples(for document: FlowDocument, flowID: String, scope: FlowScope,
+                               sourceDir: URL?) -> FlowPreflight.RowAdvisory? {
+        try? scope.workspace.prepare(flowID: scope.locationID, sourceDir: sourceDir,
+                                     bundledAssets: GalleryLoader.bundledAssets(flowID: flowID))
+        return advisory(for: document, scope: scope)
+    }
+
     /// Document order, depth-first. RP-2: besides a missing `Read *` file, the first
     /// prompt-driven generator with no prompt and nothing upstream — same sentence as the
     /// editor's warning (`RowSources.missingValueSentence`), so Run says it before row 1 fails.
