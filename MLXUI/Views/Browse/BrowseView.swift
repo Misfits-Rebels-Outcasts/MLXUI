@@ -6,6 +6,8 @@ struct BrowseView: View {
     @State private var showComparison = false
     @State private var showImporter = false
     @State private var importing: ModelImportSession?
+    /// The folder that held the last chosen model.
+    @AppStorage("modelImportLastFolder") private var lastImportFolder = ""
 
     // No maximum cap: columns stretch to absorb leftover width so the gutters stay an
     // even 10pt instead of widening into gaps at in-between window sizes.
@@ -52,9 +54,12 @@ struct BrowseView: View {
             .help("Import an MLX model folder that's already on this Mac")
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.folder]) { result in
                 guard case .success(let folder) = result else { return }
+                lastImportFolder = folder.deletingLastPathComponent().path
                 importing = ModelImportSession(folder: folder) { appState.registerImportedModel($0) }
             }
             // Hugging Face keeps its downloads in the hidden ~/.cache.
+            .fileDialogDefaultDirectory(lastImportFolder.isEmpty ? ImportedModels.huggingFaceFolder
+                                                                 : URL(fileURLWithPath: lastImportFolder))
             .fileDialogBrowserOptions(.includeHiddenFiles)
             .fileDialogMessage("Choose a folder with an MLX chat model in it.")
             .fileDialogConfirmationLabel("Choose")

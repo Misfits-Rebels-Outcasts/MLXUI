@@ -111,7 +111,7 @@ struct ModelImportSheet: View {
         case .importing(let fraction):
             ProgressView(value: fraction) { Text("Copying the model…") }
         case .finished(let model):
-            Label("\(model.displayName) was imported. It's in the sidebar, under Installed.", systemImage: "checkmark.circle.fill")
+            Label("\(model.displayName) was imported. Choose it in Chat, or open it from the sidebar, under Installed.", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill")

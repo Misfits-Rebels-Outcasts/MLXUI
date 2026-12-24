@@ -75,6 +75,42 @@ struct ModelDetailView: View {
                         .background(.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
                 }
 
+                if let record = appState.importedModels[model.id] {
+                    Divider()
+                    importedInfo(record)
+                } else if !ImportedModels.isImported(hfModelID: model.hfModelId) {
+                    catalogInfo
+                }
+            }
+            .padding(24)
+        }
+    }
+
+    /// IM-3: only what the model's own files say. There are no downloads, benchmarks or speeds for it.
+    private func importedInfo(_ record: InstalledModel) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                      spacing: 12) {
+                if let window = model.contextWindow {
+                    infoTile("Context Window", "\(window >= 1000 ? "\(window / 1000)K" : "\(window)") tokens")
+                }
+                if let architecture = model.architecture { infoTile("Architecture", architecture) }
+                if !model.format.isEmpty { infoTile("Weights", model.format) }
+                infoTile("Size on Disk", formatBytes(Int64(record.sizeBytes)))
+                infoTile("RAM", "about \(String(format: "%.1f", model.ramGB)) GB")
+                if let date = ISO8601DateFormatter().date(from: record.installedAt) {
+                    infoTile("Imported", date.formatted(date: .abbreviated, time: .omitted))
+                }
+            }
+            if let path = record.originalPath {
+                infoTile("Imported From", path)
+                    .textSelection(.enabled)
+            }
+        }
+    }
+
+    private var catalogInfo: some View {
+        VStack(alignment: .leading, spacing: 24) {
                 Divider()
 
                 // Quick Info — columns are `.leading` so short tiles (RAM, License, Updated)
@@ -169,8 +205,6 @@ struct ModelDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-            }
-            .padding(24)
         }
     }
 
@@ -220,6 +254,8 @@ struct ModelDetailView: View {
             default:
                 if isInstalledOnDisk {
                     installedControls(state: state)
+                } else if ImportedModels.isImported(hfModelID: model.hfModelId) {
+                    Text("This model was uninstalled.").font(.caption).foregroundStyle(.secondary)
                 } else if model.exceedsRAM(appState.systemInfo.totalRAMGB) {
                     Button {} label: {
                         Label("Needs \(String(format: "%.0f", model.ramGB)) GB RAM", systemImage: "xmark.circle")

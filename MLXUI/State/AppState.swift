@@ -202,12 +202,14 @@ final class AppState {
     var catalogDisplayNames: [String: String] {
         var names: [String: String] = [:]
         for model in browserData?.domains.flatMap({ $0.allModels }) ?? [] { names[model.id] = model.displayName }
+        for model in importedEntries { names[model.id] = model.displayName }
         return names
     }
 
-    /// Installed models the chat can run (`runnerKind == .llm`), in catalog order. The Chat page picks from these.
+    /// Installed models the chat can run (`runnerKind == .llm`), in catalog order, then the imported ones. The Chat page picks
+    /// from these.
     var installedChatModels: [ModelEntry] {
-        (browserData?.domains.flatMap { $0.allModels } ?? [])
+        ((browserData?.domains.flatMap { $0.allModels } ?? []) + importedEntries)
             .filter { $0.runnerKind == .llm && installedModelIDs.contains($0.id) }
     }
 
@@ -238,7 +240,16 @@ final class AppState {
     var claimableModelIDs: Set<String> = []
     var installedModels: InstalledModels?
     /// IM-2: the registry records of imported models, by id. Their ids are in `installedModelIDs` too.
-    var importedModels: [String: InstalledModel] = [:]
+    private(set) var importedModels: [String: InstalledModel] = [:]
+    /// IM-3: the imported models as entries, by name, so Chat, Serve and the details page treat them like any other model.
+    /// Not in `browserData`: Browse and AI Workflows list the catalog only.
+    private(set) var importedEntries: [ModelEntry] = []
+
+    private func setImportedModels(_ models: [String: InstalledModel]) {
+        importedModels = models
+        importedEntries = models.map { ImportedModels.entry(id: $0.key, record: $0.value) }
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
 
     /// WW3-1-FIX-1: what flows read as "installed" — `installedModelIDs` (the registry, which uninstall counts
     /// references against and which stays untouched) plus every card whose download's marker exists, so a card that
@@ -616,7 +627,7 @@ final class AppState {
             // which is when a shared-repo card (`Qwen3.5 9B Vision`) gets resolved by repo.
             let catalog = browserData?.domains.flatMap { $0.allModels } ?? []
             installedModelIDs = installManager.loadInstalled(modelIDs: Set(models.keys), catalog: catalog)
-            importedModels = models.filter { $0.value.source == InstalledModel.importedSource && installedModelIDs.contains($0.key) }
+            setImportedModels(ImportedModels.records(in: models).filter { installedModelIDs.contains($0.key) })
             print("[AppState] Verified \(installedModelIDs.count) still on disk")
         }
     }
@@ -627,10 +638,12 @@ final class AppState {
 
     /// IM-2: the files are already in place (`ModelImporter.run`); this records them.
     func registerImportedModel(_ model: ImportedModel) {
-        importedModels[model.id] = InstalledModel(
+        var models = importedModels
+        models[model.id] = InstalledModel(
             installedAt: ISO8601DateFormatter().string(from: Date()), variant: model.hfModelID, path: "models/\(model.id)",
             sizeBytes: model.sizeBytes, source: InstalledModel.importedSource, displayName: model.displayName,
             originalPath: model.originalPath)
+        setImportedModels(models)
         installedModelIDs.insert(model.id)
         saveInstalledModels()
     }
@@ -639,7 +652,9 @@ final class AppState {
     func uninstallImportedModel(_ id: String) {
         guard let model = importedModels[id] else { return }
         installManager.uninstallImported(id)
-        importedModels[id] = nil
+        // Its page has nothing to go back to: there is no download to offer.
+        route.removeAll { if case .model(let shown) = $0 { shown.id == id } else { false } }
+        setImportedModels(importedModels.filter { $0.key != id })
         installedModelIDs.remove(id)
         saveInstalledModels()
         Task { await localServer.modelUninstalled(model.variant) }
@@ -647,6 +662,7 @@ final class AppState {
 
     func installModel(_ model: ModelEntry) {
         guard ModelSupport.installationUnavailableReason(for: model) == nil else { return }   // TRELLIS.2: until AM4e
+        guard !ImportedModels.isImported(hfModelID: model.hfModelId) else { return }    // there is no such repository
         installManager.install(model) { [weak self] modelId in
             self?.installedModelIDs.insert(modelId)
             self?.saveInstalledModels()
@@ -661,6 +677,7 @@ final class AppState {
     /// installed card shares this model's HF repo from the live catalog + the current
     /// installed-ids set, both already at hand here.
     func uninstallModel(_ model: ModelEntry) {
+        if importedModels[model.id] != nil { return uninstallImportedModel(model.id) }
         let catalog = browserData?.domains.flatMap { $0.allModels } ?? []
         installManager.uninstall(model, catalog: catalog, installedModelIDs: installedModelIDs)
         installedModelIDs.remove(model.id)
