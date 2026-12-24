@@ -237,6 +237,8 @@ final class AppState {
     /// the nonisolated path can read").
     var claimableModelIDs: Set<String> = []
     var installedModels: InstalledModels?
+    /// IM-2: the registry records of imported models, by id. Their ids are in `installedModelIDs` too.
+    var importedModels: [String: InstalledModel] = [:]
 
     /// WW3-1-FIX-1: what flows read as "installed" — `installedModelIDs` (the registry, which uninstall counts
     /// references against and which stays untouched) plus every card whose download's marker exists, so a card that
@@ -614,12 +616,33 @@ final class AppState {
             // which is when a shared-repo card (`Qwen3.5 9B Vision`) gets resolved by repo.
             let catalog = browserData?.domains.flatMap { $0.allModels } ?? []
             installedModelIDs = installManager.loadInstalled(modelIDs: Set(models.keys), catalog: catalog)
+            importedModels = models.filter { $0.value.source == InstalledModel.importedSource && installedModelIDs.contains($0.key) }
             print("[AppState] Verified \(installedModelIDs.count) still on disk")
         }
     }
 
     func saveInstalledModels() {
-        installManager.saveRegistry(installedIDs: installedModelIDs, browserData: browserData)
+        installManager.saveRegistry(installedIDs: installedModelIDs, browserData: browserData, imported: importedModels)
+    }
+
+    /// IM-2: the files are already in place (`ModelImporter.run`); this records them.
+    func registerImportedModel(_ model: ImportedModel) {
+        importedModels[model.id] = InstalledModel(
+            installedAt: ISO8601DateFormatter().string(from: Date()), variant: model.hfModelID, path: "models/\(model.id)",
+            sizeBytes: model.sizeBytes, source: InstalledModel.importedSource, displayName: model.displayName,
+            originalPath: model.originalPath)
+        installedModelIDs.insert(model.id)
+        saveInstalledModels()
+    }
+
+    /// Removes the app's copy. The folder it was imported from is not touched.
+    func uninstallImportedModel(_ id: String) {
+        guard let model = importedModels[id] else { return }
+        installManager.uninstallImported(id)
+        importedModels[id] = nil
+        installedModelIDs.remove(id)
+        saveInstalledModels()
+        Task { await localServer.modelUninstalled(model.variant) }
     }
 
     func installModel(_ model: ModelEntry) {
@@ -904,4 +927,12 @@ struct InstalledModel: Codable {
     let variant: String
     let path: String
     let sizeBytes: Int
+    /// IM-2: set only on a model the person imported from their own folder. The catalog doesn't know it, so its name lives
+    /// here. All three are absent in files written before imports existed.
+    var source: String?
+    var displayName: String?
+    /// Where it was imported from. For display only; the app keeps its own copy and never reads this path.
+    var originalPath: String?
+
+    static let importedSource = "imported"
 }

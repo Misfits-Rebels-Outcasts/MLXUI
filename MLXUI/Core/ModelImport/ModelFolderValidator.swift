@@ -32,6 +32,8 @@ nonisolated struct ModelFolderReport: Equatable, Sendable {
     let modelType: String?
     /// The bytes of the weight files the loader would read, links followed.
     let weightBytes: Int64
+    /// The files behind `weightBytes`, relative to `modelFolder`.
+    let weightFiles: [String]
 
     var canImport: Bool { checks.allSatisfy { $0.outcome == .passed } }
 
@@ -39,18 +41,21 @@ nonisolated struct ModelFolderReport: Equatable, Sendable {
 }
 
 nonisolated enum ModelFolderValidator {
+    static let registrySupports: @Sendable (String) async -> Bool = { await LLMTypeRegistry.shared.contains($0) }
+
     /// Checks `folder`. `supportsModelType` defaults to the text loader's own registry, so the answer moves with the
     /// pinned mlx-swift-lm and no list is kept here.
     @concurrent static func validate(
         folder: URL,
-        supportsModelType: @Sendable (String) async -> Bool = { await LLMTypeRegistry.shared.contains($0) }
+        supportsModelType: @Sendable (String) async -> Bool = registrySupports
     ) async -> ModelFolderReport {
         let root = modelFolder(for: folder)
         let folderCheck = checkFolder(root)
         guard folderCheck.outcome == .passed else {
             let rest = ModelFolderCheck.Kind.allCases.filter { $0 != .folder }
                 .map(notChecked)
-            return ModelFolderReport(modelFolder: root, checks: [folderCheck] + rest, modelType: nil, weightBytes: 0)
+            return ModelFolderReport(modelFolder: root, checks: [folderCheck] + rest, modelType: nil, weightBytes: 0,
+                                     weightFiles: [])
         }
 
         let config = jsonObject(at: root.appendingPathComponent("config.json"))
@@ -67,7 +72,7 @@ nonisolated enum ModelFolderValidator {
                 config == nil ? notChecked(.tokenizer) : checkTokenizer(root),
                 config == nil ? notChecked(.chatTemplate) : checkChatTemplate(root),
             ],
-            modelType: modelType, weightBytes: weights.bytes)
+            modelType: modelType, weightBytes: weights.bytes, weightFiles: weights.files)
     }
 
     // MARK: Folder
@@ -144,42 +149,42 @@ nonisolated enum ModelFolderValidator {
 
     // MARK: Weights
 
-    private static func checkWeights(_ root: URL, config: [String: Any]?) -> (check: ModelFolderCheck, bytes: Int64) {
+    private static func checkWeights(_ root: URL, config: [String: Any]?) -> (check: ModelFolderCheck, bytes: Int64, files: [String]) {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
         let present = names.filter { $0.hasSuffix(".safetensors") }.sorted()
 
         if exists(indexName, in: root), indexedFiles(root) == nil {
-            return (failed(.weights, "The list of weight files (\(indexName)) is damaged. Download the model again."), 0)
+            return (failed(.weights, "The list of weight files (\(indexName)) is damaged. Download the model again."), 0, [])
         }
         let selected = weightFiles(root, present: present)
         guard !selected.isEmpty else {
             if names.contains(where: { $0.lowercased().hasSuffix(".gguf") }) {
-                return (failed(.weights, "This is a GGUF model. MLXUI needs the MLX version, with .safetensors files."), 0)
+                return (failed(.weights, "This is a GGUF model. MLXUI needs the MLX version, with .safetensors files."), 0, [])
             }
             if names.contains(where: { $0.hasSuffix(".bin") || $0.hasSuffix(".pt") || $0.hasSuffix(".pth") }) {
-                return (failed(.weights, "This is a PyTorch model. MLXUI needs the MLX version, with .safetensors files."), 0)
+                return (failed(.weights, "This is a PyTorch model. MLXUI needs the MLX version, with .safetensors files."), 0, [])
             }
-            return (failed(.weights, "There are no weight files (.safetensors) in this folder."), 0)
+            return (failed(.weights, "There are no weight files (.safetensors) in this folder."), 0, [])
         }
         // An MLX conversion always writes `quantization`; other tools' formats only have `quantization_config`.
         if config?["quantization"] == nil,
            let other = config?["quantization_config"] as? [String: Any], let method = other["quant_method"] as? String {
             return (failed(.weights, """
                 The weights are compressed in a format MLXUI can't read (\(method)). Look for an MLX version of this model.
-                """), 0)
+                """), 0, [])
         }
         if let missing = missingShards(selected) {
-            return (failed(.weights, "\(missing.missing) of \(missing.total) weight files are missing. Finish the download first."), 0)
+            return (failed(.weights, "\(missing.missing) of \(missing.total) weight files are missing. Finish the download first."), 0, [])
         }
         var bytes: Int64 = 0
         for name in selected {
             guard let size = completeSafetensorsSize(root.appendingPathComponent(name)) else {
-                return (failed(.weights, "The weight file \(name) is damaged or only partly downloaded. Download it again."), 0)
+                return (failed(.weights, "The weight file \(name) is damaged or only partly downloaded. Download it again."), 0, [])
             }
             bytes += size
         }
         return (passed(.weights, selected.count == 1 ? "The weight file is complete."
-                                                    : "All \(selected.count) weight files are complete."), bytes)
+                                                    : "All \(selected.count) weight files are complete."), bytes, selected)
     }
 
     private static let indexName = "model.safetensors.index.json"

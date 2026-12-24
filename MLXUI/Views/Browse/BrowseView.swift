@@ -1,8 +1,11 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct BrowseView: View {
     @Environment(AppState.self) private var appState
     @State private var showComparison = false
+    @State private var showImporter = false
+    @State private var importing: ModelImportSession?
 
     // No maximum cap: columns stretch to absorb leftover width so the gutters stay an
     // even 10pt instead of widening into gaps at in-between window sizes.
@@ -38,6 +41,24 @@ struct BrowseView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
+            Button {
+                showImporter = true
+            } label: {
+                Label("Import…", systemImage: "square.and.arrow.down")
+                    .font(.caption)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .help("Import an MLX model folder that's already on this Mac")
+            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.folder]) { result in
+                guard case .success(let folder) = result else { return }
+                importing = ModelImportSession(folder: folder) { appState.registerImportedModel($0) }
+            }
+            // Hugging Face keeps its downloads in the hidden ~/.cache.
+            .fileDialogBrowserOptions(.includeHiddenFiles)
+            .fileDialogMessage("Choose a folder with an MLX chat model in it.")
+            .fileDialogConfirmationLabel("Choose")
+            .sheet(item: $importing) { ModelImportSheet(session: $0) }
             Text(appState.modelCountLabel)
                 .font(.caption)
                 .foregroundStyle(.secondary)
