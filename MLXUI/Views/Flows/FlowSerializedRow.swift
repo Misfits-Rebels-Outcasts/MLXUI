@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// One row of the flow list (CFM-R6-2 + R7-5): the status dot leftmost, then the row's
-/// canonical serialized line(s) in a monospaced font, each in its own horizontal scroll
-/// container (a long line scrolls sideways while the page never does). Selection uses a
+/// canonical serialized line(s) in a monospaced font, laid out by `FlowRowTextLayout` (a long
+/// line scrolls sideways while the page never does). Selection uses a
 /// `.simultaneousGesture` tap; a block row gets a disclosure chevron to expand/collapse its
 /// (indented) children.
 ///
@@ -54,28 +54,23 @@ struct FlowSerializedRow: View {
             }
             FlowStatusDot(status: status)
                 .padding(.top, 4)
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(lines.joined(separator: "\n"))
-                    .font(.system(.body, design: .monospaced))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .simultaneousGesture(TapGesture().onEnded { onSelect() })
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let signature {
-                KindRail(accepts: signature.accepts, gives: signature.gives, inputs: inputs,
-                         mismatch: mismatch, outputHighlighted: outputHighlighted,
-                         onHoverSource: onHoverSource, onSelectSource: onSelectSource,
-                         preview: preview, thumbnail: thumbnail, onSelectOutput: onSelectOutput)
-            }
-            if cached {
-                Text("cached")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 1)
-                    .background(.quaternary.opacity(0.5), in: Capsule())
-                    .padding(.top, 3)
-                    .help("This row's output was already computed — it was replayed from the flow cache, not recomputed.")
+            FlowRowTextLayout(text: lines.joined(separator: "\n"), onSelect: onSelect) {
+                if let signature {
+                    KindRail(accepts: signature.accepts, gives: signature.gives, inputs: inputs,
+                             mismatch: mismatch, outputHighlighted: outputHighlighted,
+                             onHoverSource: onHoverSource, onSelectSource: onSelectSource,
+                             preview: preview, thumbnail: thumbnail, onSelectOutput: onSelectOutput)
+                }
+                if cached {
+                    Text("cached")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(.quaternary.opacity(0.5), in: Capsule())
+                        .padding(.top, 3)
+                        .help("This row's output was already computed — it was replayed from the flow cache, not recomputed.")
+                }
             }
         }
         semanticParallelNote()
@@ -96,5 +91,36 @@ struct FlowSerializedRow: View {
                 .padding(.leading, 28)
                 .padding(.bottom, 2)
         }
+    }
+}
+
+/// A row's text with its trailing badges (kind rail, result preview, "cached"): side by side when both fit, otherwise the badges go
+/// on their own line under the text. Side by side only, a long line lost its end as soon as a run added the result preview.
+/// The text still scrolls sideways when it is wider than the whole row. Shared by the flow list and the editor.
+struct FlowRowTextLayout<Trailing: View>: View {
+    let text: String
+    let onSelect: () -> Void
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 8) {
+                rowText
+                trailing
+            }
+            VStack(alignment: .trailing, spacing: 2) {
+                ScrollView(.horizontal, showsIndicators: false) { rowText }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .top, spacing: 8) { trailing }
+            }
+        }
+    }
+
+    private var rowText: some View {
+        Text(text)
+            .font(.system(.body, design: .monospaced))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .simultaneousGesture(TapGesture().onEnded { onSelect() })
     }
 }
