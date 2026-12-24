@@ -1376,61 +1376,57 @@ nonisolated private extension SettingHelpCatalog {
                      ReadSite(file: "FlowKit/FlowValidator.swift", line: 2154, token: "reInt.firstMatch(in: stepRaw)")])
     }
 
-    static let upsideDown = "The chart comes out upside down: bars hang from the top, and a larger number reaches "
-        + "lower."
-    static let noChartText = "No text is drawn: the chart has no names, numbers or axis titles."
-
     static var chartKind: SettingHelp {
         SettingHelp(
             key: "kind",
             summary: "What the chart is drawn with: bars, a line or dots.",
-            howTheRowUsesIt: "`line` draws line segments between points, `scatter` draws a dot for each row, and every "
-                + "other value draws bars. " + upsideDown + " " + noChartText,
+            howTheRowUsesIt: "`line` joins the points in the table's order, `scatter` draws a dot for each row, and every "
+                + "other value draws bars.",
             format: "`bar`, `line` or `scatter`, in lower case; anything else, `Line` included, draws bars, without a "
                 + "message.",
             defaultValue: .constant(text: "`\(ChartTool.defaultKind)`", symbol: "ChartTool.defaultKind"),
             examples: ["scatter", "bar"],
-            knownIssues: [upsideDown, noChartText,
-                          "`line` joins only the first point to the second, the third to the fourth and so on, leaving "
-                            + "gaps."],
+            knownIssues: [],
             readAt: [read(calcFile, 423, "kind"),
-                     ReadSite(file: calcFile, line: 510, token: "case \"line\""),
-                     ReadSite(file: calcFile, line: 515, token: "strokeLineSegments(between: pts)"),
-                     ReadSite(file: calcFile, line: 516, token: "case \"scatter\""),
-                     ReadSite(file: calcFile, line: 522, token: "default:"),
-                     ReadSite(file: calcFile, line: 473, token: "func yPos"),
-                     ReadSite(file: calcFile, line: 497, token: "label.draw")])
+                     ReadSite(file: calcFile, line: 525, token: "case \"line\""),
+                     ReadSite(file: calcFile, line: 529, token: "ctx.addLines(between:"),
+                     ReadSite(file: calcFile, line: 531, token: "case \"scatter\""),
+                     ReadSite(file: calcFile, line: 537, token: "default:")])
     }
 
     static var chartX: SettingHelp {
         SettingHelp(
             key: "x",
             summary: "The column that names the rows of the chart.",
-            howTheRowUsesIt: "The row checks that the column exists. The picture doesn't change with it, because the "
-                + "names are never drawn: there is one bar or point for each row of the table, whichever column you "
-                + "name.",
+            howTheRowUsesIt: "Each row's value in this column is written under its bar or point, and the column's name "
+                + "below the chart. There is one bar or point for each row, evenly spaced in the table's order; when "
+                + "the names are too wide to fit side by side, only every second, third or later one is written.",
             format: "A column name, exactly as in the table; an unknown one is refused.",
             defaultValue: .none("The table's first column."),
             examples: ["monat", "stadt"],
-            knownIssues: ["This setting changes nothing in the picture.", noChartText],
+            knownIssues: [],
             readAt: [read(calcFile, 424, "x"),
                      ReadSite(file: calcFile, line: 426, token: "columns.firstIndex(of: xCol)"),
-                     ReadSite(file: calcFile, line: 497, token: "label.draw")])
+                     ReadSite(file: calcFile, line: 511, token: "let every"),
+                     ReadSite(file: calcFile, line: 514, token: "drawText(xs[i]"),
+                     ReadSite(file: calcFile, line: 518, token: "drawText(xLabel")])
     }
 
     static var chartY: SettingHelp {
         SettingHelp(
             key: "y",
             summary: "The column with the numbers the chart shows.",
-            howTheRowUsesIt: "Each row's number in this column places one bar or point; a cell that isn't a number "
-                + "counts as `0`. " + upsideDown,
+            howTheRowUsesIt: "Each row's number in this column sets how high its bar or point reaches; a cell that isn't "
+                + "a number counts as `0`. The scale is written on the left, and the column's name above the chart.",
             format: "A column name, exactly as in the table; an unknown one is refused.",
             defaultValue: .none("The table's second column, or the first when it is the only one."),
             examples: ["umsatz", "betrag"],
-            knownIssues: [upsideDown],
+            knownIssues: [],
             readAt: [read(calcFile, 425, "y"),
                      ReadSite(file: calcFile, line: 434, token: "Double(str) ?? 0"),
-                     ReadSite(file: calcFile, line: 473, token: "func yPos")])
+                     ReadSite(file: calcFile, line: 477, token: "func yPos"),
+                     ReadSite(file: calcFile, line: 507, token: "drawText(String(format:"),
+                     ReadSite(file: calcFile, line: 519, token: "drawText(yLabel")])
     }
 }
 
