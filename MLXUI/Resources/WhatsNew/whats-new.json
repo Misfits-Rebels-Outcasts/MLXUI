@@ -9,27 +9,22 @@
           "target": "appautomaton--trellis2-mlx-8bit",
           "name": "TRELLIS.2",
           "title": "Turn one photo into a 3D object",
-          "text": "Give it a photo of a single object. You get a textured 3D model saved as a GLB file, made on your Mac in a few minutes.",
+          "text": "Give it a photo of a single object. You get a textured 3D model saved as a GLB file, made on your Mac in a few minutes. You can also ask for one in Home, or use the Reconstruct Mesh step in a workflow.",
           "images": [
             { "file": "whatsnew-mug-photo.jpg", "caption": "Your photo", "alt": "Photo of a mug painted with flowers" },
             { "file": "whatsnew-mug-3d.jpg", "caption": "3D model", "alt": "The same mug as a 3D model, seen from another side" }
           ]
         },
         {
-          "kind": "home",
-          "name": "Chat",
-          "title": "Ask for a 3D model in chat",
-          "text": "Attach a photo in Home and ask for a 3D model. You can turn the result around in the reply.",
+          "kind": "model",
+          "target": "mlx-community--FLUX.2-klein-4B-bf16",
+          "name": "FLUX.2 Klein 4B",
+          "title": "Edit a photo by saying what to change",
+          "text": "Choose a photo and type an instruction, such as “Make the bicycle blue”. You get an edited copy, made on your Mac.",
           "images": [
-            { "file": "whatsnew-car-3d.jpg", "alt": "A toy car shown as a 3D model" }
+            { "file": "whatsnew-bicycle-before.jpg", "caption": "Before", "alt": "A red bicycle against a white wall" },
+            { "file": "whatsnew-bicycle-after.jpg", "caption": "After", "alt": "The same bicycle, now blue, against the same wall" }
           ]
-        },
-        {
-          "kind": "aiWorkflows",
-          "name": "Reconstruct Mesh",
-          "title": "Make 3D a step in a workflow",
-          "text": "Add the new Reconstruct Mesh step after any step that gives you an image.",
-          "example": "1. Read Image        mug.jpg\n2. Reconstruct Mesh  TRELLIS.2\n3. Save File         to=\"mug.glb\""
         },
         {
           "kind": "model",
@@ -40,12 +35,11 @@
           "example": "1. Read Image          invoice.png\n2. Extract Structured  NuExtract3; \"vendor,\n                       date, total\"\n3. Table to Text       format=markdown"
         },
         {
-          "kind": "model",
-          "target": "amazon--chronos-2",
-          "name": "Chronos-2",
-          "title": "Forecast your next few months",
-          "text": "Open a CSV and pick a column, such as monthly sales. You get a chart and a table with low, middle and high estimates. Workflows have a new Forecast step too.",
-          "example": "1. Read CSV  sales.csv\n2. Forecast  Chronos-2; target=sales; horizon=6\n3. Chart     kind=line; x=step; y=p50"
+          "kind": "aiWorkflows",
+          "name": "Basic Gallery",
+          "title": "Start from five new workflows",
+          "text": "Edit a photo, clean up a noisy recording, find the right passage in a document, see who spoke when, or forecast sales from a CSV. Each comes with a sample to try.",
+          "example": "1. Read CSV       monthly-sales.csv\n2. Forecast       Chronos-2; target=sales\n                  ; time=month; horizon=6\n3. Table to Text  format=csv"
         }
       ]
     },
