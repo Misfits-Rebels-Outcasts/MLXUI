@@ -1094,7 +1094,7 @@ struct CatFlowSettingHelpMediaRowsTests {
         #expect(out.items.map { $0.value ?? "" } == ["0", "5"])
     }
 
-    @Test func theChartIsUpsideDownAndOtherKindsDrawBars() async throws {
+    @Test func theChartsBarsStandUpAndOtherKindsDrawBars() async throws {
         let rows: [[Any?]] = [["Jan", 10], ["Feb", 100]]
         let bars = try await chart("", columns: ["monat", "umsatz"], rows: rows)
         let drawn = try image(bars)
@@ -1104,31 +1104,32 @@ struct CatFlowSettingHelpMediaRowsTests {
         let large = found.filter { $0.x >= middle }
         let smallTop = try #require(small.map(\.y).min()), largeTop = try #require(large.map(\.y).min())
         let smallBottom = try #require(small.map(\.y).max()), largeBottom = try #require(large.map(\.y).max())
-        #expect(abs(smallTop - largeTop) <= 1, "both hang from the same line: \(smallTop) \(largeTop)")
-        #expect(smallTop < drawn.height / 4)
-        #expect(largeBottom > smallBottom + 50, "the larger value reaches lower")
+        #expect(abs(smallBottom - largeBottom) <= 1, "both stand on the same line: \(smallBottom) \(largeBottom)")
+        #expect(smallBottom > drawn.height * 3 / 4)
+        #expect(largeTop < smallTop - 50, "the larger value reaches higher")
         #expect(try await chart("kind=Line", columns: ["monat", "umsatz"], rows: rows) == bars)
         #expect(try await chart("kind=pie", columns: ["monat", "umsatz"], rows: rows) == bars)
         #expect(try await chart("kind=bar", columns: ["monat", "umsatz"], rows: rows) == bars)
     }
 
-    @Test func theLineChartLeavesGapsAndScatterDrawsDots() async throws {
+    @Test func theLineChartJoinsEveryPointAndScatterDrawsDots() async throws {
         let line = try image(try await chart("kind=line"))
         let columns = Set(line.points(where: Self.isLine).map(\.x))
         let left = try #require(columns.min()), right = try #require(columns.max())
         let missing = (left...right).filter { !columns.contains($0) }.count
-        #expect(missing > (right - left) / 5, "the second and third points aren't joined: \(missing) of \(right - left)")
+        #expect(missing == 0, "\(missing) of \(right - left) columns have no line")
         let dots = try image(try await chart("kind=scatter")).points(where: Self.isLine)
         #expect(!dots.isEmpty && dots.count < 200, "\(dots.count)")
     }
 
-    @Test func theChartDrawsNoTextAndXChangesNothing() async throws {
+    @Test func theChartWritesTheNamesAndXChoosesThem() async throws {
         let usual = try await chart("x=monat; y=umsatz")
-        #expect(try await chart("x=stadt; y=umsatz") == usual)
+        #expect(try await chart("x=stadt; y=umsatz") != usual)
         #expect(try await chart("x=monat; y=betrag") != usual)
         let short = try await chart("", columns: ["a", "b"], rows: [["x", 1], ["y", 2]])
-        #expect(try await chart("", columns: ["ein langer Name", "noch ein Name"],
-                                rows: [["Januar", 1], ["Februar", 2]]) == short)
+        #expect(try await chart("", columns: ["ein langer Name", "b"], rows: [["x", 1], ["y", 2]]) != short, "x's name")
+        #expect(try await chart("", columns: ["a", "noch ein Name"], rows: [["x", 1], ["y", 2]]) != short, "y's name")
+        #expect(try await chart("", columns: ["a", "b"], rows: [["Januar", 1], ["y", 2]]) != short, "a row's name")
         #expect(try await chart("", columns: ["a", "b"], rows: [["x", "viel"], ["y", 2]])
                 == chart("", columns: ["a", "b"], rows: [["x", 0], ["y", 2]]))
     }

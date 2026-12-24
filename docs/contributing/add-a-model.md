@@ -250,7 +250,9 @@ This makes `.cat` flow rows able to use the model. `CLAUDE.md` § "Four tables" 
 7. **Home chat.** Home chat uses a model only through `ModelToolSpec.all` (`MLXUI/Core/ModelTools/ModelToolSpec.swift`).
    If the task already has a spec, add a test that `CapabilityResolver.orderedCandidates` includes your model and its
    first candidate is unchanged. If it has none, don't add one: draft it in the PR's Questions (name, description with no
-   model name, input/output, params) and the maintainers decide.
+   model name, input/output, params, the new-chat badge's title and starter prompt) and the maintainers decide. A new
+   tool also needs its prompt cue in `ToolExposurePolicy`, its new-chat badge in `ChatCapabilityCards.table`, its
+   "Save as workflow" row in `ModelToolFlowBuilder`, and a router-eval case; the tests name any you miss.
 8. **A task or setting the CAT Flow language doesn't define** isn't added here. Say so in the PR. The maintainers take it
    to the language spec. Never add a `TaskCatalog` row yourself.
 
