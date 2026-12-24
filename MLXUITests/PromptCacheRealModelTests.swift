@@ -404,6 +404,13 @@ struct PromptCacheRealModelTests {
         let third = try await Self.run(request, backend: backend, cache: true)
         #expect(third.outcome?.bypass == nil && third.outcome?.reusedFromDisk == false && third.outcome?.savedToDisk == true)
         try await Self.assertEquivalent(off, third, label: "damaged file", request: request, pool: pool, dir: dir)
+
+        // Clear takes effect at once, though the instructions were in memory.
+        await SavedInstructions.clear()
+        #expect(PromptCacheShared.disk.totalBytes == 0)
+        let fourth = try await Self.run(request, backend: backend, cache: true)
+        #expect(fourth.outcome?.reusedTokens == 0 && fourth.outcome?.savedToDisk == true)
+        try await Self.assertEquivalent(off, fourth, label: "after Clear", request: request, pool: pool, dir: dir)
         await PromptCacheShared.store.clear()
     }
 }

@@ -218,6 +218,31 @@ struct PromptCacheDiskStoreTests {
     }
 
     /// Mistral's template puts the tool list after the system text; Qwen's puts it before.
+    /// The switch and Clear take effect at once, though the instructions are already in memory.
+    @Test func theSwitchAndClearSaveInstructionsThatAreAlreadyInMemory() async throws {
+        let root = Self.root(); defer { try? FileManager.default.removeItem(at: root) }
+        let suite = "pc-disk-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        PromptCacheDiskOption.store = defaults
+        defer { PromptCacheDiskOption.store = .standard; defaults.removePersistentDomain(forName: suite) }
+        let disk = PromptCacheDiskStore(root: root, limitBytes: 1000, freeFloorBytes: 0, minimumTokens: 4, freeBytes: { _ in 1_000_000 })
+        let ram = Self.ram()
+        func ask() async throws -> PromptCacheOutcome {
+            try await Self.request(Self.tokens, system: 20, ram: ram, disk: disk).plan.outcome
+        }
+        #expect(try await !ask().savedToDisk)                       // off: memory only
+        await SavedInstructions.setOn(true, disk: disk, memory: ram)
+        #expect(try await ask().savedToDisk)
+        let again = try await ask()
+        #expect(!again.savedToDisk && again.reusedTokens > 20)      // memory works as before
+        await SavedInstructions.clear(disk: disk, memory: ram)
+        #expect(Self.names(root).isEmpty)
+        #expect(try await ask().savedToDisk)
+        await SavedInstructions.setOn(false, disk: disk, memory: ram)
+        #expect(Self.names(root).isEmpty)
+        #expect(try await ask().reusedTokens > 20)                  // turning it off leaves memory alone
+    }
+
     @Test func aToolListAfterTheSystemTextIsSavedToo() async throws {
         func end(content: Int, beforeUser: Int) -> Int? {
             PromptCheckpoints.instructionsEnd(actual: Self.tokens, systemProbe: Self.tokens[0..<beforeUser] + [-1],
