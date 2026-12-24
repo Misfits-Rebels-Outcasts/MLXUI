@@ -335,6 +335,12 @@ and says what happened. Served and in-flow models share one memory budget with r
 accounting, so a load can't be freed while something is still using it, and refusals name who
 holds the model.
 
+### Import a chat model you already have
+
+**Browse → Import…** takes a folder with an MLX chat model, such as one another app downloaded to your Hugging Face cache.
+MLXUI checks the folder first and says why if it can't use it, then copies the model into its own storage; your folder
+stays as it was. An imported model works in Chat and with the Local Server. It isn't available in AI Workflows yet.
+
 ### Local Server — let other apps on your Mac use your models
 
 Turn on **Serve** on any installed chat model's page and other apps on the same Mac can talk to
@@ -854,9 +860,10 @@ In short:
 - [x] NuExtract3 document extraction (Run screen + Extract Structured row)
 - [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2
+- [x] Import an MLX chat model from a folder (Chat and Local Server)
+- [x] Local Server: text workflows as MCP tools (`/mcp`)
 
 ### In progress
-- [x] Local Server: text workflows as MCP tools (`/mcp`)
 - [ ] Local Server: files and receipts for served workflows, then embeddings/audio endpoints and LAN access
 - [ ] Visual pipeline builder UI
 - [ ] Improved gated-model auth flow
