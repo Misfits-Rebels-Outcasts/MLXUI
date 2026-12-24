@@ -65,6 +65,16 @@ nonisolated enum PromptCheckpoints {
         return nil
     }
 
+    /// PC-5: where the saved instructions end. The system boundary, except for a template that puts the tool list **after** the
+    /// system text (Mistral): there the point before the first user turn, so the tools, usually the longest part, are covered.
+    static func instructionsEnd(actual: [Int], systemProbe: [Int]?, systemEndProbe: [Int]? = nil, minimumLength: Int) -> Int? {
+        let content = systemBoundary(actual: actual, systemProbe: systemProbe, systemEndProbe: systemEndProbe,
+                                     minimumLength: minimumLength)
+        guard let beforeUser = common(actual, systemProbe), beforeUser >= minimumLength,
+              beforeUser - (content ?? 0) >= minimumLength else { return content }
+        return beforeUser
+    }
+
     private static func common(_ actual: [Int], _ probe: [Int]?) -> Int? {
         guard let probe else { return nil }
         let n = actual.count
@@ -84,6 +94,13 @@ nonisolated struct PromptPlan<Cache>: @unchecked Sendable {
 }
 
 typealias PreparedPrompt = PromptPlan<[KVCache]>
+
+/// PC-5: the disk store and how to read and write the live cache. `nil` = the disk is not used.
+nonisolated struct PromptDisk<Cache> {
+    let store: PromptCacheDiskStore
+    let load: (URL) throws -> Cache
+    let save: (Cache, URL) throws -> Void
+}
 
 nonisolated enum PromptCheckpointing {
     /// The whole algorithm, with the model's three operations passed in so it can be pinned without
@@ -109,7 +126,8 @@ nonisolated enum PromptCheckpointing {
         prefill: (_ from: Int, _ to: Int, _ cache: Cache) throws -> Void,
         snapshot: (Cache) -> (snapshot: Snapshot, bytes: Int64, trimmable: Bool),
         cacheBytes: ((Cache) -> Int64)? = nil,
-        replyTrade: ReplyTrade? = nil
+        replyTrade: ReplyTrade? = nil,
+        disk: PromptDisk<Cache>? = nil
     ) async throws -> PromptPlan<Cache> {
         var outcome = PromptCacheOutcome(promptTokens: tokens.count)
         let n = tokens.count
@@ -127,7 +145,19 @@ nonisolated enum PromptCheckpointing {
         }
         let hit = await store.lookup(key: key, prompt: tokens)
         outcome.timings.lookup = lap()
-        if let hit, let restored = restore(hit) {
+        // PC-5: a saved file wins only when it covers more than RAM does; one that won't load is removed and RAM is used.
+        if let disk, let match = disk.store.match(key: key, prompt: tokens, longerThan: hit?.reusedLength ?? 0) {
+            do {
+                working = try disk.load(match.url)
+                position = match.length
+                outcome.reusedTokens = match.length
+                outcome.hitStoredLength = match.length
+                outcome.reusedFromDisk = true
+            } catch {
+                disk.store.discard(match)
+            }
+        }
+        if working == nil, let hit, let restored = restore(hit) {
             working = restored
             position = hit.reusedLength
             outcome.reusedTokens = hit.reusedLength
@@ -147,14 +177,28 @@ nonisolated enum PromptCheckpointing {
         let systemTarget = PromptCheckpoints.systemBoundary(actual: tokens, systemProbe: systemProbe,
                                                             systemEndProbe: systemEndProbe, minimumLength: store.minimumReuse)
 
+        let diskTarget = disk == nil ? nil : PromptCheckpoints.instructionsEnd(
+            actual: tokens, systemProbe: systemProbe, systemEndProbe: systemEndProbe,
+            minimumLength: store.minimumReuse).flatMap { $0 > position ? $0 : nil }
+
         // 3. prefill segment by segment; store each snapshot only after its segment is evaluated.
-        if !wanted.isEmpty, working == nil { working = try newCache() }
-        for target in wanted {
+        let stops = Set(wanted + (diskTarget.map { [$0] } ?? [])).sorted()
+        if !stops.isEmpty, working == nil { working = try newCache() }
+        for target in stops {
             guard let cache = working else { break }
             _ = lap()
             try prefill(position, target, cache)
             position = target
             outcome.timings.prefill += lap()
+            // PC-5: save the instructions here, straight from the live cache: no second copy is held until the reply ends,
+            // and quitting waits for this request (PC-B1). It happens once per set of instructions.
+            if target == diskTarget, let disk, let cacheBytes {
+                outcome.savedToDisk = disk.store.save(key: key, tokens: tokens[0..<target], bytes: cacheBytes(cache)) {
+                    try disk.save(cache, $0)
+                }
+                outcome.timings.snapshot += lap()
+            }
+            guard wanted.contains(target) else { continue }         // a stop for the disk only
             // PC-3b: a trimmable cache stores only the **last** checkpoint (T). T's snapshot covers
             // the system boundary S by trimming (`lookup` matches a trimmable snapshot by common
             // prefix), so a second snapshot of the same prefix is a near-duplicate that costs
@@ -201,7 +245,8 @@ nonisolated enum PromptCheckpointing {
         context: ModelContext,
         parameters: GenerateParameters,
         render: ([ServeMessage]) async throws -> [Int],
-        replyTrade: ReplyTrade? = nil
+        replyTrade: ReplyTrade? = nil,
+        diskStore: PromptCacheDiskStore? = nil
     ) async throws -> PreparedPrompt {
         try await plan(
             store: store, key: key, messages: messages, tokens: tokens, render: render,
@@ -225,7 +270,22 @@ nonisolated enum PromptCheckpointing {
             },
             // The same sum as `KVSnapshot.bytes`, taken from the live cache without copying it.
             cacheBytes: { cache in Int64(cache.reduce(0) { $0 + $1.state.reduce(0) { $0 + $1.nbytes } }) },
-            replyTrade: replyTrade)
+            replyTrade: replyTrade,
+            disk: diskStore.map { store in
+                PromptDisk(
+                    store: store,
+                    load: { url in
+                        let loaded = try loadPromptCacheSnapshot(url: url).cache
+                        // The library rebuilds the classes named in the file; they must be the ones this model makes.
+                        let expected = try context.model.newCache(parameters: parameters)
+                        guard loaded.map({ String(describing: type(of: $0)) })
+                                == expected.map({ String(describing: type(of: $0)) }) else {
+                            throw PromptCacheFault.unexpectedLayers
+                        }
+                        return loaded
+                    },
+                    save: { cache, url in try savePromptCache(url: url, cache: cache) })
+            })
     }
 
     /// Mirrors `LLMModel.prepare` (F7): chunks through the model, `eval(cache)` after each, with a

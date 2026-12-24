@@ -355,8 +355,9 @@ Server** has the on/off switch, the port, the served models, and a metadata-only
   runs them. Streaming, reasoning (`reasoning_content`, off unless the request asks) and
   `cached_tokens` usage work across the three dialects.
 - **Prompt cache.** Requests that share a prefix (a system prompt, a growing agent
-  conversation) only prefill the new tail. Snapshots live in RAM only, never on disk, and always
-  yield memory to model weights.
+  conversation) only prefill the new tail. Snapshots live in RAM and always yield memory to
+  model weights. An option, off by default, also saves the instructions and tool list an app sends
+  (never the conversation) to this Mac's disk, so its first reply after a restart starts sooner.
 - **No request can freeze your Mac.** Before prefill, a memory-admission check estimates what a
   request needs and either refuses it (`context_too_large_for_memory`), clamps the reply, or
   evicts other idle models first. A prompt past the model's window is a clean `400`.

@@ -87,6 +87,10 @@ nonisolated struct PromptCacheOutcome: Sendable, Equatable {
     /// The checkpoints this request prefilled and stored, by position.
     var storedAt: [Int] = []
     var hitStoredLength: Int? = nil
+    /// PC-5: the reused prefix came from a saved file, not from RAM.
+    var reusedFromDisk = false
+    /// PC-5: this request saved its instructions to disk.
+    var savedToDisk = false
     /// S3.1b: reply tokens this request gave up (its `maxTokens` and reply reservation were lowered by this many) so a
     /// snapshot fit. `0` = no trade.
     var replyTokensTraded = 0
@@ -150,4 +154,4 @@ nonisolated extension ServeUsage {
     }
 }
 
-nonisolated enum PromptCacheFault: Error { case injected }
+nonisolated enum PromptCacheFault: Error { case injected, unexpectedLayers }

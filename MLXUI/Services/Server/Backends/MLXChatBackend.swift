@@ -763,7 +763,8 @@ nonisolated struct MLXChatBackend: ServeBackend {
                 prepared = try await PromptCheckpointing.prepare(
                     store: PromptCacheShared.store, key: key, messages: messages,
                     tokens: input.text.tokens.asArray(Int.self), context: context,
-                    parameters: parameters, render: render, replyTrade: replyTrade)
+                    parameters: parameters, render: render, replyTrade: replyTrade,
+                    diskStore: PromptCacheDiskAllowlist.allows(modelType) ? PromptCacheShared.disk : nil)
                 outcome = prepared.outcome
             } catch {
                 // Cancellation is re-raised by the caller's `Task.isCancelled` check; anything else

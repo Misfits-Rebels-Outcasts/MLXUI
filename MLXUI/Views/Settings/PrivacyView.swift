@@ -38,6 +38,7 @@ struct PrivacyView: View {
                 Text("Apple Foundation Models runs on-device. Private Cloud Compute is not used.")
                 Text("The app has no server. No analytics, no telemetry, no crash reporting, no phone-home. There is nothing for the developer to receive, because there is nothing that receives.")
                 Text("Keys live in the macOS Keychain, are never written into a .cat file, and are never logged.")
+                Text("The Local Server can save the instructions an app sends, so that app starts faster after a restart. This is off unless you turn it on in Settings, stays on this Mac, and never includes your conversation.")
                 Text("A flow that binds a provider cannot hide it. It must declare offdevice on line one or fail check — whatever its egress, LAN included.")
             }
             .font(.caption)

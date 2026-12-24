@@ -266,8 +266,10 @@ Models. Built on FlyingFox; six releases — **S1 (0.20), S2 + the prompt cache 
 - **Serve just serves (R51/R56).** No per-model ratings or badges anywhere; the Connect sheet shows every client's setup
   block for every model, with plain facts only (the usable context on this Mac, whether the model can call tools).
 - **Prompt cache (PC-A).** `Services/PromptCache/` keeps KV snapshots at prompt checkpoints so a
-  request sharing a prefix prefills only the tail. **In RAM only, never on disk** (token ids are
-  the prompt); weights always win memory over snapshots. Gated by `PromptCache.isEnabled`
+  request sharing a prefix prefills only the tail. **The conversation stays in RAM, never on
+  disk** (token ids are the prompt). The opening instructions and tool list may be saved by `PromptCacheDiskStore`:
+  opt-in, off by default, 4 GB limit, never under 5 GB free (owner, 2026-12-24), and only for the types in
+  `PromptCacheDiskAllowlist`. Weights always win memory over snapshots. Gated by `PromptCache.isEnabled`
   (`AppState.disablePromptCache` kill switch + `LocalServerGate`); only `model_type`s in
   `PromptCacheAllowlist` with a passing real-model equivalence test use it. Reused tokens are
   reported as `usage.prompt_tokens_details.cached_tokens`. Backlog:
