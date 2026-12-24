@@ -410,6 +410,13 @@ struct FlowEditorView: View {
                 reveal()
             }
             .disabled(model.savedURL == nil)
+            // S4: what is served is the saved file, and only a flow of its own (not one inside a workspace).
+            if model.savedURL != nil, appState.localServer.surfacesVisible,
+               model.workspace.root == FlowWorkspace.shared.root {
+                Divider()
+                ServeWorkflowToggle(flowID: model.flowID, style: .menu, revision: model.canSave)
+                Divider()
+            }
             if includeSave {
                 saveButton
             }

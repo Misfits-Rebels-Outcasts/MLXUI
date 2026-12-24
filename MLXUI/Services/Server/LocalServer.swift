@@ -136,6 +136,7 @@ final class LocalServer {
         ipv6Active = false
         status = .stopped
         environment.responseStore.removeAll()            // S3-3c: stored conversations never outlive the server
+        await environment.mcp.shutdown()                 // S4: runs stop, sessions end
         for server in stopping { await server.stop(timeout: 1) }
     }
 
@@ -143,6 +144,12 @@ final class LocalServer {
     func forgetStoredResponses(for model: String) {
         environment.responseStore.evict(model: model)
     }
+
+    /// S4: what `/mcp` offers and how it runs.
+    func attach(workflows: WorkflowTools) { environment.workflows.value = workflows }
+
+    /// S4: connected apps are told that the list of workflows changed.
+    func workflowsChanged() async { await environment.mcp.toolsChanged() }
 
     // MARK: - Pure helpers (tested directly)
 

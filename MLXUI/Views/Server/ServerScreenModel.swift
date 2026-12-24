@@ -83,7 +83,7 @@ struct ServerScreenModel: Equatable {
     var statusSentence: String
     /// "127.0.0.1:1212" while running.
     var address: String?
-    /// The running switch ("Let other apps on this Mac use my models").
+    /// The running switch ("Let other apps on this Mac use my models and workflows").
     var switchOn: Bool
     var rows: [Row]
     var stats: [StatsRow]
@@ -227,12 +227,12 @@ struct HomeServerCard: Equatable {
 
     /// The card exists only while serving is enabled **and** a model has ever been served. Served models alone
     /// don't prove it for a migrated profile, so the Connect sheet having been shown counts, as in the option's migration.
-    static func make(enabled: Bool, everServed: Bool, servedCount: Int, reachableCount: Int,
+    static func make(enabled: Bool, everServed: Bool, servedCount: Int, reachableCount: Int, workflowCount: Int = 0,
                      switchOn: Bool, status: LocalServer.Status) -> HomeServerCard? {
         guard enabled, everServed else { return nil }
         switch status {
         case .running(let port):
-            return HomeServerCard(sentence: "Serving \(reachableCount) \(reachableCount == 1 ? "model" : "models") · 127.0.0.1:\(port)")
+            return HomeServerCard(sentence: "Serving \(LocalServerPolicy.servedText(models: reachableCount, workflows: workflowCount)) · 127.0.0.1:\(port)")
         case .failed(let reason):
             return HomeServerCard(sentence: reason)
         case .starting:
@@ -247,8 +247,8 @@ struct HomeServerCard: Equatable {
 extension LocalServerController {
     /// Home's card, or `nil` (gate closed, option off, or nothing ever served).
     var homeCard: HomeServerCard? {
-        HomeServerCard.make(enabled: surfacesVisible, everServed: hasShownConnect || !servedIDs.isEmpty,
+        HomeServerCard.make(enabled: surfacesVisible, everServed: hasShownConnect || !servedIDs.isEmpty || !server.settings.servedFlowIDs.isEmpty,
                             servedCount: servedIDs.count, reachableCount: reachableIDs.count,
-                            switchOn: enabled, status: server.status)
+                            workflowCount: servedWorkflows.count, switchOn: enabled, status: server.status)
     }
 }

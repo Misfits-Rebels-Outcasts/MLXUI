@@ -67,19 +67,28 @@ enum LocalServerPolicy {
     }
 
     /// The one-line status ("Serving 2 models at 127.0.0.1:1212").
-    static func statusSentence(status: LocalServer.Status, servedCount: Int, enabled: Bool) -> String {
+    static func statusSentence(status: LocalServer.Status, servedCount: Int, workflowCount: Int = 0, enabled: Bool) -> String {
         switch status {
         case .running(let port):
-            let noun = servedCount == 1 ? "model" : "models"
-            return "Serving \(servedCount) \(noun) at 127.0.0.1:\(port)"
+            return "Serving \(servedText(models: servedCount, workflows: workflowCount)) at 127.0.0.1:\(port)"
         case .starting:
             return "Starting…"
         case .failed(let reason):
             return reason
         case .stopped:
             if !enabled { return "The server is off." }
-            return servedCount == 0 ? "Not serving — turn on Serve for a model to start." : "The server is stopped."
+            return servedCount + workflowCount == 0 ? "Not serving — turn on Serve for a model to start." : "The server is stopped."
         }
+    }
+}
+
+extension LocalServerPolicy {
+    /// "2 models", "1 workflow", "1 model and 2 workflows". Models are named even at zero unless workflows are served.
+    static func servedText(models: Int, workflows: Int) -> String {
+        let model = "\(models) \(models == 1 ? "model" : "models")"
+        let workflow = "\(workflows) \(workflows == 1 ? "workflow" : "workflows")"
+        if workflows == 0 { return model }
+        return models == 0 ? workflow : "\(model) and \(workflow)"
     }
 }
 
@@ -246,6 +255,7 @@ final class LocalServerController {
     /// Drives the "Connect your app" sheet.
     var showConnect = false
     private(set) var connectModelID: String?
+    private(set) var connectShowsWorkflows = false
 
     @ObservationIgnored let installedIndex: () -> InstalledModelIndex
     @ObservationIgnored let appleFoundation: () -> Readiness?
@@ -279,6 +289,9 @@ final class LocalServerController {
     /// SC-2: reachable served models that are in memory but did not fit the budget alongside the more recently served
     /// ones, so they are not kept ready (shown as `notLoaded("not enough memory to keep ready")`).
     private(set) var notKeptReady: Set<String> = []
+    /// S4: the served workflows that can run now (what `/mcp` lists). Kept here so SwiftUI observes it.
+    private(set) var servedWorkflows: [ServedWorkflow] = []
+    @ObservationIgnored private var workflowHost: (any WorkflowHosting)?
     /// SC-2: pin recomputes coalesce — one runs at a time, and a request that arrives meanwhile makes it run again.
     @ObservationIgnored private var pinTask: Task<Void, Never>?
     @ObservationIgnored private var pinDirty = false
@@ -362,7 +375,8 @@ final class LocalServerController {
         ServeMemory.note(servedIDs: reachableIDs, installed: installedIndex(), capacityBytes: budgetBytes)
     }
     var statusSentence: String {
-        LocalServerPolicy.statusSentence(status: server.status, servedCount: reachableIDs.count, enabled: enabled)
+        LocalServerPolicy.statusSentence(status: server.status, servedCount: reachableIDs.count,
+                                         workflowCount: servedWorkflows.count, enabled: enabled)
     }
     var isRunning: Bool {
         if case .running = server.status { return true }
@@ -412,6 +426,58 @@ final class LocalServerController {
         await apply()
         if on { startPreloads() } else { cancelAllPreloads() }
         await recomputePins()
+    }
+
+    // MARK: - Workflows (S4)
+
+    /// The app is up: `/mcp` can offer and run workflows from here on.
+    func attach(workflows host: any WorkflowHosting) {
+        workflowHost = host
+        server.attach(workflows: WorkflowTools(
+            list: { [weak self] in await self?.currentWorkflows() ?? [] },
+            run: { [weak self] id, text, progress in
+                guard let self else { throw CancellationError() }
+                return try await self.runWorkflow(id, text: text, progress: progress)
+            }))
+        servedWorkflows = currentWorkflows()
+    }
+
+    /// Whether the person switched this workflow on; it is offered only while it can also run (`servedWorkflows`).
+    func isServingWorkflow(_ id: String) -> Bool { enabled && server.settings.servedFlowIDs.contains(id) }
+
+    func workflowVerdict(for id: String) -> FlowCallable.Verdict {
+        workflowHost?.verdict(for: id) ?? .refused(["The app is still starting."])
+    }
+
+    /// The Serve switch on a workflow. Off by default, one workflow at a time.
+    func setWorkflowServed(_ id: String, _ on: Bool) async {
+        guard LocalServerGate.isEnabled, !on || workflowVerdict(for: id).input != nil else { return }
+        server.update(settings: server.settings.servingFlow(id, on))
+        if on { setEnabled(true) }
+        await refreshWorkflows()
+    }
+
+    /// Something that decides what can be served changed: the switches, a workflow, the installed models.
+    func refreshWorkflows() async {
+        guard LocalServerGate.isEnabled else { return }
+        let now = currentWorkflows()
+        let changed = now != servedWorkflows
+        servedWorkflows = now
+        await apply()
+        if changed { await server.workflowsChanged() }
+    }
+
+    private func currentWorkflows() -> [ServedWorkflow] {
+        guard LocalServerGate.isEnabled, let workflowHost else { return [] }
+        return server.settings.servedFlowIDs.compactMap(workflowHost.workflow(for:))
+            .sorted { ($0.title, $0.id) < ($1.title, $1.id) }
+    }
+
+    private func runWorkflow(_ id: String, text: String?, progress: @escaping @Sendable (WorkflowStep) -> Void) async throws -> String {
+        guard let workflowHost, server.settings.servedFlowIDs.contains(id) else {
+            throw WorkflowRunError("This workflow is no longer served.")
+        }
+        return try await workflowHost.run(id, text: text, progress: progress)
     }
 
     // MARK: - Dedicated server mode (SC-6, gates F–H)
@@ -473,10 +539,11 @@ final class LocalServerController {
     /// resume serving if any reachable model was left served (gate permitting).
     func autoStart() async {
         await syncBudget()          // SC-6: a Mac left in Dedicated mode comes back with the raised budget
+        servedWorkflows = currentWorkflows()
         await reconcileServed()
         if !TestEnvironment.isRunningTests { await SavedInstructions.sweep() }
         guard LocalServerPolicy.shouldAutoStart(gateAvailable: LocalServerGate.isEnabled, enabled: enabled,
-                                                servedCount: reachableIDs.count) else { return }
+                                                servedCount: reachableIDs.count + servedWorkflows.count) else { return }
         await server.start()
         startPreloads()
         await recomputePins()
@@ -523,7 +590,15 @@ final class LocalServerController {
 
     func presentConnect(for id: String?) {
         guard LocalServerGate.isEnabled else { return }
+        connectShowsWorkflows = id == nil && reachableIDs.isEmpty && !servedWorkflows.isEmpty
         connectModelID = id ?? reachableIDs.sorted().first
+        showConnect = true
+    }
+
+    /// S4: the Connect sheet, opened on the MCP setup.
+    func presentConnectWorkflows() {
+        guard LocalServerGate.isEnabled else { return }
+        connectShowsWorkflows = true
         showConnect = true
     }
 
@@ -725,7 +800,7 @@ final class LocalServerController {
 
     private func apply() async {
         switch LocalServerPolicy.action(gateAvailable: LocalServerGate.isEnabled, enabled: enabled,
-                                        servedCount: reachableIDs.count, status: server.status) {
+                                        servedCount: reachableIDs.count + servedWorkflows.count, status: server.status) {
         case .start: await server.start()
         case .stop: await server.stop()
         case .none: break

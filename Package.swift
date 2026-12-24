@@ -14,7 +14,7 @@ let swiftSettings: [SwiftSetting] = [
 
 let package = Package(
     name: "MLXUIKit",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v15)],
     products: [
         .library(name: "MLXUIKit", targets: ["MLXUIKit"]),
         .library(name: "MLXUIKitDirect", targets: ["MLXUIKitDirect"]),
@@ -25,6 +25,7 @@ let package = Package(
         .package(url: "https://github.com/Misfits-Rebels-Outcasts/mlx-audio-swift", exact: "0.2.2"),
         .package(url: "https://github.com/argmaxinc/WhisperKit.git", exact: "1.0.0"),
         .package(url: "https://github.com/swhitty/FlyingFox", exact: "0.26.2"),
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", exact: "1.0.0"),
         .package(url: "https://github.com/huggingface/swift-transformers", exact: "1.4.0"),
     ],
     targets: [
@@ -67,6 +68,7 @@ let package = Package(
                 .product(name: "MLXAudioVAD", package: "mlx-audio-swift"),
                 .product(name: "WhisperKit", package: "WhisperKit"),
                 .product(name: "FlyingFox", package: "FlyingFox"),
+                .product(name: "MCP", package: "swift-sdk"),
                 "PaddleOCRVL",
                 "SpatialKit",
             ],

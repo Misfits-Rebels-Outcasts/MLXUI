@@ -176,8 +176,13 @@ public struct MLXUIRootView: View {
         // S1-5 — resume serving if the user left models served (gate permitting; a no-op
         // while hidden and under test).
         .task {
-            if !TestEnvironment.isRunningTests { await appState.localServer.autoStart() }
+            guard !TestEnvironment.isRunningTests else { return }
+            WorkflowRunner.sweep()
+            appState.localServer.attach(workflows: AppWorkflowHost(appState: appState))
+            await appState.localServer.autoStart()
         }
+        // S4 — what `/mcp` offers follows the catalog, the installed models and the person's workflows.
+        .onChange(of: WorkflowInputs(appState)) { Task { await appState.localServer.refreshWorkflows() } }
         // Sheets present in a fresh environment, so re-inject AppState into each
         // content closure — otherwise @Environment(AppState.self) lookups crash (B1).
         .sheet(isPresented: $appState.showCommandPalette) {
