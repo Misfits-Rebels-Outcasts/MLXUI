@@ -364,6 +364,8 @@ final class ForecastRunModel {
         let directory = modelDirectory
         task = Task {
             do {
+                // SC-7 (gate F): this run calls its engine itself, so it asks here.
+                try RunAdmission.check(.runWindow)
                 // MLX-ERR-2: a Run UI never reports success for a run in which MLX's fallback fired.
                 let produced = try await MLXErrorGuard.guardedRun {
                     // SC-5a: a load made inside a Run window's run is a Run window's (the engine's booking reads this).

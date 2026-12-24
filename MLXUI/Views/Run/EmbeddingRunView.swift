@@ -219,6 +219,8 @@ final class EmbeddingRunModel {
         let texts = textB.map { [textA, $0] } ?? [textA]
         Task {
             do {
+                // SC-7 (gate F): this run calls its engine itself, so it asks here.
+                try RunAdmission.check(.runWindow)
                 // MLX-ERR-2 (see MLXErrorGuard.guardedRun).
                 let vectors = try await MLXErrorGuard.guardedRun {
                     try await EmbeddingEngine.embed(texts, modelDirectory: directory)

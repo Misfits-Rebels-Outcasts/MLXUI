@@ -78,6 +78,8 @@ nonisolated struct Trellis2GLBDocument: FileDocument {
         task = Task {
             defer { running = false; task = nil }
             do {
+                // SC-7 (gate F): this run calls its engine itself, so it asks here.
+                try RunAdmission.check(.runWindow)
                 let result = try await MLXErrorGuard.guardedRun {
                     try await MemoryBudget.RunWindowScope.$holder.withValue(.runWindow) {
                         try await stage.generate(input) { step, fraction in

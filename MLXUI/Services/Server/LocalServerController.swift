@@ -258,6 +258,7 @@ final class LocalServerController {
     /// SC-6: the budget Dedicated mode raises and restores (`MemoryBudget.shared` unless a test injects one).
     @ObservationIgnored private let budget: MemoryBudget
     @ObservationIgnored private let totalRAMGB: Double
+    @ObservationIgnored private let gpuLimitBytes: Int64?
     /// SC-6: the figure `budgetBytes` goes back to, and whether the raised budget is in effect now. `syncBudget` does
     /// nothing unless the mode's state differs from this, so an ordinary launch or option flip never touches the budget.
     @ObservationIgnored private let baseBudgetBytes: Int64
@@ -306,6 +307,7 @@ final class LocalServerController {
          },
          budget: MemoryBudget = .shared, budgetBytes: Int64? = nil,
          totalRAMGB: Double = SystemInfo.detect().totalRAMGB,
+         gpuLimitBytes: Int64? = MemoryBudget.gpuWorkingSetLimitBytes(),
          preloadPool: (any ServePreloading)? = TestEnvironment.isRunningTests ? nil : ModelContainerPool.shared,
          ledger: @escaping @Sendable () async -> MemoryLedgerSample = {
              MemoryLedgerSample(used: MemoryBudget.shared.usedBytes,
@@ -323,6 +325,7 @@ final class LocalServerController {
         self.baseBudgetBytes = budgetBytes ?? budget.capacityBytes
         self.budgetBytes = baseBudgetBytes
         self.totalRAMGB = totalRAMGB
+        self.gpuLimitBytes = gpuLimitBytes
         self.dedicatedMode = DedicatedMode.isOn(in: defaults)
         self.preloadPool = preloadPool
         self.ledger = ledger
@@ -411,12 +414,12 @@ final class LocalServerController {
         await recomputePins()
     }
 
-    // MARK: - Dedicated server mode (SC-6, gates F–H: implementer's call, pending owner confirmation)
+    // MARK: - Dedicated server mode (SC-6, gates F–H)
 
     /// Whether the mode is in force: the stored switch and the Local Server enabled.
     var dedicatedActive: Bool { dedicatedMode && LocalServerGate.isEnabled }
 
-    /// **On:** turn the server on, raise the budget to `MemoryBudget.dedicatedFraction` of RAM, preload every reachable
+    /// **On:** turn the server on, raise the budget (`MemoryBudget.dedicatedCapacity`), preload every reachable
     /// served model and pin what fits (`RunAdmission` then refuses every other load). **Off:** put the budget back,
     /// evicting unpinned weights until it fits; the served list and the pins stay as SC-A keeps them.
     func setDedicatedMode(_ on: Bool) async {
@@ -442,7 +445,7 @@ final class LocalServerController {
         guard dedicatedActive != raisedBudgetApplied else { return }
         raisedBudgetApplied = dedicatedActive
         let target = dedicatedActive
-            ? MemoryBudget.dedicatedCapacity(totalRAMGB: totalRAMGB, base: baseBudgetBytes)
+            ? MemoryBudget.dedicatedCapacity(totalRAMGB: totalRAMGB, base: baseBudgetBytes, gpuLimitBytes: gpuLimitBytes)
             : baseBudgetBytes
         let lowering = target < budget.capacityBytes
         budget.setCapacity(target)

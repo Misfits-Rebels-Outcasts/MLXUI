@@ -231,6 +231,10 @@ nonisolated struct ModelToolRunner: Sendable {
         guard spec.task != nil else { return .failure(ToolFailure("\(spec.name) runs no model.")) }
         let requested = typedValues
 
+        // SC-7 (gate F): Apple Intelligence chat keeps working in Dedicated server mode, but its tools can't load a model
+        // of ours. Asked before the install card: a download could not run either.
+        if let refusal = RunAdmission.canLoadModel(surface: .chatTool) { return .failure(ToolFailure(refusal.sentence)) }
+
         // MT4-3: a tool whose download the user already refused this turn is dropped for the rest of it.
         if let sentence = host?.turn.declinedSentence(for: spec.name) { return .declined(sentence) }
 

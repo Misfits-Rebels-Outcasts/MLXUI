@@ -49,6 +49,8 @@ final class SegmentAnythingRunModel {
 
         Task {
             do {
+                // SC-7 (gate F): this run calls its engine itself, so it asks here.
+                try RunAdmission.check(.runWindow)
                 // MLX-ERR-2: the whole three-step engine sequence sits in one guard. WW2-3-8: the read inside
                 // `renderTopMask` (`topMaskLogits`) now goes through `MLXErrorGuard.read`, so it throws as well.
                 let composite = try await MLXErrorGuard.guardedRun {

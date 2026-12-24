@@ -1,8 +1,10 @@
 import Testing
+import AppKit
 import Foundation
+import MLXLMCommon
 @testable import MLXUIKit
 
-// SC-6 / SC-7 (gates F, G, H — implementer's call, pending owner confirmation): the runtime-adjustable budget,
+// SC-6 / SC-7 (gates F, G, H, ruled by Boo 2026-12-24): the runtime-adjustable budget,
 // Dedicated server mode's transitions and persistence, and the one admission check every model load asks.
 
 private let gb = Int64(1_073_741_824)
@@ -42,7 +44,7 @@ struct DedicatedModeTests {
     }
 
     private func controller(_ defaults: UserDefaults, budget: MemoryBudget, served: Set<String> = [dmModel],
-                            preloader: (any ServePreloading)? = nil) -> LocalServerController {
+                            preloader: (any ServePreloading)? = nil, gpuLimitBytes: Int64? = nil) -> LocalServerController {
         let server = LocalServer(settings: ServeSettings(servedModelIDs: served), defaults: nil, listenPort: 0,
                                  environment: ServeEnvironment(servedModelIDs: { [] },
                                                                installed: { InstalledModelIndex(entries: []) },
@@ -51,7 +53,7 @@ struct DedicatedModeTests {
             server: server, defaults: defaults,
             installed: { InstalledModelIndex(entries: [.init(id: dmModel, hfModelId: dmModel, kind: .llm, ramGB: 4, downloadSizeGB: 2)]) },
             appleFoundation: { .ready }, catalogLoaded: { true }, evict: { _ in }, evictPromptCache: { _ in },
-            budget: budget, totalRAMGB: 16, preloadPool: preloader)
+            budget: budget, totalRAMGB: 16, gpuLimitBytes: gpuLimitBytes, preloadPool: preloader)
     }
 
     // MARK: The budget
@@ -88,9 +90,29 @@ struct DedicatedModeTests {
     }
 
     @Test func theDedicatedCapacityIsThreeQuartersOfRAMAndNeverBelowTheBase() {
-        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 16, base: 9 * gb) == 12 * gb)
-        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 16, base: 14 * gb) == 14 * gb)
-        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 2, base: 4 * gb) == 4 * gb)
+        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 16, base: 9 * gb, gpuLimitBytes: nil) == 12 * gb)
+        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 16, base: 14 * gb, gpuLimitBytes: nil) == 14 * gb)
+        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 2, base: 4 * gb, gpuLimitBytes: nil) == 4 * gb)
+    }
+
+    /// An 18 GB M3 Pro: 75% of RAM is 13.5 GB, over the 13.3 GB macOS recommends for the GPU. 1 GB stays free for MLX's cache.
+    @Test func theDedicatedCapacityStaysUnderTheGPULimit() {
+        let limit = Int64(13.32 * Double(gb))
+        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 18, base: Int64(10.8 * Double(gb)), gpuLimitBytes: limit) == limit - gb)
+        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 64, base: 38 * gb, gpuLimitBytes: 60 * gb) == 48 * gb)   // RAM share is lower
+        #expect(MemoryBudget.dedicatedCapacity(totalRAMGB: 16, base: 11 * gb, gpuLimitBytes: 8 * gb) == 11 * gb)    // never below the base
+    }
+
+    @Test func turningItOnRespectsTheGPULimit() async {
+        let defaults = suite()
+        open(defaults)
+        defer { reset() }
+        let budget = MemoryBudget(capacityBytes: 9 * gb)
+        let c = controller(defaults, budget: budget, gpuLimitBytes: 12 * gb)
+        await c.setDedicatedMode(true)
+        #expect(budget.capacityBytes == 11 * gb && c.budgetBytes == 11 * gb)
+        await c.setDedicatedMode(false)
+        #expect(budget.capacityBytes == 9 * gb)
     }
 
     // MARK: The admission check (SC-7)
@@ -99,7 +121,7 @@ struct DedicatedModeTests {
         let defaults = suite()
         open(defaults)
         defer { reset() }
-        for surface in [RunAdmission.Surface.chat, .runWindow, .flowRow] {
+        for surface in [RunAdmission.Surface.chat, .runWindow, .flowRow, .chatTool] {
             #expect(RunAdmission.canLoadModel(surface: surface) == nil)
         }
         DedicatedMode.set(true, in: defaults)
@@ -113,7 +135,7 @@ struct DedicatedModeTests {
         open(defaults)
         defer { reset() }
         DedicatedMode.set(true, in: defaults)
-        for surface in [RunAdmission.Surface.chat, .runWindow, .flowRow] {
+        for surface in [RunAdmission.Surface.chat, .runWindow, .flowRow, .chatTool] {
             #expect(RunAdmission.canLoadModel(surface: surface)?.sentence == RunAdmission.sentence)
         }
         #expect(RunAdmission.sentence == "This Mac is in Dedicated server mode. Turn it off on the Local Server screen to run models here.")
@@ -156,6 +178,136 @@ struct DedicatedModeTests {
         #expect(budget.usedBytes == 0)                                   // nothing was loaded
         DedicatedMode.set(false, in: defaults)
         _ = try await stage.run(.text("x")) { _ in }
+    }
+
+    // MARK: The runs that call their engine themselves
+
+    /// Turns the mode on for one test, whose body must end with nothing loaded and the sentence shown.
+    private func whileDedicated(_ body: () async throws -> Void) async rethrows {
+        let defaults = suite()
+        open(defaults)
+        defer { reset() }
+        DedicatedMode.set(true, in: defaults)
+        try await body()
+    }
+
+    private func finished(_ isRunning: () -> Bool) async throws {
+        let end = ContinuousClock.now + .seconds(10)
+        while isRunning(), ContinuousClock.now < end { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(!isRunning())
+    }
+
+    private func picture() throws -> CGImage {
+        let context = try #require(CGContext(data: nil, width: 8, height: 8, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        return try #require(context.makeImage())
+    }
+
+    @Test func theTextEmbeddingWindowIsRefused() async throws {
+        try await whileDedicated {
+            let model = EmbeddingRunModel()
+            model.embed(textA: "a", textB: nil, modelID: "none")
+            try await finished { model.isRunning }
+            #expect(model.errorText == RunAdmission.sentence && !model.didEmbed)
+        }
+    }
+
+    @Test func theImageEmbeddingWindowIsRefused() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ded-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("a.png")
+        try #require(NSBitmapImageRep(cgImage: try picture()).representation(using: .png, properties: [:])).write(to: file)
+        try await whileDedicated {
+            let model = EmbeddingImagesRunModel(embedImage: { _ in Issue.record("ran"); return [1] },
+                                                embedText: { _ in Issue.record("ran"); return [1] })
+            await model.addImages(at: [file])
+            #expect(model.entries.count == 1)
+            await model.rank(query: "x")
+            #expect(model.errorText == RunAdmission.sentence && !model.isEmbedding)
+        }
+    }
+
+    @Test func theUpscaleSegmentAndVideoWindowsAreRefused() async throws {
+        let image = try picture()
+        try await whileDedicated {
+            let upscale = SeedVR2RunModel()
+            upscale.setImage(image)
+            upscale.upscale(modelID: "none")
+            try await finished { upscale.isRunning }
+            #expect(upscale.errorText == RunAdmission.sentence)
+
+            let segment = SegmentAnythingRunModel()
+            segment.sourceImage = image
+            segment.segment(modelID: "none")
+            try await finished { segment.isRunning }
+            #expect(segment.errorText == RunAdmission.sentence)
+
+            let video = WanRunModel()
+            video.start(prompt: "x", negativePrompt: "", modelID: "none", numSteps: 1, numFrames: 1)
+            try await finished { video.isRunning }
+            #expect(video.errorText == RunAdmission.sentence)
+        }
+    }
+
+    @Test func theForecastWindowIsRefused() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("ded-\(UUID().uuidString).csv")
+        try Data("sales\n1\n2\n3\n4\n5\n".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        await whileDedicated {
+            let model = ForecastRunModel(modelID: "m", displayName: "Chronos-2",
+                                         modelDirectory: FileManager.default.temporaryDirectory) { _, _ in
+                Issue.record("ran")
+                throw CancellationError()
+            }
+            model.open(file)
+            model.selectTarget("sales")
+            await model.runToCompletion()
+            #expect(model.errorMessage == RunAdmission.sentence && !model.isRunning)
+        }
+    }
+
+    @Test func theMeshWindowIsRefused() async throws {
+        let stage = try Trellis2RunModelTests.stage { _, _, _, _ in Issue.record("ran"); return Trellis2RunModelTests.cubeOutput() }
+        try await whileDedicated {
+            let model = Trellis2RunModel()
+            model.useSample()
+            let task = try #require(model.start(stage: stage))
+            await task.value
+            #expect(model.errorText == RunAdmission.sentence && model.output == nil)
+        }
+    }
+
+    @Test func theBrowseWindowIsRefusedBeforeAPageOpens() async throws {
+        let shop = FaraTestShop()
+        let browser = FaraBrowser(testScheme: FaraTestShop.scheme, handler: shop)
+        try await whileDedicated {
+            let model = FaraBrowseModel(browser: browser)
+            model.siteText = "faratest://shop.test/"
+            model.goal = "Buy a mug"
+            model.start(think: { _ in Issue.record("ran"); return "" }, read: { _, _ in Issue.record("ran"); return "" })
+            try await finished { model.isRunning }
+            #expect(model.errorText == RunAdmission.sentence && shop.requests.isEmpty)
+        }
+    }
+
+    /// Apple Intelligence chat loads nothing of ours and stays available; every tool it could call that would is refused.
+    @Test func aChatToolIsRefusedAndNeverAsksToInstall() async throws {
+        let runtime = ModelToolRuntime(catalog: [], installedModelIDs: [], claimableModelIDs: [], totalRAMGB: 18,
+                                       makeExecutor: { _, _ in Issue.record("ran"); return MT13Executor.text("x") })
+        let spec = try #require(ModelToolSpec.spec(named: "translate"))
+        try await whileDedicated {
+            let refused = "Error: " + RunAdmission.sentence
+            #expect(await ModelToolRunner(spec: spec, runtime: runtime)
+                .run(arguments: ["text": .string("hello"), "to": .string("German")]) == refused)
+            let embedTextTool = try await EmbedTextTool().execute(arguments: ["text": .string("hello")])
+            #expect(embedTextTool == refused)
+            let summarizeTool = try await SummarizeTool().execute(arguments: ["text": .string("hello")])
+            #expect(summarizeTool == refused)
+            let semanticSearchTool = try await SemanticSearchTool().execute(arguments: ["query": .string("hello")])
+            #expect(semanticSearchTool == refused)
+        }
     }
 
     // MARK: The mode

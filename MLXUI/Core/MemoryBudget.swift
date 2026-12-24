@@ -1,4 +1,5 @@
 import Foundation
+import Metal
 import MLX
 import os
 
@@ -254,14 +255,26 @@ nonisolated final class MemoryBudget: @unchecked Sendable {
 
     // MARK: - Runtime capacity (SC-6, gate G)
 
-    /// Dedicated server mode's share of RAM (gate G, planner's recommendation 0.75 — implementer's call, pending owner
-    /// confirmation). The ordinary share is `EngineCache.defaultBudget`'s 0.6.
+    /// Dedicated server mode's share of RAM (gate G, Boo 2026-12-24). The ordinary share is `EngineCache.defaultBudget`'s 0.6.
     static let dedicatedFraction = 0.75
 
-    /// The raised capacity for a Mac with `totalRAMGB`: `max(4 GB, RAM × 0.75)`, never below `base` (a DEBUG override
-    /// or a tiny Mac keeps whatever is larger).
-    static func dedicatedCapacity(totalRAMGB: Double, base: Int64) -> Int64 {
-        max(base, Int64(max(4, totalRAMGB * dedicatedFraction) * 1_073_741_824))
+    /// What Dedicated mode leaves free under the GPU's limit: the Local Server's MLX buffer cache is capped at 1 GiB
+    /// (`ServeMLXMemory`) and is not booked here.
+    static let dedicatedGPUHeadroomBytes: Int64 = 1_073_741_824
+
+    /// The most memory macOS recommends the GPU keep in use at once, or `nil` without a Metal device. On an 18 GB M3 Pro
+    /// it is 13.3 GB, less than 75% of RAM.
+    static func gpuWorkingSetLimitBytes() -> Int64? {
+        guard let limit = MTLCreateSystemDefaultDevice()?.recommendedMaxWorkingSetSize, limit > 0 else { return nil }
+        return Int64(clamping: limit)
+    }
+
+    /// The raised capacity: `max(4 GB, RAM × 0.75)`, but no more than the GPU's limit less the headroom, and never below
+    /// `base` (a DEBUG override or a tiny Mac keeps whatever is larger).
+    static func dedicatedCapacity(totalRAMGB: Double, base: Int64, gpuLimitBytes: Int64?) -> Int64 {
+        let share = Int64(max(4, totalRAMGB * dedicatedFraction) * 1_073_741_824)
+        guard let gpuLimitBytes else { return max(base, share) }
+        return max(base, min(share, gpuLimitBytes - dedicatedGPUHeadroomBytes))
     }
 
     /// Change the capacity. A **raise** wakes waiters (room appeared). A **lower** leaves what is booked alone — call
