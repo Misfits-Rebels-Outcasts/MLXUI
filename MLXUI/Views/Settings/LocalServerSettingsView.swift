@@ -8,6 +8,8 @@ import AppKit
 struct LocalServerSettingsView: View {
     @Environment(AppState.self) private var appState
     @State private var portText = ""
+    @State private var savesInstructions = PromptCacheDiskOption.isOn
+    @State private var savedBytes: Int64 = 0
 
     private var controller: LocalServerController { appState.localServer }
 
@@ -38,10 +40,44 @@ struct LocalServerSettingsView: View {
                     }
                     Button("Open Local Server") { openScreen() }
                 }
+                if PromptCache.isEnabled { savedInstructionsSection }
             }
         }
         .formStyle(.grouped)
         .onAppear { portText = String(controller.server.settings.port) }
+    }
+
+    /// PC-5 (gate F): off by default, with a Clear button.
+    private var savedInstructionsSection: some View {
+        Section {
+            Toggle("Save app instructions between launches", isOn: Binding(
+                get: { savesInstructions },
+                set: { on in
+                    savesInstructions = on
+                    Task {
+                        await SavedInstructions.setOn(on)
+                        savedBytes = await SavedInstructions.size()
+                    }
+                }))
+            Text(SavedInstructions.caption).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Text("Saved on this Mac: \(savedBytes.formatted(.byteCount(style: .file)))")
+                Spacer()
+                Button("Clear") {
+                    Task {
+                        await SavedInstructions.clear()
+                        savedBytes = await SavedInstructions.size()
+                    }
+                }
+                .disabled(savedBytes == 0)
+            }
+        }
+        .task {
+            while !Task.isCancelled {
+                savedBytes = await SavedInstructions.size()
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
     }
 
     private func applyPort() {

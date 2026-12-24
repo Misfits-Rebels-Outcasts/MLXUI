@@ -362,6 +362,50 @@ struct PromptCacheRealModelTests {
         Self.assertLongEnough(onB, "new session B")
         try await Self.assertEquivalent(offB, onB, label: "new session B (system-prefix hit)", request: b, pool: pool, dir: dir)
     }
+
+    /// PC-5: read the instructions, drop everything in RAM (a restart), restore from disk, and answer the same. Also a damaged
+    /// file: it is removed and the answer is still the same.
+    @Test(.enabled(if: enabled)) func instructionsRestoredFromDiskGiveTheSameAnswer() async throws {
+        let (dir, pool, backend) = try Self.make()
+        let modelType = try #require(backend.checkpointModelType)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pc-disk-real-\(UUID().uuidString)")
+        PromptCacheShared.diskOverrideForTesting = PromptCacheDiskStore(root: folder, isOn: { true }, freeBytes: { _ in .max })
+        PromptCacheDiskAllowlist.overrideForTesting = [modelType]
+        defer {
+            PromptCacheShared.disk.clear()
+            PromptCacheShared.diskOverrideForTesting = nil
+            PromptCacheDiskAllowlist.overrideForTesting = nil
+        }
+        // Enough tools that the saved part must cover them wherever the template puts them.
+        let tools = (0..<12).map { i in
+            ServeToolSpec(name: "get_weather_\(i)", rawJSON: Self.weatherTool.rawJSON.replacingOccurrences(of: "get_weather", with: "get_weather_\(i)"))
+        }
+        let request = Self.request(Self.opening("Which towns open at 8? Don't use a tool. Explain at length, town by town."), tools: tools)
+        let off = try await Self.run(request, backend: backend, cache: false)
+        await PromptCacheShared.store.clear()
+        let first = try await Self.run(request, backend: backend, cache: true)
+        let saved = try #require(first.outcome)
+        #expect(saved.savedToDisk)
+        print("PCTEST disk: saved \(PromptCacheShared.disk.totalBytes) bytes, prefill \(saved.timings.prefill) s, copy+save \(saved.timings.snapshot) s")
+        await PromptCacheShared.store.clear()
+        let second = try await Self.run(request, backend: backend, cache: true)
+        let restored = try #require(second.outcome)
+        #expect(restored.reusedFromDisk && restored.reusedTokens > 1024)
+        print("PCTEST disk: restored \(restored.reusedTokens) of \(restored.promptTokens) in \(restored.timings.restore) s, prefill \(restored.timings.prefill) s")
+        try await Self.assertEquivalent(off, second, label: "disk restore", request: request, pool: pool, dir: dir)
+
+        let root = PromptCacheShared.disk.root
+        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
+        let file = try #require(files.first { $0.pathExtension == "safetensors" })
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.truncate(atOffset: 100_000)
+        try handle.close()
+        await PromptCacheShared.store.clear()
+        let third = try await Self.run(request, backend: backend, cache: true)
+        #expect(third.outcome?.bypass == nil && third.outcome?.reusedFromDisk == false && third.outcome?.savedToDisk == true)
+        try await Self.assertEquivalent(off, third, label: "damaged file", request: request, pool: pool, dir: dir)
+        await PromptCacheShared.store.clear()
+    }
 }
 
 /// The TCP-1 detector (`ToolCallProcessor` dropped text before a `<`, turning `<div><span>` into

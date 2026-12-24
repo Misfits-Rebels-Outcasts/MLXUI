@@ -58,6 +58,16 @@ nonisolated struct ModelStore: Sendable {
 
     // MARK: - Well-known locations
 
+    /// The Local Server's saved instructions (PC-4). In Caches: they can always be rebuilt, and Time Machine skips them. One
+    /// folder per app, because un-sandboxed hosts share Caches and each clears its own.
+    static var promptCacheDirectory: URL {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return caches.appendingPathComponent(folderName, isDirectory: true)
+            .appendingPathComponent("PromptCache", isDirectory: true)
+            .appendingPathComponent(ProcessInfo.processInfo.processName, isDirectory: true)
+    }
+
     var modelsDirectory: URL {
         baseDirectory.appendingPathComponent("models", isDirectory: true)
     }

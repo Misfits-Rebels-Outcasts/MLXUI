@@ -300,6 +300,9 @@ final class LocalServerController {
          evictPromptCache: @escaping (String) async -> Void = { hfModelID in
              let directory = ModelStore.shared.directory(forHFModelID: hfModelID)
              await PromptCacheShared.store.evict(directory: ModelContainerPool.key(for: directory))
+             if !FileManager.default.fileExists(atPath: directory.path) {        // uninstalled, not merely un-served
+                 PromptCacheShared.disk.evict(directory: ModelContainerPool.key(for: directory))
+             }
          },
          budget: MemoryBudget = .shared, budgetBytes: Int64? = nil,
          totalRAMGB: Double = SystemInfo.detect().totalRAMGB,
@@ -468,6 +471,7 @@ final class LocalServerController {
     func autoStart() async {
         await syncBudget()          // SC-6: a Mac left in Dedicated mode comes back with the raised budget
         await reconcileServed()
+        if !TestEnvironment.isRunningTests { await SavedInstructions.sweep() }
         guard LocalServerPolicy.shouldAutoStart(gateAvailable: LocalServerGate.isEnabled, enabled: enabled,
                                                 servedCount: reachableIDs.count) else { return }
         await server.start()
