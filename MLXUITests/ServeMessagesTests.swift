@@ -76,6 +76,17 @@ private func request(_ extra: String = "") -> String {
 // MARK: - Decode
 
 struct AnthropicMessagesDecodeTests {
+    /// PC-4: Claude Code's first system block carries a code that changes every session; nothing else is dropped.
+    @Test func claudeCodesBillingLineIsNotPartOfTheInstructions() throws {
+        func system(_ first: String) throws -> String? {
+            try AnthropicMessagesDialect.decode(Data(request(
+                #","system":[{"type":"text","text":"\#(first)"},{"type":"text","text":"Be brief."}]"#).utf8)).messages.first?.text
+        }
+        #expect(try system("x-anthropic-billing-header: cc_version=2.1.350.fd4; cc_entrypoint=sdk-cli;") == "Be brief.")
+        #expect(try system("x-anthropic-billing-header: a\\nKeep me") == "x-anthropic-billing-header: a\nKeep me\n\nBe brief.")
+        #expect(try system("About x-anthropic-billing-header: a") == "About x-anthropic-billing-header: a\n\nBe brief.")
+    }
+
     @Test func aSystemStringAndSystemBlocksBothBecomeOneLeadingSystemMessage() throws {
         let one = try AnthropicMessagesDialect.decode(Data(request(#","system":"Be brief.""#).utf8))
         #expect(one.messages.first == ServeMessage(role: .system, text: "Be brief."))

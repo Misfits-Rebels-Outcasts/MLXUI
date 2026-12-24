@@ -96,6 +96,14 @@ nonisolated enum AnthropicMessagesDialect {
         return reminder
     }
 
+    /// PC-4: Claude Code's first system block is one line of bookkeeping for Anthropic's API, with a code that changes from
+    /// session to session (measured on 2.1.350). It means nothing to a local model, and kept, it makes every session's
+    /// instructions differ near their start, so no saved snapshot of them would ever match.
+    private static func isBillingHeader(_ text: String) -> Bool {
+        text.hasPrefix("x-anthropic-billing-header:")
+            && !text.trimmingCharacters(in: .whitespacesAndNewlines).contains("\n")
+    }
+
     /// `system`: a string, or `[{type:"text", text}]` blocks (joined with a blank line).
     private static func decodeSystem(_ value: Any?) throws -> String? {
         switch value {
@@ -108,7 +116,7 @@ nonisolated enum AnthropicMessagesDialect {
                     throw invalid("system: only text blocks are supported", code: "unsupported_content_block")
                 }
                 return text
-            }.filter { !$0.isEmpty }.joined(separator: "\n\n")
+            }.filter { !$0.isEmpty && !isBillingHeader($0) }.joined(separator: "\n\n")
         default:
             throw invalid("system: must be a string or an array of text blocks", code: "invalid_system")
         }
