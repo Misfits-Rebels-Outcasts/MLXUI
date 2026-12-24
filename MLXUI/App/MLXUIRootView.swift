@@ -6,6 +6,18 @@ public final class MLXUIAppDelegate: NSObject, NSApplicationDelegate {
         LocalServerPolicy.shouldTerminateAfterLastWindowClosed(
             status: LocalServerController.shared.server.status)
     }
+
+    /// PC-B1: a server generation still running when the process exits crashes it, so stop those first.
+    public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let generations = ServeGenerations.shared
+        generations.close()
+        guard generations.isBusy else { return .terminateNow }
+        Task {
+            _ = await generations.drain()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
 }
 
 public struct MLXUIAppScene: Scene {
