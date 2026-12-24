@@ -27,12 +27,11 @@
           ]
         },
         {
-          "kind": "model",
-          "target": "numind--NuExtract3-mlx-nvfp4",
-          "name": "NuExtract3",
-          "title": "Turn an invoice into a table",
-          "text": "Name the fields you want in an Extract Structured step. NuExtract3 fills them in from text or a page image, on your Mac.",
-          "example": "1. Read Image          invoice.png\n2. Extract Structured  NuExtract3; \"vendor,\n                       date, total\"\n3. Table to Text       format=markdown"
+          "kind": "aiWorkflows",
+          "name": "Local Server",
+          "title": "Let Claude Code run your workflows",
+          "text": "Enable Local Server in Settings, then turn on Serve for a workflow that takes in text and gives back text. Claude Code, Codex and other AI apps on this Mac can run it, and they get the result.",
+          "example": "claude mcp add --transport http \\\n  mlxui http://127.0.0.1:1212/mcp"
         },
         {
           "kind": "aiWorkflows",
