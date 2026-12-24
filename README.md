@@ -2,7 +2,7 @@
 
 *Run MLX models visually — no terminal, no Python, no command-line flags.*
 
-[![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-blue)](https://developer.apple.com/macos/)
+[![Platform](https://img.shields.io/badge/platform-macOS%2015.0+-blue)](https://developer.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6.3+-orange)](https://swift.org)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-333333)](https://developer.apple.com/macos/)
@@ -130,7 +130,7 @@ install in the catalog are the same models your workflows use — no separate se
 ### Updated MLX libraries
 
 - Moved to **mlx-swift 0.33.1**, **mlx-swift-lm 3.33.0**, **swift-transformers 1.4.0** and
-  **mlx-audio-swift 0.2.2**. Building from source now needs Swift 6.3 or later; the app still runs on macOS 14.
+  **mlx-audio-swift 0.2.2**. Building from source now needs Swift 6.3 or later; the app needs macOS 15 or later.
   [`RUNTIME_CHANGES.md`](RUNTIME_CHANGES.md) lists every package version.
 - Models can run slower in Debug builds with this mlx-swift version. Use the Release configuration to judge speed.
 
@@ -696,7 +696,7 @@ storage layout, and engine-to-model dispatch.
 
 ### Requirements
 
-- macOS 14.0 (Sonoma) or later
+- macOS 15.0 (Sequoia) or later
 - Apple Silicon (M1 or later)
 - Xcode with Swift 6.3 or later (tested with Xcode 27.3)
 
@@ -779,7 +779,7 @@ In short:
 ### Project conventions
 
 - SwiftUI + `async/await` — no Combine
-- `@Observable` macro for state (macOS 14.0 minimum)
+- `@Observable` macro for state
 - 4-space indent, PascalCase types, camelCase members
 - Keep changes scoped — one model type per PR
 - Build must stay green: open the project in Xcode and use Product → Build (⌘B)

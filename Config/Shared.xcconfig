@@ -12,7 +12,7 @@
 // ── Deployment ──
 SDKROOT = macosx
 SUPPORTED_PLATFORMS = macosx
-MACOSX_DEPLOYMENT_TARGET = 14.0
+MACOSX_DEPLOYMENT_TARGET = 15.0
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks
 
 // ── Versioning ──

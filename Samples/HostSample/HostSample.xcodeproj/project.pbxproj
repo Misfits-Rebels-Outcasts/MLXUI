@@ -78,7 +78,7 @@
             isa = XCBuildConfiguration;
             buildSettings = {
                 SDKROOT = macosx;
-                MACOSX_DEPLOYMENT_TARGET = 14.0;
+                MACOSX_DEPLOYMENT_TARGET = 15.0;
                 SWIFT_VERSION = 5.0;
                 SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
                 SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -123,7 +123,7 @@
             isa = XCBuildConfiguration;
             buildSettings = {
                 SDKROOT = macosx;
-                MACOSX_DEPLOYMENT_TARGET = 14.0;
+                MACOSX_DEPLOYMENT_TARGET = 15.0;
                 SWIFT_VERSION = 5.0;
                 SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
             };

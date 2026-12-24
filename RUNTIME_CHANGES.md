@@ -22,17 +22,21 @@ and "Host requirements".
 - **Changed** — mlx-swift 0.32.3 → 0.33.1, mlx-swift-lm 3.32.3 → 3.33.0, swift-transformers 1.3.3 → 1.4.0 and
   mlx-audio-swift `0.1.6-mlxui.1` → 0.2.2. The lock files follow with swift-huggingface 0.13.0 → 1.0.2,
   swift-jinja 2.5.2 → 3.4.0 and yyjson 0.12.0 → 0.13.0. mlx-audio-swift 0.2.2 adds one transitive package,
-  `facebook/zstd` 1.6.0. swift-atomics, swift-nio and swift-system are no longer resolved.
+  `facebook/zstd` 1.6.0.
+- **Added** — The MCP Swift SDK (`modelcontextprotocol/swift-sdk` 1.0.0), for the Local Server's `/mcp` address. It brings
+  Yams 6.4.1, swift-log 1.18.0, swift-system 1.9.1, swift-nio 2.106.1 and swift-atomics 1.3.1 into the lock file. No
+  existing pin moved.
 - **Changed** — CLM scores move slightly with MLX core 0.32.5; on 24 test questions, the largest shift against the Python
   reference was 0.054.
 - **Known issue** — mlx-swift 0.33.1 leaves MLX's debug memory check on, so models can run much slower in Debug builds. Judge speed
   in Release.
-- **Breaking changes** — Building needs Swift 6.3 or later. `HostOutput` gains the `mesh` case (above). A host that
+- **Breaking changes** — The minimum is now macOS 15 (the MCP Swift SDK needs it); a host that targets macOS 14 must raise
+  its own minimum. Building needs Swift 6.3 or later. `HostOutput` gains the `mesh` case (above). A host that
   pins any of these packages itself must allow the new versions. Nothing else in the public runtime API changes.
 
 ### Host requirements
 
-- Xcode with Swift 6.3 or later (mlx-swift 0.33 needs swift-tools 6.3) and macOS 14 or later. The first resolve
+- Xcode with Swift 6.3 or later (mlx-swift 0.33 needs swift-tools 6.3) and macOS 15 or later. The first resolve
   downloads about 100 MB of repository history.
 - Update your lock file to swift-jinja 3.4.0 or later. swift-transformers still accepts 2.4.2 and later, so an existing
   lock can keep an older version. On 2.5.2, a chat template with comment markers inside quoted text (such as Gemma 4's
@@ -59,14 +63,20 @@ These are the app's current lock-file pins.
 | `mlx-swift-lm` | 3.33.0 |
 | `swift-argument-parser` | 1.8.2 |
 | `swift-asn1` | 1.8.1 |
+| `swift-atomics` | 1.3.1 |
 | `swift-collections` | 1.7.8 |
 | `swift-crypto` | 4.5.2 |
 | `swift-huggingface` | 1.0.2 |
 | `swift-jinja` | 3.4.0 |
+| `swift-log` | 1.18.0 |
+| `swift-nio` | 2.106.1 |
 | `swift-numerics` | 1.1.1 |
+| `swift-sdk` (MCP) | 1.0.0 |
 | `swift-syntax` | 603.0.2 |
+| `swift-system` | 1.9.1 |
 | `swift-transformers` | 1.4.0 |
 | `whisperkit` | 1.0.0 |
+| `yams` | 6.4.1 |
 | `yyjson` | 0.13.0 |
 | `zstd` | 1.6.0 |
 

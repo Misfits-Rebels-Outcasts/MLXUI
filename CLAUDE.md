@@ -18,7 +18,7 @@ The second half arrived through the CAT Flow merge (`RSI/DelegateMergeBacklog.md
 and is now the larger surface. A change to model support is usually *also* a change to what flows
 can run — see "CAT Flow" below.
 
-- Platform: **macOS only**, deployment target **14.0**, set in `Config/Shared.xcconfig`.
+- Platform: **macOS only**, deployment target **15.0** (raised from 14.0 for the MCP Swift SDK), set in `Config/Shared.xcconfig`.
 - Open `MLXUI.xcodeproj` for app development. The repository root also contains the local
   `MLXUIKit` package used by both apps and the sample host. Close `MLXUI.xcodeproj`
   before opening `Samples/HostSample/HostSample.xcodeproj` in Xcode, and close the
@@ -362,6 +362,7 @@ Remote Swift Packages (Xcode-managed):
 | `Misfits-Rebels-Outcasts/mlx-audio-swift` | `0.2.2` (exact) | Fork of `Neywa-Labs/mlx-audio-swift` (formerly `Blaizzy/mlx-audio-swift`). The tag is the same commit as upstream v0.2.2 (`ea001a1`); the fork carries no patches of its own. An update needs the full mlx-audio smoke list and the owner's approval. |
 | `argmaxinc/WhisperKit` | 1.0.0 | CoreML ASR, **superseded** by the MLX path; still linked |
 | `swhitty/FlyingFox` | 0.26.2 | HTTP server for the Local Server (MIT, no external deps; approved 2026-09-27, see `RSI/policies.md`). Wired into both app targets. |
+| `modelcontextprotocol/swift-sdk` | 1.0.0 (exact) | MCP server for the Local Server's `/mcp` (Apache-2.0/MIT; approved 2026-12-24, see `RSI/policies.md`). Brings Yams, swift-nio, swift-log, swift-system and swift-atomics. Its `HTTPRequest`/`HTTPResponse` collide with FlyingFox's, so no file imports both. |
 
 **`Vendor/PaddleOCRVL`** is a vendored MIT target in the root package. It uses
 Swift 5 defaults and the root's exact `swift-transformers` 1.4.0 pin. The upstream
@@ -427,7 +428,7 @@ Trust the code over `pipedesign5/6.md` on these:
 Known inconsistencies in the tree itself — fix or rule on them, don't propagate them:
 
 - **`MLXUITests` carries a target-level `MACOSX_DEPLOYMENT_TARGET = 26.4`** while both app targets
-  take **14.0** from `Config/Shared.xcconfig`. A test target with a higher floor than the app can
+  take **15.0** from `Config/Shared.xcconfig`. A test target with a higher floor than the app can
   compile against APIs the shipping binary cannot use.
 - **`AppState.hiddenFlowNumbers` is `[67, 68]`** (owner ruling, Boo, 2026-11-01, which supersedes the 2026-08-25
   hide-60–69 ruling, `CFM-R12-FIX-13`; 62 left the set with MC3, 2026-11-08, and 61 when FLUX.2 Klein learned to edit
