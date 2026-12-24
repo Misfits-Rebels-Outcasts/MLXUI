@@ -42,6 +42,8 @@ final class SeedVR2RunModel {
 
         Task {
             do {
+                // SC-7 (gate F): this run calls its engine itself, so it asks here.
+                try RunAdmission.check(.runWindow)
                 // MLX-ERR-2 (see MLXErrorGuard.guardedRun).
                 let result = try await MLXErrorGuard.guardedRun {
                     try await SeedVR2Engine.upscale(

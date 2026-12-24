@@ -297,6 +297,8 @@ final class WanRunModel {
 
         Task {
             do {
+                // SC-7 (gate F): this run calls its engine itself, so it asks here.
+                try RunAdmission.check(.runWindow)
                 // MLX-ERR-2 (see MLXErrorGuard.guardedRun). Only the MLX half is guarded;
                 // `assembleMp4` below is AVFoundation and reports its own errors to the same catch.
                 let frames = try await MLXErrorGuard.guardedRun {

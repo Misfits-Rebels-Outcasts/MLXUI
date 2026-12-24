@@ -173,6 +173,7 @@ nonisolated struct EmbedTextTool: AgentTool {
     func execute(arguments: [String: JSONValue]) async throws -> String {
         let text = (arguments.string("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return "Error: missing required 'text' argument." }
+        if let refusal = RunAdmission.canLoadModel(surface: .chatTool) { return ToolFailure(refusal.sentence).text }   // SC-7 (gate F)
         guard let modelID = InstalledModelIndex.loadInstalled().best(kind: .embedding) else {
             return "Error: no embedding model is installed. Install one from the Browse tab first."
         }
@@ -234,6 +235,7 @@ nonisolated struct SummarizeTool: AgentTool {
     func execute(arguments: [String: JSONValue]) async throws -> String {
         let text = (arguments.string("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return "Error: missing required 'text' argument." }
+        if let refusal = RunAdmission.canLoadModel(surface: .chatTool) { return ToolFailure(refusal.sentence).text }   // SC-7 (gate F)
         guard let modelID = InstalledModelIndex.loadInstalled().best(kind: .llm) else {
             return "Error: no chat model is installed. Install one from the Browse tab first."
         }

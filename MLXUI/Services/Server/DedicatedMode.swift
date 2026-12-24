@@ -1,9 +1,11 @@
 import Foundation
 
-/// SC-6/SC-7 (gates F, G, H — **implementer's call, pending owner confirmation**: none of the three is ruled yet).
+/// SC-6/SC-7. Gates F, G and H are ruled (Boo, 2026-12-24: "Yes to close the holes", to the question whether to close
+/// what the block misses, lower the memory limit to about 12.3 GB on an 18 GB Mac, and leave the menu-bar item, LAN
+/// and login item for S6).
 ///
 /// **Dedicated server mode** is for a Mac whose job is serving. While on (and the Local Server enabled):
-/// the budget is raised to `MemoryBudget.dedicatedFraction` of RAM, every reachable served model is preloaded and kept
+/// the budget is raised (`MemoryBudget.dedicatedCapacity`), every reachable served model is preloaded and kept
 /// ready, and nothing else on the Mac may load a model (`RunAdmission`). The setting is the only thing this stream
 /// persists (backlog rule 8); it is **off by default**.
 ///
@@ -29,10 +31,13 @@ nonisolated enum DedicatedMode {
 
 /// SC-7 (gate F): the one question every model-loading surface asks first. A refusal carries gate F's sentence.
 /// Browse, install and delete never ask. The server's own loads never ask (they are not a "surface").
+///
+/// A Run window whose run goes through the sheet's `LeasingStage` is asked there. One that calls its engine itself must
+/// call `check` first; `RunAdmissionCoverageTests` fails for a new one that does neither.
 nonisolated enum RunAdmission {
     /// Where a load comes from — for the tests; the sentence is the same everywhere.
     enum Surface: String, Sendable {
-        case chat, runWindow, flowRow
+        case chat, runWindow, flowRow, chatTool
     }
 
     nonisolated struct Refusal: Error, LocalizedError, Equatable, Sendable {
@@ -46,5 +51,10 @@ nonisolated enum RunAdmission {
     /// `nil` = go ahead.
     static func canLoadModel(surface: Surface) -> Refusal? {
         DedicatedMode.isActive ? Refusal(surface: surface) : nil
+    }
+
+    /// The same question for a throwing run: throws the refusal, so the view's error line shows the sentence.
+    static func check(_ surface: Surface) throws {
+        if let refusal = canLoadModel(surface: surface) { throw refusal }
     }
 }

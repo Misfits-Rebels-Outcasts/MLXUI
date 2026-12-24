@@ -81,6 +81,7 @@ nonisolated struct SemanticSearchTool: AgentTool {
     func execute(arguments: [String: JSONValue]) async throws -> String {
         let query = (arguments.string("query") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return "Error: missing required 'query' argument." }
+        if let refusal = RunAdmission.canLoadModel(surface: .chatTool) { return ToolFailure(refusal.sentence).text }   // SC-7 (gate F)
         let topK = min(20, max(1, arguments.int("top_k") ?? 3))
 
         let index: SemanticIndex

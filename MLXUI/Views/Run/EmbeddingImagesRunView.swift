@@ -337,6 +337,8 @@ final class EmbeddingImagesRunModel {
         }
         guard generation == mine else { return }   // superseded while waiting for the previous loop
         do {
+            // SC-7 (gate F): this run calls its engine itself, so it asks here.
+            try RunAdmission.check(.runWindow)
             var done = 0
             for entry in entries {
                 if generation != mine || Task.isCancelled { return }

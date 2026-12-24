@@ -108,8 +108,14 @@ final class FaraBrowseModel {
         let first = firstAddress()
         task = Task {
             do {
+                // SC-7 (gate F): browsing calls the engine itself, so it asks here, before a page opens and again at
+                // every step: a session can outlast the moment Dedicated server mode is turned on.
+                try RunAdmission.check(.runWindow)
                 guard let first else { throw FaraError.noSite }
-                let final = try await browse(from: first, think: think, read: read)
+                let final = try await browse(
+                    from: first,
+                    think: { rounds in try RunAdmission.check(.runWindow); return try await think(rounds) },
+                    read: { question, page in try RunAdmission.check(.runWindow); return try await read(question, page) })
                 guard currentRun == run else { return }
                 answer = final
             } catch {
