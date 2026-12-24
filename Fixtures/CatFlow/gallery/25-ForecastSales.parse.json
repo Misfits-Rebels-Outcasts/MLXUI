@@ -1,0 +1,48 @@
+{
+ "models": {
+  "Chronos-2": "amazon/chronos-2"
+ },
+ "rows": [
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "monthly-sales.csv",
+   "task": "Read CSV"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": "Chronos-2",
+   "refs": [],
+   "settings": "target=sales; time=month; horizon=6",
+   "task": "Forecast"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "format=csv",
+   "task": "Table to Text"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "sales-forecast.csv",
+   "task": "Save Text"
+  }
+ ],
+ "version": "0.8"
+}

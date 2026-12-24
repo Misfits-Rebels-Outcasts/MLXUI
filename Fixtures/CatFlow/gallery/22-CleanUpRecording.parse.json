@@ -1,0 +1,38 @@
+{
+ "models": {
+  "DeepFilterNet 3": "mlx-community/DeepFilterNet-mlx"
+ },
+ "rows": [
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "noisy-memo.wav",
+   "task": "Read Audio"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": "DeepFilterNet 3",
+   "refs": [],
+   "settings": null,
+   "task": "Clean Audio"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "clean-memo.wav",
+   "task": "Save Audio"
+  }
+ ],
+ "version": "0.8"
+}

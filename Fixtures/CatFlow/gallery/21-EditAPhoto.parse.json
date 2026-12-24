@@ -1,0 +1,54 @@
+{
+ "rows": [
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "photo.jpg",
+   "task": "Read Image"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "\"Give the kitten a small blue bow tie. Keep everything else the same.\"",
+   "task": "Template"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": "FLUX.2 Klein 4B",
+   "refs": [
+    {
+     "kind": "row",
+     "number": 1
+    },
+    {
+     "kind": "row",
+     "number": 2
+    }
+   ],
+   "settings": "seed=7",
+   "task": "Instruct Edit"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "photo-edited.png",
+   "task": "Save Image"
+  }
+ ],
+ "version": "0.8"
+}

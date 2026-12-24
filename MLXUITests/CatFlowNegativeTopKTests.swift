@@ -110,7 +110,9 @@ struct CatFlowNegativeTopKTests {
         }
     }
 
-    @Test func noBundledFlowUsesKeywordSearchOrRerank() throws {
+    /// BV-2 (owner go, Boo, 2026-12-23): Find the Right Passage is the one bundled flow with such a row, and its `top_k` is 2,
+    /// so the refusal still reaches no bundled flow.
+    @Test func theOneBundledFlowWithARerankRowAsksForTwo() throws {
         let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         var users: [String] = []
         for folder in ["BasicGallery", "Gallery", "Workspaces"] {
@@ -121,6 +123,8 @@ struct CatFlowNegativeTopKTests {
                 if text.contains("Keyword Search") || text.contains("Rerank") { users.append(file) }
             }
         }
-        #expect(users == [], "\(users)")
+        #expect(users == ["23-FindThePassage.cat"], "\(users)")
+        let rerank = try GalleryLoader.loadDocument(flowID: "23-FindThePassage").rows.first { $0.task == "Rerank" }
+        #expect(FlowSettings(rerank?.settings).value(for: "top_k") == "2")
     }
 }

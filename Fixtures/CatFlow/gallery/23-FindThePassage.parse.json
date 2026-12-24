@@ -1,0 +1,58 @@
+{
+ "models": {
+  "Qwen3-VL Reranker 2B": "mlx-community/Qwen3-VL-Reranker-2B-8bit"
+ },
+ "rows": [
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "handbook.md",
+   "task": "Read Text"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "by=headings",
+   "task": "Split"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": "Qwen3-VL Reranker 2B",
+   "refs": [],
+   "settings": "query=\"How do I get my money back for a train ticket?\"; top_k=2",
+   "task": "Rerank"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "separator=\"\\n\\n---\\n\\n\"",
+   "task": "Join Text"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "best-passages.md",
+   "task": "Save Text"
+  }
+ ],
+ "version": "0.8"
+}

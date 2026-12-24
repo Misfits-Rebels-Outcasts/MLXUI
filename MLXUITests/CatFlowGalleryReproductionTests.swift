@@ -63,7 +63,7 @@ struct CatFlowGalleryReproductionTests {
 
     @Test func everyGalleryFlowParses() throws {
         let files = try allGalleryFiles()
-        #expect(files.count == 89, "the gallery drifted — expected 89 flows (PF: + 20-RedactDocument; ER-12, R12: + 19-ShippingLabel), found \(files.count)")
+        #expect(files.count == 94, "the gallery drifted — expected 94 flows (BV-2: + 21…25, the everyday five; PF: + 20-RedactDocument; ER-12, R12: + 19-ShippingLabel), found \(files.count)")
 
         var checked = 0
         for f in files {
@@ -104,7 +104,7 @@ struct CatFlowGalleryReproductionTests {
     /// in `Fixtures/CatFlow/gallery/`, byte-for-byte on the canonical JSON.
     @Test func everyGalleryFlowMatchesPythonParseTree() throws {
         let files = try allGalleryFiles()
-        #expect(files.count == 89)  // PF (owner R2b, 2026-11-24): + 20-RedactDocument; ER-12 (R12): + 19-ShippingLabel
+        #expect(files.count == 94)  // BV-2: + 21…25; PF (owner R2b, 2026-11-24): + 20-RedactDocument; ER-12 (R12): + 19-ShippingLabel
 
         var checked = 0
         for f in files {
@@ -171,7 +171,7 @@ struct CatFlowGalleryReproductionTests {
     @Test func theBasicShelfIsEightSourcedPositionsWhileKeepingGlobalNumbers() throws {
         let entries = GalleryLoader.loadMetadata()
         // BS-1 (`RSI/DelegateBasicShowcaseBacklog.md`, R2/R3): five flows were added (78–82); BX-1 (`RSI/DelegateBasicExpansionBacklog.md`, R2/R3) added five more (83–87), so the gallery is now 87. BG-3 itself was "a move, never an add" (77); that arrangement is still pinned below.
-        #expect(entries.count == 89, "PF added Redact a Document (89); ER-12 (R12) added Shipping Label (88); BS-1 added five Basic flows (78–82) and BX-1 five more (83–87): the gallery is 87")
+        #expect(entries.count == 94, "BV-2 added the everyday five (90–94); PF added Redact a Document (89); ER-12 (R12) added Shipping Label (88); BS-1 added five Basic flows (78–82) and BX-1 five more (83–87): the gallery is 87")
         #expect(entries.count == Set(entries.map(\.number)).count, "gallery numbers must stay unique")
 
         // BS-1: the shelf grew to 13; this test still pins the first eight (BG-3's arrangement) and `basicShelfShowsThirteenInOrder` pins all thirteen.
@@ -234,6 +234,18 @@ struct CatFlowGalleryReproductionTests {
                                             "17-StoryFromPhoto", "18-ChartSpreadsheet"])
     }
 
+    /// BV-2 (`RSI/DelegateBasicEverydayBacklog.md`): the Basic shelf reads 1–25, with 21–25 exactly the five everyday flows.
+    @Test func basicShelfShowsTwentyFiveInOrder() throws {
+        let basic = GalleryLoader.loadMetadata().filter(\.isBasic)
+        #expect(basic.count == 25)
+        let everyday = Array(basic.suffix(5))
+        #expect(everyday.map(\.title) == ["Edit a Photo", "Clean Up a Recording", "Find the Right Passage",
+                                          "Who Spoke When", "Forecast Sales"])
+        #expect(everyday.map(\.number) == [90, 91, 92, 93, 94])
+        #expect(everyday.map(\.flowID) == ["21-EditAPhoto", "22-CleanUpRecording", "23-FindThePassage",
+                                           "24-WhoSpokeWhen", "25-ForecastSales"])
+    }
+
     /// The mechanism R3 depends on: both shelves flatten into one `Contents/Resources/` root,
     /// so a **duplicate flat filename** would be resolved by the bundle in an undefined order —
     /// the failure mode being the *wrong flow's* `.cat` text loading with a green parse test.
@@ -291,7 +303,7 @@ struct CatFlowGalleryReproductionTests {
         // BS-2 widened this from the first eight to the whole shelf once flows 9–13's sample inputs shipped.
         // BX-2 (RSI/DelegateBasicExpansionBacklog.md) widened this from the first 13 to the whole shelf once flows 14–18's sample inputs shipped.
         let basics = GalleryLoader.loadMetadata().filter(\.isBasic)
-        #expect(basics.count == 20, "the Basic shelf is 1…20 after PF (+ Redact a Document); 1…19 after ER-12 (R12: + Shipping Label)")
+        #expect(basics.count == 25, "the Basic shelf is 1…25 after BV-2 (+ the everyday five); 1…20 after PF (+ Redact a Document); 1…19 after ER-12 (R12: + Shipping Label)")
 
         var checked = 0
         for flow in basics {

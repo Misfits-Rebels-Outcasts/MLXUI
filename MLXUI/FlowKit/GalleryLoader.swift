@@ -321,6 +321,17 @@ nonisolated enum GalleryLoader {
         // PF (owner R2b, 2026-11-24): the Redact a Document sample, a made-up support email (synthetic personal data only).
         case "20-RedactDocument":
             return [("20-RedactDocument-document.txt", "document.txt")]
+        // BV-3 (owner go, Boo, 2026-12-23): the five everyday flows, shelf 21-25.
+        case "21-EditAPhoto":
+            return [("21-EditAPhoto-photo.jpg", "photo.jpg")]
+        case "22-CleanUpRecording":
+            return [("22-CleanUpRecording-noisy-memo.wav", "noisy-memo.wav")]
+        case "23-FindThePassage":
+            return [("23-FindThePassage-handbook.md", "handbook.md")]
+        case "24-WhoSpokeWhen":
+            return [("24-WhoSpokeWhen-meeting.wav", "meeting.wav")]
+        case "25-ForecastSales":
+            return [("25-ForecastSales-monthly-sales.csv", "monthly-sales.csv")]
         default:
             return []
         }
