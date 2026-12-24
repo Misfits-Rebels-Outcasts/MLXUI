@@ -80,10 +80,13 @@ struct SidebarView: View {
                                 .foregroundStyle(.green)
                         }
                         .buttonStyle(.plain)
+                        .help(appState.importedModels[id]?.originalPath.map { "Imported from \($0)" } ?? "")
                         .contextMenu {
                             Button {
                                 if let model = installedModel(for: id) {
                                     appState.uninstallModel(model)
+                                } else {
+                                    appState.uninstallImportedModel(id)
                                 }
                             } label: {
                                 Label("Uninstall", systemImage: "trash")
@@ -124,6 +127,7 @@ struct SidebarView: View {
 
     private func displayName(for modelId: String) -> String {
         installedModel(for: modelId)?.displayName
+            ?? appState.importedModels[modelId]?.displayName
             ?? modelId.replacingOccurrences(of: "mlx-community--", with: "")
     }
 }

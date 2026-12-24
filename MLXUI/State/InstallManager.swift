@@ -199,6 +199,13 @@ final class InstallManager {
         Task { await DeciderFlashEngineCache.shared.evict(directory: modelDir) }
     }
 
+    /// IM-2: an imported model has no catalog entry and shares its folder with nothing.
+    func uninstallImported(_ id: String) {
+        guard id.hasPrefix(ModelImporter.idPrefix), !id.contains("/") else { return }
+        modelStates[id] = nil
+        try? FileManager.default.removeItem(at: store.directory(forModelID: id))
+    }
+
     func isError(_ modelId: String) -> Bool {
         if case .error = modelStates[modelId] { return true }
         return false
@@ -561,7 +568,8 @@ final class InstallManager {
 
     // MARK: - Installed Registry
 
-    func saveRegistry(installedIDs: Set<String>, browserData: BrowserData?) {
+    /// `imported` records are written back as they are: nothing else holds an imported model's name and origin.
+    func saveRegistry(installedIDs: Set<String>, browserData: BrowserData?, imported: [String: InstalledModel] = [:]) {
         let catalog = browserData?.domains.flatMap { $0.allModels } ?? []
         let entryByID = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var models: [String: InstalledModel] = [:]
@@ -577,6 +585,10 @@ final class InstallManager {
                 continue
             }
             found += 1
+            if let record = imported[id] {
+                models[id] = record
+                continue
+            }
             let modelDir = store.directory(forModelID: repoID)
             let totalSize = (try? FileManager.default.contentsOfDirectory(at: modelDir, includingPropertiesForKeys: [.fileSizeKey], options: .skipsHiddenFiles))?
                 .compactMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }
