@@ -23,8 +23,8 @@ nonisolated struct PromptCacheModelKey: Hashable, Sendable {
     let parameters: String
     let libraryVersion: String
 
-    /// The pinned `mlx-swift-lm` (`Package.resolved`). Bump it with the package.
-    static let pinnedLibraryVersion = "mlx-swift-lm 3.31.3"
+    /// The pinned MLX packages. `PromptCachePolicyTests` compares this with `Package.swift`, so it moves with the pins.
+    static let pinnedLibraryVersion = "mlx-swift-lm 3.33.0, mlx-swift 0.33.1"
     static let defaultParameters = "kvBits=nil;maxKVSize=nil;prefillStepSize=512"
 
     init(directory: String, configSHA256: String, parameters: String = Self.defaultParameters,

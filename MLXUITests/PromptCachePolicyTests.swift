@@ -19,6 +19,18 @@ struct PromptCachePolicyTests {
         PromptCache.overrideForTesting = nil
     }
 
+    /// PC-B1: the key said 3.31.3 long after the packages moved. A snapshot from another version must never match.
+    @Test func theCacheKeyNamesThePinnedPackages() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let manifest = try String(contentsOf: root.appendingPathComponent("Package.swift"), encoding: .utf8)
+        func pin(_ package: String) throws -> String {
+            let line = try #require(manifest.split(separator: "\n").first { $0.contains("ml-explore/" + package + "\"") })
+            return String(try #require(line.split(separator: "exact: \"").last?.prefix { $0 != "\"" }))
+        }
+        #expect(PromptCacheModelKey.pinnedLibraryVersion
+                == "mlx-swift-lm \(try pin("mlx-swift-lm")), mlx-swift \(try pin("mlx-swift"))")
+    }
+
     @Test func theAllowlistIsExactlyTheFamiliesWithAPassingRealModelTest() {
         // Pinned (ruling D1). Adding a family means a journal line showing its real-model test.
         #expect(PromptCacheAllowlist.tested == ["qwen3", "qwen3_5", "gemma3_text", "llama", "mistral3"])

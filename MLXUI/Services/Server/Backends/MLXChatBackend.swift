@@ -341,7 +341,8 @@ nonisolated struct MLXChatBackend: ServeBackend {
 
     func generate(_ request: ServeRequest, grammar: ServeGrammarGrant?) -> AsyncThrowingStream<ServeEvent, Error> {
         AsyncThrowingStream { continuation in
-            let task = Task {
+            // PC-B1: tracked, so quitting the app waits for it (`ServeGenerations`).
+            let task = ServeGenerations.shared.run {
                 do {
                     try await run(request, grammar: grammar, into: continuation)
                     continuation.finish()
@@ -374,6 +375,7 @@ nonisolated struct MLXChatBackend: ServeBackend {
         // Ruling AS: the grammar lease is given back on every path. `runInner` finishes it as reusable only after a clean
         // end; an error, a cancellation or an early refusal lands here and drops the constraint (idempotent after that).
         do {
+            try Task.checkCancellation()        // PC-B1: a request arriving while the app quits never loads a model
             try await MLXErrorGuard.guarded {
                 try await runInner(request, grammar: grammar, into: continuation)
             }
@@ -574,7 +576,7 @@ nonisolated struct MLXChatBackend: ServeBackend {
                 processor = made
                 components = GenerationComponents(logitProcessorFactory: { made })
             }
-            let stream = try MLXLMCommon.generateTokens(
+            let (stream, generationTask) = try MLXLMCommon.generateTokensTask(
                 input: prepared.cache == nil ? input : LMInput(tokens: MLXArray(prepared.tailTokens)),
                 cache: prepared.cache, parameters: parameters, context: context, components: components)
 
@@ -609,6 +611,13 @@ nonisolated struct MLXChatBackend: ServeBackend {
             var libraryReason: GenerateStopReason?
             var stoppedByClient = false
 
+            /// PC-B1: leaving the stream early does not stop the library's loop at once. Wait for its last step, so no MLX
+            /// work outlives this request.
+            func endGeneration() async {
+                generationTask.cancel()
+                await generationTask.value
+            }
+
             if thinking {
                 // S2-3: the raw text is split into its thinking and its answer, and only the answer
                 // is scanned for tool calls, matched against `stop`, or emitted as `content`.
@@ -635,6 +644,7 @@ nonisolated struct MLXChatBackend: ServeBackend {
                     }
                     if pipeline.stopped { break }
                 }
+                await endGeneration()
                 if Task.isCancelled { throw CancellationError() }
                 // End of stream: an unclosed block runs to EOS (a `max_tokens` cut mid-think) — and
                 // nothing at all is flushed once a stop sequence has matched.
@@ -655,6 +665,7 @@ nonisolated struct MLXChatBackend: ServeBackend {
                     }
                     if pipeline.stopped { break }
                 }
+                await endGeneration()
                 if Task.isCancelled { throw CancellationError() }
                 stoppedByClient = pipeline.stopped
                 routeContent(pipeline.finish())
