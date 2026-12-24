@@ -1,0 +1,83 @@
+{
+ "models": {
+  "Sortformer 4spk v2.1": "mlx-community/diar_streaming_sortformer_4spk-v2.1-fp16",
+  "Whisper Small": "mlx-community/whisper-small-asr-fp16"
+ },
+ "rows": [
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "meeting.wav",
+   "task": "Read Audio"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": "Sortformer 4spk v2.1",
+   "refs": [],
+   "settings": null,
+   "task": "Identify Speakers"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "format=markdown",
+   "task": "Table to Text"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": "Whisper Small",
+   "refs": [
+    {
+     "kind": "row",
+     "number": 1
+    }
+   ],
+   "settings": "lang=en",
+   "task": "Transcribe"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [
+    {
+     "kind": "row",
+     "number": 3
+    },
+    {
+     "kind": "row",
+     "number": 4
+    }
+   ],
+   "settings": "\"WHO SPOKE WHEN (times in seconds)\\n\\n{1}\\n\\nWHAT WAS SAID\\n\\n{2}\\n\"",
+   "task": "Template"
+  },
+  {
+   "block_kind": null,
+   "block_name": null,
+   "chain_break": false,
+   "children": [],
+   "model": null,
+   "refs": [],
+   "settings": "meeting-record.md",
+   "task": "Save Text"
+  }
+ ],
+ "version": "0.8"
+}

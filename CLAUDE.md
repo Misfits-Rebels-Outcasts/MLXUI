@@ -433,8 +433,8 @@ Known inconsistencies in the tree itself — fix or rule on them, don't propagat
   pipelines). Gallery 61's "Z-Image Turbo (4-bit)" row runs on FLUX.2 Klein through the `.substitute` bridge row, and 62's
   "Depth Pro" row on Depth Anything V2 Small. `GalleryHiddenFlowsTests` pins the set to "the bundled 6x flows refused at
   the live gate", so a newly runnable flow is a deliberate change. **But `AppState.hideAdvanceGallery = true` still hides
-  every non-basic bundled flow**, so in the app today AI Workflows shows only the 20 Basic flows (shelf numbers 1–20,
-  gallery 63–65, 70–76 and 78–89 by `_metadata.json` number) and none of 60/61/62/66/69 is visible (owner, 2026-11-01:
+  every non-basic bundled flow**, so in the app today AI Workflows shows only the 25 Basic flows (shelf numbers 1–25,
+  gallery 63–65, 70–76 and 78–94 by `_metadata.json` number) and none of 60/61/62/66/69 is visible (owner, 2026-11-01:
   keep it as is; out of MP7's scope). `hiddenFlowNumbers` takes effect when the Advance Gallery returns.
 - **Photo editing** (`Edit Image`, `Instruct Edit`) runs only on FLUX.2 Klein 4B. The photo is run input, not part of
   `StageConfig`: it travels in the task-local `Flux2KleinEditPhoto.current`, set around `stage.run` as `AlignTranscript` is.

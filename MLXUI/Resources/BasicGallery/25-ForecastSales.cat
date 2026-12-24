@@ -1,0 +1,8 @@
+mlxflow 0.8
+1. Read CSV        monthly-sales.csv
+2. Forecast        Chronos-2; target=sales; time=month; horizon=6
+3. Table to Text   format=csv
+4. Save Text       sales-forecast.csv
+
+models:
+  Chronos-2 = amazon/chronos-2

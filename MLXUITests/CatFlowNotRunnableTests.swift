@@ -45,7 +45,9 @@ struct CatFlowNotRunnableTests {
                        "14-TranslateLetter", "15-DepthMap", "16-AskADocument",
                        "17-StoryFromPhoto", "18-ChartSpreadsheet",
                        // PF (owner R2b, 2026-11-24): the Redact a Document flow, shelf slot 20.
-                       "20-RedactDocument"] {
+                       "20-RedactDocument",
+                       // BV-2 (RSI/DelegateBasicEverydayBacklog.md): the five everyday flows, shelf 21–25.
+                       "21-EditAPhoto", "22-CleanUpRecording", "23-FindThePassage", "24-WhoSpokeWhen", "25-ForecastSales"] {
             #expect(try refusal(flowID) == nil, "\(flowID) should be runnable")
         }
     }

@@ -1,0 +1,10 @@
+mlxflow 0.8
+1. Read Text   handbook.md
+2. Split       by=headings
+3. Rerank      Qwen3-VL Reranker 2B; query="How do I get my money back for
+               a train ticket?"; top_k=2
+4. Join Text   separator="\n\n---\n\n"
+5. Save Text   best-passages.md
+
+models:
+  Qwen3-VL Reranker 2B = mlx-community/Qwen3-VL-Reranker-2B-8bit

@@ -1,0 +1,7 @@
+mlxflow 0.8
+1. Read Audio    noisy-memo.wav
+2. Clean Audio   DeepFilterNet 3
+3. Save Audio    clean-memo.wav
+
+models:
+  DeepFilterNet 3 = mlx-community/DeepFilterNet-mlx

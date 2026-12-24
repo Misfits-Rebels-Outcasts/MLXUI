@@ -642,6 +642,46 @@
    "category": "Basic",
    "description": "Find names, emails, phone numbers, addresses, dates and account numbers in a text file and save a copy with each one replaced by a placeholder. Edit row 1 to point at your own file.",
    "tier": "basic"
+  },
+  {
+   "number": 90,
+   "title": "Edit a Photo",
+   "filename": "21-EditAPhoto.cat",
+   "category": "Basic",
+   "description": "Say what to change and get an edited copy of your photo. Edit row 2 to ask for something else.",
+   "tier": "basic"
+  },
+  {
+   "number": 91,
+   "title": "Clean Up a Recording",
+   "filename": "22-CleanUpRecording.cat",
+   "category": "Basic",
+   "description": "Take the background noise out of a voice recording and save a clearer copy.",
+   "tier": "basic"
+  },
+  {
+   "number": 92,
+   "title": "Find the Right Passage",
+   "filename": "23-FindThePassage.cat",
+   "category": "Basic",
+   "description": "Ask a question of a long document and get back the two passages that answer it best, matched by meaning, not by keyword.",
+   "tier": "basic"
+  },
+  {
+   "number": 93,
+   "title": "Who Spoke When",
+   "filename": "24-WhoSpokeWhen.cat",
+   "category": "Basic",
+   "description": "One recording in, one file out: a table of who spoke when, then the full transcript below it.",
+   "tier": "basic"
+  },
+  {
+   "number": 94,
+   "title": "Forecast Sales",
+   "filename": "25-ForecastSales.cat",
+   "category": "Basic",
+   "description": "Three years of monthly sales in, the next six months out, each with a low, middle and high estimate.",
+   "tier": "basic"
   }
  ]
 }

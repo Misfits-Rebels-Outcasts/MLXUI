@@ -1,0 +1,6 @@
+mlxflow 0.8
+1. Read Image              photo.jpg
+2. Template                "Give the kitten a small blue bow tie. Keep
+                           everything else the same."
+3. Instruct Edit   (1,2)   FLUX.2 Klein 4B; seed=7
+4. Save Image              photo-edited.png

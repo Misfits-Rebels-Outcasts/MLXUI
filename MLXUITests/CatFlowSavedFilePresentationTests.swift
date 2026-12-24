@@ -180,8 +180,9 @@ struct CatFlowSavedFilePresentationTests {
         // BS-1 (RSI/DelegateBasicShowcaseBacklog.md): flows 9–13 add six Save rows (86 -> 92).
         // BX-1 (RSI/DelegateBasicExpansionBacklog.md): flows 14–18 add six more Save rows (92 -> 98).
         // PF (owner R2b, 2026-11-24): flow 20 (Redact a Document) adds one Save Text row (98 -> 99).
-        #expect(checkedRows == 99, """
-            Corpus row count changed from 99 — if a new Save * row shipped, confirm it \
+        // BV-2 (owner go, Boo, 2026-12-23): flows 21–25 add one Save row each (99 -> 104).
+        #expect(checkedRows == 104, """
+            Corpus row count changed from 104 — if a new Save * row shipped, confirm it \
             classifies correctly above, then bump this count; if a row disappeared, \
             confirm that was intentional.
             """)

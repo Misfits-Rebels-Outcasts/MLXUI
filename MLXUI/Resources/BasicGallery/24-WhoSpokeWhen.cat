@@ -1,0 +1,12 @@
+mlxflow 0.8
+1. Read Audio                  meeting.wav
+2. Identify Speakers           Sortformer 4spk v2.1
+3. Table to Text               format=markdown
+4. Transcribe          (1)     Whisper Small; lang=en
+5. Template            (3,4)   "WHO SPOKE WHEN (times in
+                               seconds)\n\n{1}\n\nWHAT WAS SAID\n\n{2}\n"
+6. Save Text                   meeting-record.md
+
+models:
+  Sortformer 4spk v2.1 = mlx-community/diar_streaming_sortformer_4spk-v2.1-fp16
+  Whisper Small        = mlx-community/whisper-small-asr-fp16

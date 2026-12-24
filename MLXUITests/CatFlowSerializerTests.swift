@@ -77,7 +77,7 @@ struct CatFlowSerializerTests {
 
     @Test func wholeGalleryRoundTripsByteForByte() throws {
         let files = try allGalleryFiles()
-        #expect(files.count == 89)  // PF: + 20-RedactDocument; ER-12 (R12): + 19-ShippingLabel
+        #expect(files.count == 94)  // BV-2: + 21…25; PF: + 20-RedactDocument; ER-12 (R12): + 19-ShippingLabel
 
         var checked = 0
         var failing: [String] = []
@@ -91,7 +91,7 @@ struct CatFlowSerializerTests {
             }
             checked += 1
         }
-        #expect(checked == 89)
+        #expect(checked == 94)
         #expect(failing.isEmpty,
                 "non-canonical gallery files (serialize(parse(x)) != x): \(failing.joined(separator: ", "))")
         if !failing.isEmpty {

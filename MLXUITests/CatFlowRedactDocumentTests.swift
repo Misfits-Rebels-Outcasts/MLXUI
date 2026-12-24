@@ -36,8 +36,9 @@ struct CatFlowRedactDocumentTests {
         let entries = GalleryLoader.loadMetadata()
         let entry = try #require(entries.first { $0.flowID == Self.flowID })
         #expect(entry.number == 89 && entry.title == "Redact a Document" && entry.isBasic)
-        #expect(entries.filter(\.isBasic).map(\.flowID).last == Self.flowID)
-        #expect(entries.filter(\.isBasic).count == 20)
+        // BV-2: the shelf grew to 25, so slot 20 is pinned by index, not as the last.
+        let shelf = entries.filter(\.isBasic).map(\.flowID)
+        #expect(shelf.count == 25 && shelf.dropFirst(19).first == Self.flowID)
         #expect(entries.count == Set(entries.map(\.number)).count, "gallery numbers stay unique")
         #expect(!AppState.hiddenFlowNumbers.contains(89))
     }

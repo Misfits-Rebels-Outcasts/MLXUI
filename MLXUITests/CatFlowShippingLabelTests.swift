@@ -20,8 +20,8 @@ struct CatFlowShippingLabelTests {
         let entry = try #require(entries.first { $0.flowID == Self.flowID })
         #expect(entry.number == 88 && entry.title == "Shipping Label" && entry.isBasic)
         // PF (owner R2b, 2026-11-24) appended shelf slot 20 (Redact a Document), so this flow is no longer last: it is the 19th.
-        #expect(entries.filter(\.isBasic).map(\.flowID).dropLast().last == Self.flowID)
-        #expect(entries.filter(\.isBasic).count == 20)
+        #expect(entries.filter(\.isBasic).map(\.flowID).dropFirst(18).first == Self.flowID)
+        #expect(entries.filter(\.isBasic).count == 25)  // BV-2: + the everyday five
         #expect(entries.count == Set(entries.map(\.number)).count, "gallery numbers stay unique")
     }
 
