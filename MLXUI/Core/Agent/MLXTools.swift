@@ -47,7 +47,10 @@ nonisolated struct InstalledModelIndex: Sendable {
     /// that resolve the on-disk directory by repo rather than by card id (MoC-6: the one card
     /// today where those differ is `Qwen3.5-9B Vision`, sharing its download with `Qwen3.5-9B`).
     func bestEntry(kind: RunnerKind) -> Entry? {
-        entries.filter { $0.kind == kind }.min { $0.ramGB < $1.ramGB }
+        // An imported model is used here only when nothing else fits: importing a tiny one must not make it the default.
+        let fitting = entries.filter { $0.kind == kind }
+        let own = fitting.filter { !ImportedModels.isImported(hfModelID: $0.hfModelId) }
+        return (own.isEmpty ? fitting : own).min { $0.ramGB < $1.ramGB }
     }
 
     /// Pure builder — keeps only installed ids. Testable without touching disk.
@@ -57,7 +60,8 @@ nonisolated struct InstalledModelIndex: Sendable {
 
     /// The live index from the bundled catalog + on-disk install markers.
     static func loadInstalled() -> InstalledModelIndex {
-        make(catalog: catalogEntries(), installedIDs: installedIDsOnDisk())
+        let installed = installedIDsOnDisk()
+        return make(catalog: catalogEntries() + ImportedModels.indexEntries(ids: installed), installedIDs: installed)
     }
 
     /// All catalog models flattened to `(id, kind, ramGB)`. Decoded through a local

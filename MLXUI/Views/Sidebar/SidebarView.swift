@@ -85,8 +85,6 @@ struct SidebarView: View {
                             Button {
                                 if let model = installedModel(for: id) {
                                     appState.uninstallModel(model)
-                                } else {
-                                    appState.uninstallImportedModel(id)
                                 }
                             } label: {
                                 Label("Uninstall", systemImage: "trash")
@@ -123,11 +121,11 @@ struct SidebarView: View {
         appState.browserData?.domains
             .flatMap { $0.allModels }
             .first(where: { $0.id == modelId })
+            ?? appState.importedEntries.first { $0.id == modelId }
     }
 
     private func displayName(for modelId: String) -> String {
         installedModel(for: modelId)?.displayName
-            ?? appState.importedModels[modelId]?.displayName
             ?? modelId.replacingOccurrences(of: "mlx-community--", with: "")
     }
 }
