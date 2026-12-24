@@ -265,11 +265,26 @@ nonisolated enum SavedInstructions {
         + "list an app sends, in a form only the model reads, but they could be worked out from it. Your conversation isn't "
         + "saved. Works with the Qwen3.5 and Ministral families and uses up to 4 GB. Turning this off deletes what was saved."
 
+    /// Instructions are saved only while they are being read, so turning this on, and `clear`, also drop the copies in
+    /// memory: the next request reads its instructions once more and saves them. Without that, an app already in memory
+    /// would not be saved until the app restarts. The cost is one slower reply per open conversation.
     @concurrent static func setOn(_ on: Bool) async {
-        PromptCacheDiskOption.set(on)
-        if !on { PromptCacheShared.disk.clear() }
+        await setOn(on, disk: PromptCacheShared.disk, memory: PromptCacheShared.store)
     }
-    @concurrent static func clear() async { PromptCacheShared.disk.clear() }
+    @concurrent static func clear() async {
+        await clear(disk: PromptCacheShared.disk, memory: PromptCacheShared.store)
+    }
+
+    @concurrent static func setOn<Snapshot: Sendable>(_ on: Bool, disk: PromptCacheDiskStore,
+                                                      memory: PromptCacheStore<Snapshot>) async {
+        PromptCacheDiskOption.set(on)
+        if on { _ = await memory.clear() } else { disk.clear() }
+    }
+    /// The files go first: a request in between then finds nothing to restore into memory again.
+    @concurrent static func clear<Snapshot: Sendable>(disk: PromptCacheDiskStore, memory: PromptCacheStore<Snapshot>) async {
+        disk.clear()
+        _ = await memory.clear()
+    }
     @concurrent static func size() async -> Int64 { PromptCacheShared.disk.totalBytes }
     @concurrent static func sweep() async { PromptCacheShared.sweepDisk() }
 }
