@@ -265,6 +265,12 @@ Models. Built on FlyingFox; six releases — **S1 (0.20), S2 + the prompt cache 
   (swift-jinja throws on `NSNull`, readme T16).
 - **Serve just serves (R51/R56).** No per-model ratings or badges anywhere; the Connect sheet shows every client's setup
   block for every model, with plain facts only (the usable context on this Mac, whether the model can call tools).
+- **Workflows over MCP (S4).** `/mcp` on the same port, after the same request guard. `MCPEndpoint.swift` is the only file that
+  imports `MCP`; it serves session clients (Codex) and stateless ones (Claude Code). `FlowKit/FlowCallable.swift` decides
+  what can be served (text in, text out, no network, no online model, no code, no person) and says why not.
+  `WorkflowRunner` runs a temporary copy with the caller's text in place of the first input file, with its own cache; the
+  person's folder is never written. Runs wait in the chat request queue, stop when the client leaves, and are logged as
+  `workflow` only. `AppWorkflowHost` is the bridge to `AppState`.
 - **Prompt cache (PC-A).** `Services/PromptCache/` keeps KV snapshots at prompt checkpoints so a
   request sharing a prefix prefills only the tail. **The conversation stays in RAM, never on
   disk** (token ids are the prompt). The opening instructions and tool list may be saved by `PromptCacheDiskStore`:

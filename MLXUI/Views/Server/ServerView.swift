@@ -65,6 +65,7 @@ struct ServerScreenContent: View {
             ServerHeader(screen: screen, controller: controller, refresh: refresh)
             ServedLoadWaitingSection()
             ServerModelsSection(screen: screen, controller: controller, systemRAMGB: systemRAMGB, refresh: refresh)
+            ServerWorkflowsSection(controller: controller)
             ServerMemorySection(memory: screen.memory)
             ServerStatsSection(rows: screen.stats)
             ServerCard("Recent requests", symbol: "list.bullet.rectangle") {
@@ -170,15 +171,15 @@ private struct ServerHeader: View {
                     .accessibilityLabel("Copy address")
                 }
                 Spacer(minLength: 12)
-                Toggle("Let other apps on this Mac use my models", isOn: Binding(
+                Toggle("Let other apps on this Mac use my models and workflows", isOn: Binding(
                     get: { screen.switchOn },
                     set: { on in Task { await controller.setServerEnabled(on); await refresh() } }))
                     .toggleStyle(.switch)
                     .labelsHidden()
-                    .help("Let other apps on this Mac use my models")
+                    .help("Let other apps on this Mac use my models and workflows")
             }
             HStack {
-                Text("Let other apps on this Mac use my models").font(.callout).foregroundStyle(.secondary)
+                Text("Let other apps on this Mac use my models and workflows").font(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Connect your app…") { controller.presentConnect(for: nil) }
                     .buttonStyle(.borderedProminent)
@@ -240,6 +241,40 @@ private struct ServerModelsSection: View {
                 ForEach(Array(screen.rows.enumerated()), id: \.element.id) { index, row in
                     if index > 0 { Divider().padding(.vertical, 8) }
                     ServerModelRow(row: row, controller: controller, systemRAMGB: systemRAMGB, refresh: refresh)
+                }
+            }
+        }
+    }
+}
+
+/// S4: the workflows switched on, each with its switch. They are turned on where they live, on the workflow's page.
+private struct ServerWorkflowsSection: View {
+    let controller: LocalServerController
+
+    var body: some View {
+        ServerCard("Workflows", symbol: "flowchart") {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(controller.servedWorkflows) { flow in
+                    HStack(spacing: 12) {
+                        Toggle(isOn: Binding(get: { controller.isServingWorkflow(flow.id) },
+                                             set: { on in Task { await controller.setWorkflowServed(flow.id, on) } })) { EmptyView() }
+                            .toggleStyle(.checkbox)
+                            .labelsHidden()
+                            .accessibilityLabel("Serve \(flow.title)")
+                        Text(flow.title).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(flow.input == .none ? "Gives text" : "Takes text, gives text").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(controller.servedWorkflows.isEmpty
+                         ? "To let AI apps on this Mac run a workflow, open it and turn on Serve."
+                         : "AI apps on this Mac can run these.")
+                        .font(controller.servedWorkflows.isEmpty ? .body : .caption).foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    if !controller.servedWorkflows.isEmpty {
+                        Button("Connect an AI app…") { controller.presentConnectWorkflows() }
+                    }
                 }
             }
         }

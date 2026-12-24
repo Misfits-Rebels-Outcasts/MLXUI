@@ -26,6 +26,8 @@ and "Host requirements".
 - **Added** — The MCP Swift SDK (`modelcontextprotocol/swift-sdk` 1.0.0), for the Local Server's `/mcp` address. It brings
   Yams 6.4.1, swift-log 1.18.0, swift-system 1.9.1, swift-nio 2.106.1 and swift-atomics 1.3.1 into the lock file. No
   existing pin moved.
+- **Added** — The Local Server offers text-in, text-out workflows as MCP tools at `/mcp`. Each one is off until the person
+  turns on Serve.
 - **Changed** — CLM scores move slightly with MLX core 0.32.5; on 24 test questions, the largest shift against the Python
   reference was 0.054.
 - **Known issue** — mlx-swift 0.33.1 leaves MLX's debug memory check on, so models can run much slower in Debug builds. Judge speed

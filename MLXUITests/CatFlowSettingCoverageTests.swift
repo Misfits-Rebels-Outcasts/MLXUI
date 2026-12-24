@@ -297,6 +297,7 @@ struct CatFlowSettingCoverageTests {
     /// Literal reads that put no key in that file's menu. One line per (file, key).
     private static let unoffered: [String: Set<String>] = [
         "FlowKit/CacheKey.swift": ["path"],                    // hashes the file a row names
+        "FlowKit/FlowCallable.swift": ["path"],                // which file a served workflow's text stands in for
         "FlowKit/FlowInputFile.swift": ["path"],               // finds a flow's input file
         "FlowKit/FlowSavedFile.swift": ["path"],               // finds the file a Save row wrote
         "FlowKit/FlowSettingsEditor.swift": ["path"],          // the File section's writer

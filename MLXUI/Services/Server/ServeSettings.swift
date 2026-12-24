@@ -16,10 +16,14 @@ nonisolated struct ServeSettings: Codable, Sendable, Equatable {
 
     private(set) var port: Int
     private(set) var servedModelIDs: Set<String>
+    /// S4: the workflows other apps may run through `/mcp`, by flow id. Empty until the person turns one on.
+    private(set) var servedFlowIDs: Set<String>
 
-    init(port: Int = ServeSettings.defaultPort, servedModelIDs: Set<String> = []) {
+    init(port: Int = ServeSettings.defaultPort, servedModelIDs: Set<String> = [],
+         servedFlowIDs: Set<String> = []) {
         self.port = Self.clampedPort(port)
         self.servedModelIDs = servedModelIDs
+        self.servedFlowIDs = servedFlowIDs
     }
 
     /// Back-compat decoding: tolerate a missing field so a later build can add one.
@@ -27,10 +31,11 @@ nonisolated struct ServeSettings: Codable, Sendable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
             port: try container.decodeIfPresent(Int.self, forKey: .port) ?? Self.defaultPort,
-            servedModelIDs: try container.decodeIfPresent(Set<String>.self, forKey: .servedModelIDs) ?? [])
+            servedModelIDs: try container.decodeIfPresent(Set<String>.self, forKey: .servedModelIDs) ?? [],
+            servedFlowIDs: try container.decodeIfPresent(Set<String>.self, forKey: .servedFlowIDs) ?? [])
     }
 
-    private enum CodingKeys: String, CodingKey { case port, servedModelIDs }
+    private enum CodingKeys: String, CodingKey { case port, servedModelIDs, servedFlowIDs }
 
     static func clampedPort(_ port: Int) -> Int {
         min(max(port, portRange.lowerBound), portRange.upperBound)
@@ -42,12 +47,19 @@ nonisolated struct ServeSettings: Codable, Sendable, Equatable {
     func serving(_ id: String, _ on: Bool) -> ServeSettings {
         var next = servedModelIDs
         if on { next.insert(id) } else { next.remove(id) }
-        return ServeSettings(port: port, servedModelIDs: next)
+        return ServeSettings(port: port, servedModelIDs: next, servedFlowIDs: servedFlowIDs)
+    }
+
+    /// A copy with the workflow `id` served (or not).
+    func servingFlow(_ id: String, _ on: Bool) -> ServeSettings {
+        var next = servedFlowIDs
+        if on { next.insert(id) } else { next.remove(id) }
+        return ServeSettings(port: port, servedModelIDs: servedModelIDs, servedFlowIDs: next)
     }
 
     /// A copy with the port set (clamped to `portRange`).
     func settingPort(_ port: Int) -> ServeSettings {
-        ServeSettings(port: port, servedModelIDs: servedModelIDs)
+        ServeSettings(port: port, servedModelIDs: servedModelIDs, servedFlowIDs: servedFlowIDs)
     }
 
     // MARK: Persistence

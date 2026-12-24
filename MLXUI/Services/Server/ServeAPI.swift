@@ -37,6 +37,9 @@ nonisolated struct ServeEnvironment: Sendable {
     var now: @Sendable () -> Date = { Date() }
     /// S3-3c: the `previous_response_id` store, RAM only (rule 13). A class, so every copy of the environment shares it.
     var responseStore: ResponseStore = ResponseStore()
+    /// S4: the served workflows, and the `/mcp` address that offers them. Classes, so every copy shares them.
+    var workflows: WorkflowToolsBox = WorkflowToolsBox()
+    var mcp: MCPEndpoint = MCPEndpoint()
 
     /// The app's real environment: the served set from `served`, the live install markers, the
     /// real AFM checker.
@@ -129,9 +132,13 @@ nonisolated enum ServeAPI {
     /// reads the body and may stream), S3-2's `POST /v1/messages` and `/v1/messages/count_tokens`, S3-3's `POST /v1/responses`,
     /// else the body-less routes. Errors on `/v1/messages*` — the guard's included — are rendered in
     /// Anthropic's shape; the guard's *decisions* are the same on every path (R35).
-    static func handle(head: ServeRequestHead, guard requestGuard: RequestGuard, environment: ServeEnvironment,
+    static func handle(head: ServeRequestHead, headers: [(name: String, value: String)] = [],
+                       guard requestGuard: RequestGuard, environment: ServeEnvironment,
                        body: @Sendable () async throws -> Data) async -> ServeReply {
         if let rejection = requestGuard.check(head) { return .full(error(rejection, path: head.path)) }
+        if head.path == "/mcp" {
+            return await mcp(head: head, headers: headers, guard: requestGuard, environment: environment, body: body)
+        }
         let post: ((ServeRequestHead, Data, ServeEnvironment) async -> ServeReply)?
         switch head.path {
         case "/v1/chat/completions": post = { await ChatCompletionsRoute.handle(head: $0, body: $1, environment: $2) }
@@ -156,6 +163,21 @@ nonisolated enum ServeAPI {
             return .full(Self.error(rejection, path: head.path))
         }
         return await post(head, data, environment)
+    }
+
+    /// S4: `/mcp` in any method; the guard has run. The MCP SDK reads the request from here on.
+    private static func mcp(head: ServeRequestHead, headers: [(name: String, value: String)], guard requestGuard: RequestGuard,
+                            environment: ServeEnvironment, body: @Sendable () async throws -> Data) async -> ServeReply {
+        let data: Data
+        do { data = try await body() } catch {
+            return .full(Self.error(ServeError(status: 400, message: "The request body couldn't be read.", code: "invalid_body")))
+        }
+        if let rejection = requestGuard.checkBody(data) { return .full(error(rejection)) }
+        switch await environment.mcp.handle(method: head.method, headers: headers, body: data, port: Int(requestGuard.port),
+                                            environment: environment) {
+        case .full(let status, let headers, let body): return .full(ServeResponse(status: status, body: body, headers: headers))
+        case .stream(let status, let headers, let body): return .stream(status: status, headers: headers, body: body)
+        }
     }
 
     private static func route(_ head: ServeRequestHead, environment: ServeEnvironment) -> ServeResponse {
@@ -212,7 +234,8 @@ nonisolated struct LocalServerHandler: HTTPHandler {
             transferEncoding: request.headers[.transferEncoding],
             contentLength: request.headers[.contentLength],
             userAgent: request.headers[HTTPHeader("User-Agent")])
-        let reply = await ServeAPI.handle(head: head, guard: RequestGuard(port: port()), environment: environment,
+        let reply = await ServeAPI.handle(head: head, headers: request.headers.map { (name: $0.key.rawValue, value: $0.value) },
+                                          guard: RequestGuard(port: port()), environment: environment,
                                           body: { try await request.bodyData })
 
         switch reply {
@@ -238,10 +261,12 @@ nonisolated struct LocalServerHandler: HTTPHandler {
     static func phrase(for status: Int) -> String {
         switch status {
         case 200: return "OK"
+        case 202: return "Accepted"
         case 400: return "Bad Request"
         case 403: return "Forbidden"
         case 404: return "Not Found"
         case 405: return "Method Not Allowed"
+        case 406: return "Not Acceptable"
         case 411: return "Length Required"
         case 413: return "Content Too Large"
         case 499: return "Client Closed Request"

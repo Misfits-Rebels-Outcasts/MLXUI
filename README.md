@@ -346,6 +346,7 @@ use work unchanged:
 | `/v1/chat/completions` · `/v1/models` · `/health` | OpenAI-compatible clients — Xcode's locally hosted provider, OpenCode, Continue, Python, plain `curl` |
 | `/v1/messages` (+ `/count_tokens`) | **Claude Code** (Anthropic Messages dialect) |
 | `/v1/responses` | **Codex** (OpenAI Responses dialect, including `previous_response_id`) |
+| `/mcp` | AI apps that use MCP tools: your served **workflows** |
 
 The **Connect your app** sheet gives a copy-paste setup block for every client, with plain facts
 about the model (usable context on this Mac, whether it can call tools). **Settings → Local
@@ -361,6 +362,10 @@ Server** has the on/off switch, the port, the served models, and a metadata-only
 - **No request can freeze your Mac.** Before prefill, a memory-admission check estimates what a
   request needs and either refuses it (`context_too_large_for_memory`), clamps the reply, or
   evicts other idle models first. A prompt past the model's window is a clean `400`.
+- **Workflows as tools (MCP).** Turn on **Serve** on a workflow and Claude Code, Codex and other MCP apps on this Mac can
+  run it: they send text and get text back. The text stands in for the workflow's input file in a temporary copy, so your
+  own files aren't touched. Workflows that use the internet, an online model, code, a person's answer, or anything other
+  than text can't be served, and the switch says why.
 - **Dedicated server mode.** Raise the memory budget, preload and pin every served model so
   the first request doesn't wait for a load. A new **Local Server screen** and Home status card
   show what is loaded, what is pinned and how requests are doing. Starting a flow or chat that
@@ -851,7 +856,8 @@ In short:
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2
 
 ### In progress
-- [ ] Local Server: MCP and served flows, then embeddings/audio endpoints and LAN access
+- [x] Local Server: text workflows as MCP tools (`/mcp`)
+- [ ] Local Server: files and receipts for served workflows, then embeddings/audio endpoints and LAN access
 - [ ] Visual pipeline builder UI
 - [ ] Improved gated-model auth flow
 

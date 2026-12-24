@@ -382,6 +382,7 @@ final class AppState {
     func removeUserFlow(flowID: String) {
         do {
             try UserFlowStore.remove(flowID: flowID, workspace: FlowWorkspace.shared)
+            Task { await localServer.setWorkflowServed(flowID, false) }
             reloadUserFlows()
             route.removeAll { entry in
                 switch entry {

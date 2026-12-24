@@ -801,6 +801,10 @@ struct FlowListView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            // S4: a plain flow only; a workspace flow's files are shared with its siblings.
+            if workspaceRef == nil, appState.localServer.surfacesVisible {
+                ServeWorkflowToggle(flowID: flowID)
+            }
             // CACHE-Q: the ⋯ menu is shared with `FlowEditorView` (a working My Workflows flow
             // opens there, not here). FlowListView appends "Remove Flow…" for a user flow.
             FlowMaintenanceMenu(session: session, doc: doc, workspace: flowWorkspace,
