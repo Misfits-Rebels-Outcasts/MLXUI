@@ -255,6 +255,7 @@ nonisolated final class EngineCache: @unchecked Sendable, MemoryBudgetParticipan
         if let staged = Flux2KleinBooking.bytes(for: model) { return staged }
         if model.hfModelId == GraniteDoclingCheckpoint.repository { return GraniteDoclingCheckpoint.peakBytes }
         if model.hfModelId == RealESRGANCheckpoint.repository { return RealESRGANCheckpoint.peakBytes }
+        if model.hfModelId == LaMaCheckpoint.repository { return LaMaCheckpoint.peakBytes }
         return ModelLoadProfile.charge(kind: model.runnerKind, directory: modelDirectory(model),
                                        catalogFallback: Int64(model.ramGB * 1_073_741_824))
     }

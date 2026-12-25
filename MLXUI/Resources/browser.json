@@ -35,6 +35,7 @@
         "imagegen",
         "segmentation",
         "matte",
+        "inpaint",
         "videogen",
         "upscale",
         "image-to-3d",
@@ -118,6 +119,10 @@
     "matte": {
       "icon": "person.and.background.dotted",
       "description": "Background Removal"
+    },
+    "inpaint": {
+      "icon": "eraser",
+      "description": "Object Removal"
     },
     "upscale": {
       "icon": "sparkle.magnifyingglass",
@@ -3828,6 +3833,62 @@
           ],
           "descriptionSource": "curated",
           "summary": "Cuts the subject out of a photo, with fine edges such as hair and fur, and leaves the background see-through."
+        }
+      ]
+    },
+    {
+      "id": "inpaint",
+      "name": "Object Removal",
+      "sfSymbol": "eraser",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--LaMa-fp32",
+          "family": "LaMa",
+          "displayName": "LaMa Object Eraser",
+          "paramSize": "51M",
+          "paramCountB": 0.051,
+          "modelType": "inpaint",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/LaMa-fp32",
+          "ramGB": 4.1,
+          "downloadSizeGB": 0.2,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": "https://github.com/advimman/lama/blob/main/LICENSE",
+          "description": "# LaMa Object Eraser\n\nPaint over something in a photo and it's **removed**: a passer-by, a sign, a wire, a stain. The hole is filled from what surrounds it, and every pixel you didn't paint stays exactly as it was.\n\nIt's good at walls, sky, water, grass and repeating patterns. You can erase several things one after another, and undo.\n\nThis is a full-precision MLX conversion of **LaMa** by Roman Suvorov and others (Apache-2.0).\n\n**Limits:** it only fills in background. It takes no written instructions and can't put something new in the hole; use FLUX.2 Klein for that. A very large hole comes out softer than the rest of the photo, and it can't know what was really behind the thing you erased.",
+          "architecture": "Fourier convolution network",
+          "languages": [],
+          "lastUpdated": "2026-10-10",
+          "taskTags": [
+            "inpainting",
+            "object-removal"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 4.1,
+              "downloadSizeGB": 0.2,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/LaMa-fp32",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Paint over something in a photo and it's removed, with the background filled in from what surrounds it."
         }
       ]
     },

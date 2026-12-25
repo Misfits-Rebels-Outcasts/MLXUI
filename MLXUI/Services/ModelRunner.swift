@@ -1248,6 +1248,9 @@ final class ModelRunner {
         case .matte:
             // BiRefNetModule claims it before this is reached.
             showUnsupported("Background removal", model)
+        case .inpaint:
+            // LaMaModule claims it before this is reached.
+            showUnsupported("Object removal", model)
         case .forecast:
             // CH-1: unreachable in practice once CH-7 registers Chronos2Module (same as .depth above).
             showUnsupported("Time series forecasting", model)

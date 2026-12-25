@@ -151,6 +151,7 @@ enum ModelFileSelector {
         case SileroVADCheckpoint.repository: return SileroVADCheckpoint.components
         case BiRefNetCheckpoint.repository: return BiRefNetCheckpoint.components
         case RealESRGANCheckpoint.repository: return RealESRGANCheckpoint.components
+        case LaMaCheckpoint.repository: return LaMaCheckpoint.components
         case GraniteDoclingCheckpoint.repository: return GraniteDoclingCheckpoint.components
         case MossTranscribeCheckpoint.repository: return MossTranscribeCheckpoint.components
         case FaraCheckpoint.repository: return FaraCheckpoint.components
