@@ -17,9 +17,10 @@ struct CatFlowTaskCatalogTests {
         // CH-9 (issue #15 decision 9): + Forecast, a model task, 118 → 119 (`allTasks` 124 → 125).
         // Isolate Vocals (SPEC-Q282), a model task, 119 → 120 (`allTasks` 125 → 126).
         // Remove Background (SPEC-Q283), a model task, 120 → 121 (`allTasks` 126 → 127).
-        #expect(TaskCatalog.catalog.count == 121)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
+        // Remove Silence (SPEC-Q284), a model task, 121 → 122 (`allTasks` 127 → 128).
+        #expect(TaskCatalog.catalog.count == 122)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
         #expect(TaskCatalog.deciderTasks.count == 6)
-        #expect(TaskCatalog.allTasks().count == 127)
+        #expect(TaskCatalog.allTasks().count == 128)
     }
 
     @Test func noDuplicateTaskNames() {
@@ -35,7 +36,7 @@ struct CatFlowTaskCatalogTests {
         // PF-9: `Redact` is a `.model` task, 46 → 47. FA-6 (issue #13 decision 8): `Align` is a `.model` task, 47 → 48.
         #expect(histogram == [
             .instant: 60,  // ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + 2 barcodes
-             .model: 53, .net: 5, .trigger: 3,  // AM-W: + Reconstruct Mesh; CH-9: + Forecast; + Isolate Vocals, Remove Background
+             .model: 54, .net: 5, .trigger: 3,  // AM-W: + Reconstruct Mesh; CH-9: + Forecast; + Isolate Vocals, Remove Background, Remove Silence
             .human: 2, .staged: 3, .agent: 1,
         ])
     }

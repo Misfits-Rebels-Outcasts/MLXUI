@@ -102,6 +102,7 @@ nonisolated enum TaskModels {
         "Identify Speakers": .diarization,
         "Clean Audio": .enhance,
         "Isolate Vocals": .separate,   // SPEC-Q282
+        "Remove Silence": .vad,   // SPEC-Q284
         "Remove Background": .matte,   // SPEC-Q283
         // PF-9 (SPEC-Q252, owner ruling 2026-11-18): `Redact` is served by OpenAI Privacy Filter, the first `.redact`
         // catalog entry. `RealExecutor.runModel`'s `.redact` branch runs the registry stage for it.
@@ -216,6 +217,7 @@ nonisolated enum TaskModels {
         "engines.diarize.identify_speakers",  // Identify Speakers (audio → table) — SPEC-Q238
         "engines.audio_clean.clean_audio",    // Clean Audio (audio → 48 kHz audio) — SPEC-Q239
         "engines.audio_separate.isolate_vocals",   // Isolate Vocals (song → the singing, 44.1 kHz stereo), SPEC-Q282: `IsolateVocalsRow`
+        "engines.vad.remove_silence",   // Remove Silence (recording → only the speech), SPEC-Q284: `RemoveSilenceRow`
         "engines.matte.remove_background",   // Remove Background (photo → the subject on a see-through background), SPEC-Q283
         // PF-9 (SPEC-Q252): the `Redact` row is served by `RealExecutor.runModel`'s `.redact` branch (the Privacy Filter
         // stage), which is the only implementer of `engines.redact.redact` in this runtime.
@@ -286,6 +288,7 @@ nonisolated enum TaskModels {
         "Identify Speakers": ["Sortformer 4spk v2.1"],
         "Clean Audio": ["DeepFilterNet 3"],
         "Isolate Vocals": [DemucsCheckpoint.display],
+        "Remove Silence": [SileroVADCheckpoint.display],
         "Remove Background": [BiRefNetCheckpoint.display],
         // FA-6 (issue #13 decision 8): the `Align` row's only model, so it is the default. Nothing else is appended
         // behind it (the aligner is in no other pool, and no other model serves `Align`).

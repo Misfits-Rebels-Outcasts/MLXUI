@@ -1,0 +1,20 @@
+{
+  "id": "mlx-community/silero-vad-v6",
+  "display": "Silero VAD v6",
+  "kind": "local",
+  "engine": "mlx-vad",
+  "tasks": [
+    "Remove Silence"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.0012,
+    "ram_gb": 1.2
+  },
+  "source": "https://huggingface.co/mlx-community/silero-vad-v6/tree/2ebf4a5e10726a2e78ddd4d70eedfb6f1c33eb06",
+  "license": "MIT",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-26; catflow-mlx has no manifest for this model (SPEC-Q284). settings is empty: the row takes none, and any setting is refused by name. A recording of up to 3 hours in, the same recording without its silent parts out, as a WAV at the recording's own sample rate and channels. Pauses under half a second stay. resources.ram_gb is the measured whole-process peak on a three-hour recording. Silero VAD by the Silero Team."
+}

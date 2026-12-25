@@ -136,8 +136,8 @@ Each has its own Run screen. The ones marked with a row also work in AI Workflow
   (**Remove Background** row).
   **Unlimited-SVG** redraws a logo, chart or diagram as an SVG file you can edit; check its words against the original.
 - **Sound:** **HTDemucs v4 Vocals** splits a song into the singing and the music (**Isolate Vocals** row: the singing
-  only). **Silero VAD v6** finds where people speak in a long recording. **MOSS Transcribe** writes down who said what, with
-  times (**Transcribe** row). **OmniVoice** speaks 646 languages and can clone or design a voice (**Speak** row; non-commercial
+  only). **Silero VAD v6** finds where people speak in a long recording (**Remove Silence** row). **MOSS Transcribe** writes
+  down who said what, with times (**Transcribe** row). **OmniVoice** speaks 646 languages and can clone or design a voice (**Speak** row; non-commercial
   license).
 - **Documents and search:** **Granite Docling V2** turns a page into Markdown (**OCR** row). **Qwen3-VL Reranker 2B**
   ranks text and images by how well they answer a question (**Rerank** row).
