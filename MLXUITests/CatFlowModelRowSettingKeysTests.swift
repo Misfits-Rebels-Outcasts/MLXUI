@@ -51,6 +51,7 @@ struct CatFlowModelRowSettingKeysTests {
         case "FLUX.2 Klein 4B", "Z-Image Turbo (4-bit)":
             return ["seed", "width", "height", "steps"] + (task == "Edit Image" ? ["strength"] : []) + ["quantize"]
         case "SeedVR2 3B": return ["seed", "scale"]
+        case "Real-ESRGAN General": return ["scale"]
         default: return []
         }
     }

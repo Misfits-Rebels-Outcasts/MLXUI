@@ -2140,7 +2140,7 @@ nonisolated private extension SettingHelpCatalog {
         case (.photoEdit, "strength"): return photoStrength
         case (.photoEdit, "width"), (.photoEdit, "height"): return pictureSize(key, reading.manifest, editing: true)
         case (.diffusion, "steps"), (.photoEdit, "steps"): return reading.model.map { diffusionSteps($0, reading.manifest) }
-        case (.diffusion, "scale"): return upscaleFactor(reading.manifest)
+        case (.diffusion, "scale"): return reading.model.map { upscaleFactor($0, reading.manifest) }
         case (.diffusion, "quantize"), (.photoEdit, "quantize"): return quantizeBits(reading.manifest)
         case (.mesh, "seed"): return meshSeed
         case (.mesh, "texture_size"): return meshTextureSize(reading.manifest)
@@ -2243,7 +2243,7 @@ nonisolated private extension SettingHelpCatalog {
     }
 
     static func resolveSite(_ file: String = "FlowKit/CatalogBridge.swift") -> ReadSite {
-        ReadSite(file: file, line: 854, token: "func resolveEngineSettings")
+        ReadSite(file: file, line: 861, token: "func resolveEngineSettings")
     }
 }
 
@@ -2649,19 +2649,23 @@ nonisolated private extension SettingHelpCatalog {
             readAt: [ReadSite(file: "FlowKit/PhotoEditRow.swift", line: 22, token: "static func strength(")])
     }
 
-    static func upscaleFactor(_ manifest: CuratedManifest?) -> SettingHelp {
-        SettingHelp(
+    static func upscaleFactor(_ model: ModelEntry, _ manifest: CuratedManifest?) -> SettingHelp {
+        let isRealESRGAN = RealESRGANSDK.claims(model) == .exact
+        return SettingHelp(
             key: "scale", summary: "How many times wider and higher the picture becomes.",
-            howTheRowUsesIt: "The input picture is enlarged by this factor. A result too large for this Mac's memory is "
-                + "refused, with the largest input that fits.",
+            howTheRowUsesIt: "The input picture is enlarged by this factor. " + (isRealESRGAN
+                ? "An input of more than 12.6 million pixels, such as 4096 x 3072, is refused."
+                : "A result too large for this Mac's memory is refused, with the largest input that fits."),
             format: "A whole number from \(bounds(manifest, "scale")); `2.0` counts as `2`. Anything else is refused "
                 + "when the row runs.",
             defaultValue: .constant(text: "\(SeedVR2SDK.defaultScale) times", symbol: "SeedVR2SDK.defaultScale"),
             examples: ["2", "4"],
             knownIssues: [],
-            readAt: [read(executorFile, 1468, "scale"),
-                     ReadSite(file: upscaleSDKFile, line: 21, token: "config.scale ?? Self.defaultScale"),
-                     ReadSite(file: upscaleEngineFile, line: 84, token: "SeedVR2Preflight.check")])
+            readAt: [read(executorFile, 1468, "scale")] + (isRealESRGAN
+                ? [ReadSite(file: "Modules/RealESRGAN/RealESRGANModule.swift", line: 35, token: "config.scale ?? SeedVR2SDK.defaultScale"),
+                   ReadSite(file: "Modules/RealESRGAN/RealESRGANEngine.swift", line: 34, token: "width * height <= maxPixels")]
+                : [ReadSite(file: upscaleSDKFile, line: 21, token: "config.scale ?? Self.defaultScale"),
+                   ReadSite(file: upscaleEngineFile, line: 84, token: "SeedVR2Preflight.check")]))
     }
 
     static func quantizeBits(_ manifest: CuratedManifest?) -> SettingHelp {

@@ -153,9 +153,63 @@ struct RealESRGANTests {
         #expect(try (RealESRGANSDK().makeStage(for: entry(), config: StageConfig(scale: 3)) as? RealESRGANStage)?.scale == 3)
     }
 
-    @Test func noWorkflowRowOffersItYet() throws {
-        let catalog = try catalog()
-        let derived = TaskModels.derivedModels(for: "Upscale", catalog: catalog, claimableModelIDs: Set(catalog.map(\.id)))
-        #expect(derived.map(\.displayName) == ["SeedVR2 3B"])
+    // MARK: The Upscale row
+
+    @Test func theUpscaleRowOffersItButKeepsItsDefault() throws {
+        let catalog = try catalog(), all = Set(catalog.map(\.id))
+        let derived = TaskModels.derivedModels(for: "Upscale", catalog: catalog, claimableModelIDs: all)
+        #expect(Set(derived.map(\.displayName)) == ["SeedVR2 3B", RealESRGANCheckpoint.display])
+        #expect(TaskModels.defaultModel(forTask: "Upscale", catalog: catalog, claimableModelIDs: all) == "SeedVR2 3B")
+        // Chat: SeedVR2 stays the one it offers to download, and is used first when both are installed.
+        let spec = try #require(ModelToolSpec.all.first { $0.name == "upscale_image" }), mine = try entry()
+        let seed = try #require(catalog.first { $0.hfModelId.contains("SeedVR2") })
+        func status(_ installed: Set<String>) -> ModelToolStatus {
+            CapabilityResolver.status(for: spec, catalog: catalog, installedModelIDs: installed, claimableModelIDs: all, totalRAMGB: 32)
+        }
+        #expect(status([]) == .needsDownload(seed, gb: seed.downloadSizeGB))
+        #expect(status([seed.id, mine.id]) == .ready(seed))
+        #expect(status([mine.id]) == .ready(mine))
+    }
+
+    @Test func aRowNamesItAndFindsItsSettingsFile() throws {
+        let row = try #require(try CatParser.parse("mlxflow 0.8\n1. Read Image   a.png\n2. Upscale   Real-ESRGAN General; scale=4\n").rows.last)
+        #expect(row.model == RealESRGANCheckpoint.display && row.settings == "scale=4")
+        let bridge = try #require(CatalogBridge.entry(for: RealESRGANCheckpoint.display))
+        let manifest = try #require(CuratedManifest.load(manifestFile: bridge.manifestFile))
+        #expect(manifest.id == RealESRGANCheckpoint.repository && manifest.display == RealESRGANCheckpoint.display)
+        #expect(manifest.tasks == ["Upscale"] && Array(manifest.settings.keys) == ["scale"])
+        guard case .runnable(let slot, let equivalence, _) = CatalogBridge.resolve(RealESRGANCheckpoint.display, catalog: try catalog()) else {
+            return #expect(Bool(false), "the row must resolve")
+        }
+        #expect(slot.modelEntry?.hfModelId == RealESRGANCheckpoint.repository && equivalence == .same)
+    }
+
+    @Test func settingsItCantUseAreRefused() throws {
+        let entry = try entry()
+        for (name, config) in [("seed", StageConfig(seed: 1)), ("width", StageConfig(width: 64)), ("height", StageConfig(height: 64)), ("steps", StageConfig(steps: 4))] {
+            let error = #expect(throws: StageError.self) { try RealESRGANSDK().makeStage(for: entry, config: config) }
+            guard case .unsupportedSetting(name)? = error else { Issue.record("\(name): \(String(describing: error))"); continue }
+        }
+    }
+
+    /// A parsed flow through the app's own executor and the real engine, on all-zero weights.
+    @Test(arguments: [("", 2), ("; scale=2.0", 2), ("; scale=4", 4)]) func aWorkflowRowEnlarges(_ settings: String, _ factor: Int) async throws {
+        let weights = try zeroWeights(), entry = try entry()
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("realesrgan-flow-\(UUID().uuidString)")
+        defer { for url in [weights, base] { try? FileManager.default.removeItem(at: url) } }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows")), flow = workspace.directory(for: "f")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        try #require(PNGEncoder.pngData(from: picture(width: 30, height: 20))).write(to: flow.appendingPathComponent("small.png"))
+        let executor = RealExecutor(workspace: workspace, flowID: "f", blobDirectory: base.appendingPathComponent("blobs"), makeModelStage: { model, config in
+            let made = try #require(try RealESRGANSDK().makeStage(for: model, config: config) as? RealESRGANStage)
+            return RealESRGANStage(modelID: model.id, scale: made.scale) {
+                try await RealESRGANEngine.enlarge($0, scale: $1, modelDirectory: weights, progress: $2)
+            }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   small.png\n2. Upscale   Real-ESRGAN General\(settings)\n3. Save Image   large.png\n")
+        let events = try await FlowInterpreter.run(doc, executor: executor)
+        #expect(events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" } == [])
+        let large = try TripoSplatImage.readImage(flow.appendingPathComponent("large.png"))
+        #expect(large.width == 30 * factor && large.height == 20 * factor)
     }
 }
