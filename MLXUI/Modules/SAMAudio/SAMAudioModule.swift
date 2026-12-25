@@ -19,7 +19,7 @@ enum SAMAudioModule: ModelModule {
         files — the ones InstallManager downloads, with the google-t5/t5-base encoder in t5/ — loading them through \
         SAMAudio(config:) + loadConvertedWeights so no path can download weights. Clips up to 30 s go through one \
         separate() pass; longer clips are windowed 30 s / 3 s with the library's cosine crossfade so Stop works \
-        between windows. Claims only SAM-Audio-family .separate models; no other module claims that kind.
+        between windows. Claims only SAM-Audio-family .separate models.
         """
     )
 

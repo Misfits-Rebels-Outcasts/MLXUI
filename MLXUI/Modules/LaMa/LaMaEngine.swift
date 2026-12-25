@@ -25,17 +25,21 @@ nonisolated enum LaMaEngine {
     @concurrent
     static func erase(_ image: CGImage, mask: CGImage, modelDirectory: URL,
                       progress: @Sendable (Double) -> Void = { _ in }) async throws -> CGImage {
+        // Here and not beside the work: the model's own memory is only free once that has returned.
+        defer {
+            Stream.gpu.synchronize()
+            Memory.clearCache()
+        }
+        return try fill(image, mask: mask, modelDirectory: modelDirectory, progress: progress)
+    }
+
+    private static func fill(_ image: CGImage, mask: CGImage, modelDirectory: URL, progress: @Sendable (Double) -> Void) throws -> CGImage {
         let width = image.width, height = image.height
         let paint = try RealESRGANEngine.pixels(mask, width: width, height: height)
         guard let area = lookedAt(paint, width: width, height: height) else { throw LaMaError.nothingPainted }
         let file = modelDirectory.appendingPathComponent(LaMaCheckpoint.weights)
         guard FileManager.default.fileExists(atPath: file.path) else { throw LaMaError.notInstalled }
         let network = LaMaNetwork(weights: try loadArrays(url: file))
-        defer {
-            // The GPU lets go of its last buffers a moment after the answer is read; cleared before that, they would stay.
-            Stream.gpu.synchronize()
-            Memory.clearCache()
-        }
 
         let scale = min(1, Double(longest) / Double(max(area.width, area.height)))
         let w = max(8, Int((area.width * scale).rounded())), h = max(8, Int((area.height * scale).rounded()))
@@ -66,14 +70,14 @@ nonisolated enum LaMaEngine {
         for pixel in 0 ..< w * h { for c in 0 ..< 3 { small[pixel * 4 + c] = values[pixel * 3 + c] } }
 
         let left = Int(area.minX), top = Int(area.minY), across = Int(area.width), down = Int(area.height)
-        let fill = try RealESRGANEngine.pixels(RealESRGANEngine.picture(Data(small), width: w, height: h, clear: false), width: across, height: down)
+        let filled = try RealESRGANEngine.pixels(RealESRGANEngine.picture(Data(small), width: w, height: h, clear: false), width: across, height: down)
         var result = try RealESRGANEngine.pixels(image, width: width, height: height, over: 1)
         for y in 0 ..< down {
             for x in 0 ..< across {
                 let to = ((top + y) * width + left + x) * 4, from = (y * across + x) * 4
                 let share = Int(paint[to])
                 guard share > 0 else { continue }
-                for c in 0 ..< 3 { result[to + c] = UInt8((Int(result[to + c]) * (255 - share) + Int(fill[from + c]) * share + 127) / 255) }
+                for c in 0 ..< 3 { result[to + c] = UInt8((Int(result[to + c]) * (255 - share) + Int(filled[from + c]) * share + 127) / 255) }
             }
         }
         progress(1)

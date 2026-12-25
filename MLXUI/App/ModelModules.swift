@@ -36,7 +36,8 @@ let installedModules: [ModelModule.Type] = [
     SileroVADModule.self,   // the only .vad module; claims the pinned Silero entry only
     DeepFilterNetModule.self,   // MP5-3a: the only .enhance module; claims DeepFilterNet-family entries only
     LFMAudioModule.self,   // MP6-3a: the only .voice module; claims LFM2.5-Audio-family entries only
-    SAMAudioModule.self,   // MC1-4: the only .separate module; claims SAM-Audio-family entries only
+    DemucsModule.self,   // claims the pinned HTDemucs entry only; SAMAudioModule takes the rest of .separate
+    SAMAudioModule.self,   // MC1-4: claims SAM-Audio-family entries only
     KokoroModule.self,
     MLXAudioTTSModule.self,
     MusicGenModule.self,
