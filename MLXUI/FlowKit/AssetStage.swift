@@ -61,6 +61,8 @@ nonisolated struct SingleMediaStage: AssetStage {
     let rowLabel: String
     /// Directory file-backed results are written into (per-run, inside the flow workspace).
     let blobDirectory: URL
+    /// Turn a photo the way its camera held it, and read it at 8,192 pixels a side at most.
+    let upright: Bool
 
     var accepts: Shape {
         .single(MediaKindMapping.kind(for: inner.accepts))
@@ -71,12 +73,13 @@ nonisolated struct SingleMediaStage: AssetStage {
     }
 
     init(id: String, name: String, inner: any PipelineStage,
-         rowLabel: String = "this row", blobDirectory: URL) {
+         rowLabel: String = "this row", blobDirectory: URL, upright: Bool = false) {
         self.id = id
         self.name = name
         self.inner = inner
         self.rowLabel = rowLabel
         self.blobDirectory = blobDirectory
+        self.upright = upright
     }
 
     func run(_ input: Asset, progress: @Sendable @escaping (Double) -> Void) async throws -> Asset {
@@ -165,7 +168,7 @@ nonisolated struct SingleMediaStage: AssetStage {
         case (.audio, _, let path?):
             let buffer = try AudioFileReader.read(path)
             return .audio(buffer)
-        case (.image, _, let path?) where inner.produces == .splat || inner.produces == .mesh:
+        case (.image, _, let path?) where upright || inner.produces == .splat || inner.produces == .mesh:
             return try .image(ImageMedia(cgImage: TripoSplatImage.readImage(path)))
         case (.image, _, let path?):
             guard let data = try? Data(contentsOf: path),

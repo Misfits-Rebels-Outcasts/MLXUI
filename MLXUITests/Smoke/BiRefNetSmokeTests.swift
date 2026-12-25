@@ -122,4 +122,50 @@ struct BiRefNetSmokeTests {
         try ModelSmoke.artifact(Self.row, "screen.png", data: #require(bitmap.representation(using: .png, properties: [:])),
                                 judge: "Is it clear what was cut out and how to save it?")
     }
+
+    /// Read Image, `Remove Background`, Save Image, through the executor, on the photo as it is and on its side with a note saying so.
+    @Test func f_theRemoveBackgroundRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID), entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("background-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows"))
+        let upright = try TripoSplatImage.readImage(Self.cats)
+        var kept: [Double] = []
+        for name in ["row", "row-turned"] {
+            let flow = workspace.directory(for: name), photo = flow.appendingPathComponent(name == "row" ? "photo.jpg" : "photo.tiff")
+            try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+            if name == "row" {
+                try FileManager.default.copyItem(at: Self.cats, to: photo)
+            } else {
+                let turned = try #require(CGContext(data: nil, width: upright.height, height: upright.width, bitsPerComponent: 8, bytesPerRow: 0,
+                                                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+                // A quarter turn to the left, which orientation 6 turns back. Saved without loss: a second round of JPEG changes how much of the
+                // board under the basket the model keeps (37.6 or 35.1 % of the photo).
+                turned.translateBy(x: CGFloat(upright.height), y: 0)
+                turned.rotate(by: .pi / 2)
+                turned.draw(upright, in: CGRect(x: 0, y: 0, width: upright.width, height: upright.height))
+                let target = try #require(CGImageDestinationCreateWithURL(photo as CFURL, "public.tiff" as CFString, 1, nil))
+                CGImageDestinationAddImage(target, try #require(turned.makeImage()), [kCGImagePropertyOrientation: 6] as CFDictionary)
+                #expect(CGImageDestinationFinalize(target))
+            }
+            let real = RealExecutor(workspace: workspace, flowID: name, blobDirectory: base.appendingPathComponent("blobs-\(name)"),
+                                    makeModelStage: { model, _ in
+                BiRefNetStage(modelID: model.id) { try await BiRefNetEngine.cutOut($0, modelDirectory: dir) }
+            }, installedModelIDs: [entry.id], catalog: [entry])
+            let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   \(photo.lastPathComponent)\n2. Remove Background   BiRefNet\n3. Save Image   cut-out.png\n")
+            let events = try await ModelSmoke.measure(name) { try await FlowInterpreter.run(doc, executor: real) }
+            let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+            ModelSmoke.check(Self.row, "\(name).runs", failures.isEmpty, "\(failures)")
+            let data = try Data(contentsOf: flow.appendingPathComponent("cut-out.png"))
+            let cut = try #require(NSBitmapImageRep(data: data)?.cgImage)
+            ModelSmoke.check(Self.row, "\(name).size", cut.width == upright.width && cut.height == upright.height, "\(cut.width) x \(cut.height)")
+            let values = try alpha(cut)
+            kept.append(Double(values.filter { $0 > 127 }.count) / Double(values.count))
+            let corners = [0, cut.width - 1, values.count - cut.width, values.count - 1].map { values[$0] }
+            ModelSmoke.check(Self.row, "\(name).see-through", (0.2 ... 0.5).contains(kept.last ?? 0) && corners.allSatisfy { $0 < 8 },
+                             String(format: "%.1f %% kept", (kept.last ?? 0) * 100))
+            try ModelSmoke.artifact(Self.row, "\(name).png", data: data, judge: "Upright, with clean edges?")
+        }
+        ModelSmoke.check(Self.row, "row-turned.same", abs(kept[0] - kept[1]) < 0.02, "\(kept)")
+    }
 }

@@ -129,11 +129,62 @@ struct BiRefNetTests {
         #expect(try entry().ramGB == 6.1)
     }
 
-    @Test func noWorkflowRowOffersIt() throws {
-        let catalog = try catalog()
-        for task in ["Segment", "Estimate Depth", "Edit Image"] {
-            let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: Set(catalog.map(\.id)))
-            #expect(!derived.contains { $0.modelEntry?.hfModelId == BiRefNetCheckpoint.repository }, "\(task)")
+    // MARK: The `Remove Background` row
+
+    @Test func theRowIsOfferedWithThisModelOnly() throws {
+        let catalog = try catalog(), ids = Set(catalog.map(\.id)), entry = try entry()
+        let task = try #require(TaskCatalog.get("Remove Background"))
+        #expect(task.accepts == .single(.image) && task.gives == .single(.image) && TaskFamilies.family(of: task.name) == "Audio, image, video")
+        for task in TaskCatalog.allTasks().map(\.name) {
+            let pool = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: ids).compactMap(\.modelEntry)
+            #expect(pool.contains { $0.id == entry.id } == (task == "Remove Background"), "\(task)")
+            if task == "Remove Background" { #expect(pool.map(\.id) == [entry.id]) }
         }
+        #expect(TaskModels.defaultModel(forTask: "Remove Background", catalog: catalog, claimableModelIDs: ids) == BiRefNetCheckpoint.display)
+        guard case let .runnable(slot, equivalence, note) = CatalogBridge.resolve(BiRefNetCheckpoint.display, catalog: catalog) else {
+            Issue.record("the name doesn't resolve")
+            return
+        }
+        #expect(slot.modelEntry?.id == entry.id && equivalence == .same && note == nil)
+        let manifest = try #require(CuratedManifest.load(manifestFile: "birefnet.json"))
+        #expect(manifest.id == entry.hfModelId && manifest.display == entry.displayName && manifest.tasks == ["Remove Background"] && manifest.settings.isEmpty)
+        #expect(manifest.resources?.ramGB == entry.ramGB && manifest.resources?.diskGB == entry.downloadSizeGB)
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   photo.jpg\n2. Remove Background   BiRefNet\n3. Save Image   cut-out.png\n")
+        #expect(doc.rows.map(\.task) == ["Read Image", "Remove Background", "Save Image"] && doc.rows[1].model == BiRefNetCheckpoint.display)
+    }
+
+    /// A photo taken with the phone held upright is stored on its side, with a note saying so.
+    @Test func theRowTurnsThePhotoUprightAndKeepsItSeeThrough() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("background-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        let photo = base.appendingPathComponent("photo.jpg")
+        let target = try #require(CGImageDestinationCreateWithURL(photo as CFURL, UTType.jpeg.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(target, try picture(), [kCGImagePropertyOrientation: 6] as CFDictionary)
+        #expect(CGImageDestinationFinalize(target))
+        let entry = try entry()
+        let executor = RealExecutor(workspace: FlowWorkspace(root: base), flowID: "photo", blobDirectory: base.appendingPathComponent("blobs"),
+                                    makeModelStage: { _, _ in
+            BiRefNetStage(modelID: "x") { photo in
+                guard let context = CGContext(data: nil, width: photo.width, height: photo.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                else { throw BiRefNetError.unreadable }
+                context.draw(photo, in: CGRect(x: 0, y: 0, width: photo.width, height: photo.height / 2))
+                guard let half = context.makeImage() else { throw BiRefNetError.unreadable }
+                return half
+            }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let input = Asset(items: [Item(kind: .image, value: nil, path: photo, sourceText: nil)])
+        let row = Row(task: "Remove Background", model: BiRefNetCheckpoint.display, settings: nil)
+        let output = try await executor.execute(path: "2", row: row, inputs: [input])
+        let made = try #require(output.items.first?.path)
+        let source = try #require(CGImageSourceCreateWithURL(made as CFURL, nil)), image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect(image.width == 20 && image.height == 40, "\(image.width) x \(image.height)")
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        #expect(properties?[kCGImagePropertyHasAlpha] as? Bool == true)
+        do {
+            _ = try await executor.execute(path: "2", row: Row(task: "Remove Background", model: BiRefNetCheckpoint.display, settings: "color=white"), inputs: [input])
+            Issue.record("a setting was accepted")
+        } catch { #expect("\(error)".contains("Remove Background doesn't take settings") && "\(error)".contains("`color=`"), "\(error)") }
     }
 }

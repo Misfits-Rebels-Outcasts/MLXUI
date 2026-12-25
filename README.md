@@ -132,7 +132,8 @@ install in the catalog are the same models your workflows use — no separate se
 Each has its own Run screen. The ones marked with a row also work in AI Workflows.
 
 - **Pictures:** **Real-ESRGAN General** makes a small picture up to four times larger and sharper, in a 5 MB download
-  (**Upscale** row). **LaMa Object Eraser** removes what you paint over. **BiRefNet** cuts out the subject of a photo.
+  (**Upscale** row). **LaMa Object Eraser** removes what you paint over. **BiRefNet** cuts out the subject of a photo
+  (**Remove Background** row).
   **Unlimited-SVG** redraws a logo, chart or diagram as an SVG file you can edit; check its words against the original.
 - **Sound:** **HTDemucs v4 Vocals** splits a song into the singing and the music (**Isolate Vocals** row: the singing
   only). **Silero VAD v6** finds where people speak in a long recording. **MOSS Transcribe** writes down who said what, with

@@ -201,7 +201,8 @@ struct CatFlowCatalogBridgeTests {
         // OmniVoice adds one `.same` row (`Speak`), 56 -> 57.
         // MOSS Transcribe adds one `.same` row (`Transcribe`), 57 -> 58.
         // HTDemucs v4 Vocals adds one `.same` row (`Isolate Vocals`), 58 -> 59.
-        #expect(CatalogBridge.entries.count == 59)
+        // BiRefNet adds one `.same` row (`Remove Background`), 59 -> 60.
+        #expect(CatalogBridge.entries.count == 60)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -462,7 +463,8 @@ struct CatFlowCatalogBridgeTests {
         // OmniVoice adds one `.same` row (`Speak`), 56 -> 57.
         // MOSS Transcribe adds one `.same` row (`Transcribe`), 57 -> 58.
         // HTDemucs v4 Vocals adds one `.same` row (`Isolate Vocals`), 58 -> 59.
-        #expect(CatalogBridge.entries.count == 59)
+        // BiRefNet adds one `.same` row (`Remove Background`), 59 -> 60.
+        #expect(CatalogBridge.entries.count == 60)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam

@@ -266,6 +266,8 @@ struct CatFlowTaskAvailabilityTests {
             "Identify Speakers": .available, "Clean Audio": .available,
             // SPEC-Q282: served by HTDemucs (`.separate`) through `IsolateVocalsRow`.
             "Isolate Vocals": .available,
+            // SPEC-Q283: served by BiRefNet (`.matte`).
+            "Remove Background": .available,
             // FA-6 (issue #13 decision 8, SPEC-Q261): `Align` is served — `taskKinds["Align"] = .align`, its
             // `engines.asr.` refName prefix was already allowed, and the Qwen3 Aligner 0.6B entry is claimable.
             "Align": .available,
@@ -460,7 +462,7 @@ struct CatFlowTaskAvailabilityTests {
                       "Transcribe", "Speak", "Describe Image", "OCR", "Embed",
                       "Generate Image", "Generate Video", "Generate Sound",
                       "Segment", "Upscale", "Rerank", "Estimate Depth", "Reconstruct Splat",
-                      "Reconstruct Mesh", "Isolate Vocals"]
+                      "Reconstruct Mesh", "Isolate Vocals", "Remove Background"]
         for name in served {
             #expect(TaskModels.isServedByExecutor(name), "\(name) should be executor-served")
         }
