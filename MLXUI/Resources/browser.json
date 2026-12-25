@@ -50,6 +50,7 @@
         "tts",
         "music",
         "diarization",
+        "vad",
         "enhance",
         "voice",
         "separate",
@@ -120,6 +121,10 @@
     "diarization": {
       "icon": "person.2.wave.2",
       "description": "Speaker Diarization"
+    },
+    "vad": {
+      "icon": "waveform.badge.magnifyingglass",
+      "description": "Speech Detection"
     },
     "enhance": {
       "icon": "waveform.badge.minus",
@@ -3887,6 +3892,63 @@
           ],
           "descriptionSource": "mlx-community/diar_streaming_sortformer_4spk-v2.1-fp16",
           "summary": "NVIDIA's streaming Sortformer v2.1 speaker-diarization model, converted to MLX (fp16). Works out who spoke when, for up to 4 speakers, from 16 kHz audio."
+        }
+      ]
+    },
+    {
+      "id": "vad",
+      "name": "Speech Detection",
+      "sfSymbol": "waveform.badge.magnifyingglass",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--silero-vad-v6",
+          "family": "Silero-VAD",
+          "displayName": "Silero VAD v6",
+          "paramSize": "0.3M",
+          "paramCountB": 0.00031,
+          "modelType": "vad",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/silero-vad-v6",
+          "ramGB": 1.2,
+          "downloadSizeGB": 0.0012,
+          "contextWindow": null,
+          "license": "mit",
+          "licenseUrl": "https://github.com/snakers4/silero-vad/blob/master/LICENSE",
+          "description": "# Silero VAD v6\n\nFinds the parts of a recording where someone is **speaking**, and leaves out silence, noise and music. Use it to see at a glance where the talking is in a long recording, jump to each part, or save a copy without the silence.\n\nIt works with any language. It doesn't write down the words or tell people apart: use a Speech-to-Text model or Sortformer for that.\n\nThis is an MLX conversion of **Silero VAD v6** by the Silero Team (MIT). It is one of the smallest models here, about 1.2 MB.\n\n**Limits:** recordings up to 3 hours at a time. Singing and voices in the background can count as speech, and very quiet speech can be missed. You can change how strict it is after a run, without running it again.",
+          "architecture": "Convolutional encoder + LSTM",
+          "languages": [
+            "multilingual"
+          ],
+          "lastUpdated": "2026-05-01",
+          "taskTags": [
+            "voice-activity-detection"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 5916,
+          "communityLikes": 6,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 1.2,
+              "downloadSizeGB": 0.0012,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/silero-vad-v6",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Finds where people speak in a long recording, and can save it without the silence."
         }
       ]
     },

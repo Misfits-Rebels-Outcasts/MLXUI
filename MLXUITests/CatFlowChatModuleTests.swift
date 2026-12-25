@@ -117,7 +117,8 @@ struct CatFlowChatModuleTests {
         // Decider Flash DF-1: + the Crabster2000/pplx-decider-flash-v1.3-mlx-4bit `.decision` entry, 72 → 73. Same convention.
         // MOSS Transcribe MT-1: + the vanch007/mlx-MOSS-Transcribe-Diarize-8bit `.asr` entry, 73 → 74. Same convention.
         // Fara1.5 FA15-1: + the mlx-community/Fara1.5-4B-8bit `.vision` entry (kind `.webagent`), 74 → 75. Same convention.
-        #expect(entries.count == 75, "bundled catalog drifted: \(entries.count) entries")
+        // Silero VAD SV6-1: + the mlx-community/silero-vad-v6 `.vad` entry, 75 → 76. Same convention.
+        #expect(entries.count == 76, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -149,7 +150,7 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 75)
+        #expect(checked == 76)
         #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }

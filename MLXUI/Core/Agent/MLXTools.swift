@@ -131,6 +131,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         case "rerank":        return .rerank
         case "diarization":   return .diarization
         case "enhance":       return .enhance
+        case "vad":           return .vad
         case "voice":         return .voice
         case "interpolate":   return .interpolate
         case "separate":      return .separate

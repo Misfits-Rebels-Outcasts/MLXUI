@@ -14,7 +14,7 @@ struct ComparisonTableView: View {
             ("RAM", { String(format: "%.1f GB", $0.ramGB) }, true),
             ("Speed", { $0.speedTokensPerSec.map { "~\(Int($0)) tok/s" } ?? "—" }, false),
             ("Context", { $0.contextWindow.map { $0 >= 1000 ? "\($0/1000)K" : "\($0)" } ?? "—" }, false),
-            ("Download", { String(format: "%.1f GB", $0.downloadSizeGB) }, true),
+            ("Download", { DataNormalizer.downloadSize(gb: $0.downloadSizeGB) }, true),
             ("License", { DataNormalizer.normalizeLicense($0.license) }, false),
             ("Downloads", { $0.formattedDownloads() }, false),
             ("Source", { $0.source.rawValue.uppercased() }, false),

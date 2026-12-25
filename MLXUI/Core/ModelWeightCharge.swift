@@ -197,6 +197,9 @@ nonisolated enum ModelLoadProfile {
         // 6.40 GB = 7.784 GB. The catalog `ramGB` is the peak rounded up to 0.1, 7.8. Implementer's call, pending owner
         // confirmation.
         case .transcript: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 6_400_000_000, measured: true)
+        // Silero VAD v6, 2026-12-25 (`SileroVADSmokeTests`): a three-hour recording, the longest it takes, peaked at 1.187 GB
+        // for the whole process, nearly all of it the decoded sound. The catalog `ramGB` is that rounded up to 0.1.
+        case .vad: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 1_200_000_000, measured: true)
         // Fara1.5 4B 8-bit: 9.65 GB at the peak while browsing with three pictures, 2026-12-23.
         case .webagent: return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 4_000_000_000, measured: true)
         default:        return Entry(factor: ModelWeightCharge.loadFactor, workingSetBytes: 0, measured: false)
