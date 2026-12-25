@@ -145,6 +145,7 @@ struct CatFlowSettingCoverageTests {
         "Identify Speakers": .nothing,    // refuses any setting: RealExecutor.swift:1367
         "Clean Audio": .nothing,          // refuses any setting: RealExecutor.swift:1367
         "Isolate Vocals": .nothing,       // refuses any setting: RealExecutor.swift:1433
+        "Remove Background": .nothing,    // refuses any setting: RealExecutor.swift:1433
         "Classify": .nothing,             // a decider reads no key: RealExecutor.swift:840
         "Gate": .nothing,                 // a decider reads no key: RealExecutor.swift:840
         "Score": .nothing,                // a decider reads no key: RealExecutor.swift:840
@@ -416,14 +417,14 @@ struct CatFlowSettingCoverageTests {
     }
 
     /// Model rows that refuse an unknown key: every row whose menu comes through a manifest's `resolveEngineSettings`
-    /// (language models, providers, Redact), plus Align, Forecast, Identify Speakers, Clean Audio and Isolate Vocals.
+    /// (language models, providers, Redact), plus Align, Forecast, Identify Speakers, Clean Audio, Isolate Vocals and Remove Background.
     @Test func strictModelRowsRefuseAKeyOutsideTheMenuByName() async throws {
         let catalog = try CatFlowModelRowSettingKeysTests.catalog()
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("catflow-as4-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         let throughManifest: Set<String> = ["max_tokens", "temperature", "only"]
-        let byTask: Set<String> = ["Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals"]
+        let byTask: Set<String> = ["Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Background"]
         var checked: Set<String> = []
 
         for pair in CatFlowModelRowSettingKeysTests.pairs(catalog) {
@@ -457,7 +458,7 @@ struct CatFlowSettingCoverageTests {
                 #expect(said.contains(Self.probe), "\(pair.display) / \(pair.task): \(said)")
             }
         }
-        for task in ["Generate", "Decide", "Summarize", "Translate", "Redact", "Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals"] {
+        for task in ["Generate", "Decide", "Summarize", "Translate", "Redact", "Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Background"] {
             #expect(checked.contains(task), "no strict row was checked for \(task)")
         }
     }
