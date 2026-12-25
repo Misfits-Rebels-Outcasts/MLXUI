@@ -78,13 +78,13 @@ struct SAMAudioModuleTests {
         for e in all {
             let after = full.bestModule(for: e)?.descriptor.id
             if e.modelType == .separate {
-                #expect(after == "samaudio", "\(e.id)")
+                #expect(after == (e.hfModelId == DemucsCheckpoint.repository ? "demucs" : "samaudio"), "\(e.id)")
                 separateEntries += 1
             } else {
                 #expect(after == without.bestModule(for: e)?.descriptor.id, "\(e.id): resolution changed")
             }
         }
-        #expect(separateEntries == 1)
+        #expect(separateEntries == 2, "SAM-Audio and HTDemucs")
     }
 
     @Test func theModelHasNoRunnerGapAndStageFactoryRefusesTheKindExplicitly() throws {

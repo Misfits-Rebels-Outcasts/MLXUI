@@ -60,7 +60,7 @@ struct SAMAudioCatalogTests {
         let leaf = try #require(data.domains.first { $0.id == "separate" })
         #expect(leaf.name == "Sound Isolation")
         #expect(leaf.sfSymbol == "waveform.path.ecg.rectangle")
-        #expect(leaf.allModels.map(\.hfModelId) == [Self.hfID])
+        #expect(leaf.allModels.map(\.hfModelId) == [Self.hfID, DemucsCheckpoint.repository])
         let audio = try #require(data.sidebarSections.first { $0.id == "audio" })
         #expect(audio.domainIds.contains("separate"))
         #expect(data.sidebarSections.filter { $0.domainIds.contains("separate") }.map(\.id) == ["audio"])

@@ -4409,6 +4409,54 @@
           ],
           "descriptionSource": "mlx-community/sam-audio-base",
           "summary": "Meta's SAM-Audio Base, converted to MLX. Isolates one named sound from a recording — speech, music, a dog barking — and returns it plus everything else, at 48 kHz."
+        },
+        {
+          "id": "mlx-community--htdemucs-ft-vocals-mlx",
+          "family": "HTDemucs",
+          "displayName": "HTDemucs v4 Vocals",
+          "paramSize": "42M",
+          "paramCountB": 0.042,
+          "modelType": "separate",
+          "source": "mlx",
+          "format": "mlx-fp16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/htdemucs-ft-vocals-mlx",
+          "ramGB": 4.3,
+          "downloadSizeGB": 0.08,
+          "contextWindow": null,
+          "license": "mit",
+          "licenseUrl": "https://github.com/facebookresearch/demucs/blob/main/LICENSE",
+          "description": "# HTDemucs v4 Vocals\n\nSplits a song into two files: the **singing** and the **music without it**. Use it to make a karaoke track, to hear the words clearly, or to get a clean voice before turning a song into text.\n\nIt works in stereo at 44.1 kHz and takes songs up to 30 minutes long.\n\nThis is an MLX conversion of **Hybrid Transformer Demucs** by Alexandre Défossez and others at Meta (MIT), in the version fine-tuned for vocals.\n\n**Limits:** it makes these two files only, not drums, bass or other instruments. A little music can be left in the singing, and the other way round, above all with heavy echo or a choir. To pull out another sound, describe it to SAM-Audio.",
+          "architecture": "Hybrid Transformer Demucs",
+          "languages": [],
+          "lastUpdated": "2026-06-10",
+          "taskTags": [
+            "vocal-isolation",
+            "source-separation"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "fp16",
+              "format": "mlx-fp16",
+              "ramGB": 4.3,
+              "downloadSizeGB": 0.08,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/htdemucs-ft-vocals-mlx",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Splits a song into the singing and the music without it, as two stereo files."
         }
       ]
     },
