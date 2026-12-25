@@ -88,7 +88,7 @@ struct PrivacyFilterWorkflowWiringTests {
         #expect(desc.refName == "engines.redact.redact")
         #expect(TaskFamilies.family(of: "Redact") == "Language models")
         #expect(CatParser.taskNames.contains("Redact"), "the parser's single-word list must know it")
-        #expect(TaskCatalog.allTasks().count == 125)   // main added 120 before Redact (ER-7..ER-11); +1; FA-6 (issue #13 decision 8, trap 8): + Align, 121 → 122; Reconstruct Splat 123; AM-W: + Reconstruct Mesh, 124; CH-9: + Forecast, 125
+        #expect(TaskCatalog.allTasks().count == 126)   // main added 120 before Redact (ER-7..ER-11); +1; FA-6 (issue #13 decision 8, trap 8): + Align, 121 → 122; Reconstruct Splat 123; AM-W: + Reconstruct Mesh, 124; CH-9: + Forecast, 125; + Isolate Vocals, 126
     }
 
     @Test func table1_theRedactTaskIsAvailableAndDefaultsToThisModel() throws {

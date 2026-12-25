@@ -126,6 +126,83 @@ struct DemucsTests {
         #expect(model.song == nil && model.tracks == nil && !FileManager.default.fileExists(atPath: tracks.folder.path))
     }
 
+    // MARK: The `Isolate Vocals` row
+
+    private func executor(_ base: URL, _ folder: Folder = Folder(), model: String = DemucsCheckpoint.repository) throws -> RealExecutor {
+        let entry = try #require(try catalog().first { $0.hfModelId == model })
+        return RealExecutor(workspace: FlowWorkspace(root: base.appendingPathComponent("flows")), flowID: "song",
+                            blobDirectory: base.appendingPathComponent("blobs"), makeModelStage: { _, _ in
+            DemucsStage(modelID: "x") { song, tracks, _ in
+                folder.url = tracks.folder
+                try FileManager.default.createDirectory(at: tracks.folder, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(at: song, to: tracks.vocals)
+                try Data("the music".utf8).write(to: tracks.instrumental)
+            }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+    }
+
+    private func audio(_ url: URL) -> Asset { Asset(items: [Item(kind: .audio, value: nil, path: url, sourceText: nil)]) }
+
+    @Test func theRowGivesOnlyTheSingingInStereo() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("isolate-\(UUID().uuidString)")
+        let url = try song(samples: 4_410), folder = Folder()
+        defer { try? FileManager.default.removeItem(at: url); try? FileManager.default.removeItem(at: base) }
+        let row = Row(task: "Isolate Vocals", model: DemucsCheckpoint.display, settings: nil)
+        let output = try await executor(base, folder).execute(path: "2", row: row, inputs: [audio(url)])
+        #expect(output.items.count == 1 && output.items.first?.kind == .audio)
+        let vocals = try #require(output.items.first?.path)
+        #expect(vocals.path.hasPrefix(base.appendingPathComponent("blobs").path))
+        #expect(try samples(vocals) == samples(url), "both sides, untouched")
+        #expect(!FileManager.default.fileExists(atPath: try #require(folder.url).path), "the music is thrown away")
+    }
+
+    @Test func theRowSaysWhatItCannotDo() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("isolate-\(UUID().uuidString)")
+        let url = try song(samples: 4_410)
+        defer { try? FileManager.default.removeItem(at: url); try? FileManager.default.removeItem(at: base) }
+        let words = Asset(items: [Item(kind: .text, value: "la la", path: nil, sourceText: nil)])
+        func refusal(_ settings: String?, _ inputs: [Asset]) async throws -> String {
+            do {
+                _ = try await executor(base).execute(path: "2", row: Row(task: "Isolate Vocals", model: DemucsCheckpoint.display, settings: settings), inputs: inputs)
+                return ""
+            } catch { return "\(error)" }
+        }
+        #expect(try await refusal("stem=drums", [audio(url)]).contains("Isolate Vocals doesn't take settings"))
+        #expect(try await refusal("stem=drums", [audio(url)]).contains("`stem=`"))
+        #expect(try await !refusal(nil, [words]).isEmpty)
+        #expect(try await !refusal(nil, [audio(url), audio(url)]).isEmpty)
+        #expect(try await !refusal(nil, []).isEmpty)
+        // Pinned by hand in a `.cat`: it is the same kind of model, but its stage takes something else.
+        do {
+            _ = try await executor(base, model: "mlx-community/sam-audio-base")
+                .execute(path: "2", row: Row(task: "Isolate Vocals", model: "mlx-community/sam-audio-base", settings: nil), inputs: [audio(url)])
+            Issue.record("SAM-Audio ran")
+        } catch { #expect("\(error)".contains("can't isolate vocals; use HTDemucs v4 Vocals"), "\(error)") }
+    }
+
+    @Test func theRowIsOfferedWithThisModelOnly() throws {
+        let catalog = try catalog(), ids = Set(catalog.map(\.id)), entry = try entry()
+        let task = try #require(TaskCatalog.get("Isolate Vocals"))
+        #expect(task.accepts == .single(.audio) && task.gives == .single(.audio) && task.refName == IsolateVocalsRow.refName)
+        #expect(TaskFamilies.family(of: "Isolate Vocals") == "Audio, image, video")
+        for task in TaskCatalog.allTasks().map(\.name) {
+            let pool = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: ids).compactMap(\.modelEntry)
+            #expect(pool.contains { $0.id == entry.id } == (task == "Isolate Vocals"), "\(task)")
+            if task == "Isolate Vocals" { #expect(pool.map(\.id) == [entry.id]) }
+        }
+        #expect(TaskModels.defaultModel(forTask: "Isolate Vocals", catalog: catalog, claimableModelIDs: ids) == DemucsCheckpoint.display)
+        guard case let .runnable(slot, equivalence, note) = CatalogBridge.resolve(DemucsCheckpoint.display, catalog: catalog) else {
+            Issue.record("the name doesn't resolve")
+            return
+        }
+        #expect(slot.modelEntry?.id == entry.id && equivalence == .same && note == nil)
+        let manifest = try #require(CuratedManifest.load(manifestFile: "htdemucs-vocals.json"))
+        #expect(manifest.id == entry.hfModelId && manifest.display == entry.displayName && manifest.tasks == ["Isolate Vocals"] && manifest.settings.isEmpty)
+        #expect(manifest.resources?.ramGB == entry.ramGB && manifest.resources?.diskGB == entry.downloadSizeGB)
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Audio   song.mp3\n2. Isolate Vocals   HTDemucs v4 Vocals\n3. Save Audio   vocals.wav\n")
+        #expect(doc.rows.map(\.task) == ["Read Audio", "Isolate Vocals", "Save Audio"] && doc.rows[1].model == DemucsCheckpoint.display)
+    }
+
     // MARK: Catalog and routing
 
     @Test func theCatalogEntryMatchesThePinnedFile() throws {

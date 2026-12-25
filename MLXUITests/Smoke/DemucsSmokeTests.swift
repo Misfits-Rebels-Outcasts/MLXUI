@@ -138,4 +138,31 @@ struct DemucsSmokeTests {
         window.contentView = nil
         window.close()
     }
+
+    /// Read Audio, `Isolate Vocals`, Save Audio, through the executor, against what the Run screen makes of the same song.
+    @Test func e_theIsolateVocalsRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID)
+        let songs = try #require(Self.songs, "set MLXUI_SMOKE_SONGS"), entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("isolate-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows")), blobs = base.appendingPathComponent("blobs")
+        let flow = workspace.directory(for: "song")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: songs.appendingPathComponent("sung.wav"), to: flow.appendingPathComponent("song.wav"))
+        let real = RealExecutor(workspace: workspace, flowID: "song", blobDirectory: blobs, makeModelStage: { model, _ in
+            DemucsStage(modelID: model.id) { try await DemucsEngine.split($0, into: $1, modelDirectory: dir, progress: $2) }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Audio   song.wav\n2. Isolate Vocals   HTDemucs v4 Vocals\n3. Save Audio   vocals.wav\n")
+        let events = try await ModelSmoke.measure("row") { try await FlowInterpreter.run(doc, executor: real) }
+        let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+        ModelSmoke.check(Self.row, "row.runs", failures.isEmpty, "\(failures)")
+        let files = try FileManager.default.contentsOfDirectory(at: blobs, includingPropertiesForKeys: nil).filter { $0.pathExtension == "wav" }
+        let made = try #require(files.first), format = try AVAudioFile(forReading: made).fileFormat
+        ModelSmoke.check(Self.row, "row.stereo", files.count == 1 && format.channelCount == 2 && format.sampleRate == 44_100, "\(files.count) files, \(format)")
+        let level = try decibels(made)
+        ModelSmoke.check(Self.row, "row.level", abs(level + 22.9) < 1, String(format: "%.1f dB", level))
+        let saved = flow.appendingPathComponent("vocals.wav"), quiet = try decibels(saved)
+        ModelSmoke.check(Self.row, "row.saved", quiet > -30 && quiet < -20, String(format: "%.1f dB", quiet))
+        try ModelSmoke.artifact(Self.row, "row-vocals.wav", data: Data(contentsOf: saved), judge: "Only the singing?")
+    }
 }

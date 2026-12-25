@@ -101,6 +101,7 @@ nonisolated enum TaskModels {
         // ER-10 (SPEC-Q238 / SPEC-Q239): Sortformer and DeepFilterNet are the only models of their kinds, and each has a stage.
         "Identify Speakers": .diarization,
         "Clean Audio": .enhance,
+        "Isolate Vocals": .separate,   // SPEC-Q282
         // PF-9 (SPEC-Q252, owner ruling 2026-11-18): `Redact` is served by OpenAI Privacy Filter, the first `.redact`
         // catalog entry. `RealExecutor.runModel`'s `.redact` branch runs the registry stage for it.
         "Redact": .redact,
@@ -121,6 +122,7 @@ nonisolated enum TaskModels {
     /// today already is one, so the table stays empty until a case names itself).
     private static let taskFamilies: [String: String] = [
         "Edit Image": "flux.2-klein-4b", "Instruct Edit": "flux.2-klein-4b",   // the only picture model here that takes a photo
+        "Isolate Vocals": "htdemucs",   // SAM-Audio is `.separate` too, but it needs the sound described in words
     ]
 
     /// LY-6 (`RSI/DelegateLayaBacklog.md`, Phase LY-B) — a second, explicit capability table,
@@ -212,6 +214,7 @@ nonisolated enum TaskModels {
         // ER-10: `RealExecutor.runModel` has a branch for the first (stage CSV → table); the generic audio → audio tail serves the second.
         "engines.diarize.identify_speakers",  // Identify Speakers (audio → table) — SPEC-Q238
         "engines.audio_clean.clean_audio",    // Clean Audio (audio → 48 kHz audio) — SPEC-Q239
+        "engines.audio_separate.isolate_vocals",   // Isolate Vocals (song → the singing, 44.1 kHz stereo), SPEC-Q282: `IsolateVocalsRow`
         // PF-9 (SPEC-Q252): the `Redact` row is served by `RealExecutor.runModel`'s `.redact` branch (the Privacy Filter
         // stage), which is the only implementer of `engines.redact.redact` in this runtime.
         "engines.redact.",                    // Redact (text → redacted text) — PF-9
@@ -280,6 +283,7 @@ nonisolated enum TaskModels {
         // ER-10: the one runnable model for each task; nothing else is appended behind it.
         "Identify Speakers": ["Sortformer 4spk v2.1"],
         "Clean Audio": ["DeepFilterNet 3"],
+        "Isolate Vocals": [DemucsCheckpoint.display],
         // FA-6 (issue #13 decision 8): the `Align` row's only model, so it is the default. Nothing else is appended
         // behind it (the aligner is in no other pool, and no other model serves `Align`).
         "Align": ["Qwen3 Aligner 0.6B"],

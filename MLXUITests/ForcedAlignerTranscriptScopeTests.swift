@@ -53,6 +53,7 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
             Case(task: "Speak", model: "Kokoro 82M", settings: "voice=af_heart", inputs: [.text]),
             Case(task: "Identify Speakers", model: "Sortformer 4spk v2.1", inputs: [.audio]),
             Case(task: "Clean Audio", model: "DeepFilterNet 3", inputs: [.audio]),
+            Case(task: "Isolate Vocals", model: "HTDemucs v4 Vocals", inputs: [.audio]),
             Case(task: "Describe Image", model: "Gemma 3 4B", settings: "\"Beschreibe das Bild.\"", inputs: [.image]),
             Case(task: "OCR", model: "GLM-OCR", inputs: [.image]),
             Case(task: "Generate Image", model: "FLUX.2 Klein 4B", settings: "seed=7", inputs: [.text]),

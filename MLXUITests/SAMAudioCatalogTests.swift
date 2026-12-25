@@ -178,7 +178,8 @@ extension SAMAudioCatalogTests {
     @Test func noWorkflowPoolOffersIt() throws {
         let e = try Self.samAudio()
         for task in TaskCatalog.allTasks().map(\.name) {
-            #expect(TaskModels.runnerKind(forTask: task) != .separate, "\(task) names the separate kind")
+            // `Isolate Vocals` (Boo, 2026-12-25) names the kind, for HTDemucs only.
+            #expect((TaskModels.runnerKind(forTask: task) == .separate) == (task == "Isolate Vocals"), "\(task) names the separate kind")
             let pool = TaskModels.derivedModels(for: task, catalog: [e], claimableModelIDs: [e.id])
             #expect(!pool.contains { $0.id == e.id }, "\(task) offers SAM-Audio")
         }

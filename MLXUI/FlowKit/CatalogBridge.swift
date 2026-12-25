@@ -595,6 +595,13 @@ nonisolated enum CatalogBridge {
             candidates: [OmniVoiceCheckpoint.repository],
             equivalence: .same,
             manifestFile: "omnivoice.json"),
+        // HTDemucs v4 Vocals (settings file approved by Boo, 2026-12-25), the `Isolate Vocals` row's only model.
+        BridgeEntry(
+            display: DemucsCheckpoint.display,
+            pinnedID: DemucsCheckpoint.repository,
+            candidates: [DemucsCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "htdemucs-vocals.json"),
         // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
         // `.same`: the card's repo is the pinned repo (decision 1, `amazon/chronos-2`). No catflow-mlx manifest exists
         // for it, so `chronos-2.json` is MLXUI-authored (see its "notes", which names the pinned revision). Appended
