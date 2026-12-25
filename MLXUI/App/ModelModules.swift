@@ -31,6 +31,7 @@ let installedModules: [ModelModule.Type] = [
     ParakeetModule.self,
     Qwen3ASRModule.self,
     SortformerModule.self,   // MP4-3a: the only .diarization module; claims Sortformer-family entries only
+    BiRefNetModule.self,   // the only .matte module; claims the pinned BiRefNet entry only
     SileroVADModule.self,   // the only .vad module; claims the pinned Silero entry only
     DeepFilterNetModule.self,   // MP5-3a: the only .enhance module; claims DeepFilterNet-family entries only
     LFMAudioModule.self,   // MP6-3a: the only .voice module; claims LFM2.5-Audio-family entries only

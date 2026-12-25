@@ -34,6 +34,7 @@
       "domainIds": [
         "imagegen",
         "segmentation",
+        "matte",
         "videogen",
         "upscale",
         "image-to-3d",
@@ -113,6 +114,10 @@
     "segmentation": {
       "icon": "lasso",
       "description": "Image Segmentation"
+    },
+    "matte": {
+      "icon": "person.and.background.dotted",
+      "description": "Background Removal"
     },
     "upscale": {
       "icon": "sparkle.magnifyingglass",
@@ -3707,6 +3712,62 @@
           ],
           "descriptionSource": "mlx-community/sam3-4bit",
           "summary": "Meta's SAM3 interactive image segmentation model as 4-bit MLX — place a point or draw a box on an image and the model returns a precise segmentation mask on Apple Silicon (Apache 2.0)."
+        }
+      ]
+    },
+    {
+      "id": "matte",
+      "name": "Background Removal",
+      "sfSymbol": "person.and.background.dotted",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--BiRefNet-fp16",
+          "family": "BiRefNet",
+          "displayName": "BiRefNet",
+          "paramSize": "220M",
+          "paramCountB": 0.22,
+          "modelType": "matte",
+          "source": "mlx",
+          "format": "mlx-fp16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/BiRefNet-fp16",
+          "ramGB": 6.1,
+          "downloadSizeGB": 0.44,
+          "contextWindow": null,
+          "license": "mit",
+          "licenseUrl": "https://github.com/ZhengPeng7/BiRefNet/blob/main/LICENSE",
+          "description": "# BiRefNet\n\nCuts the subject out of a photo and leaves the background **see-through**. You don't have to click or draw anything: it decides by itself what the subject is.\n\nIt's good at fine edges such as hair, fur, whiskers, plants and bicycle spokes, because every pixel can be partly see-through.\n\nThis is an MLX conversion of **BiRefNet** by Peng Zheng and others (MIT).\n\n**Limits:** it looks at the photo at 1,024 by 1,024 pixels, so very fine detail in a large photo can come out soft. Thin edges such as whiskers can keep a tint of the old background, and something the subject rests on may be kept in part. If a photo has no clear subject, or you want only one of several things in it, use SAM3 and click what you want.",
+          "architecture": "Swin-L + deformable decoder",
+          "languages": [],
+          "lastUpdated": "2026-06-22",
+          "taskTags": [
+            "background-removal",
+            "image-matting"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 1,
+          "variants": [
+            {
+              "quantization": "fp16",
+              "format": "mlx-fp16",
+              "ramGB": 6.1,
+              "downloadSizeGB": 0.44,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/BiRefNet-fp16",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Cuts the subject out of a photo, with fine edges such as hair and fur, and leaves the background see-through."
         }
       ]
     },

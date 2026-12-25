@@ -149,6 +149,7 @@ enum ModelFileSelector {
         case InjectionGuardCheckpoint.repository: return InjectionGuardCheckpoint.components
         case OmniVoiceCheckpoint.repository: return OmniVoiceCheckpoint.components
         case SileroVADCheckpoint.repository: return SileroVADCheckpoint.components
+        case BiRefNetCheckpoint.repository: return BiRefNetCheckpoint.components
         case MossTranscribeCheckpoint.repository: return MossTranscribeCheckpoint.components
         case FaraCheckpoint.repository: return FaraCheckpoint.components
         case Qwen3VLRerankCheckpoint.repository: return Qwen3VLRerankCheckpoint.components
