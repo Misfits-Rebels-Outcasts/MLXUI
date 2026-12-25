@@ -148,6 +148,9 @@ nonisolated final class SAMAttention: Module {
         let qkvR = qkvFlat.reshaped(3, b * numHeads, h * w, -1)
         let q = qkvR.row(0), k = qkvR.row(1), v = qkvR.row(2)   // (B*heads, HW, hd)
 
+        // Unlimited-SVG's 2,048-pixel picture: the bias for all of it at once would take over 6 GB.
+        if useRelPos, h * w > 4_096 { return proj(inParts(q, k, v, (b, h, w))) }
+
         var maskMode: MLXFast.ScaledDotProductAttentionMaskMode = .none
         if useRelPos {
             let (relH, relW) = SAMMath.addDecomposedRelPos(q, relPosH, relPosW, (h, w), (h, w))
@@ -166,6 +169,24 @@ nonisolated final class SAMAttention: Module {
             .transposed(0, 2, 3, 1, 4)
             .reshaped(b, h, w, -1)
         return proj(out)
+    }
+
+    /// The same sum, 1,024 places at a time.
+    private func inParts(_ q: MLXArray, _ k: MLXArray, _ v: MLXArray, _ shape: (Int, Int, Int)) -> MLXArray {
+        let (b, h, w) = shape, all = h * w
+        let (relH, relW) = SAMMath.addDecomposedRelPos(q, relPosH, relPosW, (h, w), (h, w))
+        eval(q, k, v, relH, relW)
+        let keys = k.reshaped(b, numHeads, all, -1), values = v.reshaped(b, numHeads, all, -1)
+        var parts: [MLXArray] = []
+        for start in stride(from: 0, to: all, by: 1_024) {
+            let part = start ..< min(start + 1_024, all)
+            let bias = (relH[0..., part] + relW[0..., part]).reshaped(b, numHeads, part.count, all)
+            let done = MLXFast.scaledDotProductAttention(queries: q[0..., part].reshaped(b, numHeads, part.count, -1), keys: keys, values: values,
+                                                         scale: scale, mask: .array(bias))
+            eval(done)
+            parts.append(done)
+        }
+        return concatenated(parts, axis: 2).transposed(0, 2, 1, 3).reshaped(b, h, w, -1)
     }
 }
 

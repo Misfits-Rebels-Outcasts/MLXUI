@@ -38,6 +38,7 @@
         "inpaint",
         "videogen",
         "upscale",
+        "vectorize",
         "image-to-3d",
         "interpolate",
         "depth"
@@ -127,6 +128,10 @@
     "upscale": {
       "icon": "sparkle.magnifyingglass",
       "description": "Image Upscaling"
+    },
+    "vectorize": {
+      "icon": "scribble.variable",
+      "description": "Picture to SVG"
     },
     "diarization": {
       "icon": "person.2.wave.2",
@@ -4066,6 +4071,62 @@
           ],
           "descriptionSource": "curated",
           "summary": "Makes a small picture two or four times larger and sharper in seconds. A 5 MB download."
+        }
+      ]
+    },
+    {
+      "id": "vectorize",
+      "name": "Picture to SVG",
+      "sfSymbol": "scribble.variable",
+      "children": null,
+      "models": [
+        {
+          "id": "dennny123--Unlimited-SVG-mlx-8bit",
+          "family": "Unlimited-SVG",
+          "displayName": "Unlimited-SVG (8-bit)",
+          "paramSize": "3.3B",
+          "paramCountB": 3.3,
+          "modelType": "vectorize",
+          "source": "mlx",
+          "format": "mlx-8bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "dennny123",
+          "hfModelId": "dennny123/Unlimited-SVG-mlx-8bit",
+          "ramGB": 6.4,
+          "downloadSizeGB": 3.93,
+          "contextWindow": null,
+          "license": "mit",
+          "licenseUrl": "https://huggingface.co/baidu/Unlimited-SVG",
+          "description": "# Unlimited-SVG\n\nRedraws a picture as an **SVG file**: shapes, lines and text you can edit and resize without it getting blurry. Give it a logo, an icon, a chart, a diagram or a simple illustration.\n\nWords in a diagram usually stay words, so you can correct them in a drawing app or a text editor.\n\nThis is an 8-bit MLX conversion of **Unlimited-SVG** by Baidu's ERNIE Multimodal Team (MIT).\n\n**Limits:** it redraws the picture and doesn't trace it, so small parts can be missing, moved or spelled differently. Check it against the original. Photos become simplified illustrations, and a very detailed picture can be too long to finish.",
+          "architecture": "DeepSeek-OCR",
+          "languages": [],
+          "lastUpdated": "2026-12-01",
+          "taskTags": [
+            "image-to-svg",
+            "vectorization"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 1697,
+          "communityLikes": 4,
+          "variants": [
+            {
+              "quantization": "8-bit",
+              "format": "mlx-8bit",
+              "ramGB": 6.4,
+              "downloadSizeGB": 3.93,
+              "qualityPercent": 100,
+              "hfModelId": "dennny123/Unlimited-SVG-mlx-8bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Redraws a logo, chart or diagram as an SVG file you can edit and resize."
         }
       ]
     },

@@ -133,6 +133,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         case "enhance":       return .enhance
         case "vad":           return .vad
         case "matte":         return .matte
+        case "vectorize":     return .vectorize
         case "inpaint":       return .inpaint
         case "voice":         return .voice
         case "interpolate":   return .interpolate

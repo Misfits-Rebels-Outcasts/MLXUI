@@ -46,6 +46,7 @@ let installedModules: [ModelModule.Type] = [
     PaddleOCRModule.self,
     GraniteDoclingModule.self,   // its own port; must come before OCRModule
     DotsOCRModule.self,
+    SVGModule.self,   // the only .vectorize module; claims the pinned Unlimited-SVG entry only
     DeepSeekOCRModule.self,
     OCRModule.self,
     EmbeddingModule.self,
