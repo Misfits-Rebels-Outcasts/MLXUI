@@ -1242,6 +1242,9 @@ final class ModelRunner {
         case .mesh:
             // TRELLIS.2 AM1: no module yet; the ModelSupport gap keeps Install and Run disabled until AM4e.
             showUnsupported("3D mesh reconstruction", model)
+        case .vad:
+            // SileroVADModule claims it before this is reached.
+            showUnsupported("Speech detection", model)
         case .forecast:
             // CH-1: unreachable in practice once CH-7 registers Chronos2Module (same as .depth above).
             showUnsupported("Time series forecasting", model)
