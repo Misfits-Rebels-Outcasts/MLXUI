@@ -670,6 +670,14 @@ nonisolated struct RealExecutor: FlowExecutor {
             return try persist(result, rowLabel: "\(path)")
         }
 
+        // `Isolate Vocals` hands the song over as a file and takes a stereo file back, which `Media.audio` (one channel) can't carry.
+        if desc.refName == IsolateVocalsRow.refName {
+            let config = try stageConfig(for: desc, row: row, path: "\(path)", model: modelEntry)
+            return try await IsolateVocalsRow.run(inputs, model: modelEntry, path: "\(path)", in: blobDirectory) {
+                try await makeModelStage(modelEntry, config)
+            }
+        }
+
         // Plain model: wrap the registry stage in SingleMediaStage (unwraps one Item,
         // runs, persists heavy outputs file-backed). A row with no upstream input falls
         // back to the settings' first bare token as the text prompt for the prompt-driven
@@ -1422,7 +1430,7 @@ nonisolated struct RealExecutor: FlowExecutor {
             let language = settings.value(for: "lang") ?? Self.defaultTranscribeLanguage
             return StageConfig(language: language, flowTask: "Transcribe")
         }
-        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" {
+        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" || desc.refName == IsolateVocalsRow.refName {
             // SPEC-Q238 / SPEC-Q239 (owner ruling R1): neither row takes a setting in v1; the model is named on the row. Any setting is
             // refused by name (the CFM-R16-1 lesson), never ignored. The validator's E723 / E724 says the same statically.
             if let given = AudioRowSettings.firstGiven(row.settings) {

@@ -31,7 +31,7 @@ nonisolated enum CatParser {
         "Set Field", "Append Row", "Merge Record",
         "Extract Structured", "Extract Frame", "Extract Audio",
         "Describe Image", "Overlay Text", "Read Barcode", "Make Barcode",
-        "Identify Speakers", "Clean Audio",  // SPEC-Q238, SPEC-Q239
+        "Identify Speakers", "Clean Audio", "Isolate Vocals",  // SPEC-Q238, SPEC-Q239, SPEC-Q282
         "Generate Image",
         "Edit Image", "Instruct Edit",
         "Inpaint", "Upscale",

@@ -1,0 +1,20 @@
+{
+  "id": "mlx-community/htdemucs-ft-vocals-mlx",
+  "display": "HTDemucs v4 Vocals",
+  "kind": "local",
+  "engine": "mlx-separate",
+  "tasks": [
+    "Isolate Vocals"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.08,
+    "ram_gb": 4.3
+  },
+  "source": "https://huggingface.co/mlx-community/htdemucs-ft-vocals-mlx/tree/70cf3a14d38aa1e81b0ab33606f1aa7540e55648",
+  "license": "MIT",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-25; catflow-mlx has no manifest for this model (SPEC-Q282). settings is empty: the row takes none, and any setting is refused by name. A song of up to 30 minutes in, only the singing out, as a 44.1 kHz stereo WAV. resources.ram_gb is the measured whole-process peak, the same for a short song and a long one. Hybrid Transformer Demucs by Alexandre Defossez and others at Meta, the version fine-tuned for vocals."
+}
