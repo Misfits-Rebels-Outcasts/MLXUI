@@ -138,7 +138,7 @@ nonisolated enum TaskModels {
         "Classify": [.decision], "Gate": [.decision], "Score": [.decision],
         // MP6-W: LFM2.5-Audio is a `.voice` model that genuinely serves exactly these two tasks through
         // `LFMAudioSDK.makeStage` (`config.flowTask`): speech to text and text to speech. No other task lists `.voice`.
-        "Transcribe": [.voice], "Speak": [.voice],
+        "Transcribe": [.voice], "Speak": [.voice, .voiceclone],   // .voiceclone: OmniVoice, non-commercial, on Speak only
         // MC2-6 (owner decision 10): TranslateGemma 4B is a `.translate` model that serves exactly the `Translate` row
         // (`RealExecutor`'s `.translate` branch builds its structured request). No other task lists `.translate`, so the
         // model stays out of Summarize, Draft, the deciders and every other LLM task's pool.
@@ -271,7 +271,7 @@ nonisolated enum TaskModels {
         "Revise": llmModels,
         "Merge": llmModels,
         // MP6-W: "LFM2.5-Audio 1.5B" appended **last** -- the seed ("Kokoro 82M") does not move, never the default.
-        "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B", "VoxCPM2 4-bit"],
+        "Speak": ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", "LFM2.5-Audio 1.5B", "VoxCPM2 4-bit", OmniVoiceCheckpoint.display],
         "Rerank": ["BGE Reranker", "Qwen3 Reranker 0.6B", Qwen3VLRerankCheckpoint.display],
         // MC3-8: the one runnable model for the task; nothing else is appended behind it.
         "Reconstruct Splat": ["TripoSplat"],

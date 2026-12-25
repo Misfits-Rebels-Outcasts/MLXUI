@@ -234,6 +234,7 @@ struct CatFlowSettingHelpModelRowsTests {
         ("Qwen3 8B", "Generate", .generate),
         ("Qwen3 8B", "Text to Table", .textToTable),
         ("Kokoro 82M", "Speak", .speak),
+        ("OmniVoice", "Speak", .speak),
         ("Whisper Small", "Transcribe", .transcribe),
         ("FLUX.2 Klein 4B", "Generate Image", .diffusion),
         ("FLUX.2 Klein 4B", "Edit Image", .photoEdit),
@@ -400,13 +401,19 @@ struct CatFlowSettingHelpModelRowsTests {
 
     // MARK: - samples: the row's own reader
 
-    /// Every sample is legal under every installed manifest that declares its key.
+    /// Every sample is legal under every installed manifest that declares its key. `voice` is the exception: a name for
+    /// Kokoro and a description for OmniVoice, so each model's samples are checked against its own manifest.
     @Test func everySampleIsLegalInEveryManifestThatDeclaresItsKey() throws {
         var samples: [String: Set<String>] = [:]
-        for entry in try entries() { samples[entry.key, default: []].formUnion(entry.help.examples) }
+        var voices: [String: Set<String>] = [:]
+        for entry in try entries() {
+            if entry.key == "voice", let display = entry.row.model { voices[display, default: []].formUnion(entry.help.examples) }
+            else { samples[entry.key, default: []].formUnion(entry.help.examples) }
+        }
+        #expect(Set(voices.keys) == ["Kokoro 82M", "OmniVoice"])
         var checked = 0
         for manifest in CuratedManifest.installedManifests() {
-            for (key, values) in samples where manifest.settings[key] != nil {
+            for (key, values) in samples.merging(["voice": voices[manifest.display] ?? []], uniquingKeysWith: { $1 }) where manifest.settings[key] != nil {
                 for value in values {
                     checked += 1
                     #expect(throws: Never.self, "\(manifest.display) / \(key) / \(value)") {
@@ -566,6 +573,9 @@ struct CatFlowSettingHelpModelRowsTests {
                 let ref = try #require(entry.reading.provider, name)
                 let row = Row(task: entry.task, model: entry.row.model)
                 #expect(try RealExecutor.providerMaxTokens(ref, row: row, path: "2") == Int(fallback ?? ""), name)
+            case (.speak, "voice") where entry.row.model == OmniVoiceCheckpoint.display:
+                #expect(OmniVoiceDesign.groups.flatMap(\.traits).allSatisfy { help.format.contains("`\($0)`") }, name)
+                #expect(try help.examples.allSatisfy { try OmniVoiceDesign.normalized($0) == $0 }, name)
             case (.speak, "voice"):
                 let values = try #require(spec?.values, name)
                 #expect(help.format.contains(values.map { "`\($0)`" }.dropLast().joined(separator: ", ")), name)
@@ -1059,8 +1069,10 @@ struct CatFlowSettingHelpModelRowsTests {
         }
         for entry in try entries() where entry.reading.path == .speak && entry.key == "seed" {
             let model = try #require(entry.reading.model)
-            #expect(registry.bestModule(for: model)?.sdk is KokoroSDK, "\(entry.name)")
-            #expect(entry.help.howTheRowUsesIt.hasPrefix("Kokoro draws no random numbers"), "\(entry.name)")
+            let sdk = registry.bestModule(for: model)?.sdk
+            #expect(sdk is KokoroSDK || sdk is OmniVoiceSDK, "\(entry.name)")
+            #expect(entry.help.howTheRowUsesIt.hasPrefix("Kokoro draws no random numbers") == (sdk is KokoroSDK), "\(entry.name)")
+            #expect(entry.help.howTheRowUsesIt.hasPrefix("OmniVoice starts from this number") == (sdk is OmniVoiceSDK), "\(entry.name)")
         }
     }
 

@@ -1,0 +1,33 @@
+{
+  "id": "mlx-community/OmniVoice-bf16",
+  "display": "OmniVoice",
+  "kind": "local",
+  "engine": "omnivoice",
+  "tasks": [
+    "Speak"
+  ],
+  "settings": {
+    "voice": {
+      "type": "string",
+      "maps_to": "voice",
+      "positional_ok": true
+    },
+    "seed": {
+      "type": "number",
+      "min": 0,
+      "max": 4294967295,
+      "maps_to": "seed",
+      "auto_ok": true
+    }
+  },
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 1.64,
+    "ram_gb": 5.6
+  },
+  "source": "https://huggingface.co/mlx-community/OmniVoice-bf16/tree/8fb0b754cad788aaefec690cd55c207e8a628f85",
+  "license": "CC-BY-NC-4.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-25; catflow-mlx has no manifest for this model. Non-commercial: the weights are CC BY-NC 4.0, so the output may not be used in a commercial product or service; the row's Model section says so. It runs in the app's own module (Modules/OmniVoice), so `engine` names that. `voice` is a description made of the model's own fixed words, such as \"female, low pitch\", not a voice's name. Without it the seed decides the voice. The language is worked out from the text. Voice cloning stays on the Run screen: a row has one input. resources.ram_gb is the measured whole-process peak."
+}

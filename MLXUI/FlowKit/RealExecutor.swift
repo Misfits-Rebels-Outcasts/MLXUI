@@ -1387,11 +1387,11 @@ nonisolated struct RealExecutor: FlowExecutor {
         if desc.refName == "engines.tts.speak" {
             if model?.hfModelId == VoxCPM2Checkpoint.repository {
                 if let given = AudioRowSettings.firstGiven(row.settings) {
-                    throw FlowError.invalidSettings(row: path, setting: given,
-                                                    detail: "VoxCPM2 uses its default synthesis settings.")
+                    throw FlowError.invalidSettings(row: path, setting: given, detail: "VoxCPM2 uses its default synthesis settings.")
                 }
                 return StageConfig(flowTask: "Speak")
             }
+            if model?.hfModelId == OmniVoiceCheckpoint.repository { return try OmniVoiceRow.config(row.settings, path: path) }
             let voice = settings.value(for: "voice") ?? settings.firstBare()
             let speed = Float(settings.value(for: "speed") ?? "") ?? Self.defaultSpeakSpeed
             // BS-6 (owner rulings R6 + R7, 2026-11-04): `seed=` and `trim_silence=` are declared by Kokoro's curated manifest and used

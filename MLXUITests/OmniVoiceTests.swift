@@ -69,16 +69,82 @@ struct OmniVoiceCatalogTests {
         #expect(try catalog().filter { OmniVoiceSDK().claim($0) == .exact }.count == 1)
     }
 
-    /// Its output may not be used commercially, so no workflow row, tool or server route may reach it.
-    @Test func workflowsToolsAndTheServerDoNotOfferIt() throws {
+    /// Its output may not be used commercially: only the `Speak` row offers it (owner, 2026-12-25), and never as the default.
+    @Test func onlyTheSpeakRowOffersItAndNeverFirst() throws {
         let entries = try catalog()
         let claimable = Set(entries.map(\.id))
         for task in TaskCatalog.allTasks() {
             let pool = TaskModels.derivedModels(for: task.name, catalog: entries, claimableModelIDs: claimable)
-            #expect(!pool.contains { $0.modelEntry?.family == OmniVoiceCheckpoint.family }, "\(task.name)")
+            #expect(pool.contains { $0.modelEntry?.family == OmniVoiceCheckpoint.family } == (task.name == "Speak"), "\(task.name)")
         }
-        #expect(!CatalogBridge.entries.contains { String(describing: $0).contains("OmniVoice") })
+        #expect(TaskModels.models(forTask: "Speak").last == OmniVoiceCheckpoint.display)
+        #expect(TaskModels.defaultModel(forTask: "Speak", catalog: entries, claimableModelIDs: claimable) == "Kokoro 82M")
         #expect(InstalledModelIndex.kind(modelType: "tts", family: "OmniVoice") == .voiceclone)
+    }
+
+    @Test func chatNeverUsesIt() throws {
+        let entries = try catalog(), claimable = Set(entries.map(\.id)), mine = try entry()
+        let spec = try #require(ModelToolSpec.all.first { $0.name == "speak" })
+        let candidates = CapabilityResolver.orderedCandidates(task: "Speak", kinds: spec.kinds, catalog: entries, claimableModelIDs: claimable)
+        #expect(candidates.first.map { TaskModels.displayName(for: $0) } == "Kokoro 82M")
+        #expect(!candidates.contains { $0.id == mine.id })
+        let status = CapabilityResolver.status(for: spec, catalog: entries, installedModelIDs: [mine.id], claimableModelIDs: claimable, totalRAMGB: 32)
+        guard case .needsDownload = status else { Issue.record("\(status)"); return }
+    }
+
+    @Test func theRowFindsItsSettingsFileAndShowsTheLicenseLimit() throws {
+        let row = try #require(try CatParser.parse("mlxflow 0.8\n1. Read Text   a.txt\n2. Speak   OmniVoice; voice=\"female, low pitch\"\n").rows.last)
+        #expect(row.model == OmniVoiceCheckpoint.display && row.settings == "voice=\"female, low pitch\"")
+        let bridge = try #require(CatalogBridge.entry(for: OmniVoiceCheckpoint.display))
+        let manifest = try #require(CuratedManifest.load(manifestFile: bridge.manifestFile))
+        #expect(manifest.id == OmniVoiceCheckpoint.repository && manifest.tasks == ["Speak"])
+        #expect(Set(manifest.settings.keys) == ["voice", "seed"])
+        guard case .runnable(let slot, let equivalence, _) = CatalogBridge.resolve(OmniVoiceCheckpoint.display, catalog: try catalog()) else {
+            Issue.record("the row must resolve"); return
+        }
+        #expect(slot.modelEntry?.hfModelId == OmniVoiceCheckpoint.repository && equivalence == .same)
+        #expect(FlowRowInspectorView.licenseNotice(for: OmniVoiceCheckpoint.display, catalog: try catalog()) == OmniVoiceCheckpoint.nonCommercialNotice)
+        #expect(FlowRowInspectorView.licenseNotice(for: "Kokoro 82M", catalog: try catalog()) == nil)
+    }
+
+    @Test func theRowReadsVoiceAndSeedAndRefusesTheRest() throws {
+        func config(_ settings: String?) throws -> StageConfig { try OmniVoiceRow.config(settings, path: "2") }
+        #expect(try config(nil) == StageConfig(flowTask: "Speak"))
+        #expect(try config("voice=\"Female, low pitch\"; seed=7") == StageConfig(voice: "female, low pitch", seed: 7, flowTask: "Speak"))
+        #expect(try config("whisper").voice == "whisper")
+        #expect(try config("\"male, elderly\"").voice == "male, elderly")
+        #expect(try config("seed=auto").seed == nil)
+        for refused in ["voice=female, low pitch", "female, low pitch", "male; voice=female", "voice=af_heart", "voice=\"male, female\"",
+                        "voice=\"\"", "speed=1.2", "lang=de", "trim_silence=true", "seed=x", "seed=-1", "seed=4294967296"] {
+            #expect(throws: FlowError.self, "\(refused)") { _ = try config(refused) }
+        }
+        // The seed the app adds to a row without one leaves the description whole.
+        let seeded = FlowSeed.resolveSeedSettings(settings: "voice=\"female, low pitch\"", runSeed: 1, activationIndex: 1, identity: "2|Speak|m")
+        #expect(try config(seeded).voice == "female, low pitch" && config(seeded).seed != nil)
+    }
+
+    /// A parsed flow through the app's own executor, with the speech itself replaced.
+    @Test(arguments: [("", OmniVoiceRequest.Voice.standard), ("; voice=\"male, whisper\"; seed=9", .design("male, whisper"))])
+    func aWorkflowRowSpeaks(_ settings: String, _ voice: OmniVoiceRequest.Voice) async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("omnivoice-flow-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows")), flow = workspace.directory(for: "f")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        try "Guten Morgen.".write(to: flow.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        let entry = try entry()
+        let executor = RealExecutor(workspace: workspace, flowID: "f", blobDirectory: base.appendingPathComponent("blobs"), makeModelStage: { model, config in
+            _ = try #require(try OmniVoiceSDK().makeStage(for: model, config: config) as? OmniVoiceStage)
+            let template = OmniVoiceRequest(text: "", voice: config.voice.map { .design($0) } ?? .standard, seed: config.seed ?? 0)
+            return OmniVoiceStage(modelID: model.id, template: template) { request, _ in
+                #expect(request.text == "Guten Morgen." && request.voice == voice)
+                #expect(settings.isEmpty || request.seed == 9)
+                return AudioBuffer(samples: (0 ..< 24_000).map { 0.2 * sin(Float($0) * 0.05) }, sampleRate: 24_000)
+            }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Text   a.txt\n2. Speak   OmniVoice\(settings)\n3. Save Audio   a.wav\n")
+        let events = try await FlowInterpreter.run(doc, executor: executor)
+        #expect(events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" } == [])
+        #expect(try AudioFileReader.read(flow.appendingPathComponent("a.wav")).samples.count == 24_000)
     }
 }
 
