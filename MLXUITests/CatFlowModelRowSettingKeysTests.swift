@@ -39,6 +39,7 @@ struct CatFlowModelRowSettingKeysTests {
         switch task {
         case "Transcribe": return ["lang"]
         case "Rerank": return ["query", "top_k"]
+        case "Speak" where display == "OmniVoice": return ["voice", "seed"]
         case "Speak": return display == "Kokoro 82M" ? ["voice", "speed", "trim_silence", "seed"] : []
         case "Align": return display == "Qwen3 Aligner 0.6B" ? ["lang"] : []
         case "Redact": return display == "Privacy Filter" ? ["only"] : []
@@ -326,7 +327,7 @@ struct CatFlowModelRowSettingKeysTests {
         let samples = ["seed": "7", "strength": "0.5", "width": "512", "height": "512", "steps": "4", "scale": "2", "quantize": "8",
                        "top_k": "3", "max_tokens": "256", "temperature": "0.3", "speed": "1.2", "trim_silence": "true",
                        "query": "\"Rechnung\"", "expected": "\"Name, Datum\"", "to": "fr", "only": "email", "lang": "de",
-                       "voice": "af_heart", "texture_size": "512", "face_target": "50000",
+                       "voice": display == "OmniVoice" ? "\"female, low pitch\"" : "af_heart", "texture_size": "512", "face_target": "50000",
                        "target": "sales", "horizon": "2", "time": "month", "quantiles": "0.1,0.5,0.9"]
         let sample = try #require(samples[key], "no sample value for \(key) (\(display) / \(task))")
         let manifest = CatalogBridge.entry(for: display).flatMap { CuratedManifest.load(manifestFile: $0.manifestFile) }

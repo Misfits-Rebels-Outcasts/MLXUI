@@ -1510,7 +1510,7 @@ nonisolated private extension SettingHelpCatalog {
                             + "the row still doesn't read it."],
             readAt: [read(saveCopyFile, 112, "folder"),
                      ReadSite(file: saveCopyFile, line: 114, token: "workspace.resolve(folderRaw"),
-                     ReadSite(file: "Views/Flows/FlowRowInspectorView.swift", line: 626, token: "model.setPath"),
+                     ReadSite(file: "Views/Flows/FlowRowInspectorView.swift", line: 638, token: "model.setPath"),
                      ReadSite(file: editorFile, line: 187, token: "static func replacePath")])
     }
 
@@ -2130,7 +2130,7 @@ nonisolated private extension SettingHelpCatalog {
         case (.align, "lang"): return alignLang
         case (.rerank, "query"): return rerankQuery
         case (.rerank, "top_k"): return rerankTopK
-        case (.speak, "voice"): return speakVoice(reading.manifest)
+        case (.speak, "voice"): return reading.model.map(isOmniVoice) == true ? omniVoiceVoice : speakVoice(reading.manifest)
         case (.speak, "speed"): return speakSpeed(reading.manifest)
         case (.speak, "trim_silence"): return speakTrimSilence(reading.manifest)
         case (.speak, "seed"): return speakSeed(reading.model)
@@ -2182,6 +2182,8 @@ nonisolated private extension SettingHelpCatalog {
     static func isKokoro(_ model: ModelEntry) -> Bool {
         model.runnerKind == .tts && model.family.lowercased().contains("kokoro")
     }
+
+    static func isOmniVoice(_ model: ModelEntry) -> Bool { model.runnerKind == .voiceclone }
 
     static func isWhisper(_ model: ModelEntry) -> Bool {
         model.runnerKind == .asr && model.source == .mlx && model.family.lowercased().contains("whisper")
@@ -2243,7 +2245,7 @@ nonisolated private extension SettingHelpCatalog {
     }
 
     static func resolveSite(_ file: String = "FlowKit/CatalogBridge.swift") -> ReadSite {
-        ReadSite(file: file, line: 861, token: "func resolveEngineSettings")
+        ReadSite(file: file, line: 868, token: "func resolveEngineSettings")
     }
 }
 
@@ -2395,6 +2397,8 @@ nonisolated private extension SettingHelpCatalog {
 nonisolated private extension SettingHelpCatalog {
     static let kokoroSDKFile = "Modules/Kokoro/KokoroSDK.swift"
     static let kokoroFile = "Modules/Kokoro/KokoroEngine.swift"
+    static let omniVoiceFile = "Modules/OmniVoice/OmniVoiceModule.swift"
+    static let omniVoiceEngineFile = "Modules/OmniVoice/OmniVoiceEngine.swift"
     static let whisperFile = "Modules/MLXWhisper/MLXWhisperSDK.swift"
     static let rerankFile = "FlowKit/RerankStage.swift"
     static let seedFile = "FlowKit/FlowSeed.swift"
@@ -2432,6 +2436,21 @@ nonisolated private extension SettingHelpCatalog {
                      ReadSite(file: kokoroFile, line: 41, token: "refusal(forVoice: voice)")])
     }
 
+    static var omniVoiceVoice: SettingHelp {
+        let words = OmniVoiceDesign.groups.map { "\($0.id): \(codeList($0.traits))" }.joined(separator: ". ")
+        return SettingHelp(
+            key: "voice", summary: "What the voice sounds like.",
+            howTheRowUsesIt: "OmniVoice makes up a voice that fits the description. It has no named voices. A value written "
+                + "without a key is taken as the description too.",
+            format: "Words from this list, at most one of each kind, separated by commas and in quotes. \(words). Any other "
+                + "word is refused when the row runs.",
+            defaultValue: .none("No description: the seed decides the voice."),
+            examples: ["female, low pitch", "male, elderly, british accent"],
+            knownIssues: [],
+            readAt: [ReadSite(file: executorFile, line: 1394, token: "OmniVoiceRow.config"),
+                     ReadSite(file: omniVoiceFile, line: 58, token: "OmniVoiceDesign.normalized(described)")])
+    }
+
     static func speakSpeed(_ manifest: CuratedManifest?) -> SettingHelp {
         SettingHelp(
             key: "speed", summary: "How fast the voice speaks.",
@@ -2461,18 +2480,23 @@ nonisolated private extension SettingHelpCatalog {
 
     static func speakSeed(_ model: ModelEntry?) -> SettingHelp {
         let kokoro = model.map(isKokoro) ?? false
+        let omni = model.map(isOmniVoice) ?? false
         return SettingHelp(
             key: "seed", summary: seedSummary,
             howTheRowUsesIt: (kokoro
                 ? "Kokoro draws no random numbers, so the audio is the same whatever the seed. Changing it only makes "
                     + "the row run again instead of reusing its saved result. "
+                : omni ? "OmniVoice starts from this number, so it changes the voice and the way the text is spoken. "
                 : "The row hands the number to the model. ") + autoSeed,
             format: "A whole number, `0` or more, or `auto`; anything else is refused when the row runs.",
             defaultValue: derivedSeed,
             examples: ["42", "auto"],
             knownIssues: [],
-            readAt: [read(executorFile, 1401, "seed"),
-                     ReadSite(file: kokoroFile, line: 68, token: "MLXRandom.seed(seed)")] + seedSites)
+            readAt: (omni
+                ? [ReadSite(file: omniVoiceFile, line: 65, token: "UInt32(given)"),
+                   ReadSite(file: omniVoiceEngineFile, line: 72, token: "MLXRandom.seed(request.seed)")]
+                : [read(executorFile, 1401, "seed"),
+                   ReadSite(file: kokoroFile, line: 68, token: "MLXRandom.seed(seed)")]) + seedSites)
     }
 
     static func transcribeLanguage(_ model: ModelEntry?) -> SettingHelp {

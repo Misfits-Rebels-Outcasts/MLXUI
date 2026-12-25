@@ -59,6 +59,7 @@ nonisolated enum CapabilityResolver {
         let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: claimableModelIDs)
             .compactMap(\.modelEntry)
             .filter { kinds == nil || kinds?.contains($0.runnerKind) == true }
+            .filter { $0.licenseNotice == nil }   // a chat reply has nowhere to say that its output is non-commercial
         var ordered: [ModelEntry] = []
         var seen = Set<String>()
         for display in TaskModels.models(forTask: task) {

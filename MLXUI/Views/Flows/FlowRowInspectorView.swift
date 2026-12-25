@@ -314,6 +314,12 @@ struct FlowRowInspectorView: View {
                 .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
             }
             if let display = row.model {
+                if let notice = Self.licenseNotice(for: display, catalog: catalog) {
+                    Label(notice, systemImage: "exclamationmark.triangle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 DisclosureGroup("Advanced", isExpanded: $showAdvanced) {
                     VStack(alignment: .leading, spacing: 4) {
                         // FIX-7: "Catalog id" is the pinned HF id, not the friendly name.
@@ -372,6 +378,12 @@ struct FlowRowInspectorView: View {
         // WW2-3-7: a model that needs a newer macOS (Kokoro on < 15) is dimmed, not selectable.
         if let entry = slot.modelEntry, ModelSupport.osRequirement(for: entry, osVersion: osVersion) != nil { return false }
         return true
+    }
+
+    /// The license limit of the model this row runs, such as OmniVoice's non-commercial weights.
+    nonisolated static func licenseNotice(for display: String, catalog: [ModelEntry]) -> String? {
+        guard case .runnable(let slot, _, _) = CatalogBridge.resolve(display, catalog: catalog) else { return nil }
+        return slot.modelEntry?.licenseNotice
     }
 
     private func substitutionNote(for display: String) -> String? {

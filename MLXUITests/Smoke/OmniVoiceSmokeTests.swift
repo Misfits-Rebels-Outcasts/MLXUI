@@ -158,4 +158,42 @@ struct OmniVoiceSmokeTests {
         let wait = pressed.duration(to: .now)
         ModelSmoke.check(Self.row, "stop", model.buffer == nil && model.errorText == nil && wait < .seconds(3), "\(wait)")
     }
+
+    /// Three `Speak` rows as a person writes them, through the app's executor with its cache and seeds. No language is set.
+    @Test func g_theSpeakRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID)
+        let entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("omnivoice-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows"))
+        func speak(_ flowID: String, _ text: String, _ settings: String) async throws -> [Float] {
+            let flow = workspace.directory(for: flowID)
+            try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+            try text.write(to: flow.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+            let real = RealExecutor(workspace: workspace, flowID: flowID, blobDirectory: base.appendingPathComponent("blobs-\(flowID)"), makeModelStage: { model, config in
+                let voice = config.voice.map { OmniVoiceRequest.Voice.design($0) } ?? .standard
+                _ = try OmniVoiceSDK().makeStage(for: model, config: config)
+                return OmniVoiceStage(modelID: model.id, template: OmniVoiceRequest(text: "", voice: voice, seed: config.seed ?? 0)) {
+                    try await OmniVoiceEngine.synthesize($0, modelDirectory: dir, progress: $1)
+                }
+            }, installedModelIDs: [entry.id], catalog: [entry])
+            let doc = try CatParser.parse("mlxflow 0.8\n1. Read Text   a.txt\n2. Speak   OmniVoice\(settings)\n3. Save Audio   a.wav\n")
+            let events = try await FlowInterpreter.run(doc, executor: real)
+            let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+            ModelSmoke.check(Self.row, "row.\(flowID).runs", failures.isEmpty, "\(failures)")
+            let audio = try AudioFileReader.read(flow.appendingPathComponent("a.wav"))
+            let level = ModelSmoke.levels(audio.samples), seconds = Double(audio.samples.count) / Double(audio.sampleRate)
+            ModelSmoke.check(Self.row, "row.\(flowID).audio", audio.sampleRate == 24_000 && level.rms > 0.01 && level.peak <= 1
+                             && (0.03 ... 0.2).contains(seconds / Double(text.count)), "\(seconds) s, RMS \(level.rms)")
+            try ModelSmoke.artifact(Self.row, "row-\(flowID).wav", data: AudioWriter.wavData(audio), judge: "\(settings): is every word clear? \(text)")
+            return audio.samples
+        }
+        let woman = "; voice=\"female, low pitch\"; seed=7"
+        let first = try await speak("german-woman", Self.german, woman)
+        let again = try await speak("german-woman-again", Self.german, woman)
+        ModelSmoke.check(Self.row, "row.same-seed-same-speech", first == again, "\(first.count) and \(again.count) samples")
+        let man = try await speak("french-man", Self.french, "; \"male, low pitch\"; seed=7")
+        let plain = try await speak("english-plain", Self.english, "")
+        ModelSmoke.check(Self.row, "row.four-files", !man.isEmpty && !plain.isEmpty, "")
+    }
 }

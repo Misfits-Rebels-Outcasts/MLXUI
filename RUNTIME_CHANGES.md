@@ -19,8 +19,10 @@ and "Host requirements".
 - **Added** — Four more models for existing rows, none of them a default: Real-ESRGAN General (`Upscale`), Granite Docling V2
   500M (`OCR`), Qwen3-VL Reranker 2B (`Rerank`) and Decider Flash (`Classify`, `Gate`, `Score`). Prompt Injection Guard
   answers `Gate` rows only. A `.cat` file that names one of them needs this version or later.
-- **Added** — Run screens for BiRefNet, LaMa Object Eraser, Unlimited-SVG, HTDemucs v4 Vocals, Silero VAD v6, MOSS Transcribe,
-  OmniVoice (non-commercial license) and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
+- **Added** — OmniVoice on the `Speak` row, last in the menu and never the default. `voice="female, low pitch"` describes the
+  voice and `seed=` repeats it. Its weights are CC BY-NC 4.0 (non-commercial): the row says so, and Home chat doesn't use it.
+- **Added** — Run screens for BiRefNet, LaMa Object Eraser, Unlimited-SVG, HTDemucs v4 Vocals, Silero VAD v6, MOSS Transcribe
+  and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
 - **Changed** — In the workflow editor, a new `Extract Structured` row starts with Ministral 3B instead of
   Ternary-Bonsai-27B, or with NuExtract3 when the row above gives it an image. Existing rows name their model and don't
   change.
