@@ -1554,6 +1554,66 @@
           "summary": "DeepSeek-OCR-2: SAM + Qwen2 encoder document OCR (DeepSeek-V2 MoE decoder)"
         },
         {
+          "id": "ibm-granite--granite-docling-v2-500m-mlx",
+          "family": "Granite Docling",
+          "displayName": "Granite Docling V2 500M",
+          "paramSize": "543M",
+          "paramCountB": 0.543,
+          "modelType": "ocr",
+          "source": "mlx",
+          "format": "mlx-bf16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "ibm-granite",
+          "hfModelId": "ibm-granite/granite-docling-v2-500m-mlx",
+          "ramGB": 4.3,
+          "downloadSizeGB": 1.1,
+          "contextWindow": 32768,
+          "license": "apache-2.0",
+          "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+          "description": "# Granite Docling V2 500M\n\nReads a picture of a page and gives you **Markdown**, with headings, lists and tables kept as they are on the page. It's small and made for documents.\n\nBesides plain text it reads tables with joined cells, formulas (as LaTeX), code and the text inside pictures. For pages with very small print it looks more closely by itself.\n\nIt was made by IBM for English, Chinese, Japanese, Korean, Arabic, German, Spanish, French, Italian, Dutch, Polish and Portuguese (Apache-2.0).\n\n**Limits:** one page picture at a time. It only converts pages; it doesn't answer questions about them. Markdown can't show joined table cells, so the text stands in the first cell and the others are empty. Printed text comes out better than handwriting.",
+          "architecture": "GraniteDoclingForConditionalGeneration",
+          "languages": [
+            "en",
+            "zh",
+            "ja",
+            "ko",
+            "ar",
+            "de",
+            "es",
+            "fr",
+            "it",
+            "nl",
+            "pl",
+            "pt"
+          ],
+          "lastUpdated": "2026-12-04",
+          "taskTags": [
+            "image-text-to-text"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 3312,
+          "communityLikes": 24,
+          "variants": [
+            {
+              "quantization": "bf16",
+              "format": "mlx-bf16",
+              "ramGB": 4.3,
+              "downloadSizeGB": 1.1,
+              "qualityPercent": 100,
+              "hfModelId": "ibm-granite/granite-docling-v2-500m-mlx",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Turns a picture of a page into Markdown, keeping headings, lists and tables."
+        },
+        {
           "id": "mlx-community--dots.ocr-4bit",
           "family": "dots",
           "displayName": "dots.ocr",

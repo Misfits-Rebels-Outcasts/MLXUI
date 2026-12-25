@@ -119,7 +119,8 @@ struct CatFlowChatModuleTests {
         // Fara1.5 FA15-1: + the mlx-community/Fara1.5-4B-8bit `.vision` entry (kind `.webagent`), 74 → 75. Same convention.
         // Silero VAD SV6-1: + the mlx-community/silero-vad-v6 `.vad` entry, 75 → 76. Same convention.
         // BiRefNet: + the mlx-community/BiRefNet-fp16 `.matte` entry, 76 → 77. Same convention.
-        #expect(entries.count == 77, "bundled catalog drifted: \(entries.count) entries")
+        // Granite Docling: + the ibm-granite/granite-docling-v2-500m-mlx `.ocr` entry, 77 → 78. Same convention.
+        #expect(entries.count == 78, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -151,7 +152,7 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 77)
+        #expect(checked == 78)
         #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }
