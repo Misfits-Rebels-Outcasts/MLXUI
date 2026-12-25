@@ -26,6 +26,10 @@ nonisolated struct SemanticIndex: Codable, Sendable, Equatable {
     /// The embedding model the vectors were produced with; the query is embedded with the same one.
     let modelID: String
     var entries: [Entry]
+    /// `EmbeddingEngine.vectorRevision` when it was built; absent in indexes saved before there was one.
+    var revision: Int?
+
+    var isOutdated: Bool { (revision ?? 1) != EmbeddingEngine.vectorRevision(of: modelID) }
 
     /// Top-k documents by cosine similarity to the query vector, highest first.
     func search(queryVector: [Float], topK: Int) -> [(text: String, score: Float)] {
@@ -98,11 +102,15 @@ nonisolated struct SemanticSearchTool: AgentTool {
                 return "Error: embedding did not index all documents."
             }
             index = SemanticIndex(modelID: modelID,
-                                  entries: zip(docs, vectors).map { .init(text: $0, vector: $1) })
+                                  entries: zip(docs, vectors).map { .init(text: $0, vector: $1) },
+                                  revision: EmbeddingEngine.vectorRevision(of: modelID))
             try? index.save()
         } else {
             guard let existing = SemanticIndex.load(), !existing.entries.isEmpty else {
                 return "Error: no search index yet. Provide 'documents' (one per line) to build one first."
+            }
+            guard !existing.isOutdated else {
+                return "Error: the search index was built before a fix to its embedding model. Provide 'documents' (one per line) to build it again."
             }
             index = existing
         }

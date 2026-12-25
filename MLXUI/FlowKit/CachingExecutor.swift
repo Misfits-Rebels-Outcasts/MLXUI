@@ -169,6 +169,9 @@ final class CachingExecutor: FlowExecutor, @unchecked Sendable {
             if case .runnable(let slot, _, _) = CatalogBridge.resolve(display, catalog: catalog),
                let entry = slot.modelEntry {
                 modelID = entry.hfModelId
+                // Vectors kept from before a fix must not be mixed with new ones.
+                let revision = EmbeddingEngine.vectorRevision(of: entry.hfModelId)
+                if revision > 1 { modelID = "\(entry.hfModelId)#\(revision)" }
             }
         }
         // B5: a local-source row with no gathered input (row 1 of every flow) folds the

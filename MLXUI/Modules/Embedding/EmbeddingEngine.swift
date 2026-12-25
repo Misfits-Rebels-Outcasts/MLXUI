@@ -31,8 +31,15 @@ enum EmbeddingEngine {
             let loader = HFTokenizerLoader()
             let container = try await EmbedderModelFactory.shared.loadContainer(
                 from: modelDirectory, using: loader)
+            let isXLMRoberta = configModelType(modelDirectory) == "xlm-roberta"
             return try await container.perform { context in
                 let tokenizer = context.tokenizer
+                if isXLMRoberta {
+                    let batch = xlmRobertaBatch(texts.map { tokenizer.encode(text: $0, addSpecialTokens: true) })
+                    let output = context.model(batch.ids, positionIds: nil, tokenTypeIds: MLXArray.zeros(like: batch.ids), attentionMask: batch.mask)
+                    // BGE-M3's vector is the first word's own; without a pooling file the package would take the pooler's.
+                    return try MLXErrorGuard.readRows(Pooling(strategy: .first)(output, normalize: true), as: Float.self)
+                }
                 let encoded = texts.map { tokenizer.encode(text: $0, addSpecialTokens: true) }
                 let maxLength = encoded.reduce(into: 1) { acc, elem in acc = max(acc, elem.count) }
                 let pad = tokenizer.eosTokenId ?? 0
@@ -51,6 +58,21 @@ enum EmbeddingEngine {
         } catch {
             throw StageError.engineFailure(stage: "Embedding", underlying: error)
         }
+    }
+
+    /// XLM-RoBERTa (BGE-M3) texts as one batch. Its own padding token is what the positions are counted by, and the end marker every text
+    /// carries is part of the text: hiding it, as this engine did until 2026-12-25, found the right passage for 25 of 60 questions, not 58.
+    nonisolated static func xlmRobertaBatch(_ encoded: [[Int]]) -> (ids: MLXArray, mask: MLXArray) {
+        let pad = 1, limit = 8_192
+        let rows = encoded.map { $0.count > limit ? Array($0.prefix(limit - 1)) + $0.suffix(1) : $0 }
+        let longest = max(1, rows.map(\.count).max() ?? 1)
+        return (stacked(rows.map { MLXArray($0 + Array(repeating: pad, count: longest - $0.count)) }),
+                stacked(rows.map { row in MLXArray((0 ..< longest).map { $0 < row.count }) }))
+    }
+
+    /// Goes up when a model's vectors change, so that saved ones aren't compared with new ones. `model` is a repository or a catalog id.
+    nonisolated static func vectorRevision(of model: String) -> Int {
+        model.replacingOccurrences(of: "/", with: "--") == "mlx-community--bge-m3-mlx-fp16" ? 2 : 1
     }
 
     /// The `model_type` from an installed model's `config.json`, used to route to a runner.

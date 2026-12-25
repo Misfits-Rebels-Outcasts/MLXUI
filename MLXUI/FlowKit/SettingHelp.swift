@@ -2410,7 +2410,7 @@ nonisolated private extension SettingHelpCatalog {
 
     static var seedSites: [ReadSite] {
         [ReadSite(file: seedFile, line: 53, token: "func resolveSeedSettings"),
-         ReadSite(file: cacheFile, line: 203, token: "manifest.settings[\"seed\"]")]
+         ReadSite(file: cacheFile, line: 206, token: "manifest.settings[\"seed\"]")]
     }
 
     static func speakVoice(_ manifest: CuratedManifest?) -> SettingHelp {
