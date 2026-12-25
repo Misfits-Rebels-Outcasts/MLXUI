@@ -60,6 +60,7 @@ nonisolated enum CapabilityResolver {
             .compactMap(\.modelEntry)
             .filter { kinds == nil || kinds?.contains($0.runnerKind) == true }
             .filter { $0.licenseNotice == nil }   // a chat reply has nowhere to say that its output is non-commercial
+            .filter { $0.runnerKind != .transcript }   // MOSS Transcribe writes speaker lines, for the `Transcribe` row only
         var ordered: [ModelEntry] = []
         var seen = Set<String>()
         for display in TaskModels.models(forTask: task) {

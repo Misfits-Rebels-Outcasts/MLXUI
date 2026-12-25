@@ -949,9 +949,9 @@ struct CatFlowSettingHelpModelRowsTests {
             }
         }
         #expect(told == ["Whisper Large v3", "Whisper Small", "Whisper Tiny"], "\(told.sorted())")
-        #expect(ignoring.count == 4, "\(ignoring.sorted())")
+        #expect(ignoring.count == 5, "\(ignoring.sorted())")
         for file in ["Qwen3ASR/Qwen3ASRSDK.swift", "Parakeet/ParakeetSDK.swift", "Voxtral/VoxtralSDK.swift",
-                     "LFMAudio/LFMAudioSDK.swift"] {
+                     "LFMAudio/LFMAudioSDK.swift", "MossTranscribe/MossTranscribeModule.swift"] {
             #expect(try !source("Modules/\(file)").contains("config.language"), "\(file)")
         }
     }

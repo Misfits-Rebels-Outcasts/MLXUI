@@ -1,0 +1,20 @@
+{
+  "id": "vanch007/mlx-MOSS-Transcribe-Diarize-8bit",
+  "display": "MOSS Transcribe",
+  "kind": "local",
+  "engine": "mlx-audio-swift",
+  "tasks": [
+    "Transcribe"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 1.27,
+    "ram_gb": 7.8
+  },
+  "source": "https://huggingface.co/vanch007/mlx-MOSS-Transcribe-Diarize-8bit/tree/2bb7692bf0736339b925d0bcef07632a62e7bda1",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-25; catflow-mlx has no manifest for this model. settings is empty: the model works out the language itself. The row writes one line per turn, such as \"[00:12] Speaker 1: Good morning.\", and a last line in brackets when the end of the recording may be missing. A recording may be up to 30 minutes long. resources.ram_gb is the measured whole-process peak on a 30-minute recording. An 8-bit community build of OpenMOSS's MOSS-Transcribe-Diarize 0.9B."
+}

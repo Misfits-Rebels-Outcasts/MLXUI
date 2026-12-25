@@ -33,11 +33,12 @@ nonisolated struct MossTranscribeSDK: ModelSDK {
     func claim(_ model: ModelEntry) -> ClaimScore { Self.claims(model) }
 
     func makeStage(for model: ModelEntry, config: StageConfig) throws -> any PipelineStage {
-        MossTranscribeStage(modelID: model.id)
+        MossTranscribeStage(modelID: model.id, writesLines: config.flowTask == "Transcribe")
     }
 }
 
-/// `audio → text`. There is no `Media` case for a transcript with speakers, so the text is `SpokenTranscript` as JSON.
+/// `audio → text`. There is no `Media` case for a transcript with speakers, so the text is `SpokenTranscript` as JSON
+/// for the Run screen, or one line per turn (`rowText`) for a `Transcribe` row.
 nonisolated struct MossTranscribeStage: PipelineStage {
     typealias Transcribe = @Sendable ([Float], @Sendable @escaping (Double) -> Void) async throws -> SpokenTranscript
 
@@ -45,9 +46,11 @@ nonisolated struct MossTranscribeStage: PipelineStage {
     let name = MossTranscribeCheckpoint.display
     var accepts: MediaKind { .audio }
     var produces: MediaKind { .text }
+    private let writesLines: Bool
     private let transcribe: Transcribe
 
-    init(modelID: String, transcribe: Transcribe? = nil) {
+    init(modelID: String, writesLines: Bool = false, transcribe: Transcribe? = nil) {
+        self.writesLines = writesLines
         id = "moss-transcribe.\(modelID)"
         self.transcribe = transcribe ?? { samples, progress in
             try await MossTranscribeEngine.transcribe(
@@ -61,6 +64,7 @@ nonisolated struct MossTranscribeStage: PipelineStage {
         let samples = try AudioResampler.resample(buffer, to: MossTranscribeEngine.sampleRate).samples
         _ = try MossTranscribeEngine.check(sampleCount: samples.count)
         let transcript = try await MLXErrorGuard.guardedRun { try await transcribe(samples, progress) }
+        if writesLines { return .text(transcript.rowText) }
         return .text(String(decoding: try JSONEncoder().encode(transcript), as: UTF8.self))
     }
 }

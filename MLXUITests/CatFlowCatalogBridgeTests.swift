@@ -199,7 +199,8 @@ struct CatFlowCatalogBridgeTests {
         // Granite Docling V2 adds one `.same` row (`OCR`), 54 -> 55.
         // Real-ESRGAN General adds one `.same` row (`Upscale`), 55 -> 56.
         // OmniVoice adds one `.same` row (`Speak`), 56 -> 57.
-        #expect(CatalogBridge.entries.count == 57)
+        // MOSS Transcribe adds one `.same` row (`Transcribe`), 57 -> 58.
+        #expect(CatalogBridge.entries.count == 58)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -458,7 +459,8 @@ struct CatFlowCatalogBridgeTests {
         // Granite Docling V2 adds one `.same` row (`OCR`), 54 -> 55.
         // Real-ESRGAN General adds one `.same` row (`Upscale`), 55 -> 56.
         // OmniVoice adds one `.same` row (`Speak`), 56 -> 57.
-        #expect(CatalogBridge.entries.count == 57)
+        // MOSS Transcribe adds one `.same` row (`Transcribe`), 57 -> 58.
+        #expect(CatalogBridge.entries.count == 58)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam

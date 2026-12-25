@@ -123,11 +123,49 @@ struct MossTranscribeTests {
         #expect(try entry().ramGB == 7.8)
     }
 
-    @Test func noWorkflowRowOffersIt() throws {
-        let catalog = try catalog()
-        for task in ["Transcribe", "Identify Speakers", "Align"] {
-            let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: Set(catalog.map(\.id)))
-            #expect(!derived.contains { $0.modelEntry?.hfModelId == MossTranscribeCheckpoint.repository }, "\(task)")
+    // MARK: The Transcribe row
+
+    @Test func aRowWritesOneLinePerTurn() async throws {
+        let text = "[0.50][S01]She said yes.[2.00][12.00][S02]Bye.[13.00][3725.00][S01]Back.[3726.00][3727.00]Who?[3728.00]"
+        let transcript = read(text, duration: 3_730)
+        #expect(transcript.rowText == """
+        [00:00] Speaker 1: She said yes.
+        [00:12] Speaker 2: Bye.
+        [1:02:05] Speaker 1: Back.
+        [1:02:07] Unknown speaker: Who?
+        """)
+        let cut = read("[0.0][S01]a[5.0]", duration: 100)
+        #expect(cut.rowText == "[00:00] Speaker 1: a\n[Note: \(try #require(cut.notice))]")
+        let audio = Media.audio(AudioBuffer(samples: [Float](repeating: 0.1, count: 16_000), sampleRate: 16_000))
+        for (lines, expected) in [(true, "[00:00] Speaker 1: Hello."), (false, "\"text\":\"Hello.\"")] {
+            let stage = MossTranscribeStage(modelID: "x", writesLines: lines) { _, _ in
+                SpokenTranscript(modelText: "[0.0][S01]Hello.[1.0]", duration: 1, reachedLimit: false)
+            }
+            guard case let .text(output) = try await stage.run(audio, progress: { _ in }) else { Issue.record("no text"); return }
+            #expect(lines ? output == expected : output.contains(expected))
         }
+    }
+
+    @Test func onlyTheTranscribeRowOffersItAndNeverFirst() throws {
+        let catalog = try catalog(), all = Set(catalog.map(\.id))
+        for task in TaskCatalog.allTasks().map(\.name) {
+            let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: all)
+            #expect(derived.contains { $0.modelEntry?.hfModelId == MossTranscribeCheckpoint.repository } == (task == "Transcribe"), "\(task)")
+        }
+        #expect(TaskModels.models(forTask: "Transcribe").last == MossTranscribeCheckpoint.display)
+        #expect(TaskModels.defaultModel(forTask: "Transcribe", catalog: catalog, claimableModelIDs: all) == "Whisper Tiny")
+        guard case .runnable(let slot, .same, nil) = CatalogBridge.resolve(MossTranscribeCheckpoint.display, catalog: catalog) else {
+            Issue.record("the row's name doesn't resolve"); return
+        }
+        #expect(slot.modelEntry?.hfModelId == MossTranscribeCheckpoint.repository)
+    }
+
+    @Test func chatDoesNotUseIt() throws {
+        let catalog = try catalog(), spec = try #require(ModelToolSpec.spec(named: "transcribe_audio"))
+        let task = try #require(spec.task)
+        let offered = CapabilityResolver.orderedCandidates(task: task, kinds: spec.kinds, catalog: catalog,
+                                                           claimableModelIDs: Set(catalog.map(\.id)))
+        #expect(!offered.isEmpty)
+        #expect(!offered.contains { $0.hfModelId == MossTranscribeCheckpoint.repository })
     }
 }

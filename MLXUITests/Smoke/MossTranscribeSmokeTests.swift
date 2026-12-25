@@ -188,4 +188,40 @@ struct MossTranscribeSmokeTests {
         try ModelSmoke.artifact(Self.row, "screen.png", data: #require(bitmap.representation(using: .png, properties: [:])),
                                 judge: "Is the conversation easy to read?")
     }
+
+    /// Read Audio, `Transcribe`, Save Text, through the executor.
+    @Test func h_theTranscribeRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID)
+        let entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("moss-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows"))
+        for (name, texts, voices) in [("row-german", Self.german, ["Anna", "Reed (German (Germany))"]),
+                                      ("row-english", Self.english, ["Samantha", "Daniel"])] {
+            let (audio, turns) = try conversation(name, texts, voices: voices)
+            let flow = workspace.directory(for: name)
+            try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+            try AudioWriter.wavData(audio).write(to: flow.appendingPathComponent("a.wav"))
+            let real = RealExecutor(workspace: workspace, flowID: name, blobDirectory: base.appendingPathComponent("blobs-\(name)"),
+                                    makeModelStage: { model, config in
+                _ = try MossTranscribeSDK().makeStage(for: model, config: config)
+                return MossTranscribeStage(modelID: model.id, writesLines: config.flowTask == "Transcribe") {
+                    try await MossTranscribeEngine.transcribe($0, modelDirectory: dir, progress: $1)
+                }
+            }, installedModelIDs: [entry.id], catalog: [entry])
+            let doc = try CatParser.parse("mlxflow 0.8\n1. Read Audio   a.wav\n2. Transcribe   MOSS Transcribe\n3. Save Text   a.txt\n")
+            let events = try await FlowInterpreter.run(doc, executor: real)
+            let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+            ModelSmoke.check(Self.row, "\(name).runs", failures.isEmpty, "\(failures)")
+            let text = try String(contentsOf: flow.appendingPathComponent("a.txt"), encoding: .utf8)
+            try ModelSmoke.artifact(Self.row, "\(name).txt", text: text)
+            let lines = text.split(separator: "\n").map(String.init)
+            let parts = lines.compactMap { $0.wholeMatch(of: #/\[\d\d:\d\d\] Speaker (\d+): (.+)/#) }
+            ModelSmoke.check(Self.row, "\(name).format", !lines.isEmpty && parts.count == lines.count, "\(lines.count) lines")
+            ModelSmoke.check(Self.row, "\(name).speakers", Set(parts.map { String($0.output.1) }).count == 2, "")
+            let wrong = ModelSmoke.wordErrorRate(reference: turns.map(\.text).joined(separator: " "),
+                                                 hypothesis: parts.map { String($0.output.2) }.joined(separator: " "))
+            ModelSmoke.check(Self.row, "\(name).words", wrong <= 0.1, String(format: "%.1f %% wrong", wrong * 100))
+        }
+    }
 }

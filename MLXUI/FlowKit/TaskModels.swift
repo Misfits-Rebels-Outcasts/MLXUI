@@ -138,7 +138,7 @@ nonisolated enum TaskModels {
         "Classify": [.decision], "Gate": [.decision], "Score": [.decision],
         // MP6-W: LFM2.5-Audio is a `.voice` model that genuinely serves exactly these two tasks through
         // `LFMAudioSDK.makeStage` (`config.flowTask`): speech to text and text to speech. No other task lists `.voice`.
-        "Transcribe": [.voice], "Speak": [.voice, .voiceclone],   // .voiceclone: OmniVoice, non-commercial, on Speak only
+        "Transcribe": [.voice, .transcript], "Speak": [.voice, .voiceclone],   // .voiceclone: OmniVoice, non-commercial, on Speak only
         // MC2-6 (owner decision 10): TranslateGemma 4B is a `.translate` model that serves exactly the `Translate` row
         // (`RealExecutor`'s `.translate` branch builds its structured request). No other task lists `.translate`, so the
         // model stays out of Summarize, Draft, the deciders and every other LLM task's pool.
@@ -251,7 +251,7 @@ nonisolated enum TaskModels {
         // ("Whisper Tiny") does not move, and Parakeet is never the default.
         // MP3-W: "Qwen3-ASR 1.7B" appended **last** after Parakeet -- the seed does not move, never the default.
         "Transcribe": ["Whisper Tiny", "Whisper Small", "Whisper Large v3", "Voxtral Mini 4B Realtime",
-                       "Parakeet TDT 0.6B v3", "Qwen3-ASR 1.7B", "LFM2.5-Audio 1.5B"],
+                       "Parakeet TDT 0.6B v3", "Qwen3-ASR 1.7B", "LFM2.5-Audio 1.5B", MossTranscribeCheckpoint.display],
         // MC4-8 (issue #8, decision 7): "Qwen3-VL Embedding 2B" appended **last** to the `Embed` pool.
         // "BGE-M3" stays the seed and the default, and the pool stays text-only: image `Embed` needs a
         // language change (`list(text)` -> `list(text) | list(image)`) that is out of scope here.
