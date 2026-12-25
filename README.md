@@ -127,6 +127,23 @@ install in the catalog are the same models your workflows use — no separate se
 - **Inkling 2 Mini** is a 26B mixture-of-experts model at 2-bit, listed once for chat and once for image
   questions (one shared 9.8 GB download). It is for short chats: up to 2,048 prompt tokens and 256 generated.
 
+### Pictures, sound and safety: 13 more models
+
+Each has its own Run screen. The ones marked with a row also work in AI Workflows.
+
+- **Pictures:** **Real-ESRGAN General** makes a small picture up to four times larger and sharper, in a 5 MB download
+  (**Upscale** row). **LaMa Object Eraser** removes what you paint over. **BiRefNet** cuts out the subject of a photo.
+  **Unlimited-SVG** redraws a logo, chart or diagram as an SVG file you can edit; check its words against the original.
+- **Sound:** **HTDemucs v4 Vocals** splits a song into the singing and the music. **Silero VAD v6** finds where people
+  speak in a long recording. **MOSS Transcribe** writes down who said what, with times. **OmniVoice** speaks 646 languages
+  and can clone or design a voice (non-commercial license).
+- **Documents and search:** **Granite Docling V2** turns a page into Markdown (**OCR** row). **Qwen3-VL Reranker 2B**
+  ranks text and images by how well they answer a question (**Rerank** row).
+- **Decisions:** **Decider Flash** answers a choice, a score or a yes/no question with a percentage for each option
+  (**Classify**, **Gate** and **Score** rows). **Prompt Injection Guard** checks text for planted instructions (**Gate**
+  row); it is one layer of protection, not a guarantee.
+- **Web pages:** **Fara1.5 4B** marks the next step on a screenshot, or browses the sites you list in a window inside the app.
+
 ### Updated MLX libraries
 
 - Moved to **mlx-swift 0.33.1**, **mlx-swift-lm 3.33.0**, **swift-transformers 1.4.0** and
@@ -616,14 +633,16 @@ Every model listed here is downloadable and has a working Run UI.
 | Category | Models | Sizes |
 |----------|--------|-------|
 | **Chat & Text** | Gemma 2 / 3 / 4, Ministral 3, Qwen2.5 / 3 / 3.5 / 3.8, Llama 3.1, GPT-OSS, Devstral-Small 2, MiMo V2.6, **Ternary-Bonsai-27B**, **Inkling 2 Mini** | 1B – 27B |
-| **Vision** | LFM2-VL, Gemma 3 / 4, Qwen3-VL, Qwen3.5 (**0.8B** and 9B), **Inkling 2 Mini VQA**, **NuExtract3** (documents into fields) | 0.8B – 26B |
-| **OCR** (4) | PaddleOCR-VL, DeepSeek-OCR-2, dots.ocr, olmOCR 2 | 255M – 7B |
-| **Speech-to-Text** | Whisper tiny/small/large-v3, Voxtral-Mini, **Parakeet TDT 0.6B v3**, **Qwen3-ASR 1.7B** | 37M – 1.7B |
-| **Text-to-Speech** (5) | Kokoro, Qwen3-TTS, Chatterbox, Orpheus, **VoxCPM2** | 82M – 3B |
+| **Vision** | LFM2-VL, Gemma 3 / 4, Qwen3-VL, Qwen3.5 (**0.8B** and 9B), **Inkling 2 Mini VQA**, **NuExtract3** (documents into fields), **Fara1.5 4B** (next step on a web page) | 0.8B – 26B |
+| **OCR** (6) | PaddleOCR-VL, DeepSeek-OCR-2, dots.ocr, olmOCR 2, GLM-OCR, **Granite Docling V2** (page to Markdown) | 255M – 7B |
+| **Speech-to-Text** | Whisper tiny/small/large-v3, Voxtral-Mini, **Parakeet TDT 0.6B v3**, **Qwen3-ASR 1.7B**, **MOSS Transcribe** (who said what) | 37M – 1.7B |
+| **Text-to-Speech** (6) | Kokoro, Qwen3-TTS, Chatterbox, Orpheus, **VoxCPM2**, **OmniVoice** (646 languages, non-commercial) | 82M – 3B |
 | **Embeddings** (5) | all-MiniLM-L6, embeddinggemma, ModernBERT-embed, bge-m3, **Qwen3-VL Embedding 2B** (text + images) | 18M – 2B |
 | **Image Generation** | FLUX.1-Lite-8B, SDXL-Turbo, **FLUX.2 Klein 4B** | 3.5B – 8B |
+| **Image Upscaling** (2) | SeedVR2 3B, **Real-ESRGAN General** | 1.2M – 3B |
+| **Picture editing** (3) | **BiRefNet** (background removal), **LaMa Object Eraser**, **Unlimited-SVG** (picture to SVG) | 51M – 3.3B |
 | **Image to 3D** (2) | **TRELLIS.2** (textured GLB mesh), **TripoSplat** (Gaussian splat) | 7.1 GB / 3.6 GB download |
-| **Audio** | **LFM2.5-Audio 1.5B** (voice), **DeepFilterNet 3** (cleanup), **Sortformer 4spk v2.1** (diarization), **SAM-Audio Base** (sound isolation) | — |
+| **Audio** | **LFM2.5-Audio 1.5B** (voice), **DeepFilterNet 3** (cleanup), **Sortformer 4spk v2.1** (diarization), **SAM-Audio Base** (sound isolation), **HTDemucs v4 Vocals** (singing and music), **Silero VAD v6** (speech detection) | — |
 | **Translation** (1) | **TranslateGemma 4B** | 4B |
 | **Depth** (1) | **Depth Anything V2 Small** | small |
 | **Redaction** (1) | **OpenAI Privacy Filter** (PII redaction, 8 categories) | 1.5B |
@@ -631,9 +650,10 @@ Every model listed here is downloadable and has a working Run UI.
 | **Forecasting** (1) | **Chronos-2** (time series) | 0.12B |
 | **Video** | **RIFE 4.25** (frame interpolation) | small |
 | **Music Generation** (2) | **ACE-Step 1.5** (default, 48 kHz stereo), MusicGen-small (non-commercial) | 6.3 GB / ~2.5 GB download |
-| **Decision** (3) | **Laya 0.4B**, **CLM 8B**, **Clef Flash** | 0.4B – 9B |
+| **Decision** (5) | **Laya 0.4B**, **CLM 8B**, **Clef Flash**, **Decider Flash**, **Prompt Injection Guard** | 0.14B – 9B |
+| **Rerank** | **Qwen3-VL Reranker 2B** (text + images) | 2B |
 
-The bundled `browser.json` catalog currently lists **68 models**. New models
+The bundled `browser.json` catalog currently lists **82 models**. New models
 and Run UIs are added with every release.
 
 ### Engine coverage
@@ -670,6 +690,12 @@ and Run UIs are added with every release.
 | 3D | Image to Gaussian splat (TripoSplat) | ✅ | ✅ | ✅ | Native MLX |
 | Table | Time-series forecasting (Chronos-2) | ✅ | ✅ | ✅ | Native MLX |
 | Image / Text | Fields from a document (NuExtract3) | ✅ | ✅ | ✅ | MLXVLM |
+| Image | Enlarging (Real-ESRGAN), object removal (LaMa), background removal (BiRefNet), picture to SVG (Unlimited-SVG) | ✅ | ✅ | ✅ | Native MLX |
+| Vision | Page to Markdown (Granite Docling V2) · next step on a web page (Fara1.5 4B) | ✅ | ✅ | ✅ | MLX |
+| Audio | Singing and music (HTDemucs v4) · speech detection (Silero VAD v6) | ✅ | ✅ | ✅ | Native MLX |
+| Speech | Who said what (MOSS Transcribe) · voice cloning and design (OmniVoice) | ✅ | ✅ | ✅ | MLX |
+| Text / Image | Reranking (Qwen3-VL Reranker 2B) | ✅ | ✅ | ✅ | MLX |
+| Text | Decisions (Decider Flash) · planted instructions (Prompt Injection Guard) | ✅ | ✅ | ✅ | MLX |
 
 ✅ = built &emsp; ⬜ = available for contribution
 
@@ -858,6 +884,8 @@ In short:
 - [x] TRELLIS.2 photo to 3D mesh (Run screen, Home chat and Reconstruct Mesh row) and TripoSplat (Reconstruct Splat row)
 - [x] Chronos-2 time-series forecasting (Run screen + Forecast row)
 - [x] NuExtract3 document extraction (Run screen + Extract Structured row)
+- [x] 13 more models: Real-ESRGAN, LaMa, BiRefNet, Unlimited-SVG, HTDemucs, Silero VAD, MOSS Transcribe, OmniVoice, Granite
+      Docling V2, Qwen3-VL Reranker 2B, Decider Flash, Prompt Injection Guard and Fara1.5 4B
 - [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2
 - [x] Import an MLX chat model from a folder (Chat and Local Server)

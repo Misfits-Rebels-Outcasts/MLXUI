@@ -16,6 +16,11 @@ and "Host requirements".
 - **Added** — NuExtract3, and `run(_:input:template:instructions:)` on `MLXUIRuntime`: pass a page image or text and a JSON
   template, and get the filled-in JSON as `HostOutput.text`. The `Extract Structured` row also accepts a page image when its
   model is NuExtract3; a `.cat` file that uses either needs this version or later.
+- **Added** — Four more models for existing rows, none of them a default: Real-ESRGAN General (`Upscale`), Granite Docling V2
+  500M (`OCR`), Qwen3-VL Reranker 2B (`Rerank`) and Decider Flash (`Classify`, `Gate`, `Score`). Prompt Injection Guard
+  answers `Gate` rows only. A `.cat` file that names one of them needs this version or later.
+- **Added** — Run screens for BiRefNet, LaMa Object Eraser, Unlimited-SVG, HTDemucs v4 Vocals, Silero VAD v6, MOSS Transcribe,
+  OmniVoice (non-commercial license) and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
 - **Changed** — In the workflow editor, a new `Extract Structured` row starts with Ministral 3B instead of
   Ternary-Bonsai-27B, or with NuExtract3 when the row above gives it an image. Existing rows name their model and don't
   change.

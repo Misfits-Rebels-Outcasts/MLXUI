@@ -152,6 +152,16 @@ struct GraniteDoclingTests {
         #expect(TaskModels.defaultModel(forTask: "OCR", catalog: catalog, claimableModelIDs: all) == "GLM-OCR")
     }
 
+    @Test func chatCanUseItButKeepsItsDefault() throws {
+        let catalog = try catalog(), all = Set(catalog.map(\.id)), mine = try entry()
+        let spec = try #require(ModelToolSpec.all.first { $0.task == "OCR" })
+        let candidates = CapabilityResolver.orderedCandidates(task: "OCR", kinds: spec.kinds, catalog: catalog, claimableModelIDs: all)
+        #expect(candidates.contains { $0.id == mine.id })
+        #expect(candidates.first.map { TaskModels.displayName(for: $0) } == "GLM-OCR")
+        let status = CapabilityResolver.status(for: spec, catalog: catalog, installedModelIDs: [mine.id], claimableModelIDs: all, totalRAMGB: 32)
+        #expect(status == .ready(mine))
+    }
+
     @Test func aWorkflowRowNamesItAndFindsItsSettingsFile() throws {
         let row = try #require(try CatParser.parse("mlxflow 0.8\n1. Read Image   page.png\n2. OCR   Granite Docling V2 500M\n").rows.last)
         #expect(row.model == GraniteDoclingCheckpoint.display && (row.settings ?? "").isEmpty)
