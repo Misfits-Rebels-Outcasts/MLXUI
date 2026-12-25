@@ -151,6 +151,8 @@ nonisolated enum TaskModels {
     /// it is offered on `Gate` only, never on Classify or Score (owner ruling, Boo, 2026-12-23).
     private static let familyTasks: [String: Set<String>] = [
         InjectionGuardCheckpoint.family: ["Gate"],
+        // No settings file yet, so no row (nor chat's "Upscale an image") offers it.
+        RealESRGANCheckpoint.family: [],
     ]
 
     /// **SPEC-Q214** (`catflow-mlx/SPEC_QUESTIONS.md`) — a `.model`-class task that runs

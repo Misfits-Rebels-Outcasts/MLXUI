@@ -64,6 +64,7 @@ let installedModules: [ModelModule.Type] = [
     SegmentAnythingModule.self,
     WanVideoModule.self,
     SeedVR2Module.self,
+    RealESRGANModule.self,   // the other .upscale module; claims the pinned Real-ESRGAN entry only
     RIFEModule.self,   // RIFE-3d: the only .interpolate module; claims RIFE-family entries only
     DepthAnythingModule.self,   // MC3-6: the only .depth module; claims depth-anything-family entries only
     // MC2-4: TranslateGemma 4B — the only `.translate` module; claims `translategemma`-family entries only. Listed

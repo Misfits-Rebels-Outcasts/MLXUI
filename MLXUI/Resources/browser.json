@@ -3957,6 +3957,54 @@
           "descriptionSource": "mlx-community/SeedVR2-3B-mlx-int8",
           "summary": "ByteDance's one-step diffusion super-resolution model (ICLR 2026) — upscale any image in a single forward pass on Apple Silicon, int8 (~5.7 GB RAM, Apache 2.0).",
           "notes": "downloadSizeGB corrected to the real HF file sizes (4.72 GB). ramGB raised 4.5 -> 5.66 (download size x 1.2): the 4.5 was an authored estimate (journal 2026-159), not a measurement, so the floor applies; real peaks are higher (journal 2026-560). Floor applied (CAT-SIZE-1, 2026-11-16)."
+        },
+        {
+          "id": "nanguoyu--realesrgan-mlx",
+          "family": "Real-ESRGAN",
+          "displayName": "Real-ESRGAN General",
+          "paramSize": "1.2M",
+          "paramCountB": 0.0012,
+          "modelType": "upscale",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "nanguoyu",
+          "hfModelId": "nanguoyu/realesrgan-mlx",
+          "ramGB": 3.8,
+          "downloadSizeGB": 0.005,
+          "contextWindow": null,
+          "license": "bsd-3-clause",
+          "licenseUrl": "https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE",
+          "description": "# Real-ESRGAN General\n\nMakes a small picture **two or four times wider and higher**, with sharper edges and less noise. It's a 5 MB download, and an ordinary picture takes seconds.\n\nIt suits small web pictures, old phone photos, screenshots and drawings.\n\nThis is an MLX conversion of **Real-ESRGAN** by Xintao Wang and others (BSD-3-Clause), the general-purpose x4v3 version.\n\n**Limits:** the added detail is a guess, so fine texture can look smooth or painted. It can't bring back words or faces that are too blurred to read. For the most natural result on a photo, use SeedVR2 if your Mac has the memory. Pictures can be up to 12.6 million pixels.",
+          "architecture": "SRVGGNetCompact",
+          "languages": [],
+          "lastUpdated": "2026-05-16",
+          "taskTags": [
+            "image-super-resolution",
+            "image-upscaling"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 3.8,
+              "downloadSizeGB": 0.005,
+              "qualityPercent": 100,
+              "hfModelId": "nanguoyu/realesrgan-mlx",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Makes a small picture two or four times larger and sharper in seconds. A 5 MB download."
         }
       ]
     },
