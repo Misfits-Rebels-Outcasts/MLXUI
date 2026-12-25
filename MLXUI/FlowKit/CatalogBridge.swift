@@ -242,6 +242,13 @@ nonisolated enum CatalogBridge {
             candidates: ["mlx-community/SeedVR2-3B-mlx-int8"],
             equivalence: .same,
             manifestFile: "seedvr2-3b.json"),
+        // Real-ESRGAN General (settings file approved by Boo, 2026-12-25). In the menu, never the default.
+        BridgeEntry(
+            display: RealESRGANCheckpoint.display,
+            pinnedID: RealESRGANCheckpoint.repository,
+            candidates: [RealESRGANCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "real-esrgan-general-x4v3.json"),
         // CFM-R15-1 — Segment. `6-CutOutSubject` names `SAM Base` (the reference manifest's
         // own id `mlx/sam-base`); the only installable segmentation entry is SAM3. `.substitute`
         // renders "running SAM Base as mlx-community/sam3-4bit" on the row, so the different

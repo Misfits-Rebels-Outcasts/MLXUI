@@ -29,7 +29,10 @@ nonisolated struct RealESRGANSDK: ModelSDK {
     func claim(_ model: ModelEntry) -> ClaimScore { Self.claims(model) }
 
     func makeStage(for model: ModelEntry, config: StageConfig) throws -> any PipelineStage {
-        RealESRGANStage(modelID: model.id, scale: config.scale ?? SeedVR2SDK.defaultScale)
+        // A workflow row can name these; the model has no use for them, so they are refused and not ignored.
+        let unused = [("seed", config.seed != nil), ("width", config.width != nil), ("height", config.height != nil), ("steps", config.steps != nil)]
+        if let setting = unused.first(where: \.1)?.0 { throw StageError.unsupportedSetting(setting: setting) }
+        return RealESRGANStage(modelID: model.id, scale: config.scale ?? SeedVR2SDK.defaultScale)
     }
 }
 
