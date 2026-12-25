@@ -145,10 +145,23 @@ struct GraniteDoclingTests {
         }
     }
 
-    @Test func theOCRRowDoesNotOfferItYet() throws {
+    @Test func theOCRRowOffersItButKeepsItsDefault() throws {
         let catalog = try catalog(), all = Set(catalog.map(\.id))
-        #expect(!TaskModels.derivedModels(for: "OCR", catalog: catalog, claimableModelIDs: all)
+        #expect(TaskModels.derivedModels(for: "OCR", catalog: catalog, claimableModelIDs: all)
             .contains { $0.modelEntry?.hfModelId == GraniteDoclingCheckpoint.repository })
         #expect(TaskModels.defaultModel(forTask: "OCR", catalog: catalog, claimableModelIDs: all) == "GLM-OCR")
+    }
+
+    @Test func aWorkflowRowNamesItAndFindsItsSettingsFile() throws {
+        let row = try #require(try CatParser.parse("mlxflow 0.8\n1. Read Image   page.png\n2. OCR   Granite Docling V2 500M\n").rows.last)
+        #expect(row.model == GraniteDoclingCheckpoint.display && (row.settings ?? "").isEmpty)
+        let bridge = try #require(CatalogBridge.entry(for: GraniteDoclingCheckpoint.display))
+        let manifest = try #require(CuratedManifest.load(manifestFile: bridge.manifestFile))
+        #expect(manifest.id == GraniteDoclingCheckpoint.repository && manifest.display == GraniteDoclingCheckpoint.display)
+        #expect(manifest.tasks == ["OCR"] && manifest.settings.isEmpty)
+        guard case .runnable(let slot, let equivalence, _) = CatalogBridge.resolve(GraniteDoclingCheckpoint.display, catalog: try catalog()) else {
+            return #expect(Bool(false), "the row must resolve")
+        }
+        #expect(slot.modelEntry?.hfModelId == GraniteDoclingCheckpoint.repository && equivalence == .same)
     }
 }

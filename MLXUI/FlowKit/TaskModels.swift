@@ -151,8 +151,6 @@ nonisolated enum TaskModels {
     /// it is offered on `Gate` only, never on Classify or Score (owner ruling, Boo, 2026-12-23).
     private static let familyTasks: [String: Set<String>] = [
         InjectionGuardCheckpoint.family: ["Gate"],
-        // Runs from Browse. The `OCR` row gets it once its settings file is approved.
-        GraniteDoclingCheckpoint.family: [],
     ]
 
     /// **SPEC-Q214** (`catflow-mlx/SPEC_QUESTIONS.md`) — a `.model`-class task that runs
