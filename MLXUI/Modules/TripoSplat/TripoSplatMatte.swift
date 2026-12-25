@@ -7,8 +7,10 @@ nonisolated struct TripoSplatMatte {
     private let weights: [String: MLXArray]
 
     init(directory: URL) throws {
-        weights = try MLX.loadArrays(url: directory.appendingPathComponent("birefnet.safetensors"))
+        try self.init(weights: MLX.loadArrays(url: directory.appendingPathComponent("birefnet.safetensors")))
     }
+
+    init(weights: [String: MLXArray]) { self.weights = weights }
 
     private func parameter(_ key: String) throws -> MLXArray {
         guard let value = weights[key] else { throw TripoSplatDecoder.InvalidInput(message: "Missing BiRefNet tensor " + key) }

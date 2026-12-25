@@ -1245,6 +1245,9 @@ final class ModelRunner {
         case .vad:
             // SileroVADModule claims it before this is reached.
             showUnsupported("Speech detection", model)
+        case .matte:
+            // BiRefNetModule claims it before this is reached.
+            showUnsupported("Background removal", model)
         case .forecast:
             // CH-1: unreachable in practice once CH-7 registers Chronos2Module (same as .depth above).
             showUnsupported("Time series forecasting", model)

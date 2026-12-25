@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, webagent, vad, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, webagent, vad, matte, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -60,6 +60,7 @@ nonisolated extension ModelEntry {
         case .redact:        return .redact          // text → same text with PII spans replaced by placeholders; engine lives in Modules/PrivacyFilter (PF-1)
         case .align:         return .align           // audio + the transcript → a time-coded table; engine lives in Modules/ForcedAligner (FA-1)
         case .vad:           return .vad             // audio → where people speak; engine lives in Modules/SileroVAD
+        case .matte:         return .matte           // photo → the subject with a see-through background; engine lives in Modules/BiRefNet
         case .forecast:      return .forecast        // one target column's history → the next values with quantiles; engine lives in Modules/Chronos2 (CH-1)
         }
     }
