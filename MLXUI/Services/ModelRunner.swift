@@ -1248,6 +1248,9 @@ final class ModelRunner {
         case .matte:
             // BiRefNetModule claims it before this is reached.
             showUnsupported("Background removal", model)
+        case .vectorize:
+            // SVGModule claims it before this is reached.
+            showUnsupported("Picture to SVG", model)
         case .inpaint:
             // LaMaModule claims it before this is reached.
             showUnsupported("Object removal", model)
