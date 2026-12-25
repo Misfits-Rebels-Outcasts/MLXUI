@@ -21,7 +21,9 @@ and "Host requirements".
   answers `Gate` rows only. A `.cat` file that names one of them needs this version or later.
 - **Added** — OmniVoice on the `Speak` row, last in the menu and never the default. `voice="female, low pitch"` describes the
   voice and `seed=` repeats it. Its weights are CC BY-NC 4.0 (non-commercial): the row says so, and Home chat doesn't use it.
-- **Added** — Run screens for BiRefNet, LaMa Object Eraser, Unlimited-SVG, HTDemucs v4 Vocals, Silero VAD v6, MOSS Transcribe
+- **Added** — MOSS Transcribe on the `Transcribe` row, last in the menu and never the default. It writes one line per turn, such as
+  `[00:12] Speaker 1: Good morning.`, for recordings of up to 30 minutes. It takes no settings of its own, and Home chat doesn't use it.
+- **Added** — Run screens for BiRefNet, LaMa Object Eraser, Unlimited-SVG, HTDemucs v4 Vocals, Silero VAD v6
   and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
 - **Changed** — In the workflow editor, a new `Extract Structured` row starts with Ministral 3B instead of
   Ternary-Bonsai-27B, or with NuExtract3 when the row above gives it an image. Existing rows name their model and don't

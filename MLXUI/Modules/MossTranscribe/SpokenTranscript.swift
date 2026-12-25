@@ -82,6 +82,16 @@ nonisolated struct SpokenTranscript: Codable, Equatable, Sendable {
         lines.map { "[\(Self.clock($0.start))] \($0.label): \($0.text)" }.joined(separator: "\n")
     }
 
+    /// What a `Transcribe` row writes: `[00:12] Speaker 1: Good morning.`, one line per turn. A row has no other place to say that
+    /// the end may be missing, so that note is the last line.
+    var rowText: String {
+        let turns = lines.map { line in
+            let clock = Self.clock(line.start)
+            return "[\(clock.count < 5 ? "0" : "")\(clock)] \(line.label): \(line.text)"
+        }
+        return (turns + (notice.map { ["[Note: \($0)]"] } ?? [])).joined(separator: "\n")
+    }
+
     /// `speaker,start,end,text`, seconds with a point whatever the locale.
     var csv: String {
         let rows = lines.map { line in

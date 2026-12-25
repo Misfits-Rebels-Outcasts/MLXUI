@@ -581,6 +581,13 @@ nonisolated enum CatalogBridge {
             candidates: [VoxCPM2Checkpoint.repository],
             equivalence: .same,
             manifestFile: "voxcpm2-4bit.json"),
+        // MOSS Transcribe (settings file approved by Boo, 2026-12-25). Last in the `Transcribe` pool, never the default.
+        BridgeEntry(
+            display: MossTranscribeCheckpoint.display,
+            pinnedID: MossTranscribeCheckpoint.repository,
+            candidates: [MossTranscribeCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "moss-transcribe.json"),
         // OmniVoice (settings file approved by Boo, 2026-12-25). Non-commercial, last in the `Speak` pool, never the default.
         BridgeEntry(
             display: OmniVoiceCheckpoint.display,
