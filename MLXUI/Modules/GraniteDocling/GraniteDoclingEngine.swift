@@ -38,7 +38,8 @@ nonisolated enum GraniteDoclingEngine {
     @concurrent
     static func read(_ page: CGImage, modelDirectory: URL, maxTokens: Int, fine: Bool? = nil,
                      progress: @Sendable (Double) -> Void = { _ in }) async throws -> Reading {
-        defer { Memory.clearCache() }
+        // The token started ahead is still being computed when the reading ends or is stopped, and holds the model until it's done.
+        defer { Stream.gpu.synchronize(); Memory.clearCache() }
         let model = try load(modelDirectory)
         let tokenizer = try await HFTokenizerLoader().load(from: modelDirectory)
         let (ids, usedFine) = try await generate(page, model: model, maxTokens: maxTokens, fine: fine, progress: progress)

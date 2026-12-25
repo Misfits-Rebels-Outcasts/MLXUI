@@ -211,6 +211,13 @@ nonisolated enum CatalogBridge {
             candidates: ["mlx-community/PaddleOCR-VL-1.5-4bit"],
             equivalence: .same,
             manifestFile: "paddleocr-vl-1.5-4bit.json"),
+        // Granite Docling V2 (settings file approved by Boo, 2026-12-25). In the menu, never the default, like PaddleOCR-VL.
+        BridgeEntry(
+            display: GraniteDoclingCheckpoint.display,
+            pinnedID: GraniteDoclingCheckpoint.repository,
+            candidates: [GraniteDoclingCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "granite-docling-v2-500m.json"),
         // CFM-R13-12 — Describe Image.
         BridgeEntry(
             display: "LFM2-VL 1.6B",

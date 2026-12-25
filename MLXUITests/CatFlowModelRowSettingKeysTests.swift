@@ -159,7 +159,7 @@ struct CatFlowModelRowSettingKeysTests {
 
     @Test func keysNoCodeReadsAreNotOffered() throws {
         let catalog = try Self.catalog()
-        for display in ["olmOCR-2 7B", "dots.ocr", "GLM-OCR", "PaddleOCR-VL-1.5"] {
+        for display in ["olmOCR-2 7B", "dots.ocr", "GLM-OCR", "PaddleOCR-VL-1.5", "Granite Docling V2 500M"] {
             #expect(menu(display, "OCR", catalog) == [], "\(display)")
         }
         let klein = menu("FLUX.2 Klein 4B", "Generate Image", catalog)

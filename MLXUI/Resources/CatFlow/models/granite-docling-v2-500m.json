@@ -1,0 +1,20 @@
+{
+  "id": "ibm-granite/granite-docling-v2-500m-mlx",
+  "display": "Granite Docling V2 500M",
+  "kind": "local",
+  "engine": "granite-docling",
+  "tasks": [
+    "OCR"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 1.1,
+    "ram_gb": 4.3
+  },
+  "source": "https://huggingface.co/ibm-granite/granite-docling-v2-500m-mlx",
+  "license": "apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-25; catflow-mlx has no manifest for this model. It runs in the app's own port (Modules/GraniteDocling), not MLXVLM, so `engine` names that. No settings: the model has one fixed prompt and takes no instruction. The output is Markdown. resources.ram_gb is the measured whole-process peak."
+}

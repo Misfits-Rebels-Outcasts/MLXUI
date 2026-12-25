@@ -12,7 +12,7 @@ import Testing
 @MainActor
 struct GraniteDoclingSmokeTests {
     private static let row = "GD-1"
-    private static let hfID = GraniteDoclingCheckpoint.repository
+    nonisolated private static let hfID = GraniteDoclingCheckpoint.repository
     private static let resources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().appendingPathComponent("MLXUI/Resources")
 
@@ -142,9 +142,33 @@ struct GraniteDoclingSmokeTests {
         task.cancel()
         let result = await task.result, waited = ContinuousClock.now - asked
         ModelSmoke.check(Self.row, "stop", (try? result.get()) == nil && waited < .seconds(1), "\(waited)")
-        for _ in 0 ..< 4 { _ = try await answer() }
-        ModelSmoke.check(Self.row, "memory.nothing-held", Memory.activeMemory < 10_000_000, "\(Memory.activeMemory) bytes")
+        var held: [Int] = [Memory.activeMemory]
+        for _ in 0 ..< 10 { _ = try await answer(); held.append(Memory.activeMemory) }
+        ModelSmoke.check(Self.row, "memory.nothing-held", held.allSatisfy { $0 < 10_000_000 }, "after a stop and ten reads: \(held) bytes")
         try await Task.sleep(for: .seconds(20))
         ModelSmoke.check(Self.row, "memory.comes-back", ModelSmoke.physMiB() < 1_500, "\(Int(ModelSmoke.physMiB())) MiB after 20 s")
+    }
+
+    /// An `OCR` row in a parsed flow, through the app's own executor.
+    @Test func e_theWorkflowRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID)
+        let entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("docling-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows")), flow = workspace.directory(for: "f")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        try #require(PNGEncoder.pngData(from: report())).write(to: flow.appendingPathComponent("page.png"))
+        let executor = RealExecutor(workspace: workspace, flowID: "f", blobDirectory: base.appendingPathComponent("blobs"), makeModelStage: { model, _ in
+            guard model.hfModelId == Self.hfID else { throw StageError.unsupportedModel(id: model.id, kind: model.runnerKind) }
+            return GraniteDoclingStage(modelID: model.id) { image, progress in
+                try await GraniteDoclingEngine.read(image, modelDirectory: dir, maxTokens: GraniteDoclingStage.maxTokens, progress: progress)
+            }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   page.png\n2. OCR   Granite Docling V2 500M\n3. Save Text   page.md\n")
+        let events = try await FlowInterpreter.run(doc, executor: executor)
+        let failed = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+        let saved = (try? String(contentsOf: flow.appendingPathComponent("page.md"), encoding: .utf8)) ?? ""
+        ModelSmoke.check(Self.row, "workflow.row", failed.isEmpty && saved.contains("| Cargo | 112 | 109 |") && errors(Self.german, in: saved) == 0,
+                         "\(saved.count) characters \(failed.joined(separator: "; "))")
     }
 }
