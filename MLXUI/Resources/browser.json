@@ -38,9 +38,11 @@
         "inpaint",
         "colorize",
         "denoise",
+        "dewarp",
         "videogen",
         "upscale",
         "vectorize",
+        "detection",
         "image-to-3d",
         "interpolate",
         "depth"
@@ -135,6 +137,10 @@
       "icon": "circle.dotted.and.circle",
       "description": "Photo Noise Removal"
     },
+    "dewarp": {
+      "icon": "book.pages",
+      "description": "Page Flattening"
+    },
     "upscale": {
       "icon": "sparkle.magnifyingglass",
       "description": "Image Upscaling"
@@ -170,6 +176,10 @@
     "depth": {
       "icon": "cube.transparent",
       "description": "Depth Estimation"
+    },
+    "detection": {
+      "icon": "viewfinder.rectangular",
+      "description": "Object Detection"
     },
     "redact": {
       "icon": "eye.slash",
@@ -4082,6 +4092,62 @@
       ]
     },
     {
+      "id": "dewarp",
+      "name": "Page Flattening",
+      "sfSymbol": "book.pages",
+      "children": null,
+      "models": [
+        {
+          "id": "plaincompute--ppocr-mlx",
+          "family": "UVDoc",
+          "displayName": "UVDoc",
+          "paramSize": "7.9M",
+          "paramCountB": 0.0079,
+          "modelType": "dewarp",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "plaincompute",
+          "hfModelId": "plaincompute/ppocr-mlx",
+          "ramGB": 2.3,
+          "downloadSizeGB": 0.03,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/PaddlePaddle/UVDoc",
+          "description": "# UVDoc\n\n**Flattens a photo of a curved page**: a page of an open book, a folded letter or a crumpled receipt comes out straight, as if it had been scanned. This helps text recognition most on strongly curved pages; a strong OCR model such as GLM-OCR often reads gentle curves without it.\n\nThis is an MLX conversion of **UVDoc** by Floor Verhoeven and others at ETH Zurich, as retrained by PaddleOCR (Apache-2.0). Only this model's small file is downloaded from a repository that holds many.\n\n**Limits:** the photo should show one whole page. It doesn't sharpen the text or remove shadows, and what is hidden behind a fold stays hidden. A page that is already flat needs no flattening.",
+          "architecture": "UVDoc (convolutional network that predicts a page grid)",
+          "languages": [],
+          "lastUpdated": "2026-06-19",
+          "taskTags": [
+            "image-to-image",
+            "document-dewarping"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 2.3,
+              "downloadSizeGB": 0.03,
+              "qualityPercent": 100,
+              "hfModelId": "plaincompute/ppocr-mlx",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Flattens a photo of a curved page, so that its text can be read."
+        }
+      ]
+    },
+    {
       "id": "videogen",
       "name": "Video Generation",
       "sfSymbol": "film",
@@ -4759,6 +4825,63 @@
           ],
           "descriptionSource": "depth-anything/Depth-Anything-V2-Small-hf",
           "summary": "A Swift/MLX port of Depth Anything V2 Small. Give it one photo and it returns a grayscale map of relative depth — near is bright, far is dark. Not a measurement in metres."
+        }
+      ]
+    },
+    {
+      "id": "detection",
+      "name": "Object Detection",
+      "sfSymbol": "viewfinder.rectangular",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--Florence-2-base-ft-bf16",
+          "family": "Florence",
+          "displayName": "Florence-2 Base",
+          "paramSize": "271M",
+          "paramCountB": 0.271,
+          "modelType": "detection",
+          "source": "mlx",
+          "format": "mlx-bf16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/Florence-2-base-ft-bf16",
+          "ramGB": 3.2,
+          "downloadSizeGB": 0.55,
+          "contextWindow": null,
+          "license": "mit",
+          "licenseUrl": "https://huggingface.co/microsoft/Florence-2-base-ft/blob/main/LICENSE",
+          "description": "# Florence-2 Base\n\nLists the **things in a photo and where they are**: people, animals, vehicles, furniture, food and other everyday objects, each with a box around it. The list can be copied as a table, with the boxes in the photo's own pixels.\n\nThis is an MLX conversion of **Florence-2 Base** by Microsoft (MIT), in the version tuned on many tasks. It takes about a second on most photos and longer on crowded ones, and uses about 3 GB of memory.\n\n**Limits:** the names are in English and come from the kinds of things the model was taught, so a rare object can get a more general name. In a crowded photo it can miss some, or put one box around many. The app uses the model for finding objects only, not for its captions, text reading or outlines.",
+          "architecture": "DaViT vision encoder + BART encoder-decoder",
+          "languages": [
+            "English"
+          ],
+          "lastUpdated": "2024-11-21",
+          "taskTags": [
+            "object-detection"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 90,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "bf16",
+              "format": "mlx-bf16",
+              "ramGB": 3.2,
+              "downloadSizeGB": 0.55,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/Florence-2-base-ft-bf16",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Lists the things in a photo with a box around each."
         }
       ]
     },

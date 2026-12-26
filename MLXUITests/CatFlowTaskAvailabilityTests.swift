@@ -278,6 +278,10 @@ struct CatFlowTaskAvailabilityTests {
             "Colorize Image": .available,
             // SPEC-Q288: served by SCUNet (`.denoise`).
             "Denoise Photo": .available,
+            // SPEC-Q290: served by Florence2 (`.detection`).
+            "Detect Objects": .available,
+            // SPEC-Q291: served by UVDoc (`.dewarp`).
+            "Flatten Page": .available,
             // FA-6 (issue #13 decision 8, SPEC-Q261): `Align` is served — `taskKinds["Align"] = .align`, its
             // `engines.asr.` refName prefix was already allowed, and the Qwen3 Aligner 0.6B entry is claimable.
             "Align": .available,
@@ -473,7 +477,7 @@ struct CatFlowTaskAvailabilityTests {
                       "Generate Image", "Generate Video", "Generate Sound",
                       "Segment", "Upscale", "Rerank", "Estimate Depth", "Reconstruct Splat",
                       "Reconstruct Mesh", "Isolate Vocals", "Remove Background", "Remove Silence", "Vectorize Image",
-                      "Erase Object", "Colorize Image", "Denoise Photo"]
+                      "Erase Object", "Colorize Image", "Denoise Photo", "Detect Objects", "Flatten Page"]
         for name in served {
             #expect(TaskModels.isServedByExecutor(name), "\(name) should be executor-served")
         }

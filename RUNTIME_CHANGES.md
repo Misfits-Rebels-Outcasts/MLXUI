@@ -39,6 +39,10 @@ and "Host requirements".
   the row needs this version or later.
 - **Added** — The `Denoise Photo` row (image in, image out) with SCUNet: the same photo without its camera noise. A `.cat` file that uses
   the row needs this version or later.
+- **Added** — The `Detect Objects` row (image in, table out) with Florence-2 Base: one line for each thing in the photo, with its name
+  and the left, top, right and bottom of its box in pixels. A `.cat` file that uses the row needs this version or later.
+- **Added** — The `Flatten Page` row (image in, image out) with UVDoc: a photo of a curved page comes out flat, for `OCR`. A `.cat` file
+  that uses the row needs this version or later.
 - **Added** — A Run screen for Fara1.5 4B. No workflow row uses it yet. Fara1.5's browsing window opens the sites the person lists.
 - **Changed** — In the workflow editor, a new `Extract Structured` row starts with Ministral 3B instead of
   Ternary-Bonsai-27B, or with NuExtract3 when the row above gives it an image. Existing rows name their model and don't

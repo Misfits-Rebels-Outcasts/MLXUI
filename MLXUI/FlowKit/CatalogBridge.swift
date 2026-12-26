@@ -651,6 +651,20 @@ nonisolated enum CatalogBridge {
             candidates: [SCUNetCheckpoint.repository],
             equivalence: .same,
             manifestFile: "scunet.json"),
+        // Florence2 (asked for by Boo, 2026-12-26), the `Detect Objects` row's only model.
+        BridgeEntry(
+            display: Florence2Checkpoint.display,
+            pinnedID: Florence2Checkpoint.repository,
+            candidates: [Florence2Checkpoint.repository],
+            equivalence: .same,
+            manifestFile: "florence-2-base.json"),
+        // UVDoc (asked for by Boo, 2026-12-26), the `Flatten Page` row's only model.
+        BridgeEntry(
+            display: UVDocCheckpoint.display,
+            pinnedID: UVDocCheckpoint.repository,
+            candidates: [UVDocCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "uvdoc.json"),
         // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
         // `.same`: the card's repo is the pinned repo (decision 1, `amazon/chronos-2`). No catflow-mlx manifest exists
         // for it, so `chronos-2.json` is MLXUI-authored (see its "notes", which names the pinned revision). Appended

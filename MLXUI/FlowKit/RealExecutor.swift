@@ -533,23 +533,23 @@ nonisolated struct RealExecutor: FlowExecutor {
 
         // Identify Speakers (SPEC-Q238, ER-10): the Sortformer stage is audio -> CSV text (`speaker,start,end`); this row's output is
         // a `table`, so the CSV is read back and written in the on-disk table format. Settings are refused by name first.
-        if desc.refName == "engines.diarize.identify_speakers" {
+        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == DetectObjectsRow.refName {   // SPEC-Q290: a photo in
             guard let input = inputs.first else {
-                throw FlowError.badInputCardinality(row: "\(path)", expected: "an audio input", got: 0)
+                throw FlowError.badInputCardinality(row: "\(path)", expected: desc.refName == DetectObjectsRow.refName ? "an image input" : "an audio input", got: 0)
             }
             let config = try stageConfig(for: desc, row: row, path: "\(path)", model: modelEntry)
             let stage = try await makeModelStage(modelEntry, config)
             let adapter = SingleMediaStage(id: modelEntry.id, name: display(row), inner: stage,
-                                           rowLabel: "\(path)", blobDirectory: blobDirectory)
+                                           rowLabel: "\(path)", blobDirectory: blobDirectory, upright: true)
             let result = try await adapter.run(input) { _ in }
             guard let csv = result.items.first?.value else {
-                throw FlowError.stageFailure(row: "\(path)", message: "Identify Speakers got no speaker list back")
+                throw FlowError.stageFailure(row: "\(path)", message: "\(desc.name) got no \(DetectObjectsRow.list(desc.refName)) back")
             }
-            let rows: [TableTool.Row]
-            do { rows = try IdentifySpeakersTable.rows(fromCSV: csv) } catch {
-                throw FlowError.stageFailure(row: "\(path)", message: "Identify Speakers got a speaker list it couldn't read")
+            let table: (columns: [String], rows: [TableTool.Row])
+            do { table = try DetectObjectsRow.table(desc.refName, csv: csv) } catch {
+                throw FlowError.stageFailure(row: "\(path)", message: "\(desc.name) got a \(DetectObjectsRow.list(desc.refName)) it couldn't read")
             }
-            return Asset(items: [try TableTool.tableItem(columns: IdentifySpeakersTable.columns, rows: rows, in: blobDirectory)])
+            return Asset(items: [try TableTool.tableItem(columns: table.columns, rows: table.rows, in: blobDirectory)])
         }
 
         // FA-6 (GitHub issue #13 decision 8, SPEC-Q261; owner ruling 2026-11-19): the `Align` row — audio plus the known
@@ -704,7 +704,7 @@ nonisolated struct RealExecutor: FlowExecutor {
         let stage = try await makeModelStage(modelEntry, config)
         let adapter = SingleMediaStage(id: modelEntry.id, name: display(row),
                                        inner: stage, rowLabel: "\(path)",
-                                       blobDirectory: blobDirectory, upright: ["engines.matte.remove_background", "engines.colorize.colorize_image", "engines.denoise.denoise_photo"].contains(desc.refName))
+                                       blobDirectory: blobDirectory, upright: ["engines.matte.remove_background", "engines.colorize.colorize_image", "engines.denoise.denoise_photo", "engines.dewarp.flatten_page"].contains(desc.refName))
         return try await adapter.run(media) { _ in }
     }
 
@@ -1430,7 +1430,7 @@ nonisolated struct RealExecutor: FlowExecutor {
             let language = settings.value(for: "lang") ?? Self.defaultTranscribeLanguage
             return StageConfig(language: language, flowTask: "Transcribe")
         }
-        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" || FileRows.run[desc.refName] != nil || ["engines.matte.remove_background", "engines.colorize.colorize_image", "engines.denoise.denoise_photo"].contains(desc.refName) {
+        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" || FileRows.run[desc.refName] != nil || [DetectObjectsRow.refName, "engines.matte.remove_background", "engines.colorize.colorize_image", "engines.denoise.denoise_photo", "engines.dewarp.flatten_page"].contains(desc.refName) {
             // SPEC-Q238 / SPEC-Q239 (owner ruling R1): neither row takes a setting in v1; the model is named on the row. Any setting is
             // refused by name (the CFM-R16-1 lesson), never ignored. The validator's E723 / E724 says the same statically.
             if let given = AudioRowSettings.firstGiven(row.settings) {

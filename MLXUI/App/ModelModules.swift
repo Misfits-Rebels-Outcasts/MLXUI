@@ -32,6 +32,8 @@ let installedModules: [ModelModule.Type] = [
     Qwen3ASRModule.self,
     SortformerModule.self,   // MP4-3a: the only .diarization module; claims Sortformer-family entries only
     SCUNetModule.self,   // the only .denoise module; claims the pinned SCUNet entry only
+    Florence2Module.self,   // the only .detection module; claims the pinned Florence2 entry only
+    UVDocModule.self,   // the only .dewarp module; claims the pinned UVDoc entry only
     DDColorModule.self,   // the only .colorize module; claims the pinned DDColor entry only
     LaMaModule.self,   // the only .inpaint module; claims the pinned LaMa entry only
     BiRefNetModule.self,   // the only .matte module; claims the pinned BiRefNet entry only
