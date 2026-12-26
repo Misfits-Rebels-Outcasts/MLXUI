@@ -1251,6 +1251,9 @@ final class ModelRunner {
         case .vectorize:
             // SVGModule claims it before this is reached.
             showUnsupported("Picture to SVG", model)
+        case .colorize:
+            // DDColorModule claims it before this is reached.
+            showUnsupported("Photo coloring", model)
         case .inpaint:
             // LaMaModule claims it before this is reached.
             showUnsupported("Object removal", model)

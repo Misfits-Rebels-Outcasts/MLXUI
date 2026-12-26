@@ -36,6 +36,7 @@
         "segmentation",
         "matte",
         "inpaint",
+        "colorize",
         "videogen",
         "upscale",
         "vectorize",
@@ -124,6 +125,10 @@
     "inpaint": {
       "icon": "eraser",
       "description": "Object Removal"
+    },
+    "colorize": {
+      "icon": "paintpalette",
+      "description": "Photo Coloring"
     },
     "upscale": {
       "icon": "sparkle.magnifyingglass",
@@ -3894,6 +3899,62 @@
           ],
           "descriptionSource": "curated",
           "summary": "Paint over something in a photo and it's removed, with the background filled in from what surrounds it."
+        }
+      ]
+    },
+    {
+      "id": "colorize",
+      "name": "Photo Coloring",
+      "sfSymbol": "paintpalette",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--DDColor-modelscope-fp16",
+          "family": "DDColor",
+          "displayName": "DDColor",
+          "paramSize": "228M",
+          "paramCountB": 0.228,
+          "modelType": "colorize",
+          "source": "mlx",
+          "format": "mlx-fp16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/DDColor-modelscope-fp16",
+          "ramGB": 4.4,
+          "downloadSizeGB": 0.46,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": "https://github.com/piddnad/DDColor/blob/main/LICENSE",
+          "description": "# DDColor\n\nPuts **colors** on a black and white photo. The photo keeps its own size, its detail and its light and dark; only color is added.\n\nPeople, trees, sky, wood and food usually come out believable.\n\nThis is an MLX conversion of **DDColor** by Xiaoyang Kang and others at DAMO Academy (Apache-2.0), in the authors' general version.\n\n**Limits:** the colors are guesses. It can't know what color a dress or a car really was, so don't use the result as a record. Plain walls and backdrops can pick up strong tints. It takes no written instructions, and it doesn't repair scratches or blur. A photo that already has colors gets new ones.",
+          "architecture": "ConvNeXt with a color transformer",
+          "languages": [],
+          "lastUpdated": "2026-06-24",
+          "taskTags": [
+            "image-to-image",
+            "colorization"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "fp16",
+              "format": "mlx-fp16",
+              "ramGB": 4.4,
+              "downloadSizeGB": 0.46,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/DDColor-modelscope-fp16",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Puts believable colors on a black and white photo, at the photo's own size."
         }
       ]
     },
