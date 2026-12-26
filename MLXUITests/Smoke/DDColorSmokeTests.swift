@@ -163,4 +163,28 @@ struct DDColorSmokeTests {
         try ModelSmoke.artifact(Self.row, "screen.png", data: #require(bitmap.representation(using: .png, properties: [:])),
                                 judge: "Is it clear that the colours are guesses?")
     }
+
+    /// Read Image, `Colorize Image`, Save Image, through the executor.
+    @Test func g_theColorizeImageRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID), entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("colorize-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows")), flow = workspace.directory(for: "photo")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        let photo = try gray(Self.bicycle)
+        try #require(PNGEncoder.pngData(from: photo)).write(to: flow.appendingPathComponent("photo.png"))
+        let real = RealExecutor(workspace: workspace, flowID: "photo", blobDirectory: base.appendingPathComponent("blobs"),
+                                makeModelStage: { model, config in
+            LeasingStage(model: model, config: config, probe: DDColorStage(modelID: model.id) {
+                try await DDColorEngine.colorize($0, modelDirectory: dir, progress: $1)
+            }, perRun: true)
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   photo.png\n2. Colorize Image   DDColor\n3. Save Image   color.png\n")
+        let events = try await ModelSmoke.measure("row") { try await FlowInterpreter.run(doc, executor: real) }
+        let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+        ModelSmoke.check(Self.row, "row.runs", failures.isEmpty, "\(failures)")
+        let after = try TripoSplatImage.readImage(flow.appendingPathComponent("color.png"))
+        let same = try bytes(after) == bytes(try await DDColorEngine.colorize(photo, modelDirectory: dir))
+        ModelSmoke.check(Self.row, "row.same-as-run-screen", same, "\(after.width) x \(after.height)")
+    }
 }

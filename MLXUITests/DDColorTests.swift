@@ -117,4 +117,52 @@ struct DDColorTests {
             #expect(DDColorSDK().claim(other) == .no, "\(other.displayName)")
         }
     }
+
+    // MARK: The `Colorize Image` row
+
+    @Test func theRowIsOfferedWithThisModelOnly() throws {
+        let catalog = try catalog(), ids = Set(catalog.map(\.id)), entry = try entry()
+        let task = try #require(TaskCatalog.get("Colorize Image"))
+        #expect(task.accepts == .single(.image) && task.gives == .single(.image) && TaskFamilies.family(of: task.name) == "Audio, image, video")
+        for task in TaskCatalog.allTasks().map(\.name) {
+            let pool = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: ids).compactMap(\.modelEntry)
+            #expect(pool.contains { $0.id == entry.id } == (task == "Colorize Image"), "\(task)")
+            if task == "Colorize Image" { #expect(pool.map(\.id) == [entry.id]) }
+        }
+        #expect(TaskModels.defaultModel(forTask: "Colorize Image", catalog: catalog, claimableModelIDs: ids) == DDColorCheckpoint.display)
+        guard case let .runnable(slot, equivalence, note) = CatalogBridge.resolve(DDColorCheckpoint.display, catalog: catalog) else {
+            Issue.record("the name doesn't resolve")
+            return
+        }
+        #expect(slot.modelEntry?.id == entry.id && equivalence == .same && note == nil)
+        let manifest = try #require(CuratedManifest.load(manifestFile: "ddcolor.json"))
+        #expect(manifest.id == entry.hfModelId && manifest.display == entry.displayName && manifest.tasks == ["Colorize Image"] && manifest.settings.isEmpty)
+        #expect(manifest.resources?.ramGB == entry.ramGB && manifest.resources?.diskGB == entry.downloadSizeGB)
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   photo.jpg\n2. Colorize Image   DDColor\n3. Save Image   color.png\n")
+        #expect(doc.rows.map(\.task) == ["Read Image", "Colorize Image", "Save Image"] && doc.rows[1].model == DDColorCheckpoint.display)
+    }
+
+    /// A photo taken with the phone held upright is stored on its side, with a note saying so.
+    @Test func theRowTurnsThePhotoUprightAndTakesNoSettings() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("colorize-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        let photo = base.appendingPathComponent("photo.jpg")
+        let target = try #require(CGImageDestinationCreateWithURL(photo as CFURL, UTType.jpeg.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(target, try picture(width: 40, height: 20) { _, _ in [120, 120, 120, 255] }, [kCGImagePropertyOrientation: 6] as CFDictionary)
+        #expect(CGImageDestinationFinalize(target))
+        let entry = try entry()
+        let executor = RealExecutor(workspace: FlowWorkspace(root: base), flowID: "photo", blobDirectory: base.appendingPathComponent("blobs"),
+                                    makeModelStage: { _, _ in
+            DDColorStage(modelID: "x") { photo, _ in try DDColorEngine.paint(photo, MLXArray([40, 30] as [Float], [1, 1, 2])) }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let input = Asset(items: [Item(kind: .image, value: nil, path: photo, sourceText: nil)])
+        let output = try await executor.execute(path: "2", row: Row(task: "Colorize Image", model: DDColorCheckpoint.display, settings: nil), inputs: [input])
+        let made = try TripoSplatImage.readImage(#require(output.items.first?.path)), pixel = try bytes(made).prefix(3).map(Int.init)
+        #expect(made.width == 20 && made.height == 40 && pixel[0] > pixel[2] + 40, "\(made.width) x \(made.height), \(pixel)")
+        do {
+            _ = try await executor.execute(path: "2", row: Row(task: "Colorize Image", model: DDColorCheckpoint.display, settings: "color=blue"), inputs: [input])
+            Issue.record("a setting was accepted")
+        } catch { #expect("\(error)".contains("Colorize Image doesn't take settings") && "\(error)".contains("`color=`"), "\(error)") }
+    }
 }
