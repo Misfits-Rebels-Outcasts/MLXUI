@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, webagent, vad, matte, inpaint, vectorize, colorize, denoise, detection, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, webagent, vad, matte, inpaint, vectorize, colorize, denoise, detection, dewarp, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -65,6 +65,7 @@ nonisolated extension ModelEntry {
         case .colorize:      return .colorize         // photo → the same photo with guessed colours; engine lives in Modules/DDColor
         case .denoise:       return .denoise          // photo → the same photo without its noise; engine lives in Modules/SCUNet
         case .detection: return .detection   // photo → a list of the things in it with their places; engine lives in Modules/Florence2
+        case .dewarp: return .dewarp   // photo of a curved page → the flat page; engine lives in Modules/UVDoc
         case .inpaint:       return .inpaint          // photo + a painted area → the photo with that area filled in; engine lives in Modules/LaMa
         case .forecast:      return .forecast        // one target column's history → the next values with quantiles; engine lives in Modules/Chronos2 (CH-1)
         }

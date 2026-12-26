@@ -195,6 +195,7 @@ nonisolated enum TaskCatalog {
         TaskDescriptor("Colorize Image", t(.image), t(.image), .model, .engine, "engines.colorize.colorize_image"),   // SPEC-Q287, approved by Boo, 2026-12-26
         TaskDescriptor("Denoise Photo", t(.image), t(.image), .model, .engine, "engines.denoise.denoise_photo"),   // SPEC-Q288, approved by Boo, 2026-12-26
         TaskDescriptor("Detect Objects", t(.image), t(.table), .model, .engine, DetectObjectsRow.refName),   // SPEC-Q290, asked for by Boo, 2026-12-26
+        TaskDescriptor("Flatten Page", t(.image), t(.image), .model, .engine, "engines.dewarp.flatten_page"),   // SPEC-Q291, asked for by Boo, 2026-12-26
         TaskDescriptor("Erase Object", .tupleOf([.image, .image]), t(.image), .model, .engine, "engines.inpaint.erase_object"),
         // Approved by Boo, 2026-12-26. SPEC-Q285 in catflow-mlx.
         TaskDescriptor("Vectorize Image", t(.image), t(.file), .model, .engine, "engines.svg.vectorize"),
@@ -329,7 +330,7 @@ nonisolated enum TaskFamilies {
                                 "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Silence", "Contact Sheet",
                                 "Generate Image", "Edit Image", "Instruct Edit", "Inpaint",
                                 "Upscale", "Detect Edges", "Reconstruct Splat", "Reconstruct Mesh", "Estimate Depth", "Detect Pose",
-                                "Remove Background", "Vectorize Image", "Erase Object", "Colorize Image", "Denoise Photo", "Detect Objects",
+                                "Remove Background", "Vectorize Image", "Erase Object", "Colorize Image", "Denoise Photo", "Detect Objects", "Flatten Page",
                                 "Segment", "Init Latent", "Encode Latent", "Decode Latent",
                                 "Denoise", "Generate Video", "Animate", "Generate Sound", "Mux",
                                 // FA-6 (issue #13 decision 8): the Align row.

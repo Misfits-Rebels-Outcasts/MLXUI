@@ -137,7 +137,7 @@ nonisolated extension RowSettingKeys {
         switch desc.refName {
         case "engines.tts.speak": return declared(RealExecutor.speakSettingKeys, manifest)
         case "engines.asr.transcribe": return RealExecutor.transcribeSettingKeys
-        case "engines.audio_clean.clean_audio", IsolateVocalsRow.refName, RemoveSilenceRow.refName, VectorizeImageRow.refName, EraseObjectRow.refName, "engines.colorize.colorize_image", "engines.denoise.denoise_photo", DetectObjectsRow.refName, "engines.matte.remove_background", "engines.diffusion.estimate_depth": return []   // refuse settings
+        case "engines.audio_clean.clean_audio", IsolateVocalsRow.refName, RemoveSilenceRow.refName, VectorizeImageRow.refName, EraseObjectRow.refName, "engines.colorize.colorize_image", "engines.denoise.denoise_photo", DetectObjectsRow.refName, "engines.dewarp.flatten_page", "engines.matte.remove_background", "engines.diffusion.estimate_depth": return []   // refuse settings
         case "engines.trellis2.reconstruct":
             return model.runnerKind == .mesh ? declared(RealExecutor.meshSettingKeys, manifest) : []
         case "engines.llm.generate": return llm
@@ -232,7 +232,7 @@ nonisolated extension RowSettingKeys {
         switch desc.refName {
         case "engines.tts.speak": return .speak
         case "engines.asr.transcribe": return .transcribe
-        case "engines.audio_clean.clean_audio", IsolateVocalsRow.refName, RemoveSilenceRow.refName, VectorizeImageRow.refName, EraseObjectRow.refName, "engines.colorize.colorize_image", "engines.denoise.denoise_photo", DetectObjectsRow.refName, "engines.matte.remove_background", "engines.diffusion.estimate_depth": return nil
+        case "engines.audio_clean.clean_audio", IsolateVocalsRow.refName, RemoveSilenceRow.refName, VectorizeImageRow.refName, EraseObjectRow.refName, "engines.colorize.colorize_image", "engines.denoise.denoise_photo", DetectObjectsRow.refName, "engines.dewarp.flatten_page", "engines.matte.remove_background", "engines.diffusion.estimate_depth": return nil
         case "engines.trellis2.reconstruct": return model.runnerKind == .mesh ? .mesh : nil
         case "engines.llm.generate": return .generate
         default: break

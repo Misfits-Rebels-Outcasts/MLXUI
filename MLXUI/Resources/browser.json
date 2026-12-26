@@ -38,6 +38,7 @@
         "inpaint",
         "colorize",
         "denoise",
+        "dewarp",
         "videogen",
         "upscale",
         "vectorize",
@@ -135,6 +136,10 @@
     "denoise": {
       "icon": "circle.dotted.and.circle",
       "description": "Photo Noise Removal"
+    },
+    "dewarp": {
+      "icon": "book.pages",
+      "description": "Page Flattening"
     },
     "upscale": {
       "icon": "sparkle.magnifyingglass",
@@ -4083,6 +4088,62 @@
           ],
           "descriptionSource": "curated",
           "summary": "Takes the noise out of a photo, at the photo's own size."
+        }
+      ]
+    },
+    {
+      "id": "dewarp",
+      "name": "Page Flattening",
+      "sfSymbol": "book.pages",
+      "children": null,
+      "models": [
+        {
+          "id": "plaincompute--ppocr-mlx",
+          "family": "UVDoc",
+          "displayName": "UVDoc",
+          "paramSize": "7.9M",
+          "paramCountB": 0.0079,
+          "modelType": "dewarp",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "plaincompute",
+          "hfModelId": "plaincompute/ppocr-mlx",
+          "ramGB": 2.3,
+          "downloadSizeGB": 0.03,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/PaddlePaddle/UVDoc",
+          "description": "# UVDoc\n\n**Flattens a photo of a curved page**: a page of an open book, a folded letter or a crumpled receipt comes out straight, as if it had been scanned. This helps text recognition most on strongly curved pages; a strong OCR model such as GLM-OCR often reads gentle curves without it.\n\nThis is an MLX conversion of **UVDoc** by Floor Verhoeven and others at ETH Zurich, as retrained by PaddleOCR (Apache-2.0). Only this model's small file is downloaded from a repository that holds many.\n\n**Limits:** the photo should show one whole page. It doesn't sharpen the text or remove shadows, and what is hidden behind a fold stays hidden. A page that is already flat needs no flattening.",
+          "architecture": "UVDoc (convolutional network that predicts a page grid)",
+          "languages": [],
+          "lastUpdated": "2026-06-19",
+          "taskTags": [
+            "image-to-image",
+            "document-dewarping"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 2.3,
+              "downloadSizeGB": 0.03,
+              "qualityPercent": 100,
+              "hfModelId": "plaincompute/ppocr-mlx",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Flattens a photo of a curved page, so that its text can be read."
         }
       ]
     },

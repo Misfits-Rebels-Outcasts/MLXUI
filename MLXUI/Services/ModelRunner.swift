@@ -1260,6 +1260,9 @@ final class ModelRunner {
         case .detection:
             // Florence2Module claims it before this is reached.
             showUnsupported("Finding objects in a photo", model)
+        case .dewarp:
+            // UVDocModule claims it before this is reached.
+            showUnsupported("Page flattening", model)
         case .inpaint:
             // LaMaModule claims it before this is reached.
             showUnsupported("Object removal", model)

@@ -1,0 +1,20 @@
+{
+  "id": "plaincompute/ppocr-mlx",
+  "display": "UVDoc",
+  "kind": "local",
+  "engine": "mlx-dewarp",
+  "tasks": [
+    "Flatten Page"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.03,
+    "ram_gb": 2.3
+  },
+  "source": "https://huggingface.co/plaincompute/ppocr-mlx/tree/42841dd4fc9c468db78256c446484b878b569063",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, asked for by Boo on 2026-12-26; catflow-mlx has no manifest for this model (SPEC-Q291). settings is empty: the row takes none, and any setting is refused by name. A photo of one page in, the flat page out as a PNG, as wide and high as the page's edges are long in the photo (8,192 pixels at most). resources.ram_gb is the measured whole-process peak. UVDoc by Floor Verhoeven and others, ETH Zurich, retrained by PaddleOCR; Apache-2.0."
+}

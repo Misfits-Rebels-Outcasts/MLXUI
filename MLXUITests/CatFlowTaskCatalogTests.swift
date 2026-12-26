@@ -23,9 +23,10 @@ struct CatFlowTaskCatalogTests {
         // Colorize Image (SPEC-Q287), a model task, 124 → 125 (`allTasks` 130 → 131).
         // Denoise Photo (SPEC-Q288), a model task, 125 → 126 (`allTasks` 131 → 132).
         // Detect Objects (SPEC-Q290), a model task, 126 → 127 (`allTasks` 132 → 133).
-        #expect(TaskCatalog.catalog.count == 127)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
+        // Flatten Page (SPEC-Q291), a model task, 127 → 128 (`allTasks` 133 → 134).
+        #expect(TaskCatalog.catalog.count == 128)  // ER-11: + Stage Print; ER-10: + Identify Speakers, Clean Audio; ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + Read/Make Barcode
         #expect(TaskCatalog.deciderTasks.count == 6)
-        #expect(TaskCatalog.allTasks().count == 133)
+        #expect(TaskCatalog.allTasks().count == 134)
     }
 
     @Test func noDuplicateTaskNames() {
@@ -41,7 +42,7 @@ struct CatFlowTaskCatalogTests {
         // PF-9: `Redact` is a `.model` task, 46 → 47. FA-6 (issue #13 decision 8): `Align` is a `.model` task, 47 → 48.
         #expect(histogram == [
             .instant: 60,  // ER-7: + Save File, Replace; ER-8: + Make PDF; ER-9: + 2 barcodes
-             .model: 59, .net: 5, .trigger: 3,  // AM-W: + Reconstruct Mesh; CH-9: + Forecast; + Isolate Vocals, Remove Background, Remove Silence, Vectorize Image, Erase Object, Colorize Image, Denoise Photo, Detect Objects
+             .model: 60, .net: 5, .trigger: 3,  // AM-W: + Reconstruct Mesh; CH-9: + Forecast; + Isolate Vocals, Remove Background, Remove Silence, Vectorize Image, Erase Object, Colorize Image, Denoise Photo, Detect Objects, Flatten Page
             .human: 2, .staged: 3, .agent: 1,
         ])
     }

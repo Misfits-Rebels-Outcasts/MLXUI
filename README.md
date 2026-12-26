@@ -136,6 +136,7 @@ Each has its own Run screen. The ones marked with a row also work in AI Workflow
   (**Remove Background** row). **DDColor** puts colors on a black and white photo (**Colorize Image** row); the colors are guesses.
   **SCUNet** takes the noise out of a photo taken in low light (**Denoise Photo** row).
   **Florence-2 Base** lists the things in a photo with a box around each (**Detect Objects** row).
+  **UVDoc** flattens a photo of a curved page, so that its text can be read (**Flatten Page** row).
   **Unlimited-SVG** redraws a logo, chart or diagram as an SVG file you can edit
   (**Vectorize Image** row); check its words against the original.
 - **Sound:** **HTDemucs v4 Vocals** splits a song into the singing and the music (**Isolate Vocals** row: the singing
@@ -646,7 +647,7 @@ Every model listed here is downloadable and has a working Run UI.
 | **Embeddings** (5) | all-MiniLM-L6, embeddinggemma, ModernBERT-embed, bge-m3, **Qwen3-VL Embedding 2B** (text + images) | 18M – 2B |
 | **Image Generation** | FLUX.1-Lite-8B, SDXL-Turbo, **FLUX.2 Klein 4B** | 3.5B – 8B |
 | **Image Upscaling** (2) | SeedVR2 3B, **Real-ESRGAN General** | 1.2M – 3B |
-| **Picture editing** (5) | **BiRefNet** (background removal), **LaMa Object Eraser**, **DDColor** (photo coloring), **SCUNet** (photo noise removal), **Unlimited-SVG** (picture to SVG) | 51M – 3.3B |
+| **Picture editing** (6) | **BiRefNet** (background removal), **LaMa Object Eraser**, **DDColor** (photo coloring), **SCUNet** (photo noise removal), **UVDoc** (page flattening), **Unlimited-SVG** (picture to SVG) | 7.9M – 3.3B |
 | **Image to 3D** (2) | **TRELLIS.2** (textured GLB mesh), **TripoSplat** (Gaussian splat) | 7.1 GB / 3.6 GB download |
 | **Audio** | **LFM2.5-Audio 1.5B** (voice), **DeepFilterNet 3** (cleanup), **Sortformer 4spk v2.1** (diarization), **SAM-Audio Base** (sound isolation), **HTDemucs v4 Vocals** (singing and music), **Silero VAD v6** (speech detection) | — |
 | **Translation** (1) | **TranslateGemma 4B** | 4B |
@@ -660,7 +661,7 @@ Every model listed here is downloadable and has a working Run UI.
 | **Decision** (5) | **Laya 0.4B**, **CLM 8B**, **Clef Flash**, **Decider Flash**, **Prompt Injection Guard** | 0.14B – 9B |
 | **Rerank** | **Qwen3-VL Reranker 2B** (text + images) | 2B |
 
-The bundled `browser.json` catalog currently lists **84 models**. New models
+The bundled `browser.json` catalog currently lists **87 models**. New models
 and Run UIs are added with every release.
 
 ### Engine coverage
@@ -698,7 +699,7 @@ and Run UIs are added with every release.
 | 3D | Image to Gaussian splat (TripoSplat) | ✅ | ✅ | ✅ | Native MLX |
 | Table | Time-series forecasting (Chronos-2) | ✅ | ✅ | ✅ | Native MLX |
 | Image / Text | Fields from a document (NuExtract3) | ✅ | ✅ | ✅ | MLXVLM |
-| Image | Enlarging (Real-ESRGAN), object removal (LaMa), background removal (BiRefNet), photo coloring (DDColor), photo noise removal (SCUNet), picture to SVG (Unlimited-SVG) | ✅ | ✅ | ✅ | Native MLX |
+| Image | Enlarging (Real-ESRGAN), object removal (LaMa), background removal (BiRefNet), photo coloring (DDColor), photo noise removal (SCUNet), page flattening (UVDoc), picture to SVG (Unlimited-SVG) | ✅ | ✅ | ✅ | Native MLX |
 | Vision | Page to Markdown (Granite Docling V2) · next step on a web page (Fara1.5 4B) | ✅ | ✅ | ✅ | MLX |
 | Audio | Singing and music (HTDemucs v4) · speech detection (Silero VAD v6) | ✅ | ✅ | ✅ | Native MLX |
 | Speech | Who said what (MOSS Transcribe) · word times (Cohere Transcribe 2 Nano) · voice cloning and design (OmniVoice) | ✅ | ✅ | ✅ | MLX |
@@ -892,7 +893,7 @@ In short:
 - [x] TRELLIS.2 photo to 3D mesh (Run screen, Home chat and Reconstruct Mesh row) and TripoSplat (Reconstruct Splat row)
 - [x] Chronos-2 time-series forecasting (Run screen + Forecast row)
 - [x] NuExtract3 document extraction (Run screen + Extract Structured row)
-- [x] 17 more models: Real-ESRGAN, LaMa, BiRefNet, DDColor, SCUNet, Florence-2, Unlimited-SVG, HTDemucs, Silero VAD, MOSS Transcribe, Cohere Transcribe 2 Nano, OmniVoice, Granite
+- [x] 18 more models: Real-ESRGAN, LaMa, BiRefNet, DDColor, SCUNet, Florence-2, UVDoc, Unlimited-SVG, HTDemucs, Silero VAD, MOSS Transcribe, Cohere Transcribe 2 Nano, OmniVoice, Granite
       Docling V2, Qwen3-VL Reranker 2B, Decider Flash, Prompt Injection Guard and Fara1.5 4B
 - [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2

@@ -36,7 +36,7 @@ nonisolated enum CatParser {
         "Edit Image", "Instruct Edit",
         "Inpaint", "Upscale",
         "Contact Sheet",
-        "Detect Edges", "Reconstruct Splat", "Reconstruct Mesh", "Estimate Depth", "Detect Pose", "Remove Background", "Vectorize Image", "Erase Object", "Colorize Image", "Denoise Photo", "Detect Objects",  // SPEC-Q283, SPEC-Q285 to SPEC-Q288, SPEC-Q290
+        "Detect Edges", "Reconstruct Splat", "Reconstruct Mesh", "Estimate Depth", "Detect Pose", "Remove Background", "Vectorize Image", "Erase Object", "Colorize Image", "Denoise Photo", "Detect Objects", "Flatten Page",  // SPEC-Q283, SPEC-Q285 to SPEC-Q288, SPEC-Q290, SPEC-Q291
         "Generate Video", "Generate Sound", "Animate", "Mux",
         "Segment",
         "Load Checkpoint", "Blend", "Bake LoRA", "Pin Model",
