@@ -191,6 +191,8 @@ nonisolated enum TaskCatalog {
         TaskDescriptor("Reconstruct Splat", t(.image), t(.file), .model, .engine, "engines.triposplat.reconstruct"),
         // TR-0 Q5 (Boo, 2026-12-18): TRELLIS.2's photo → textured GLB row. SPEC-Q271 in catflow-mlx.
         TaskDescriptor("Reconstruct Mesh", t(.image), t(.file), .model, .engine, "engines.trellis2.reconstruct"),
+        // Approved by Boo, 2026-12-26. SPEC-Q285 in catflow-mlx.
+        TaskDescriptor("Vectorize Image", t(.image), t(.file), .model, .engine, "engines.svg.vectorize"),
         // Approved by Boo, 2026-12-26. SPEC-Q283 in catflow-mlx.
         TaskDescriptor("Remove Background", t(.image), t(.image), .model, .engine, "engines.matte.remove_background"),
         TaskDescriptor("Estimate Depth", t(.image), t(.image), .model, .engine, "engines.diffusion.estimate_depth"),
@@ -322,7 +324,7 @@ nonisolated enum TaskFamilies {
                                 "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Silence", "Contact Sheet",
                                 "Generate Image", "Edit Image", "Instruct Edit", "Inpaint",
                                 "Upscale", "Detect Edges", "Reconstruct Splat", "Reconstruct Mesh", "Estimate Depth", "Detect Pose",
-                                "Remove Background",
+                                "Remove Background", "Vectorize Image",
                                 "Segment", "Init Latent", "Encode Latent", "Decode Latent",
                                 "Denoise", "Generate Video", "Animate", "Generate Sound", "Mux",
                                 // FA-6 (issue #13 decision 8): the Align row.

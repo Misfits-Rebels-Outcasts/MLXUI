@@ -154,4 +154,29 @@ struct SVGSmokeTests {
         try ModelSmoke.artifact(Self.row, "screen.png", data: #require(bitmap.representation(using: .png, properties: [:])),
                                 judge: "Is it clear how to compare and save?")
     }
+
+    /// Read Image, `Vectorize Image`, Save File, through the executor, against what the Run screen makes of the same diagram.
+    @Test func e_theVectorizeImageRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID), entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("vectorize-smoke-\(UUID().uuidString)")
+        let url = try diagram()
+        defer { for file in [url, base] { try? FileManager.default.removeItem(at: file) } }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows")), flow = workspace.directory(for: "diagram")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: url, to: flow.appendingPathComponent("diagram.png"))
+        let real = RealExecutor(workspace: workspace, flowID: "diagram", blobDirectory: base.appendingPathComponent("blobs"),
+                                makeModelStage: { model, _ in
+            SVGStage(modelID: model.id, variety: 0) { try await SVGEngine.draw($0, variety: $1, modelDirectory: dir, progress: $2) }
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   diagram.png\n2. Vectorize Image   Unlimited-SVG (8-bit)\n3. Save File   to=\"diagram.svg\"\n")
+        let events = try await ModelSmoke.measure("row") { try await FlowInterpreter.run(doc, executor: real) }
+        let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+        ModelSmoke.check(Self.row, "row.runs", failures.isEmpty, "\(failures)")
+        let saved = try String(contentsOf: flow.appendingPathComponent("diagram.svg"), encoding: .utf8)
+        let screen = try await finished("row-screen", url, dir: dir)
+        ModelSmoke.check(Self.row, "row.same-as-screen", saved == screen.svg, "\(saved.count) and \(screen.svg?.count ?? 0) characters")
+        for word in ["Read", "Check", "Save"] { ModelSmoke.check(Self.row, "row.\(word)", saved.contains(word)) }
+        try ModelSmoke.artifact(Self.row, "row.svg", data: Data(saved.utf8), judge: "Editable shapes and words?")
+        try ModelSmoke.artifact(Self.row, "row.png", data: try await rendered(saved, width: 800, height: 300), judge: "The same as the original?")
+    }
 }

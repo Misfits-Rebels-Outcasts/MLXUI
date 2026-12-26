@@ -1,0 +1,20 @@
+{
+  "id": "dennny123/Unlimited-SVG-mlx-8bit",
+  "display": "Unlimited-SVG (8-bit)",
+  "kind": "local",
+  "engine": "mlx-svg",
+  "tasks": [
+    "Vectorize Image"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 3.93,
+    "ram_gb": 6.4
+  },
+  "source": "https://huggingface.co/dennny123/Unlimited-SVG-mlx-8bit/tree/943c534e25cb869bb7d755e813a2fa996ecdcc78",
+  "license": "MIT",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-26; catflow-mlx has no manifest for this model (SPEC-Q285). settings is empty: the row takes none, and any setting is refused by name. A picture in, the same picture redrawn as an SVG file out, best for logos, charts and diagrams. Greedy decoding, 30,000 tokens at most; a drawing that isn't finished by then, or that has a script or an outside link in it, fails the row. resources.ram_gb covers the measured whole-process peak of 6.22 GB. Unlimited-SVG by the Baidu ERNIE Multimodal Team."
+}

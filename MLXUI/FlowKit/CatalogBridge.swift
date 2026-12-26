@@ -616,6 +616,13 @@ nonisolated enum CatalogBridge {
             candidates: [SileroVADCheckpoint.repository],
             equivalence: .same,
             manifestFile: "silero-vad-v6.json"),
+        // Unlimited-SVG (settings file approved by Boo, 2026-12-26), the `Vectorize Image` row's only model.
+        BridgeEntry(
+            display: SVGCheckpoint.display,
+            pinnedID: SVGCheckpoint.repository,
+            candidates: [SVGCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "unlimited-svg-8bit.json"),
         // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
         // `.same`: the card's repo is the pinned repo (decision 1, `amazon/chronos-2`). No catflow-mlx manifest exists
         // for it, so `chronos-2.json` is MLXUI-authored (see its "notes", which names the pinned revision). Appended
