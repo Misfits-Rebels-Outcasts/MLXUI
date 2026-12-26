@@ -169,11 +169,76 @@ struct SileroVADTests {
         #expect(try catalog().first { $0.hfModelId == SileroVADCheckpoint.repository }?.ramGB == 1.2)
     }
 
-    @Test func noWorkflowRowOffersIt() throws {
-        let catalog = try catalog()
-        for task in ["Transcribe", "Identify Speakers", "Enhance Audio"] {
-            let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: Set(catalog.map(\.id)))
-            #expect(!derived.contains { $0.modelEntry?.hfModelId == SileroVADCheckpoint.repository }, "\(task)")
+    // MARK: The `Remove Silence` row
+
+    private func executor(_ base: URL, model: String = SileroVADCheckpoint.repository, _ found: SpeechActivity) throws -> RealExecutor {
+        let entry = try #require(try catalog().first { $0.hfModelId == model })
+        return RealExecutor(workspace: FlowWorkspace(root: base.appendingPathComponent("flows")), flowID: "talk",
+                            blobDirectory: base.appendingPathComponent("blobs"),
+                            makeModelStage: { _, _ in SileroVADStage(modelID: "x") { _, _ in found } },
+                            installedModelIDs: [entry.id], catalog: [entry])
+    }
+
+    private func audio(_ url: URL) -> Asset { Asset(items: [Item(kind: .audio, value: nil, path: url, sourceText: nil)]) }
+
+    @Test func theRowKeepsTheSpeechInTheRecordingsOwnQuality() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("silence-\(UUID().uuidString)")
+        let url = try recording(seconds: 20)
+        defer { for file in [url, base] { try? FileManager.default.removeItem(at: file) } }
+        // A pause of 0.4 s, which stays, and one of 4 s, which goes.
+        let found = activity(20, speech: [2 ... 5, 5.4 ... 8, 12 ... 15])
+        let row = Row(task: "Remove Silence", model: SileroVADCheckpoint.display, settings: nil)
+        let output = try await executor(base, found).execute(path: "2", row: row, inputs: [audio(url)])
+        #expect(output.items.count == 1 && output.items.first?.kind == .audio)
+        let made = try #require(output.items.first?.path)
+        #expect(made.path.hasPrefix(base.appendingPathComponent("blobs").path))
+        let file = try AVAudioFile(forReading: made)
+        #expect(file.fileFormat.sampleRate == 44_100 && file.fileFormat.channelCount == 2)
+        #expect(abs(Double(file.length) / 44_100 - 9) < 0.3, "\(file.length)")
+        #expect(FileManager.default.fileExists(atPath: url.path), "the recording itself is left alone")
+    }
+
+    @Test func theRowSaysWhatItCannotDo() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("silence-\(UUID().uuidString)")
+        let url = try recording(seconds: 5)
+        defer { for file in [url, base] { try? FileManager.default.removeItem(at: file) } }
+        let words = Asset(items: [Item(kind: .text, value: "la la", path: nil, sourceText: nil)])
+        func refusal(_ settings: String?, _ inputs: [Asset], speech: [ClosedRange<Double>] = [1 ... 3]) async throws -> String {
+            do {
+                _ = try await executor(base, activity(5, speech: speech))
+                    .execute(path: "2", row: Row(task: "Remove Silence", model: SileroVADCheckpoint.display, settings: settings), inputs: inputs)
+                return ""
+            } catch { return "\(error)" }
         }
+        #expect(try await refusal(nil, [audio(url)]).isEmpty)
+        #expect(try await refusal("pause=2", [audio(url)]).contains("Remove Silence doesn't take settings"))
+        #expect(try await refusal("pause=2", [audio(url)]).contains("`pause=`"))
+        #expect(try await refusal(nil, [audio(url)], speech: []).contains("No speech was found"))
+        #expect(try await !refusal(nil, [words]).isEmpty)
+        #expect(try await !refusal(nil, [audio(url), audio(url)]).isEmpty)
+        #expect(try await !refusal(nil, []).isEmpty)
+    }
+
+    @Test func theRowIsOfferedWithThisModelOnly() throws {
+        let catalog = try catalog(), ids = Set(catalog.map(\.id)), entry = try entry()
+        let task = try #require(TaskCatalog.get("Remove Silence"))
+        #expect(task.accepts == .single(.audio) && task.gives == .single(.audio) && task.refName == RemoveSilenceRow.refName)
+        #expect(TaskFamilies.family(of: "Remove Silence") == "Audio, image, video")
+        for task in TaskCatalog.allTasks().map(\.name) {
+            let pool = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: ids).compactMap(\.modelEntry)
+            #expect(pool.contains { $0.id == entry.id } == (task == "Remove Silence"), "\(task)")
+            if task == "Remove Silence" { #expect(pool.map(\.id) == [entry.id]) }
+        }
+        #expect(TaskModels.defaultModel(forTask: "Remove Silence", catalog: catalog, claimableModelIDs: ids) == SileroVADCheckpoint.display)
+        guard case let .runnable(slot, equivalence, note) = CatalogBridge.resolve(SileroVADCheckpoint.display, catalog: catalog) else {
+            Issue.record("the name doesn't resolve")
+            return
+        }
+        #expect(slot.modelEntry?.id == entry.id && equivalence == .same && note == nil)
+        let manifest = try #require(CuratedManifest.load(manifestFile: "silero-vad-v6.json"))
+        #expect(manifest.id == entry.hfModelId && manifest.display == entry.displayName && manifest.tasks == ["Remove Silence"] && manifest.settings.isEmpty)
+        #expect(manifest.resources?.ramGB == entry.ramGB && manifest.resources?.diskGB == entry.downloadSizeGB)
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Audio   talk.m4a\n2. Remove Silence   Silero VAD v6\n3. Save Audio   speech.wav\n")
+        #expect(doc.rows.map(\.task) == ["Read Audio", "Remove Silence", "Save Audio"] && doc.rows[1].model == SileroVADCheckpoint.display)
     }
 }

@@ -221,6 +221,8 @@ nonisolated enum TaskCatalog {
         TaskDescriptor("Clean Audio", t(.audio), t(.audio), .model, .engine, "engines.audio_clean.clean_audio"),
         // Approved by Boo, 2026-12-25. SPEC-Q282 in catflow-mlx.
         TaskDescriptor("Isolate Vocals", t(.audio), t(.audio), .model, .engine, "engines.audio_separate.isolate_vocals"),
+        // Approved by Boo, 2026-12-26. SPEC-Q284 in catflow-mlx.
+        TaskDescriptor("Remove Silence", t(.audio), t(.audio), .model, .engine, "engines.vad.remove_silence"),
         TaskDescriptor("Overlay Text", t(.image), t(.image), .instant, .tool, "tools.media.overlay_text"),
         TaskDescriptor("Read Barcode", t(.image), t(.text), .instant, .tool, "tools.barcode.read_barcode"),  // SPEC-Q256
         TaskDescriptor("Make Barcode", t(.text), t(.image), .instant, .tool, "tools.barcode.make_barcode"),  // SPEC-Q257
@@ -317,7 +319,7 @@ nonisolated enum TaskFamilies {
         "Audio, image, video": ["Transcribe", "Speak", "Describe Image", "OCR", "Extract Frame",
                                 "Extract Audio", "Trim", "Join Video", "Resize", "Crop",
                                 "Convert", "Watermark", "Overlay Text", "Read Barcode", "Make Barcode",
-                                "Identify Speakers", "Clean Audio", "Isolate Vocals", "Contact Sheet",
+                                "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Silence", "Contact Sheet",
                                 "Generate Image", "Edit Image", "Instruct Edit", "Inpaint",
                                 "Upscale", "Detect Edges", "Reconstruct Splat", "Reconstruct Mesh", "Estimate Depth", "Detect Pose",
                                 "Remove Background",

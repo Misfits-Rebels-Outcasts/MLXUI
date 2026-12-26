@@ -27,8 +27,9 @@ and "Host requirements".
   out, in stereo. `Save Audio` still writes one channel. A `.cat` file that uses the row needs this version or later.
 - **Added** — The `Remove Background` row (image in, image out) with BiRefNet: a PNG of the subject on a see-through background. A `.cat`
   file that uses the row needs this version or later.
-- **Added** — Run screens for LaMa Object Eraser, Unlimited-SVG, Silero VAD v6
-  and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
+- **Added** — The `Remove Silence` row (audio in, audio out) with Silero VAD v6: the recording without its silent parts. A `.cat` file
+  that uses the row needs this version or later.
+- **Added** — Run screens for LaMa Object Eraser, Unlimited-SVG and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
 - **Changed** — In the workflow editor, a new `Extract Structured` row starts with Ministral 3B instead of
   Ternary-Bonsai-27B, or with NuExtract3 when the row above gives it an image. Existing rows name their model and don't
   change.

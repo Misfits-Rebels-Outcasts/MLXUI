@@ -221,4 +221,41 @@ struct SileroVADSmokeTests {
         try ModelSmoke.artifact(Self.row, "screen.png", data: #require(bitmap.representation(using: .png, properties: [:])),
                                 judge: "Is it clear where the speech is?")
     }
+
+    /// Read Audio, `Remove Silence`, Save Audio, through the executor, against what the Run screen finds in the same recording.
+    @Test func i_theRemoveSilenceRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID), entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("silence-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows"))
+        let (talk, spoken) = try recording("row", gap: 3) { _ in 0 }
+        let quiet = AudioBuffer(samples: [Float](repeating: 0, count: Self.rate * 10), sampleRate: Self.rate)
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Audio   talk.wav\n2. Remove Silence   Silero VAD v6\n3. Save Audio   speech.wav\n")
+        for (name, audio) in [("row", talk), ("row-silence", quiet)] {
+            let flow = workspace.directory(for: name)
+            try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+            try write(audio, copies: 1, to: flow.appendingPathComponent("talk.wav"))
+            let real = RealExecutor(workspace: workspace, flowID: name, blobDirectory: base.appendingPathComponent("blobs-\(name)"),
+                                    makeModelStage: { model, _ in
+                SileroVADStage(modelID: model.id) { try await SileroVADEngine.detect($0, modelDirectory: dir, progress: $1) }
+            }, installedModelIDs: [entry.id], catalog: [entry])
+            let events = try await ModelSmoke.measure(name) { try await FlowInterpreter.run(doc, executor: real) }
+            let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+            let saved = flow.appendingPathComponent("speech.wav")
+            if name == "row-silence" {
+                ModelSmoke.check(Self.row, "row-silence.says-so", failures.contains { $0.contains("No speech was found") }
+                                 && !FileManager.default.fileExists(atPath: saved.path), "\(failures)")
+                continue
+            }
+            ModelSmoke.check(Self.row, "row.runs", failures.isEmpty, "\(failures)")
+            let seconds = Double(try AVAudioFile(forReading: saved).length) / Double(Self.rate)
+            let screen = try await finished("row-screen", audio, dir: dir)
+            ModelSmoke.check(Self.row, "row.same-as-screen", abs(seconds - screen.speechSeconds) < 0.05, "\(seconds) s and \(screen.speechSeconds) s")
+            screen.close()
+            let talking = spoken.reduce(0) { $0 + $1.duration }, whole = Double(audio.samples.count) / Double(Self.rate)
+            ModelSmoke.check(Self.row, "row.length", seconds > talking * 0.95 && seconds < talking * 1.1,
+                             String(format: "%.1f s kept of %.1f s, %.1f s of it speech", seconds, whole, talking))
+            try ModelSmoke.artifact(Self.row, "row-speech.wav", data: Data(contentsOf: saved), judge: "Are all four sentences complete, with the long pauses gone?")
+        }
+    }
 }
