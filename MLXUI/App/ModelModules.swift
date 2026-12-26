@@ -31,6 +31,7 @@ let installedModules: [ModelModule.Type] = [
     ParakeetModule.self,
     Qwen3ASRModule.self,
     SortformerModule.self,   // MP4-3a: the only .diarization module; claims Sortformer-family entries only
+    NAFNetModule.self,   // the only .denoise module; claims the pinned NAFNet entry only
     DDColorModule.self,   // the only .colorize module; claims the pinned DDColor entry only
     LaMaModule.self,   // the only .inpaint module; claims the pinned LaMa entry only
     BiRefNetModule.self,   // the only .matte module; claims the pinned BiRefNet entry only

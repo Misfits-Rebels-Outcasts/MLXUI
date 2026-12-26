@@ -136,6 +136,7 @@ nonisolated struct InstalledModelIndex: Sendable {
         case "vectorize":     return .vectorize
         case "inpaint":       return .inpaint
         case "colorize":      return .colorize
+        case "denoise":       return .denoise
         case "voice":         return .voice
         case "interpolate":   return .interpolate
         case "separate":      return .separate

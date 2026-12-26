@@ -5,7 +5,7 @@ import Foundation
 /// corrections live in `ModelEntry.runnerKind` below — the single source of truth.
 /// See `Design/pipeline-stage-sketch.md` §routing.
 nonisolated enum RunnerKind: String, Sendable {
-    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, webagent, vad, matte, inpaint, vectorize, colorize, unsupported
+    case llm, asr, tts, vision, embedding, ocr, image, music, segmentation, video, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, translate, depth, redact, align, splat, mesh, forecast, extract, voiceclone, transcript, webagent, vad, matte, inpaint, vectorize, colorize, denoise, unsupported
 }
 
 nonisolated extension ModelEntry {
@@ -63,6 +63,7 @@ nonisolated extension ModelEntry {
         case .matte:         return .matte           // photo → the subject with a see-through background; engine lives in Modules/BiRefNet
         case .vectorize:     return .vectorize        // picture → the text of an SVG file; engine lives in Modules/UnlimitedSVG
         case .colorize:      return .colorize         // photo → the same photo with guessed colours; engine lives in Modules/DDColor
+        case .denoise:       return .denoise          // photo → the same photo without its noise; engine lives in Modules/NAFNet
         case .inpaint:       return .inpaint          // photo + a painted area → the photo with that area filled in; engine lives in Modules/LaMa
         case .forecast:      return .forecast        // one target column's history → the next values with quantiles; engine lives in Modules/Chronos2 (CH-1)
         }
