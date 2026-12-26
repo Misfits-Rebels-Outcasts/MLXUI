@@ -46,7 +46,7 @@ struct ParakeetModuleTests {
         let asr = try #require(catalog.domains.first { $0.id == "asr" }).allModels
         // MP3-1: the bundled catalog gained Qwen3-ASR (6 ASR entries); MP3-3 registered its module, so it has exactly one
         // claimer (implementer's call, pending owner confirmation: a bumped count, as each earlier phase did).
-        #expect(asr.count == 7, "the four existing ASR entries plus Parakeet, Qwen3-ASR and MOSS Transcribe: \(asr.map(\.id))")
+        #expect(asr.count == 8, "the four existing ASR entries plus Parakeet, Qwen3-ASR, MOSS Transcribe and Cohere Transcribe: \(asr.map(\.id))")
 
         let full = ModelRegistry()
         for module in installedModules { module.register(into: full) }
@@ -69,6 +69,8 @@ struct ParakeetModuleTests {
                 expectedClaimers = ["qwen3-asr"]; expectedWinner = "qwen3-asr"   // MP3-3 registered the module
             } else if family.contains("moss-transcribe") {
                 expectedClaimers = ["moss-transcribe"]; expectedWinner = "moss-transcribe"
+            } else if family.contains("cohere-transcribe") {
+                expectedClaimers = ["cohere-transcribe"]; expectedWinner = "cohere-transcribe"
             } else {
                 expectedClaimers = ["parakeet"]; expectedWinner = "parakeet"
             }

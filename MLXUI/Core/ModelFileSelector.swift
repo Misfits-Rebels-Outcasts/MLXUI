@@ -158,6 +158,7 @@ enum ModelFileSelector {
         case SCUNetCheckpoint.repository: return SCUNetCheckpoint.components
         case GraniteDoclingCheckpoint.repository: return GraniteDoclingCheckpoint.components
         case MossTranscribeCheckpoint.repository: return MossTranscribeCheckpoint.components
+        case CohereTranscribeCheckpoint.repository: return CohereTranscribeCheckpoint.components
         case FaraCheckpoint.repository: return FaraCheckpoint.components
         case Qwen3VLRerankCheckpoint.repository: return Qwen3VLRerankCheckpoint.components
         case DeciderFlashCheckpoint.repository: return DeciderFlashCheckpoint.components

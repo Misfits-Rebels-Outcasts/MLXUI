@@ -1,0 +1,20 @@
+{
+  "id": "mlx-community/cohere-transcribe-2.0-nano-8bit",
+  "display": "Cohere Transcribe 2 Nano",
+  "kind": "local",
+  "engine": "mlx-audio-swift",
+  "tasks": [
+    "Transcribe"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.57,
+    "ram_gb": 2.0
+  },
+  "source": "https://huggingface.co/mlx-community/cohere-transcribe-2.0-nano-8bit/tree/a672c2ff33b580749bd81473b4526a1a0b021e9f",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-26; catflow-mlx has no manifest for this model. settings is empty: the model finds the language itself. The row writes plain text; word times are on the model's Run screen. resources.ram_gb is the measured whole-process peak on a one-hour recording; short recordings stay near 1 GB. An 8-bit MLX build of Cohere's Cohere Transcribe 2 Nano 0.45B, which knows 14 languages."
+}

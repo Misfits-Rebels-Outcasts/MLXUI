@@ -23,6 +23,8 @@ and "Host requirements".
   voice and `seed=` repeats it. Its weights are CC BY-NC 4.0 (non-commercial): the row says so, and Home chat doesn't use it.
 - **Added** — MOSS Transcribe on the `Transcribe` row, last in the menu and never the default. It writes one line per turn, such as
   `[00:12] Speaker 1: Good morning.`, for recordings of up to 30 minutes. It takes no settings of its own, and Home chat doesn't use it.
+- **Added** — Cohere Transcribe 2 Nano on the `Transcribe` row, last in the menu and never the default. It writes plain text in the language
+  it hears, one of 14. A `.cat` file that names it needs this version or later.
 - **Added** — The `Isolate Vocals` row (audio in, audio out) with HTDemucs v4 Vocals: a song of up to 30 minutes in, only the singing
   out, in stereo. `Save Audio` still writes one channel. A `.cat` file that uses the row needs this version or later.
 - **Added** — The `Remove Background` row (image in, image out) with BiRefNet: a PNG of the subject on a see-through background. A `.cat`

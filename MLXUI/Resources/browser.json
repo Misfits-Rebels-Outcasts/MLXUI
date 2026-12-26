@@ -2502,6 +2502,68 @@
           ],
           "descriptionSource": "curated",
           "summary": "Writes down who said what in a recording, with times. Finds the language and the speakers itself."
+        },
+        {
+          "id": "mlx-community--cohere-transcribe-2.0-nano-8bit",
+          "family": "Cohere-Transcribe",
+          "displayName": "Cohere Transcribe 2 Nano",
+          "paramSize": "0.45B",
+          "paramCountB": 0.45,
+          "modelType": "asr",
+          "source": "mlx",
+          "format": "mlx-8bit",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/cohere-transcribe-2.0-nano-8bit",
+          "ramGB": 2.0,
+          "downloadSizeGB": 0.57,
+          "contextWindow": null,
+          "license": "apache-2.0",
+          "licenseUrl": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
+          "description": "# Cohere Transcribe 2 Nano\n\nTurns a recording into text, and can show **when each word was said**. It is small and handles long recordings piece by piece. Use it for notes, interviews and subtitles.\n\nIt knows 14 languages: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Chinese (Mandarin), Japanese, Korean and Vietnamese. It finds the language itself; for clips shorter than about 4 seconds, pick the language on the Run screen.\n\nIt writes down what was said word for word, including fillers such as \"uh\" and repeated words. You can copy the result as text, as a table of word times, or as subtitles (SRT).\n\nThis is an 8-bit MLX build of **Cohere Transcribe 2 Nano 0.45B** by Cohere and Cohere Labs (Apache-2.0).\n\n**Memory:** about 1 GB for a short recording and 2 GB for an hour.\n\n**Limits:** it doesn't say who is speaking (MOSS Transcribe does). In Chinese and Japanese the times are for single characters or short pieces, not whole words. A language outside the 14 gives unreliable text.",
+          "architecture": "Conformer encoder + Transformer decoder",
+          "languages": [
+            "English",
+            "German",
+            "French",
+            "Spanish",
+            "Italian",
+            "Portuguese",
+            "Dutch",
+            "Polish",
+            "Greek",
+            "Arabic",
+            "Chinese",
+            "Japanese",
+            "Korean",
+            "Vietnamese"
+          ],
+          "lastUpdated": "2026-12-07",
+          "taskTags": [
+            "automatic-speech-recognition"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 3665,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "8-bit",
+              "format": "mlx-8bit",
+              "ramGB": 2.0,
+              "downloadSizeGB": 0.57,
+              "qualityPercent": 98,
+              "hfModelId": "mlx-community/cohere-transcribe-2.0-nano-8bit",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Speech to text in 14 languages, with a time for every word. Small download."
         }
       ]
     },

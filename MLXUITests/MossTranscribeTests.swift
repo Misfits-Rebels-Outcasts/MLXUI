@@ -152,7 +152,7 @@ struct MossTranscribeTests {
             let derived = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: all)
             #expect(derived.contains { $0.modelEntry?.hfModelId == MossTranscribeCheckpoint.repository } == (task == "Transcribe"), "\(task)")
         }
-        #expect(TaskModels.models(forTask: "Transcribe").last == MossTranscribeCheckpoint.display)
+        #expect(TaskModels.models(forTask: "Transcribe").dropLast().last == MossTranscribeCheckpoint.display)
         #expect(TaskModels.defaultModel(forTask: "Transcribe", catalog: catalog, claimableModelIDs: all) == "Whisper Tiny")
         guard case .runnable(let slot, .same, nil) = CatalogBridge.resolve(MossTranscribeCheckpoint.display, catalog: catalog) else {
             Issue.record("the row's name doesn't resolve"); return

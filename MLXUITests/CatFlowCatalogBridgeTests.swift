@@ -207,7 +207,8 @@ struct CatFlowCatalogBridgeTests {
         // LaMa adds one `.same` row (`Erase Object`), 62 -> 63.
         // DDColor adds one `.same` row (`Colorize Image`), 63 -> 64.
         // SCUNet adds one `.same` row (`Denoise Photo`), 64 -> 65.
-        #expect(CatalogBridge.entries.count == 65)
+        // Cohere Transcribe 2 Nano adds one `.same` row (`Transcribe`), 65 -> 66.
+        #expect(CatalogBridge.entries.count == 66)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -474,7 +475,8 @@ struct CatFlowCatalogBridgeTests {
         // LaMa adds one `.same` row (`Erase Object`), 62 -> 63.
         // DDColor adds one `.same` row (`Colorize Image`), 63 -> 64.
         // SCUNet adds one `.same` row (`Denoise Photo`), 64 -> 65.
-        #expect(CatalogBridge.entries.count == 65)
+        // Cohere Transcribe 2 Nano adds one `.same` row (`Transcribe`), 65 -> 66.
+        #expect(CatalogBridge.entries.count == 66)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam

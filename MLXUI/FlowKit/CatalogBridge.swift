@@ -588,6 +588,13 @@ nonisolated enum CatalogBridge {
             candidates: [MossTranscribeCheckpoint.repository],
             equivalence: .same,
             manifestFile: "moss-transcribe.json"),
+        // Cohere Transcribe 2 Nano (settings file approved by Boo, 2026-12-26). Last in the `Transcribe` pool, never the default.
+        BridgeEntry(
+            display: CohereTranscribeCheckpoint.display,
+            pinnedID: CohereTranscribeCheckpoint.repository,
+            candidates: [CohereTranscribeCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "cohere-transcribe-2-nano.json"),
         // OmniVoice (settings file approved by Boo, 2026-12-25). Non-commercial, last in the `Speak` pool, never the default.
         BridgeEntry(
             display: OmniVoiceCheckpoint.display,
