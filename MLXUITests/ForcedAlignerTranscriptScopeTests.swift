@@ -67,6 +67,7 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
             Case(task: "Reconstruct Splat", model: "TripoSplat", inputs: [.image]),
             Case(task: "Reconstruct Mesh", model: "TRELLIS.2", inputs: [.image]),
             Case(task: "Remove Silence", model: "Silero VAD v6", inputs: [.audio]),
+            Case(task: "Vectorize Image", model: "Unlimited-SVG (8-bit)", inputs: [.image]),
             Case(task: "Remove Background", model: "BiRefNet", inputs: [.image]),
             Case(task: "Estimate Depth", model: "Depth Anything V2 Small", inputs: [.image]),
             Case(task: "Embed", model: "BGE-M3", inputs: [.texts]),

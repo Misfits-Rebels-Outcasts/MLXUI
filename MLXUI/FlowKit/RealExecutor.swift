@@ -670,10 +670,10 @@ nonisolated struct RealExecutor: FlowExecutor {
             return try persist(result, rowLabel: "\(path)")
         }
 
-        // `Isolate Vocals` and `Remove Silence` give back a file with the recording's channels, which `Media.audio` (one channel) can't carry.
-        if desc.refName == IsolateVocalsRow.refName || desc.refName == RemoveSilenceRow.refName {
+        // These give back a file that `Media` can't carry: sound with more than one channel (`Media.audio` has one), or an SVG drawing.
+        if let run = FileRows.run[desc.refName] {
             let config = try stageConfig(for: desc, row: row, path: "\(path)", model: modelEntry)
-            return try await (desc.refName == RemoveSilenceRow.refName ? RemoveSilenceRow.run : IsolateVocalsRow.run)(inputs, modelEntry, "\(path)", blobDirectory) {
+            return try await run(inputs, modelEntry, "\(path)", blobDirectory) {
                 try await makeModelStage(modelEntry, config)
             }
         }
@@ -1430,7 +1430,7 @@ nonisolated struct RealExecutor: FlowExecutor {
             let language = settings.value(for: "lang") ?? Self.defaultTranscribeLanguage
             return StageConfig(language: language, flowTask: "Transcribe")
         }
-        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" || desc.refName == IsolateVocalsRow.refName || desc.refName == RemoveSilenceRow.refName || desc.refName == "engines.matte.remove_background" {
+        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" || FileRows.run[desc.refName] != nil || desc.refName == "engines.matte.remove_background" {
             // SPEC-Q238 / SPEC-Q239 (owner ruling R1): neither row takes a setting in v1; the model is named on the row. Any setting is
             // refused by name (the CFM-R16-1 lesson), never ignored. The validator's E723 / E724 says the same statically.
             if let given = AudioRowSettings.firstGiven(row.settings) {

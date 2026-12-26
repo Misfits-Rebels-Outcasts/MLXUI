@@ -150,12 +150,83 @@ struct SVGTests {
         }
     }
 
-    @Test func noWorkflowRowOffersItYet() throws {
-        let catalog = try catalog(), claimable = Set(catalog.map(\.id))
-        let own = try #require(catalog.first { $0.hfModelId == SVGCheckpoint.repository })
-        for task in ["OCR", "Describe Image", "Ask Image", "Image to Markdown"] {
-            let offered = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: claimable)
-            #expect(!offered.contains(where: { $0.id == own.id }), "\(task)")
+    // MARK: The `Vectorize Image` row
+
+    private func executor(_ base: URL, _ draw: @escaping SVGStage.Draw) throws -> RealExecutor {
+        let entry = try entry()
+        return RealExecutor(workspace: FlowWorkspace(root: base.appendingPathComponent("flows")), flowID: "logo",
+                            blobDirectory: base.appendingPathComponent("blobs"),
+                            makeModelStage: { _, _ in SVGStage(modelID: "x", variety: 0, draw: draw) },
+                            installedModelIDs: [entry.id], catalog: [entry])
+    }
+
+    /// Read Image, `Vectorize Image`, Save File. The photo is stored on its side with a note saying so, as a phone does.
+    @Test func theRowSavesAnSVGOfTheUprightPicture() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("vectorize-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let flow = FlowWorkspace(root: base.appendingPathComponent("flows")).directory(for: "logo")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        let target = try #require(CGImageDestinationCreateWithURL(flow.appendingPathComponent("logo.jpg") as CFURL, UTType.jpeg.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(target, try picture(width: 40, height: 20), [kCGImagePropertyOrientation: 6] as CFDictionary)
+        #expect(CGImageDestinationFinalize(target))
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   logo.jpg\n2. Vectorize Image   Unlimited-SVG (8-bit)\n3. Save File   to=\"logo.svg\"\n")
+        #expect(doc.rows.map(\.task) == ["Read Image", "Vectorize Image", "Save File"] && doc.rows[1].model == SVGCheckpoint.display)
+        let events = try await FlowInterpreter.run(doc, executor: executor(base) { picture, variety, _ in
+            "<svg width=\"\(picture.width)\" height=\"\(picture.height)\" data-variety=\"\(variety)\"/>"
+        })
+        #expect(events.filter { $0.kind == .rowFailed }.isEmpty)
+        let saved = try String(contentsOf: flow.appendingPathComponent("logo.svg"), encoding: .utf8)
+        #expect(saved == "<svg width=\"20\" height=\"40\" data-variety=\"0.0\"/>")
+        let made = try FileManager.default.contentsOfDirectory(at: base.appendingPathComponent("blobs"), includingPropertiesForKeys: nil)
+        #expect(made.contains { $0.pathExtension == "svg" })
+    }
+
+    @Test func theRowSaysWhatItCannotDo() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("vectorize-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        let url = base.appendingPathComponent("logo.png"), broken = base.appendingPathComponent("broken.png")
+        try #require(PNGEncoder.pngData(from: picture(width: 10, height: 10))).write(to: url)
+        try Data("not a picture".utf8).write(to: broken)
+        func image(_ url: URL) -> Asset { Asset(items: [Item(kind: .image, value: nil, path: url, sourceText: nil)]) }
+        let words = Asset(items: [Item(kind: .text, value: "a logo", path: nil, sourceText: nil)])
+        func refusal(_ settings: String?, _ inputs: [Asset], fails: SVGError? = nil) async throws -> String {
+            do {
+                _ = try await executor(base) { _, _, _ in
+                    if let fails { throw fails }
+                    return "<svg/>"
+                }.execute(path: "2", row: Row(task: "Vectorize Image", model: SVGCheckpoint.display, settings: settings), inputs: inputs)
+                return ""
+            } catch { return "\(error) \(error.localizedDescription)" }
         }
+        #expect(try await refusal(nil, [image(url)]).isEmpty)
+        #expect(try await refusal("colors=4", [image(url)]).contains("Vectorize Image doesn't take settings"))
+        #expect(try await refusal("colors=4", [image(url)]).contains("`colors=`"))
+        #expect(try await refusal(nil, [image(url)], fails: .unfinished).contains("too much detail"))
+        #expect(try await refusal(nil, [image(broken)]).contains("couldn't be read"))
+        #expect(try await !refusal(nil, [words]).isEmpty)
+        #expect(try await !refusal(nil, [image(url), image(url)]).isEmpty)
+        #expect(try await !refusal(nil, []).isEmpty)
+    }
+
+    @Test func theRowIsOfferedWithThisModelOnly() throws {
+        let catalog = try catalog(), ids = Set(catalog.map(\.id)), entry = try entry()
+        let task = try #require(TaskCatalog.get("Vectorize Image"))
+        #expect(task.accepts == .single(.image) && task.gives == .single(.file) && task.refName == VectorizeImageRow.refName)
+        #expect(TaskFamilies.family(of: "Vectorize Image") == "Audio, image, video")
+        for task in TaskCatalog.allTasks().map(\.name) {
+            let pool = TaskModels.derivedModels(for: task, catalog: catalog, claimableModelIDs: ids).compactMap(\.modelEntry)
+            #expect(pool.contains { $0.id == entry.id } == (task == "Vectorize Image"), "\(task)")
+            if task == "Vectorize Image" { #expect(pool.map(\.id) == [entry.id]) }
+        }
+        #expect(TaskModels.defaultModel(forTask: "Vectorize Image", catalog: catalog, claimableModelIDs: ids) == SVGCheckpoint.display)
+        guard case let .runnable(slot, equivalence, note) = CatalogBridge.resolve(SVGCheckpoint.display, catalog: catalog) else {
+            Issue.record("the name doesn't resolve")
+            return
+        }
+        #expect(slot.modelEntry?.id == entry.id && equivalence == .same && note == nil)
+        let manifest = try #require(CuratedManifest.load(manifestFile: "unlimited-svg-8bit.json"))
+        #expect(manifest.id == entry.hfModelId && manifest.display == entry.displayName && manifest.tasks == ["Vectorize Image"] && manifest.settings.isEmpty)
+        #expect(manifest.resources?.ramGB == entry.ramGB && manifest.resources?.diskGB == entry.downloadSizeGB)
     }
 }

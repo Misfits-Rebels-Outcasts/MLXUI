@@ -29,7 +29,9 @@ and "Host requirements".
   file that uses the row needs this version or later.
 - **Added** — The `Remove Silence` row (audio in, audio out) with Silero VAD v6: the recording without its silent parts. A `.cat` file
   that uses the row needs this version or later.
-- **Added** — Run screens for LaMa Object Eraser, Unlimited-SVG and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
+- **Added** — The `Vectorize Image` row (image in, file out) with Unlimited-SVG: the picture redrawn as an SVG file, for `Save File`. A
+  `.cat` file that uses the row needs this version or later.
+- **Added** — Run screens for LaMa Object Eraser and Fara1.5 4B. No workflow row uses them yet. Fara1.5's browsing window opens the sites the person lists.
 - **Changed** — In the workflow editor, a new `Extract Structured` row starts with Ministral 3B instead of
   Ternary-Bonsai-27B, or with NuExtract3 when the row above gives it an image. Existing rows name their model and don't
   change.
