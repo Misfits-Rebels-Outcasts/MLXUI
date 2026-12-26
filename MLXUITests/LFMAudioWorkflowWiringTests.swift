@@ -102,7 +102,8 @@ struct LFMAudioWorkflowWiringTests {
     @MainActor
     @Test func theVoiceModelKeepsItsPlaceInBothPoolsWithoutMovingEitherSeed() throws {
         #expect(TaskModels.models(forTask: "Transcribe") == ["Whisper Tiny", "Whisper Small", "Whisper Large v3", "Voxtral Mini 4B Realtime",
-                                                              "Parakeet TDT 0.6B v3", "Qwen3-ASR 1.7B", Self.display, "MOSS Transcribe"])
+                                                              "Parakeet TDT 0.6B v3", "Qwen3-ASR 1.7B", Self.display, "MOSS Transcribe",
+                                                              "Cohere Transcribe 2 Nano"])
         #expect(TaskModels.models(forTask: "Speak") == ["Kokoro 82M", "Qwen3-TTS 1.7B", "Qwen3-TTS 0.6B", Self.display, "VoxCPM2 4-bit",
                                                          "OmniVoice"])
         #expect(TaskModels.seededModels(forTask: "Transcribe").first == "Whisper Tiny")

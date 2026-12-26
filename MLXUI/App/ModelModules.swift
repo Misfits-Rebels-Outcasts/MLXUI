@@ -88,6 +88,7 @@ let installedModules: [ModelModule.Type] = [
     // Before `ChatModule`, which stays last.
     Chronos2Module.self,
     NuExtractModule.self,   // the only .extract module; claims nuextract-family entries only
+    CohereTranscribeModule.self,   // claims the pinned Cohere Transcribe entry only
     MossTranscribeModule.self,   // the only .transcript module; claims the pinned MOSS entry only
     FaraModule.self,   // the only .webagent module; claims the pinned Fara1.5 entry only
     OmniVoiceModule.self,   // the only .voiceclone module; claims the pinned OmniVoice entry only

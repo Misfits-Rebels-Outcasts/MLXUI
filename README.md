@@ -139,7 +139,8 @@ Each has its own Run screen. The ones marked with a row also work in AI Workflow
   (**Vectorize Image** row); check its words against the original.
 - **Sound:** **HTDemucs v4 Vocals** splits a song into the singing and the music (**Isolate Vocals** row: the singing
   only). **Silero VAD v6** finds where people speak in a long recording (**Remove Silence** row). **MOSS Transcribe** writes
-  down who said what, with times (**Transcribe** row). **OmniVoice** speaks 646 languages and can clone or design a voice (**Speak** row; non-commercial
+  down who said what, with times (**Transcribe** row). **Cohere Transcribe 2 Nano** turns speech in 14 languages into text
+  and times every word, in a 0.6 GB download (**Transcribe** row: the text only). **OmniVoice** speaks 646 languages and can clone or design a voice (**Speak** row; non-commercial
   license).
 - **Documents and search:** **Granite Docling V2** turns a page into Markdown (**OCR** row). **Qwen3-VL Reranker 2B**
   ranks text and images by how well they answer a question (**Rerank** row).
@@ -639,7 +640,7 @@ Every model listed here is downloadable and has a working Run UI.
 | **Chat & Text** | Gemma 2 / 3 / 4, Ministral 3, Qwen2.5 / 3 / 3.5 / 3.8, Llama 3.1, GPT-OSS, Devstral-Small 2, MiMo V2.6, **Ternary-Bonsai-27B**, **Inkling 2 Mini** | 1B – 27B |
 | **Vision** | LFM2-VL, Gemma 3 / 4, Qwen3-VL, Qwen3.5 (**0.8B** and 9B), **Inkling 2 Mini VQA**, **NuExtract3** (documents into fields), **Fara1.5 4B** (next step on a web page) | 0.8B – 26B |
 | **OCR** (6) | PaddleOCR-VL, DeepSeek-OCR-2, dots.ocr, olmOCR 2, GLM-OCR, **Granite Docling V2** (page to Markdown) | 255M – 7B |
-| **Speech-to-Text** | Whisper tiny/small/large-v3, Voxtral-Mini, **Parakeet TDT 0.6B v3**, **Qwen3-ASR 1.7B**, **MOSS Transcribe** (who said what) | 37M – 1.7B |
+| **Speech-to-Text** | Whisper tiny/small/large-v3, Voxtral-Mini, **Parakeet TDT 0.6B v3**, **Qwen3-ASR 1.7B**, **MOSS Transcribe** (who said what), **Cohere Transcribe 2 Nano** (word times) | 37M – 1.7B |
 | **Text-to-Speech** (6) | Kokoro, Qwen3-TTS, Chatterbox, Orpheus, **VoxCPM2**, **OmniVoice** (646 languages, non-commercial) | 82M – 3B |
 | **Embeddings** (5) | all-MiniLM-L6, embeddinggemma, ModernBERT-embed, bge-m3, **Qwen3-VL Embedding 2B** (text + images) | 18M – 2B |
 | **Image Generation** | FLUX.1-Lite-8B, SDXL-Turbo, **FLUX.2 Klein 4B** | 3.5B – 8B |
@@ -697,7 +698,7 @@ and Run UIs are added with every release.
 | Image | Enlarging (Real-ESRGAN), object removal (LaMa), background removal (BiRefNet), photo coloring (DDColor), photo noise removal (SCUNet), picture to SVG (Unlimited-SVG) | ✅ | ✅ | ✅ | Native MLX |
 | Vision | Page to Markdown (Granite Docling V2) · next step on a web page (Fara1.5 4B) | ✅ | ✅ | ✅ | MLX |
 | Audio | Singing and music (HTDemucs v4) · speech detection (Silero VAD v6) | ✅ | ✅ | ✅ | Native MLX |
-| Speech | Who said what (MOSS Transcribe) · voice cloning and design (OmniVoice) | ✅ | ✅ | ✅ | MLX |
+| Speech | Who said what (MOSS Transcribe) · word times (Cohere Transcribe 2 Nano) · voice cloning and design (OmniVoice) | ✅ | ✅ | ✅ | MLX |
 | Text / Image | Reranking (Qwen3-VL Reranker 2B) | ✅ | ✅ | ✅ | MLX |
 | Text | Decisions (Decider Flash) · planted instructions (Prompt Injection Guard) | ✅ | ✅ | ✅ | MLX |
 
@@ -888,7 +889,7 @@ In short:
 - [x] TRELLIS.2 photo to 3D mesh (Run screen, Home chat and Reconstruct Mesh row) and TripoSplat (Reconstruct Splat row)
 - [x] Chronos-2 time-series forecasting (Run screen + Forecast row)
 - [x] NuExtract3 document extraction (Run screen + Extract Structured row)
-- [x] 15 more models: Real-ESRGAN, LaMa, BiRefNet, DDColor, SCUNet, Unlimited-SVG, HTDemucs, Silero VAD, MOSS Transcribe, OmniVoice, Granite
+- [x] 16 more models: Real-ESRGAN, LaMa, BiRefNet, DDColor, SCUNet, Unlimited-SVG, HTDemucs, Silero VAD, MOSS Transcribe, Cohere Transcribe 2 Nano, OmniVoice, Granite
       Docling V2, Qwen3-VL Reranker 2B, Decider Flash, Prompt Injection Guard and Fara1.5 4B
 - [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2

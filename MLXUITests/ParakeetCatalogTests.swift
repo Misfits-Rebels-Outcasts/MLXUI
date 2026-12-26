@@ -41,7 +41,8 @@ struct ParakeetCatalogTests {
         // MP3-1: Qwen3-ASR was appended after it (each phase appends last), so Parakeet was second to last.
         // MT-1 appended MOSS Transcribe after both.
         // Implementer's call, pending owner confirmation: the assertion follows the append, as the count guards do.
-        #expect(asr.allModels.dropLast(2).last?.hfModelId == "mlx-community/parakeet-tdt-0.6b-v3")
+        // Cohere Transcribe 2 Nano was appended after those.
+        #expect(asr.allModels.dropLast(3).last?.hfModelId == "mlx-community/parakeet-tdt-0.6b-v3")
     }
 
     @Test func familyCollidesWithNeitherWhisperNorVoxtral() throws {
