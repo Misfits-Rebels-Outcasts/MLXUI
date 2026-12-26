@@ -147,6 +147,7 @@ struct CatFlowSettingCoverageTests {
         "Isolate Vocals": .nothing,       // refuses any setting: RealExecutor.swift:1433
         "Remove Silence": .nothing,       // refuses any setting: RealExecutor.swift:1433
         "Vectorize Image": .nothing,      // refuses any setting: RealExecutor.swift:1433
+        "Colorize Image": .nothing,       // refuses any setting: RealExecutor.swift:1433
         "Erase Object": .nothing,         // refuses any setting: RealExecutor.swift:1433
         "Remove Background": .nothing,    // refuses any setting: RealExecutor.swift:1433
         "Classify": .nothing,             // a decider reads no key: RealExecutor.swift:840
@@ -420,14 +421,14 @@ struct CatFlowSettingCoverageTests {
     }
 
     /// Model rows that refuse an unknown key: every row whose menu comes through a manifest's `resolveEngineSettings`
-    /// (language models, providers, Redact), plus Align, Forecast, Identify Speakers, Clean Audio, Isolate Vocals, Remove Silence, Remove Background, Vectorize Image and Erase Object.
+    /// (language models, providers, Redact), plus Align, Forecast, Identify Speakers, Clean Audio, Isolate Vocals, Remove Silence, Remove Background, Vectorize Image, Erase Object and Colorize Image.
     @Test func strictModelRowsRefuseAKeyOutsideTheMenuByName() async throws {
         let catalog = try CatFlowModelRowSettingKeysTests.catalog()
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("catflow-as4-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         let throughManifest: Set<String> = ["max_tokens", "temperature", "only"]
-        let byTask: Set<String> = ["Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Silence", "Remove Background", "Vectorize Image", "Erase Object"]
+        let byTask: Set<String> = ["Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Silence", "Remove Background", "Vectorize Image", "Erase Object", "Colorize Image"]
         var checked: Set<String> = []
 
         for pair in CatFlowModelRowSettingKeysTests.pairs(catalog) {
@@ -461,7 +462,7 @@ struct CatFlowSettingCoverageTests {
                 #expect(said.contains(Self.probe), "\(pair.display) / \(pair.task): \(said)")
             }
         }
-        for task in ["Generate", "Decide", "Summarize", "Translate", "Redact", "Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Silence", "Remove Background", "Vectorize Image", "Erase Object"] {
+        for task in ["Generate", "Decide", "Summarize", "Translate", "Redact", "Align", "Forecast", "Identify Speakers", "Clean Audio", "Isolate Vocals", "Remove Silence", "Remove Background", "Vectorize Image", "Erase Object", "Colorize Image"] {
             #expect(checked.contains(task), "no strict row was checked for \(task)")
         }
     }

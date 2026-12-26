@@ -154,6 +154,7 @@ enum ModelFileSelector {
         case SVGCheckpoint.repository: return SVGCheckpoint.components
         case DemucsCheckpoint.repository: return DemucsCheckpoint.components
         case LaMaCheckpoint.repository: return LaMaCheckpoint.components
+        case DDColorCheckpoint.repository: return DDColorCheckpoint.components
         case GraniteDoclingCheckpoint.repository: return GraniteDoclingCheckpoint.components
         case MossTranscribeCheckpoint.repository: return MossTranscribeCheckpoint.components
         case FaraCheckpoint.repository: return FaraCheckpoint.components

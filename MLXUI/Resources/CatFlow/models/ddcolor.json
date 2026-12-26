@@ -1,0 +1,20 @@
+{
+  "id": "mlx-community/DDColor-modelscope-fp16",
+  "display": "DDColor",
+  "kind": "local",
+  "engine": "mlx-colorize",
+  "tasks": [
+    "Colorize Image"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.46,
+    "ram_gb": 4.9
+  },
+  "source": "https://huggingface.co/mlx-community/DDColor-modelscope-fp16/tree/479a36712efde407b455a2088e69993f02340f30",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-26; catflow-mlx has no manifest for this model (SPEC-Q287). settings is empty: the row takes none, and any setting is refused by name. A photo in, the same photo with guessed colors out, as a PNG, upright and at its own size (8,192 pixels on the longer side at most); see-through parts turn white. The colors are not a record of the real ones. resources.ram_gb is the measured whole-process peak. DDColor by Xiaoyang Kang and others, DAMO Academy."
+}

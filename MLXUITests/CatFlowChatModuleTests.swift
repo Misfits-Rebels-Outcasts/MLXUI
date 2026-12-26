@@ -124,7 +124,8 @@ struct CatFlowChatModuleTests {
         // LaMa: + the mlx-community/LaMa-fp32 `.inpaint` entry, 79 → 80. Same convention.
         // HTDemucs: + the mlx-community/htdemucs-ft-vocals-mlx `.separate` entry, 80 → 81. Same convention.
         // Unlimited-SVG: + the dennny123/Unlimited-SVG-mlx-8bit `.vectorize` entry, 81 → 82. Same convention.
-        #expect(entries.count == 82, "bundled catalog drifted: \(entries.count) entries")
+        // DDColor: + the mlx-community/DDColor-modelscope-fp16 `.colorize` entry, 82 → 83. Same convention.
+        #expect(entries.count == 83, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -156,7 +157,7 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 82)
+        #expect(checked == 83)
         #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }
