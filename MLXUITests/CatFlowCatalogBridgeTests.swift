@@ -204,7 +204,8 @@ struct CatFlowCatalogBridgeTests {
         // BiRefNet adds one `.same` row (`Remove Background`), 59 -> 60.
         // Silero VAD v6 adds one `.same` row (`Remove Silence`), 60 -> 61.
         // Unlimited-SVG adds one `.same` row (`Vectorize Image`), 61 -> 62.
-        #expect(CatalogBridge.entries.count == 62)
+        // LaMa adds one `.same` row (`Erase Object`), 62 -> 63.
+        #expect(CatalogBridge.entries.count == 63)
     }
 
     // MARK: - CFM-R13-9/12: the OCR + Describe Image rows
@@ -468,7 +469,8 @@ struct CatFlowCatalogBridgeTests {
         // BiRefNet adds one `.same` row (`Remove Background`), 59 -> 60.
         // Silero VAD v6 adds one `.same` row (`Remove Silence`), 60 -> 61.
         // Unlimited-SVG adds one `.same` row (`Vectorize Image`), 61 -> 62.
-        #expect(CatalogBridge.entries.count == 62)
+        // LaMa adds one `.same` row (`Erase Object`), 62 -> 63.
+        #expect(CatalogBridge.entries.count == 63)
     }
 
     // MARK: - MoC-4-4: Qwen3 Reranker 0.6B joins the bridge, the model on MoC-3's seam

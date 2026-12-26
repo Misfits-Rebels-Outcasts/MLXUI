@@ -670,7 +670,7 @@ nonisolated struct RealExecutor: FlowExecutor {
             return try persist(result, rowLabel: "\(path)")
         }
 
-        // These give back a file that `Media` can't carry: sound with more than one channel (`Media.audio` has one), or an SVG drawing.
+        // These take or give what `Media` can't carry: sound with more than one channel (`Media.audio` has one), an SVG drawing, a photo with its mask.
         if let run = FileRows.run[desc.refName] {
             let config = try stageConfig(for: desc, row: row, path: "\(path)", model: modelEntry)
             return try await run(inputs, modelEntry, "\(path)", blobDirectory) {

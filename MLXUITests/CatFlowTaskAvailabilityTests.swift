@@ -272,6 +272,8 @@ struct CatFlowTaskAvailabilityTests {
             "Remove Silence": .available,
             // SPEC-Q285: served by Unlimited-SVG (`.vectorize`) through `VectorizeImageRow`.
             "Vectorize Image": .available,
+            // SPEC-Q286: served by LaMa (`.inpaint`) through `EraseObjectRow`.
+            "Erase Object": .available,
             // FA-6 (issue #13 decision 8, SPEC-Q261): `Align` is served — `taskKinds["Align"] = .align`, its
             // `engines.asr.` refName prefix was already allowed, and the Qwen3 Aligner 0.6B entry is claimable.
             "Align": .available,
@@ -466,7 +468,8 @@ struct CatFlowTaskAvailabilityTests {
                       "Transcribe", "Speak", "Describe Image", "OCR", "Embed",
                       "Generate Image", "Generate Video", "Generate Sound",
                       "Segment", "Upscale", "Rerank", "Estimate Depth", "Reconstruct Splat",
-                      "Reconstruct Mesh", "Isolate Vocals", "Remove Background", "Remove Silence", "Vectorize Image"]
+                      "Reconstruct Mesh", "Isolate Vocals", "Remove Background", "Remove Silence", "Vectorize Image",
+                      "Erase Object"]
         for name in served {
             #expect(TaskModels.isServedByExecutor(name), "\(name) should be executor-served")
         }

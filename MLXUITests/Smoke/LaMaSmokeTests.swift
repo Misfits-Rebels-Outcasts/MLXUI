@@ -180,4 +180,43 @@ struct LaMaSmokeTests {
                                     judge: "Is it clear how to paint, erase and save?")
         }
     }
+
+    /// Read Image twice, `Erase Object`, Save Image, through the executor. The mask ends exactly where the bicycle's box does, and is a JPEG.
+    @Test func g_theEraseObjectRow() async throws {
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID), entry = try ModelSmoke.catalogEntry(Self.hfID)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("erase-smoke-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+        let workspace = FlowWorkspace(root: base.appendingPathComponent("flows")), flow = workspace.directory(for: "photo")
+        try FileManager.default.createDirectory(at: flow, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: Self.bicycle, to: flow.appendingPathComponent("photo.jpg"))
+        let photo = try TripoSplatImage.readImage(Self.bicycle)
+        let context = try #require(CGContext(data: nil, width: photo.width, height: photo.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        context.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+        context.fill(CGRect(x: 70, y: photo.height - 365, width: 490, height: 305))
+        let mask = try #require(context.makeImage())
+        try #require(NSBitmapImageRep(cgImage: mask).representation(using: .jpeg, properties: [:])).write(to: flow.appendingPathComponent("mask.jpg"))
+        let real = RealExecutor(workspace: workspace, flowID: "photo", blobDirectory: base.appendingPathComponent("blobs"),
+                                makeModelStage: { model, config in
+            LeasingStage(model: model, config: config, probe: LaMaStage(modelID: model.id, mask: nil) {
+                try await LaMaEngine.erase($0, mask: $1, modelDirectory: dir, progress: $2)
+            }, perRun: true)
+        }, installedModelIDs: [entry.id], catalog: [entry])
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   photo.jpg\n2. Read Image   mask.jpg\n3. Erase Object   (1,2)   LaMa Object Eraser\n4. Save Image   erased.png\n")
+        let events = try await ModelSmoke.measure("row") { try await FlowInterpreter.run(doc, executor: real) }
+        let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
+        ModelSmoke.check(Self.row, "row.runs", failures.isEmpty, "\(failures)")
+        let saved = flow.appendingPathComponent("erased.png"), after = try TripoSplatImage.readImage(saved)
+        ModelSmoke.check(Self.row, "row.size", after.width == photo.width && after.height == photo.height, "\(after.width) x \(after.height)")
+        let old = try bytes(photo), new = try bytes(after), reach = Int((Double(max(photo.width, photo.height)) * EraseObjectRow.margin).rounded())
+        let hole = CGRect(x: 70, y: 60, width: 490, height: 305).insetBy(dx: CGFloat(-reach - 1), dy: CGFloat(-reach - 1))
+        var outside = 0, inside = 0
+        for y in 0 ..< photo.height { for x in 0 ..< photo.width {
+            let at = (y * photo.width + x) * 4
+            guard (0 ..< 3).contains(where: { abs(Int(old[at + $0]) - Int(new[at + $0])) > 1 }) else { continue }
+            if hole.contains(CGPoint(x: x, y: y)) { inside += 1 } else { outside += 1 }
+        } }
+        ModelSmoke.check(Self.row, "row.rest-untouched", outside == 0 && inside > 490 * 305 / 2, "\(outside) outside, \(inside) inside")
+        try ModelSmoke.artifact(Self.row, "row.png", data: Data(contentsOf: saved), judge: "Is the bicycle gone, with a believable background?")
+    }
 }
