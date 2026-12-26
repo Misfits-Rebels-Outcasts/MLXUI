@@ -69,7 +69,7 @@ nonisolated struct ForcedAlignerTranscriptScopeTests {
             Case(task: "Remove Silence", model: "Silero VAD v6", inputs: [.audio]),
             Case(task: "Vectorize Image", model: "Unlimited-SVG (8-bit)", inputs: [.image]),
             Case(task: "Colorize Image", model: "DDColor", inputs: [.image]),
-            Case(task: "Denoise Photo", model: "NAFNet", inputs: [.image]),
+            Case(task: "Denoise Photo", model: "SCUNet", inputs: [.image]),
             Case(task: "Erase Object", model: "LaMa Object Eraser", inputs: [.image, .image]),
             Case(task: "Remove Background", model: "BiRefNet", inputs: [.image]),
             Case(task: "Estimate Depth", model: "Depth Anything V2 Small", inputs: [.image]),

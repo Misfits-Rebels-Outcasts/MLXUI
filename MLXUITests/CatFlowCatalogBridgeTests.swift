@@ -206,7 +206,7 @@ struct CatFlowCatalogBridgeTests {
         // Unlimited-SVG adds one `.same` row (`Vectorize Image`), 61 -> 62.
         // LaMa adds one `.same` row (`Erase Object`), 62 -> 63.
         // DDColor adds one `.same` row (`Colorize Image`), 63 -> 64.
-        // NAFNet adds one `.same` row (`Denoise Photo`), 64 -> 65.
+        // SCUNet adds one `.same` row (`Denoise Photo`), 64 -> 65.
         #expect(CatalogBridge.entries.count == 65)
     }
 
@@ -473,7 +473,7 @@ struct CatFlowCatalogBridgeTests {
         // Unlimited-SVG adds one `.same` row (`Vectorize Image`), 61 -> 62.
         // LaMa adds one `.same` row (`Erase Object`), 62 -> 63.
         // DDColor adds one `.same` row (`Colorize Image`), 63 -> 64.
-        // NAFNet adds one `.same` row (`Denoise Photo`), 64 -> 65.
+        // SCUNet adds one `.same` row (`Denoise Photo`), 64 -> 65.
         #expect(CatalogBridge.entries.count == 65)
     }
 

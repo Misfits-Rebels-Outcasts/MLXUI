@@ -276,7 +276,7 @@ struct CatFlowTaskAvailabilityTests {
             "Erase Object": .available,
             // SPEC-Q287: served by DDColor (`.colorize`).
             "Colorize Image": .available,
-            // SPEC-Q288: served by NAFNet (`.denoise`).
+            // SPEC-Q288: served by SCUNet (`.denoise`).
             "Denoise Photo": .available,
             // FA-6 (issue #13 decision 8, SPEC-Q261): `Align` is served — `taskKinds["Align"] = .align`, its
             // `engines.asr.` refName prefix was already allowed, and the Qwen3 Aligner 0.6B entry is claimable.

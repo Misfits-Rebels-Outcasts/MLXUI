@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor
 @Observable
-final class NAFNetRunModel {
+final class SCUNetRunModel {
     private(set) var photo: CGImage?
     private(set) var name: String?
     private(set) var cleaned: CGImage?
@@ -37,7 +37,7 @@ final class NAFNetRunModel {
             do {
                 photo = try await Self.read(url)
             } catch {
-                errorText = NAFNetError.unreadable.localizedDescription
+                errorText = SCUNetError.unreadable.localizedDescription
             }
             isReading = false
         }

@@ -2,11 +2,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Choose or drop a photo, take the noise out, compare the two, and save the result as a PNG.
-struct NAFNetRunView: View {
+struct SCUNetRunView: View {
     @Environment(\.dismiss) private var dismiss
     let entry: ModelEntry
     let stage: any PipelineStage
-    @State var model = NAFNetRunModel()
+    @State var model = SCUNetRunModel()
     @State private var showImporter = false
     @State private var isDropTargeted = false
 

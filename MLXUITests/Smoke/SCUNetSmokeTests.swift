@@ -5,15 +5,15 @@ import SwiftUI
 import Testing
 @testable import MLXUIKit
 
-/// NAFNet on the real file, through the Run screen's own model and leasing stage, on photos the app ships with noise added the way a
+/// SCUNet on the real file, through the Run screen's own model and leasing stage, on photos the app ships with noise added the way a
 /// camera's sensor adds it. Run with:
 ///
-///     bash RSI/evals/model-smoke.sh run mlx-community/NAFNet-SIDD-width64 --suite NAFNetSmokeTests
-@Suite(.serialized, .enabled(if: ModelSmoke.enabled(NAFNetCheckpoint.repository), "run through RSI/evals/model-smoke.sh"))
+///     bash RSI/evals/model-smoke.sh run mlx-community/SCUNet-color-real-psnr-fp32 --suite SCUNetSmokeTests
+@Suite(.serialized, .enabled(if: ModelSmoke.enabled(SCUNetCheckpoint.repository), "run through RSI/evals/model-smoke.sh"))
 @MainActor
-struct NAFNetSmokeTests {
-    private static let row = "NN-1"
-    private static let hfID = NAFNetCheckpoint.repository
+struct SCUNetSmokeTests {
+    private static let row = "SU-1"
+    private static let hfID = SCUNetCheckpoint.repository
     private static let resources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().appendingPathComponent("MLXUI/Resources")
     private static let bicycle = resources.appendingPathComponent("WhatsNew/whatsnew-bicycle-before.jpg")
@@ -21,8 +21,8 @@ struct NAFNetSmokeTests {
 
     private func stage(_ dir: URL) throws -> any PipelineStage {
         let entry = try ModelSmoke.catalogEntry(Self.hfID)
-        return LeasingStage(model: entry, config: StageConfig(), probe: NAFNetStage(modelID: entry.id) {
-            try await NAFNetEngine.denoise($0, modelDirectory: dir, progress: $1)
+        return LeasingStage(model: entry, config: StageConfig(), probe: SCUNetStage(modelID: entry.id) {
+            try await SCUNetEngine.denoise($0, modelDirectory: dir, progress: $1)
         }, perRun: true)
     }
 
@@ -59,13 +59,13 @@ struct NAFNetSmokeTests {
     }
 
     private func save(_ image: CGImage, as name: String) throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("nafnet-\(UUID().uuidString)-\(name).png")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("scunet-\(UUID().uuidString)-\(name).png")
         try #require(PNGEncoder.pngData(from: image)).write(to: url)
         return url
     }
 
-    private func opened(_ url: URL) async -> NAFNetRunModel {
-        let model = NAFNetRunModel()
+    private func opened(_ url: URL) async -> SCUNetRunModel {
+        let model = SCUNetRunModel()
         await model.choose(url)?.value
         return model
     }
@@ -75,18 +75,18 @@ struct NAFNetSmokeTests {
     /// The published weights in PyTorch 2.7 (2026-12-26): a small pattern.
     @Test func a_sameNumbersAsPyTorch() async throws {
         let dir = try await ModelSmoke.checkpoint(for: Self.hfID)
-        let network = NAFNetNetwork(weights: try loadArrays(url: dir.appendingPathComponent(NAFNetCheckpoint.weights)))
+        let network = SCUNetNetwork(weights: try loadArrays(url: dir.appendingPathComponent(SCUNetCheckpoint.weights)))
         var pattern: [Float] = []
         for i in 0 ..< 64 {
-            for j in 0 ..< 96 {
+            for j in 0 ..< 128 {
                 for c in 0 ..< 3 { pattern.append(Float(0.5 + 0.3 * sin(Double(i) / 9 + Double(c)) * cos(Double(j) / 7) + 0.05 * Double((i * 7 + j * 3 + c) % 5 - 2))) }
             }
         }
-        let output = try MLXErrorGuard.read(try network(MLXArray(pattern, [1, 64, 96, 3])).reshaped(-1), as: Float.self)
-        let expected: [Float] = [0.60604, 0.72821, 0.50822, 0.76154, 0.54313, 0.64091]
-        let worst = zip([0, 1, 5_000, 9_001, 13_333, 18_431].map { output[$0] }, expected).map { abs($0 - $1) }.max() ?? 1
+        let output = try MLXErrorGuard.read(try network(MLXArray(pattern, [1, 64, 128, 3])).reshaped(-1), as: Float.self)
+        let expected: [Float] = [0.49707, 0.75263, 0.38222, 0.51538, 0.23433, 0.62701]
+        let worst = zip([0, 1, 5_000, 9_001, 13_333, 24_575].map { output[$0] }, expected).map { abs($0 - $1) }.max() ?? 1
         let mean = output.reduce(0, +) / Float(output.count)
-        ModelSmoke.check(Self.row, "reference", output.count == 18_432 && worst < 1e-3 && abs(mean - 0.525312) < 1e-4, "worst \(worst), mean \(mean)")
+        ModelSmoke.check(Self.row, "reference", output.count == 24_576 && worst < 1e-3 && abs(mean - 0.505145) < 1e-4, "worst \(worst), mean \(mean)")
     }
 
     /// At twice their size, so that detail covers several pixels, as in a photo straight from a phone.
@@ -107,9 +107,50 @@ struct NAFNetSmokeTests {
                 try ModelSmoke.artifact(Self.row, "\(name)-\(level)-before.png", data: #require(PNGEncoder.pngData(from: noisy)), judge: "The photo with noise added.")
                 try ModelSmoke.artifact(Self.row, "\(name)-\(level).png", data: #require(PNGEncoder.pngData(from: result)), judge: "Is the noise gone and the detail still there?")
             }
-            let kept = try closeness(try await NAFNetEngine.denoise(clean, modelDirectory: dir), clean)
+            let kept = try closeness(try await SCUNetEngine.denoise(clean, modelDirectory: dir), clean)
             ModelSmoke.check(Self.row, "\(name).clean-photo-stays", kept > 33, String(format: "%.1f dB", kept))
         }
+    }
+
+    /// Real photos from a camera, the same scene with much and with little noise (Natural Image Noise Dataset, CC BY 4.0), from the
+    /// folder `MLXUI_TEST_NOISE_DIR` names. The numbers are for the middle 512 x 512, brightness matched, as measured in PyTorch.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MLXUI_TEST_NOISE_DIR"] != nil, "needs MLXUI_TEST_NOISE_DIR"))
+    func b2_realPhotos() async throws {
+        let folder = URL(fileURLWithPath: try #require(ProcessInfo.processInfo.environment["MLXUI_TEST_NOISE_DIR"]))
+        let dir = try await ModelSmoke.checkpoint(for: Self.hfID), stage = try stage(dir)
+        let expected = [("sevenbicycles", "1600", 31.96, 35.14), ("sevenbicycles", "6400", 27.29, 33.76), ("gnome", "6400", 23.52, 25.77),
+                        ("books", "1600", 34.33, 36.86), ("books", "6400", 29.32, 35.88)]
+        for (scene, iso, before, after) in expected {
+            let calm = try middle(TripoSplatImage.readImage(folder.appendingPathComponent("\(scene)-ISO200.jpg")))
+            let model = await opened(folder.appendingPathComponent("\(scene)-ISO\(iso).jpg")), began = ContinuousClock.now
+            try await ModelSmoke.measure("\(scene).\(iso)") { await model.start(stage: stage)?.value }
+            let took = ContinuousClock.now - began
+            let photo = try #require(model.photo), result = try #require(model.cleaned, "\(model.errorText ?? "")")
+            let was = try matched(middle(photo), calm), now = try matched(middle(result), calm)
+            ModelSmoke.check(Self.row, "\(scene).\(iso).real", abs(was - before) < 0.3 && abs(now - after) < 0.5 && result.width == photo.width,
+                             String(format: "%.2f dB before, %.2f after (PyTorch %.2f), ", was, now, after) + "\(result.width) x \(result.height) in \(took)")
+            try ModelSmoke.artifact(Self.row, "\(scene)-\(iso).png", data: #require(PNGEncoder.pngData(from: middle(result))), judge: "Is the noise gone and the detail still there?")
+        }
+    }
+
+    private func middle(_ image: CGImage) throws -> CGImage {
+        try #require(image.cropping(to: CGRect(x: image.width / 2 - 256, y: image.height / 2 - 256, width: 512, height: 512)))
+    }
+
+    /// `closeness`, after giving each colour of `one` the brightness and contrast of `other`.
+    private func matched(_ one: CGImage, _ other: CGImage) throws -> Double {
+        let a = try bytes(one), b = try bytes(other), count = Double(a.count / 4)
+        var sum = 0.0
+        for c in 0 ..< 3 {
+            var x = 0.0, y = 0.0, xx = 0.0, xy = 0.0, yy = 0.0
+            for at in stride(from: c, to: a.count, by: 4) {
+                let p = Double(a[at]), q = Double(b[at])
+                x += p; y += q; xx += p * p; xy += p * q; yy += q * q
+            }
+            let spread = xx - x * x / count, shared = xy - x * y / count
+            sum += (yy - y * y / count) - shared * shared / max(spread, 1e-9)
+        }
+        return 10 * log10(255 * 255 / (sum / (count * 3)))
     }
 
     /// The largest photo the app opens. Memory is what this is for, so it runs three rows of squares and stops.
@@ -155,7 +196,7 @@ struct NAFNetSmokeTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let model = await opened(url)
         await model.start(stage: stage)?.value
-        let view = NSHostingView(rootView: NAFNetRunView(entry: try ModelSmoke.catalogEntry(Self.hfID), stage: stage, model: model)
+        let view = NSHostingView(rootView: SCUNetRunView(entry: try ModelSmoke.catalogEntry(Self.hfID), stage: stage, model: model)
             .background(Color(nsColor: .windowBackgroundColor)))
         view.frame = NSRect(x: 0, y: 0, width: 760, height: 620)
         let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -182,16 +223,16 @@ struct NAFNetSmokeTests {
         try #require(PNGEncoder.pngData(from: photo)).write(to: flow.appendingPathComponent("photo.png"))
         let real = RealExecutor(workspace: workspace, flowID: "photo", blobDirectory: base.appendingPathComponent("blobs"),
                                 makeModelStage: { model, config in
-            LeasingStage(model: model, config: config, probe: NAFNetStage(modelID: model.id) {
-                try await NAFNetEngine.denoise($0, modelDirectory: dir, progress: $1)
+            LeasingStage(model: model, config: config, probe: SCUNetStage(modelID: model.id) {
+                try await SCUNetEngine.denoise($0, modelDirectory: dir, progress: $1)
             }, perRun: true)
         }, installedModelIDs: [entry.id], catalog: [entry])
-        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   photo.png\n2. Denoise Photo   NAFNet\n3. Save Image   clean.png\n")
+        let doc = try CatParser.parse("mlxflow 0.8\n1. Read Image   photo.png\n2. Denoise Photo   SCUNet\n3. Save Image   clean.png\n")
         let events = try await ModelSmoke.measure("row") { try await FlowInterpreter.run(doc, executor: real) }
         let failures = events.filter { $0.kind == .rowFailed }.map { $0.error ?? $0.message ?? "" }
         ModelSmoke.check(Self.row, "row.runs", failures.isEmpty, "\(failures)")
         let after = try TripoSplatImage.readImage(flow.appendingPathComponent("clean.png"))
-        let same = try bytes(after) == bytes(try await NAFNetEngine.denoise(photo, modelDirectory: dir))
+        let same = try bytes(after) == bytes(try await SCUNetEngine.denoise(photo, modelDirectory: dir))
         ModelSmoke.check(Self.row, "row.same-as-run-screen", same, "\(after.width) x \(after.height)")
     }
 }

@@ -300,7 +300,7 @@ nonisolated enum TaskModels {
         "Vectorize Image": [SVGCheckpoint.display],
         "Erase Object": [LaMaCheckpoint.display],
         "Colorize Image": [DDColorCheckpoint.display],
-        "Denoise Photo": [NAFNetCheckpoint.display],
+        "Denoise Photo": [SCUNetCheckpoint.display],
         "Remove Background": [BiRefNetCheckpoint.display],
         // FA-6 (issue #13 decision 8): the `Align` row's only model, so it is the default. Nothing else is appended
         // behind it (the aligner is in no other pool, and no other model serves `Align`).

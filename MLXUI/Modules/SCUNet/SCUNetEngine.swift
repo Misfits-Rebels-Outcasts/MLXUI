@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import MLX
 
-nonisolated enum NAFNetError: LocalizedError, Equatable {
+nonisolated enum SCUNetError: LocalizedError, Equatable {
     case notInstalled
     case unreadable
 
@@ -15,15 +15,15 @@ nonisolated enum NAFNetError: LocalizedError, Equatable {
 }
 
 /// Takes the noise out of a photo, at its own size.
-nonisolated enum NAFNetEngine {
+nonisolated enum SCUNetEngine {
     /// `[1, h, w, 3]` from 0 to 1 in, the same shape out.
     typealias Clean = (MLXArray) throws -> MLXArray
 
-    /// A photo is cleaned in squares. Each part of the network looks at its whole square at once, so neighbours never agree exactly:
-    /// they overlap, and one fades into the next.
+    /// A photo is cleaned in squares. The network sees only a little way past each point, so 16 pixels in from a square's edge
+    /// neighbours agree to about 0.001. They overlap, and one fades into the next where both are good.
     static let side = 512
-    static let overlap = 96
-    static let fade = 64
+    static let overlap = 64
+    static let fade = 32
 
     @concurrent
     static func denoise(_ image: CGImage, modelDirectory: URL, progress: @Sendable (Double) -> Void = { _ in }) async throws -> CGImage {
@@ -36,9 +36,9 @@ nonisolated enum NAFNetEngine {
     }
 
     private static func run(_ image: CGImage, modelDirectory: URL, progress: (Double) -> Void) throws -> CGImage {
-        let file = modelDirectory.appendingPathComponent(NAFNetCheckpoint.weights)
-        guard FileManager.default.fileExists(atPath: file.path) else { throw NAFNetError.notInstalled }
-        let network = NAFNetNetwork(weights: try loadArrays(url: file))
+        let file = modelDirectory.appendingPathComponent(SCUNetCheckpoint.weights)
+        guard FileManager.default.fileExists(atPath: file.path) else { throw SCUNetError.notInstalled }
+        let network = SCUNetNetwork(weights: try loadArrays(url: file))
         return try clean(image, progress: progress) { try network($0) }
     }
 
@@ -98,5 +98,5 @@ nonisolated enum NAFNetEngine {
         return (0 ..< count).map { min(max((Float($0 - first) + 0.5) / Float(fade), 0), 1) }
     }
 
-    private static func missing(_ length: Int) -> Int { (NAFNetNetwork.multiple - length % NAFNetNetwork.multiple) % NAFNetNetwork.multiple }
+    private static func missing(_ length: Int) -> Int { (SCUNetNetwork.multiple - length % SCUNetNetwork.multiple) % SCUNetNetwork.multiple }
 }

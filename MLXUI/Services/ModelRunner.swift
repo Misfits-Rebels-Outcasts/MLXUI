@@ -1255,7 +1255,7 @@ final class ModelRunner {
             // DDColorModule claims it before this is reached.
             showUnsupported("Photo coloring", model)
         case .denoise:
-            // NAFNetModule claims it before this is reached.
+            // SCUNetModule claims it before this is reached.
             showUnsupported("Photo noise removal", model)
         case .inpaint:
             // LaMaModule claims it before this is reached.
