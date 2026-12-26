@@ -1,0 +1,20 @@
+{
+  "id": "mlx-community/LaMa-fp32",
+  "display": "LaMa Object Eraser",
+  "kind": "local",
+  "engine": "mlx-inpaint",
+  "tasks": [
+    "Erase Object"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.2,
+    "ram_gb": 4.1
+  },
+  "source": "https://huggingface.co/mlx-community/LaMa-fp32/tree/92a388ff82beedfcf3de260d877e63e0c9c15dd8",
+  "license": "Apache-2.0",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, approved by Boo on 2026-12-26; catflow-mlx has no manifest for this model (SPEC-Q286). settings is empty: the row takes none, and any setting is refused by name. A photo and a black and white mask in, the photo with the white part filled from its surroundings out, as a PNG at the photo's own size (8,192 pixels on the longer side at most). The white part grows by 2 % of the longer side before it is filled. No text prompt. resources.ram_gb covers the measured whole-process peak of 3.99 GB on an 8,192 x 8,192 photo. LaMa by Roman Suvorov and others."
+}

@@ -28,11 +28,18 @@ nonisolated struct LaMaSDK: ModelSDK {
 
     func claim(_ model: ModelEntry) -> ClaimScore { Self.claims(model) }
 
-    /// Without a painted area; its run says so. The Run screen makes its own stage for each area.
+    /// Without a painted area: `Erase Object` hands it over at the run, which says so when there is none. The Run screen makes its own stage
+    /// for each area.
     func makeStage(for model: ModelEntry, config: StageConfig) throws -> any PipelineStage { LaMaStage(modelID: model.id, mask: nil) }
 }
 
-/// `image → image`: the same picture with the white part of `mask` filled in.
+/// The mask of the `Erase Object` row that is running. It is run input, not part of the engine's settings, so it travels beside the photo,
+/// as `Flux2KleinEditPhoto` does. A new `Task {}` between the row and the stage would lose it.
+nonisolated enum LaMaMask {
+    @TaskLocal static var current: ImageMedia?
+}
+
+/// `image → image`: the same picture with the white part of `mask` filled in, or of the row's mask when the stage has none.
 nonisolated struct LaMaStage: PipelineStage {
     typealias Erase = @Sendable (CGImage, CGImage, @Sendable (Double) -> Void) async throws -> CGImage
 
@@ -54,7 +61,7 @@ nonisolated struct LaMaStage: PipelineStage {
     func run(_ input: Media, progress: @Sendable @escaping (Double) -> Void) async throws -> Media {
         try require(input, .image)
         guard case let .image(media) = input else { throw StageError.kindMismatch(expected: .image, got: input.kind) }
-        guard let mask else { throw LaMaError.nothingPainted }
+        guard let mask = mask ?? LaMaMask.current?.cgImage else { throw LaMaError.nothingPainted }
         let result = try await MLXErrorGuard.guardedRun { try await erase(media.cgImage, mask, progress) }
         return .image(ImageMedia(cgImage: result))
     }

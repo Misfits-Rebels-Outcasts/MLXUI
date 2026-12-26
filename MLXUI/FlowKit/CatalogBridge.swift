@@ -623,6 +623,13 @@ nonisolated enum CatalogBridge {
             candidates: [SVGCheckpoint.repository],
             equivalence: .same,
             manifestFile: "unlimited-svg-8bit.json"),
+        // LaMa (settings file approved by Boo, 2026-12-26), the `Erase Object` row's only model.
+        BridgeEntry(
+            display: LaMaCheckpoint.display,
+            pinnedID: LaMaCheckpoint.repository,
+            candidates: [LaMaCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "lama-object-eraser.json"),
         // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
         // `.same`: the card's repo is the pinned repo (decision 1, `amazon/chronos-2`). No catflow-mlx manifest exists
         // for it, so `chronos-2.json` is MLXUI-authored (see its "notes", which names the pinned revision). Appended

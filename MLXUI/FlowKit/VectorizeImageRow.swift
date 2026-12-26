@@ -28,7 +28,7 @@ nonisolated enum VectorizeImageRow {
     }
 }
 
-/// The rows that read their input file and write their output file themselves, by `refName`. None of them takes a setting.
+/// The rows that read their input files and write their output file themselves, by `refName`. None of them takes a setting.
 nonisolated enum FileRows {
     typealias Run = @Sendable (_ inputs: [Asset], _ model: ModelEntry, _ path: String, _ blobDirectory: URL,
                                _ makeStage: () async throws -> any PipelineStage) async throws -> Asset
@@ -36,6 +36,7 @@ nonisolated enum FileRows {
     static let run: [String: Run] = [
         IsolateVocalsRow.refName: { try await IsolateVocalsRow.run($0, model: $1, path: $2, in: $3, makeStage: $4) },
         RemoveSilenceRow.refName: { try await RemoveSilenceRow.run($0, model: $1, path: $2, in: $3, makeStage: $4) },
+        EraseObjectRow.refName: { try await EraseObjectRow.run($0, model: $1, path: $2, in: $3, makeStage: $4) },
         VectorizeImageRow.refName: { try await VectorizeImageRow.run($0, model: $1, path: $2, in: $3, makeStage: $4) },
     ]
 }
