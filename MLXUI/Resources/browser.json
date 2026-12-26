@@ -37,6 +37,7 @@
         "matte",
         "inpaint",
         "colorize",
+        "denoise",
         "videogen",
         "upscale",
         "vectorize",
@@ -129,6 +130,10 @@
     "colorize": {
       "icon": "paintpalette",
       "description": "Photo Coloring"
+    },
+    "denoise": {
+      "icon": "circle.dotted.and.circle",
+      "description": "Photo Noise Removal"
     },
     "upscale": {
       "icon": "sparkle.magnifyingglass",
@@ -3955,6 +3960,62 @@
           ],
           "descriptionSource": "curated",
           "summary": "Puts believable colors on a black and white photo, at the photo's own size."
+        }
+      ]
+    },
+    {
+      "id": "denoise",
+      "name": "Photo Noise Removal",
+      "sfSymbol": "circle.dotted.and.circle",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--SCUNet-color-real-psnr-fp32",
+          "family": "SCUNet",
+          "displayName": "SCUNet",
+          "paramSize": "17.9M",
+          "paramCountB": 0.0179,
+          "modelType": "denoise",
+          "source": "mlx",
+          "format": "mlx-fp32",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/SCUNet-color-real-psnr-fp32",
+          "ramGB": 5.2,
+          "downloadSizeGB": 0.07,
+          "contextWindow": null,
+          "license": "mit",
+          "licenseUrl": "https://github.com/cszn/KAIR/blob/master/LICENSE",
+          "description": "# SCUNet\n\nTakes the **noise** out of a photo: the grain and colored specks that phones and cameras leave in low light. The photo keeps its own size.\n\nThis is an MLX conversion of **SCUNet** by Kai Zhang and others at ETH Zurich (weights MIT, code Apache-2.0), in the version for real photos that stays closest to the picture.\n\n**Limits:** it doesn't sharpen a blurred photo, enlarge it or make it brighter. Use it on photos where you can see the noise: a photo with little noise comes out softer than it was. Very fine texture, such as skin or fabric, can be lost, most of all in a small or already reduced picture. A photo is cleaned square by square: one from a 16-megapixel camera can take a minute or two.",
+          "architecture": "SCUNet (U-Net with convolutions and window attention)",
+          "languages": [],
+          "lastUpdated": "2026-07-27",
+          "taskTags": [
+            "image-to-image",
+            "denoising"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 0,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "fp32",
+              "format": "mlx-fp32",
+              "ramGB": 5.2,
+              "downloadSizeGB": 0.07,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/SCUNet-color-real-psnr-fp32",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Takes the noise out of a photo, at the photo's own size."
         }
       ]
     },

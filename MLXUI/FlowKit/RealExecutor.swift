@@ -704,7 +704,7 @@ nonisolated struct RealExecutor: FlowExecutor {
         let stage = try await makeModelStage(modelEntry, config)
         let adapter = SingleMediaStage(id: modelEntry.id, name: display(row),
                                        inner: stage, rowLabel: "\(path)",
-                                       blobDirectory: blobDirectory, upright: ["engines.matte.remove_background", "engines.colorize.colorize_image"].contains(desc.refName))
+                                       blobDirectory: blobDirectory, upright: ["engines.matte.remove_background", "engines.colorize.colorize_image", "engines.denoise.denoise_photo"].contains(desc.refName))
         return try await adapter.run(media) { _ in }
     }
 
@@ -1430,7 +1430,7 @@ nonisolated struct RealExecutor: FlowExecutor {
             let language = settings.value(for: "lang") ?? Self.defaultTranscribeLanguage
             return StageConfig(language: language, flowTask: "Transcribe")
         }
-        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" || FileRows.run[desc.refName] != nil || ["engines.matte.remove_background", "engines.colorize.colorize_image"].contains(desc.refName) {
+        if desc.refName == "engines.diarize.identify_speakers" || desc.refName == "engines.audio_clean.clean_audio" || FileRows.run[desc.refName] != nil || ["engines.matte.remove_background", "engines.colorize.colorize_image", "engines.denoise.denoise_photo"].contains(desc.refName) {
             // SPEC-Q238 / SPEC-Q239 (owner ruling R1): neither row takes a setting in v1; the model is named on the row. Any setting is
             // refused by name (the CFM-R16-1 lesson), never ignored. The validator's E723 / E724 says the same statically.
             if let given = AudioRowSettings.firstGiven(row.settings) {

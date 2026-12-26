@@ -259,6 +259,7 @@ nonisolated final class EngineCache: @unchecked Sendable, MemoryBudgetParticipan
         if model.hfModelId == DemucsCheckpoint.repository { return DemucsCheckpoint.peakBytes }
         if model.hfModelId == LaMaCheckpoint.repository { return LaMaCheckpoint.peakBytes }
         if model.hfModelId == DDColorCheckpoint.repository { return DDColorCheckpoint.peakBytes }
+        if model.hfModelId == SCUNetCheckpoint.repository { return SCUNetCheckpoint.peakBytes }
         return ModelLoadProfile.charge(kind: model.runnerKind, directory: modelDirectory(model),
                                        catalogFallback: Int64(model.ramGB * 1_073_741_824))
     }

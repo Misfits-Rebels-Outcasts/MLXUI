@@ -637,6 +637,13 @@ nonisolated enum CatalogBridge {
             candidates: [DDColorCheckpoint.repository],
             equivalence: .same,
             manifestFile: "ddcolor.json"),
+        // SCUNet (settings file approved by Boo, 2026-12-26), the `Denoise Photo` row's only model.
+        BridgeEntry(
+            display: SCUNetCheckpoint.display,
+            pinnedID: SCUNetCheckpoint.repository,
+            candidates: [SCUNetCheckpoint.repository],
+            equivalence: .same,
+            manifestFile: "scunet.json"),
         // SPEC-Q279 (GitHub issue #15 decision 9, owner ruling 2026-11-19) -- Chronos-2, the `Forecast` row's only model.
         // `.same`: the card's repo is the pinned repo (decision 1, `amazon/chronos-2`). No catflow-mlx manifest exists
         // for it, so `chronos-2.json` is MLXUI-authored (see its "notes", which names the pinned revision). Appended
