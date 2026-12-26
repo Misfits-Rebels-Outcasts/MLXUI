@@ -5,7 +5,7 @@ nonisolated enum ModelSource: String, Codable {
 }
 
 nonisolated enum ModelType: String, Codable {
-    case llm, asr, tts, embedding, vision, ocr, video, image, music, segmentation, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, depth, redact, align, splat, mesh, forecast, vad, matte, inpaint, vectorize, colorize, denoise
+    case llm, asr, tts, embedding, vision, ocr, video, image, music, segmentation, upscale, rerank, decision, diarization, enhance, voice, interpolate, separate, depth, redact, align, splat, mesh, forecast, vad, matte, inpaint, vectorize, colorize, denoise, detection
     var sfSymbol: String {
         switch self {
         case .llm: "bubble.left.and.bubble.right"
@@ -37,6 +37,7 @@ nonisolated enum ModelType: String, Codable {
         case .inpaint: "eraser"
         case .colorize: "paintpalette"
         case .denoise: "circle.dotted.and.circle"
+        case .detection: "viewfinder.rectangular"
         case .forecast: "chart.line.uptrend.xyaxis"   // CH-1: time-series forecasting (Chronos-2), owner decision 3, 2026-11-19
         }
     }

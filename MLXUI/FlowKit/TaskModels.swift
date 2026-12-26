@@ -107,6 +107,7 @@ nonisolated enum TaskModels {
         "Erase Object": .inpaint,   // SPEC-Q286
         "Colorize Image": .colorize,   // SPEC-Q287
         "Denoise Photo": .denoise,   // SPEC-Q288
+        "Detect Objects": .detection,   // SPEC-Q290
         "Remove Background": .matte,   // SPEC-Q283
         // PF-9 (SPEC-Q252, owner ruling 2026-11-18): `Redact` is served by OpenAI Privacy Filter, the first `.redact`
         // catalog entry. `RealExecutor.runModel`'s `.redact` branch runs the registry stage for it.
@@ -225,6 +226,7 @@ nonisolated enum TaskModels {
         "engines.svg.vectorize",   // Vectorize Image (picture → SVG file), SPEC-Q285: `VectorizeImageRow`
         "engines.colorize.colorize_image",   // Colorize Image (photo → the same photo with guessed colours), SPEC-Q287
         "engines.denoise.denoise_photo",   // Denoise Photo (photo → the same photo without its noise), SPEC-Q288
+        DetectObjectsRow.refName,   // Detect Objects (photo → table of things and their places), SPEC-Q290
         "engines.inpaint.erase_object",   // Erase Object (photo + mask → photo), SPEC-Q286: `EraseObjectRow`
         "engines.matte.remove_background",   // Remove Background (photo → the subject on a see-through background), SPEC-Q283
         // PF-9 (SPEC-Q252): the `Redact` row is served by `RealExecutor.runModel`'s `.redact` branch (the Privacy Filter
@@ -302,6 +304,7 @@ nonisolated enum TaskModels {
         "Erase Object": [LaMaCheckpoint.display],
         "Colorize Image": [DDColorCheckpoint.display],
         "Denoise Photo": [SCUNetCheckpoint.display],
+        "Detect Objects": [Florence2Checkpoint.display],
         "Remove Background": [BiRefNetCheckpoint.display],
         // FA-6 (issue #13 decision 8): the `Align` row's only model, so it is the default. Nothing else is appended
         // behind it (the aligner is in no other pool, and no other model serves `Align`).

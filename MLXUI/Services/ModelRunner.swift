@@ -1257,6 +1257,9 @@ final class ModelRunner {
         case .denoise:
             // SCUNetModule claims it before this is reached.
             showUnsupported("Photo noise removal", model)
+        case .detection:
+            // Florence2Module claims it before this is reached.
+            showUnsupported("Finding objects in a photo", model)
         case .inpaint:
             // LaMaModule claims it before this is reached.
             showUnsupported("Object removal", model)

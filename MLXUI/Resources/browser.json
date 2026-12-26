@@ -43,7 +43,8 @@
         "vectorize",
         "image-to-3d",
         "interpolate",
-        "depth"
+        "depth",
+        "detection"
       ]
     },
     {
@@ -170,6 +171,10 @@
     "depth": {
       "icon": "cube.transparent",
       "description": "Depth Estimation"
+    },
+    "detection": {
+      "icon": "viewfinder.rectangular",
+      "description": "Object Detection"
     },
     "redact": {
       "icon": "eye.slash",
@@ -4759,6 +4764,63 @@
           ],
           "descriptionSource": "depth-anything/Depth-Anything-V2-Small-hf",
           "summary": "A Swift/MLX port of Depth Anything V2 Small. Give it one photo and it returns a grayscale map of relative depth — near is bright, far is dark. Not a measurement in metres."
+        }
+      ]
+    },
+    {
+      "id": "detection",
+      "name": "Object Detection",
+      "sfSymbol": "viewfinder.rectangular",
+      "children": null,
+      "models": [
+        {
+          "id": "mlx-community--Florence-2-base-ft-bf16",
+          "family": "Florence",
+          "displayName": "Florence-2 Base",
+          "paramSize": "271M",
+          "paramCountB": 0.271,
+          "modelType": "detection",
+          "source": "mlx",
+          "format": "mlx-bf16",
+          "platforms": [
+            "macOS 14+"
+          ],
+          "minMacOSVersion": "14.0",
+          "hfRepo": "mlx-community",
+          "hfModelId": "mlx-community/Florence-2-base-ft-bf16",
+          "ramGB": 3.2,
+          "downloadSizeGB": 0.55,
+          "contextWindow": null,
+          "license": "mit",
+          "licenseUrl": "https://huggingface.co/microsoft/Florence-2-base-ft/blob/main/LICENSE",
+          "description": "# Florence-2 Base\n\nLists the **things in a photo and where they are**: people, animals, vehicles, furniture, food and other everyday objects, each with a box around it. The list can be copied as a table, with the boxes in the photo's own pixels.\n\nThis is an MLX conversion of **Florence-2 Base** by Microsoft (MIT), in the version tuned on many tasks. It takes about a second on most photos and longer on crowded ones, and uses about 3 GB of memory.\n\n**Limits:** the names are in English and come from the kinds of things the model was taught, so a rare object can get a more general name. In a crowded photo it can miss some, or put one box around many. The app uses the model for finding objects only, not for its captions, text reading or outlines.",
+          "architecture": "DaViT vision encoder + BART encoder-decoder",
+          "languages": [
+            "English"
+          ],
+          "lastUpdated": "2024-11-21",
+          "taskTags": [
+            "object-detection"
+          ],
+          "benchmarks": null,
+          "speedTokensPerSec": null,
+          "speedHardware": null,
+          "speedEstimated": null,
+          "communityDownloads": 90,
+          "communityLikes": 0,
+          "variants": [
+            {
+              "quantization": "bf16",
+              "format": "mlx-bf16",
+              "ramGB": 3.2,
+              "downloadSizeGB": 0.55,
+              "qualityPercent": 100,
+              "hfModelId": "mlx-community/Florence-2-base-ft-bf16",
+              "recommended": true
+            }
+          ],
+          "descriptionSource": "curated",
+          "summary": "Lists the things in a photo with a box around each."
         }
       ]
     },

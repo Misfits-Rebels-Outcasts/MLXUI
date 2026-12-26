@@ -1,0 +1,20 @@
+{
+  "id": "mlx-community/Florence-2-base-ft-bf16",
+  "display": "Florence-2 Base",
+  "kind": "local",
+  "engine": "mlx-detect",
+  "tasks": [
+    "Detect Objects"
+  ],
+  "settings": {},
+  "capabilities": {},
+  "resources": {
+    "disk_gb": 0.55,
+    "ram_gb": 3.2
+  },
+  "source": "https://huggingface.co/mlx-community/Florence-2-base-ft-bf16/tree/b5c52ec71e1375a09c47050354e8dc7761e0a473",
+  "license": "MIT",
+  "manifest_version": 1,
+  "pinned": true,
+  "notes": "MLXUI-authored, asked for by Boo on 2026-12-26; catflow-mlx has no manifest for this model (SPEC-Q290). settings is empty: the row takes none, and any setting is refused by name. A photo in, a table out: object, left, top, right, bottom, in the photo's own pixels as it is shown. A photo with nothing the model knows gives a table without rows. resources.ram_gb is the measured whole-process peak. Florence-2 Base (fine-tuned) by Microsoft, MIT."
+}

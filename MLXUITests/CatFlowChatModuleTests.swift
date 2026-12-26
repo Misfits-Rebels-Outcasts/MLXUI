@@ -127,7 +127,8 @@ struct CatFlowChatModuleTests {
         // DDColor: + the mlx-community/DDColor-modelscope-fp16 `.colorize` entry, 82 → 83. Same convention.
         // SCUNet: + the mlx-community/SCUNet-color-real-psnr-fp32 `.denoise` entry, 83 → 84. Same convention.
         // Cohere Transcribe 2 Nano: + the mlx-community/cohere-transcribe-2.0-nano-8bit `.asr` entry, 84 → 85. Same convention.
-        #expect(entries.count == 85, "bundled catalog drifted: \(entries.count) entries")
+        // Florence2: + its `.detection` entry, 85 → 86. Same convention.
+        #expect(entries.count == 86, "bundled catalog drifted: \(entries.count) entries")
 
         let withChat = registry(includingChat: true)
         let withoutChat = registry(includingChat: false)
@@ -159,7 +160,7 @@ struct CatFlowChatModuleTests {
             }
             checked += 1
         }
-        #expect(checked == 85)
+        #expect(checked == 86)
         #expect(llmChecked == 15)   // Inkling is the 15th LLM entry.
         #expect(translateChecked == 1)   // MC2-1: TranslateGemma 4B is the first (and only) `.translate` entry
     }

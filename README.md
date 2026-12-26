@@ -135,6 +135,7 @@ Each has its own Run screen. The ones marked with a row also work in AI Workflow
   (**Upscale** row). **LaMa Object Eraser** removes what you paint over (**Erase Object** row). **BiRefNet** cuts out the subject of a photo
   (**Remove Background** row). **DDColor** puts colors on a black and white photo (**Colorize Image** row); the colors are guesses.
   **SCUNet** takes the noise out of a photo taken in low light (**Denoise Photo** row).
+  **Florence-2 Base** lists the things in a photo with a box around each (**Detect Objects** row).
   **Unlimited-SVG** redraws a logo, chart or diagram as an SVG file you can edit
   (**Vectorize Image** row); check its words against the original.
 - **Sound:** **HTDemucs v4 Vocals** splits a song into the singing and the music (**Isolate Vocals** row: the singing
@@ -650,6 +651,7 @@ Every model listed here is downloadable and has a working Run UI.
 | **Audio** | **LFM2.5-Audio 1.5B** (voice), **DeepFilterNet 3** (cleanup), **Sortformer 4spk v2.1** (diarization), **SAM-Audio Base** (sound isolation), **HTDemucs v4 Vocals** (singing and music), **Silero VAD v6** (speech detection) | — |
 | **Translation** (1) | **TranslateGemma 4B** | 4B |
 | **Depth** (1) | **Depth Anything V2 Small** | small |
+| **Object detection** (1) | **Florence-2 Base** | 271M |
 | **Redaction** (1) | **OpenAI Privacy Filter** (PII redaction, 8 categories) | 1.5B |
 | **Alignment** (1) | **Qwen3-ForcedAligner 0.6B** (word timestamps) | 0.6B |
 | **Forecasting** (1) | **Chronos-2** (time series) | 0.12B |
@@ -688,6 +690,7 @@ and Run UIs are added with every release.
 | Text | Translation (TranslateGemma 4B) | ✅ | ✅ | ✅ | MLXLLM |
 | Audio | Sound isolation (SAM-Audio Base) | ✅ | ✅ | ✅ | Native MLX + T5-base encoder |
 | Image | Depth estimation (Depth Anything V2 Small) | ✅ | ✅ | ✅ | Native MLX (DINOv2 + DPT) |
+| Image | Object detection (Florence-2 Base) | ✅ | ✅ | ✅ | Native MLX (DaViT + BART) |
 | Text | PII redaction (OpenAI Privacy Filter) | ✅ | ✅ | ✅ | Native MLX (MoE token classifier + Viterbi decoder) |
 | Speech | Forced alignment (Qwen3-ForcedAligner 0.6B) | ✅ | ✅ | ✅ | mlx-audio-swift |
 | Speech | TTS — VoxCPM2 | ✅ | ✅ | ✅ | mlx-audio-swift |
@@ -889,7 +892,7 @@ In short:
 - [x] TRELLIS.2 photo to 3D mesh (Run screen, Home chat and Reconstruct Mesh row) and TripoSplat (Reconstruct Splat row)
 - [x] Chronos-2 time-series forecasting (Run screen + Forecast row)
 - [x] NuExtract3 document extraction (Run screen + Extract Structured row)
-- [x] 16 more models: Real-ESRGAN, LaMa, BiRefNet, DDColor, SCUNet, Unlimited-SVG, HTDemucs, Silero VAD, MOSS Transcribe, Cohere Transcribe 2 Nano, OmniVoice, Granite
+- [x] 17 more models: Real-ESRGAN, LaMa, BiRefNet, DDColor, SCUNet, Florence-2, Unlimited-SVG, HTDemucs, Silero VAD, MOSS Transcribe, Cohere Transcribe 2 Nano, OmniVoice, Granite
       Docling V2, Qwen3-VL Reranker 2B, Decider Flash, Prompt Injection Guard and Fara1.5 4B
 - [x] Qwen3.5 0.8B Vision, VoxCPM2 4-bit and Inkling 2 Mini
 - [x] mlx-swift 0.33.1 / mlx-swift-lm 3.33.0 / mlx-audio-swift 0.2.2
