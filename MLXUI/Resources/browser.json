@@ -3923,7 +3923,7 @@
           "minMacOSVersion": "14.0",
           "hfRepo": "mlx-community",
           "hfModelId": "mlx-community/DDColor-modelscope-fp16",
-          "ramGB": 4.4,
+          "ramGB": 4.9,
           "downloadSizeGB": 0.46,
           "contextWindow": null,
           "license": "apache-2.0",
@@ -3946,7 +3946,7 @@
             {
               "quantization": "fp16",
               "format": "mlx-fp16",
-              "ramGB": 4.4,
+              "ramGB": 4.9,
               "downloadSizeGB": 0.46,
               "qualityPercent": 100,
               "hfModelId": "mlx-community/DDColor-modelscope-fp16",
