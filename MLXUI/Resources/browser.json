@@ -42,10 +42,10 @@
         "videogen",
         "upscale",
         "vectorize",
+        "detection",
         "image-to-3d",
         "interpolate",
-        "depth",
-        "detection"
+        "depth"
       ]
     },
     {
